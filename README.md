@@ -4,6 +4,20 @@ FixHub24 is the owner-selected product name under the confirmed parent company V
 
 This repository contains planning documentation, a locally runnable UI demonstration and an optional PostgreSQL-backed API implementation. Local tests and synthetic database proofs cover selected behavior; live provider delivery and production operation remain unverified. The marketplace has not launched, and the UI is not an approved final product design. See [the documentation index](docs/README.md), [approved governing roadmap V4.1](docs/roadmap/master-roadmap.md), [document provenance](docs/governance/document-provenance.md), [contribution guidance](CONTRIBUTING.md), and [security policy](SECURITY.md).
 
+## Local runtime architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser"] --> Web["React and TanStack Router · Vite :5173"]
+  Web --> Demo["Demo personas and browser storage"]
+  Web -->|"Configured API flows"| API["Express API · :4000"]
+  API -->|"When configured"| DB[("PostgreSQL")]
+  API -.->|"Optional email adapter"| Email["Resend"]
+  API -.->|"WhatsApp flags and configuration required"| WA["Twilio"]
+```
+
+The demo path uses fictional data. The configured API path adds persistence for supported flows, but does not establish live provider delivery or production readiness. See the [demo storage implementation](src/features/fixhub24/demo-provider.tsx), [API entry point](api/server.ts), [API route setup](api/app.ts), and [conceptual system context](docs/architecture/system-context.md) for the proposed platform beyond this checkout.
+
 ## Run the local demonstration
 
 Requires Node.js 22.12 or newer and npm. From the repository root:
