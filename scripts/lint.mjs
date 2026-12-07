@@ -30,16 +30,19 @@ function lintFile(filePath) {
   const content = fs.readFileSync(filePath, "utf8");
   const relativePath = path.relative(rootDir, filePath).replace(/\\/g, "/");
 
-  // Check 1: Trailing whitespace (excluding markdown/docs)
+  // Check 1: Trailing whitespace in source and configuration files
   const lines = content.split("\n");
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.endsWith("\r")) {
-      // CRLF is acceptable on Windows
+    const line = lines[i].replace(/\r$/, "");
+    if (/[ \t]+$/.test(line)) {
+      console.error(`[LINT ERROR] ${relativePath}:${i + 1}: Trailing whitespace detected.`);
+      errorCount++;
     }
-    // Check for hard tabs in TS/TSX files where 2 spaces are standard
-    if ((filePath.endsWith(".ts") || filePath.endsWith(".tsx")) && line.startsWith("\t")) {
-      // Warning or error
+
+    // TypeScript files use spaces for indentation.
+    if ((filePath.endsWith(".ts") || filePath.endsWith(".tsx")) && /^\t/.test(line)) {
+      console.error(`[LINT ERROR] ${relativePath}:${i + 1}: Hard tab indentation detected.`);
+      errorCount++;
     }
   }
 
@@ -84,3 +87,4 @@ if (errorCount > 0) {
   console.log("PASS: All files adhere to code quality, formatting, and security lint rules.\n");
   process.exit(0);
 }
+
