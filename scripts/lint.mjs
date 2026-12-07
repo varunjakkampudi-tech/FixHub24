@@ -40,7 +40,7 @@ function lintFile(filePath) {
     }
 
     // TypeScript files use spaces for indentation.
-    if ((filePath.endsWith(".ts") || filePath.endsWith(".tsx")) && /^\t/.test(line)) {
+    if ((filePath.endsWith(".ts") || filePath.endsWith(".tsx")) && /^[ \t]*\t/.test(line)) {
       console.error(`[LINT ERROR] ${relativePath}:${i + 1}: Hard tab indentation detected.`);
       errorCount++;
     }
