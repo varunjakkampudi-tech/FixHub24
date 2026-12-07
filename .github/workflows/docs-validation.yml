@@ -59,6 +59,9 @@ jobs:
       - name: Syntax, Formatting & Security Linting (CR-01)
         run: npm run lint
 
+      - name: Test whitespace lint edge cases
+        run: node --test scripts/lint.test.mjs
+
       - name: TypeScript Static Typecheck
         run: npm run typecheck
 
