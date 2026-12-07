@@ -87,4 +87,3 @@ if (errorCount > 0) {
   console.log("PASS: All files adhere to code quality, formatting, and security lint rules.\n");
   process.exit(0);
 }
-
