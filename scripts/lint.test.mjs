@@ -26,7 +26,7 @@ function runLint(source) {
 test("lint CLI accepts CRLF and tabs between TypeScript tokens", () => {
   for (const source of [
     "const value = 1;\r\n",
-    "const\\tvalue = 1;\\n",
+    "const\tvalue = 1;\n",
   ]) {
     const result = runLint(source);
     assert.ifError(result.error);
