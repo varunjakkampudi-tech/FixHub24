@@ -25,9 +25,9 @@ export class BookingService {
    * Creates a new booking and automatically broadcasts offers to eligible merchants.
    */
   async createBooking(input: CreateBookingInput): Promise<Booking> {
-    const bookingId = `bk-${crypto.randomUUID()}`;
-    const timestamp = Date.now().toString().slice(-6);
-    const bookingReference = `FIX-${input.category.slice(0, 3).toUpperCase()}-${timestamp}`;
+    const bookingKey = crypto.randomUUID();
+    const bookingId = `bk-${bookingKey}`;
+    const bookingReference = `FIX-${input.category.slice(0, 3).toUpperCase()}-${bookingKey}`;
 
     // Standard inspection charges in Tanuku
     const baseInspectionRates: Record<string, number> = {
