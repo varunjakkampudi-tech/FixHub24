@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { defaultRepository } from "../db/repository";
 import { authenticate, requireRole } from "../middleware/auth-middleware";
-import { defaultBookingService } from "../services/booking-service";
+import { BookingCancellationConflict, defaultBookingService } from "../services/booking-service";
 import { defaultDispatchService } from "../services/dispatch-service";
 
 export const bookingsRouter = Router();
@@ -340,6 +340,12 @@ bookingsRouter.post("/:id/cancel", authenticate, async (req, res) => {
       .status(200)
       .json({ booking, message: "Booking cancelled successfully.", requestId: req.id });
   } catch (err: any) {
+    if (err instanceof BookingCancellationConflict) {
+      return res.status(409).json({
+        error: { code: "CANCELLATION_ALREADY_RECORDED", message: err.message },
+        requestId: req.id,
+      });
+    }
     return res.status(400).json({
       error: { code: "CANCELLATION_FAILED", message: err.message },
       requestId: req.id,

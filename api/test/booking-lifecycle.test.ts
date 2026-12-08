@@ -171,5 +171,23 @@ describe("Complete Booking & Service Lifecycle", () => {
 
     expect(cancelRes.body.booking.status).toBe("cancelled");
     expect(cancelRes.body.booking.cancellationReason).toContain("resolved by family plumber");
+
+    const submitCancellation = (reason: string) =>
+      request(app)
+        .post(`/api/v1/bookings/${bookingId}/cancel`)
+        .set("Authorization", `Bearer ${custToken}`)
+        .send({ reason });
+    const replay = await submitCancellation("Issue was resolved by family plumber.").expect(200);
+    expect(replay.body.booking).toEqual(cancelRes.body.booking);
+
+    const declined = await submitCancellation("Different reason, no receipt replacement.").expect(409);
+    expect(declined.body.error.code).toBe("CANCELLATION_ALREADY_RECORDED");
+    expect(defaultRepository.bookings.get(bookingId)).toMatchObject({
+      cancelledBy: customer.id,
+      cancellationReason: cancelRes.body.booking.cancellationReason,
+      updatedAt: cancelRes.body.booking.updatedAt,
+    });
+    const original = await submitCancellation("Issue was resolved by family plumber.").expect(200);
+    expect(original.body.booking).toEqual(cancelRes.body.booking);
   });
 });
