@@ -127,21 +127,37 @@ describe("Complete Booking & Service Lifecycle", () => {
     expect(invoiceRes.body.invoice.paymentStatus).toBe("paid");
     expect(invoiceRes.body.invoice.items.length).toBeGreaterThanOrEqual(4);
 
-    // 10. Customer rates and reviews
-    const reviewRes = await request(app)
+    const merchantBeforeReview = await request(app).get("/api/v1/merchants/mch-001").expect(200);
+
+    // Overlapping identical submissions must agree on one receipt.
+    const samePayload = {
+      rating: 5,
+      comment: "Excellent timely work by Prasad Rao. Problem solved professionally.",
+    };
+    const submitReview = () =>
+      request(app)
+        .post(`/api/v1/bookings/${bookingId}/review`)
+        .set("Authorization", `Bearer ${custToken}`)
+        .send(samePayload);
+    const responses = await Promise.all([submitReview(), submitReview()]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 201]);
+    const [reviewRes, replay] = responses;
+    expect(reviewRes.body.review.rating).toBe(5);
+    expect(replay.body.review).toEqual(reviewRes.body.review);
+
+
+    const conflict = await request(app)
       .post(`/api/v1/bookings/${bookingId}/review`)
       .set("Authorization", `Bearer ${custToken}`)
-      .send({
-        rating: 5,
-        comment: "Excellent timely work by Prasad Rao. Problem solved professionally.",
-      })
-      .expect(201);
-
-    expect(reviewRes.body.review.rating).toBe(5);
+      .send({ ...samePayload, rating: 1 })
+      .expect(409);
+    expect(conflict.body.error.code).toBe("REVIEW_ALREADY_EXISTS");
 
     // Verify merchant rating was updated
     const merchantProfile = await request(app).get("/api/v1/merchants/mch-001").expect(200);
-    expect(merchantProfile.body.merchant.totalReviews).toBeGreaterThanOrEqual(85);
+    expect(merchantProfile.body.merchant.totalReviews).toBe(
+      merchantBeforeReview.body.merchant.totalReviews + 1,
+    );
   });
 
   it("allows cancellation before work completion", async () => {
