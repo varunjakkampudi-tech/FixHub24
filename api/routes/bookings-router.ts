@@ -15,8 +15,11 @@ const createBookingSchema = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   scheduledType: z.enum(["instant", "scheduled"]).optional(),
-  scheduledTime: z.string().optional(),
+  scheduledTime: z.iso.datetime({ offset: true }).optional(),
   paymentMethod: z.enum(["cash_on_completion", "online_upi", "online_card"]).optional(),
+}).refine((input) => input.scheduledType !== "scheduled" || input.scheduledTime !== undefined, {
+  path: ["scheduledTime"],
+  message: "A scheduled booking needs an ISO date-time with a timezone offset.",
 });
 
 const assignTechSchema = z.object({

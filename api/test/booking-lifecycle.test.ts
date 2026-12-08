@@ -12,6 +12,35 @@ describe("Complete Booking & Service Lifecycle", () => {
     defaultRepository.reset();
   });
 
+  it("requires a timezone-qualified time for a local scheduled demo booking", async () => {
+    const customer = defaultRepository.users.get("usr-cust-001")!;
+    const token = defaultAuthService.generateToken(customer);
+    const bookingCount = defaultRepository.bookings.size;
+    const book = (scheduledTime?: string) =>
+      request(app)
+        .post("/api/v1/bookings")
+        .set("Authorization", `Bearer ${token}`)
+        .send({
+          category: "plumbing",
+          serviceTitle: "Scheduled tap inspection",
+          description: "Check a leaking tap during a synthetic booking.",
+          address: "Synthetic address, Tanuku",
+          latitude: 16.758,
+          longitude: 81.679,
+          scheduledType: "scheduled",
+          scheduledTime,
+        });
+    for (const value of [undefined, "next morning", "2030-01-12T10:00:00"]) {
+      const result = await book(value).expect(400);
+      expect(result.body.error.code).toBe("INVALID_INPUT");
+    }
+    expect(defaultRepository.bookings.size).toBe(bookingCount);
+
+    const validTime = "2030-01-12T10:00:00+05:30";
+    const valid = await book(validTime).expect(201);
+    expect(valid.body.booking).toMatchObject({ scheduledType: "scheduled", scheduledTime: validTime });
+  });
+
   it("completes full end-to-end service lifecycle from request to settlement and review", async () => {
     // Users & Tokens
     const customer = defaultRepository.users.get("usr-cust-001")!;
