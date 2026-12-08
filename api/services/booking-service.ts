@@ -141,8 +141,9 @@ export class BookingService {
     booking.updatedAt = new Date().toISOString();
 
     // Notify customer
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: "Technician Assigned!",
       message: `${tech.name} (${tech.phone}) has been assigned to your service request.`,
@@ -170,8 +171,9 @@ export class BookingService {
     const tech = booking.technicianId ? this.repo.technicians.get(booking.technicianId) : undefined;
     const techName = tech ? tech.name : "Your technician";
 
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: status === "on_the_way" ? "Technician On The Way!" : "Technician Arrived!",
       message:
@@ -221,8 +223,9 @@ export class BookingService {
     booking.updatedAt = new Date().toISOString();
 
     // Customer notification
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: "New Service Quote Available",
       message: `Inspection complete. Total estimated bill: ₹${totalAmount}. Please review and accept in app.`,
@@ -266,8 +269,9 @@ export class BookingService {
     booking.status = "completed";
     booking.updatedAt = new Date().toISOString();
 
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: "Service Completed!",
       message: `Service work is complete. Total payable: ₹${booking.totalAmount}. Please pay the technician directly.`,
