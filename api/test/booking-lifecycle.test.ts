@@ -1,6 +1,6 @@
 // @vitest-environment node
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiApp } from "../app";
 import { defaultRepository } from "../db/repository";
 import { defaultAuthService } from "../services/auth-service";
@@ -10,6 +10,51 @@ describe("Complete Booking & Service Lifecycle", () => {
 
   beforeEach(() => {
     defaultRepository.reset();
+  });
+
+  it("keeps booking and invoice references unique for simultaneous local demo requests", async () => {
+    const customer = defaultRepository.users.get("usr-cust-001")!;
+    const token = defaultAuthService.generateToken(customer);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    try {
+      const book = (serviceTitle: string) =>
+        request(app)
+          .post("/api/v1/bookings")
+          .set("Authorization", `Bearer ${token}`)
+          .send({
+            category: "electrician",
+            serviceTitle,
+            description: "Synthetic demo booking",
+            address: "Test fixture address, Tanuku",
+            latitude: 16.7565,
+            longitude: 81.6812,
+          })
+          .expect(201);
+      const results = await Promise.all([book("Inspect first outlet"), book("Inspect second outlet")]);
+      const bookings = results.map(({ body }) => body.booking);
+      expect(bookings[0].bookingReference).not.toBe(bookings[1].bookingReference);
+      expect(bookings.every((booking) => booking.bookingReference.startsWith("FIX-ELE-"))).toBe(true);
+      const invoices = await Promise.all(
+        bookings.map((booking) =>
+          request(app)
+            .get(`/api/v1/bookings/${booking.id}/invoice`)
+            .set("Authorization", `Bearer ${token}`)
+            .expect(200),
+        ),
+      );
+      expect(invoices.map(({ body }) => body.invoice.invoiceNumber)).toEqual(
+        bookings.map((booking) => `INV-${booking.bookingReference}`),
+      );
+      const repeat = await request(app)
+        .get(`/api/v1/bookings/${bookings[0].id}/invoice`)
+        .set("Authorization", `Bearer ${token}`)
+        .expect(200);
+      expect(repeat.body.invoice.invoiceNumber).toBe(
+        invoices[0].body.invoice.invoiceNumber,
+      );
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("completes full end-to-end service lifecycle from request to settlement and review", async () => {
