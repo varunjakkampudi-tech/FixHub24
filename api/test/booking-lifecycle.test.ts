@@ -107,6 +107,25 @@ describe("Complete Booking & Service Lifecycle", () => {
 
     expect(completeRes.body.booking.status).toBe("completed");
 
+    const recipients = [[custToken, customer.id, 6], [merchToken, merchantUser.id, 1]] as const;
+    for (const [token, ownerId, minimum] of recipients) {
+      const getNotifications = () =>
+        request(app).get("/api/v1/notifications").set("Authorization", `Bearer ${token}`).expect(200);
+      const inbox = await getNotifications();
+      expect(inbox.body.notifications.length).toBeGreaterThanOrEqual(minimum);
+      for (const notification of inbox.body.notifications) {
+        expect(notification.userId).toBe(ownerId);
+        const result = await request(app)
+          .post(`/api/v1/notifications/${notification.id}/read`)
+          .set("Authorization", `Bearer ${token}`)
+          .expect(200);
+        expect(result.body.notification).toMatchObject({ id: notification.id, status: "read" });
+      }
+      const readInbox = await getNotifications();
+      expect(readInbox.body.notifications.map((item: { status: string }) => item.status))
+        .toEqual(inbox.body.notifications.map(() => "read"));
+    }
+
     // 8. Payment settlement (Cash on completion)
     const paymentRes = await request(app)
       .post(`/api/v1/bookings/${bookingId}/payment`)

@@ -61,8 +61,9 @@ export class DispatchService {
         offersCreated++;
 
         // In-app notification to merchant
-        this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-          id: `notif-${crypto.randomUUID()}`,
+        const notificationId = `notif-${crypto.randomUUID()}`;
+        this.repo.notifications.set(notificationId, {
+          id: notificationId,
           userId: merchant.userId,
           title: "New Service Request Available!",
           message: `New ${booking.category} request near ${booking.address}. Inspect and accept now.`,
@@ -132,8 +133,9 @@ export class DispatchService {
       }
 
       // 3. Customer notification
-      this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-        id: `notif-${crypto.randomUUID()}`,
+      const notificationId = `notif-${crypto.randomUUID()}`;
+      this.repo.notifications.set(notificationId, {
+        id: notificationId,
         userId: booking.customerId,
         title: "Booking Accepted!",
         message: `${merchant.businessName} has accepted your service request for ${booking.category}.`,
