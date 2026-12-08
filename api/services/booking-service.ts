@@ -15,6 +15,8 @@ export interface CreateBookingInput {
   paymentMethod?: "cash_on_completion" | "online_upi" | "online_card";
 }
 
+export class BookingCancellationConflict extends Error {}
+
 export class BookingService {
   constructor(
     private repo: Repository = defaultRepository,
@@ -316,6 +318,13 @@ export class BookingService {
   ): Promise<Booking> {
     const booking = this.repo.bookings.get(bookingId);
     if (!booking) throw new Error("Booking not found");
+
+    if (booking.status === "cancelled") {
+      if (booking.cancelledBy === cancelledByUserId && booking.cancellationReason === reason) {
+        return booking;
+      }
+      throw new BookingCancellationConflict("A cancellation is already recorded for this booking.");
+    }
 
     if (booking.status === "completed" || booking.status === "settled") {
       throw new Error("Cannot cancel a completed or settled service booking");
