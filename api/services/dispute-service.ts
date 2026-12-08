@@ -13,10 +13,10 @@ export class DisputeService {
     const booking = this.repo.bookings.get(bookingId);
     if (!booking) throw new Error("Booking not found");
 
-    const disputeReference = `DSP-${Date.now().toString().slice(-6)}`;
+    const caseId = crypto.randomUUID();
     const dispute: Dispute = {
-      id: `dsp-${crypto.randomUUID()}`,
-      disputeReference,
+      id: `dsp-${caseId}`,
+      disputeReference: `DSP-${caseId}`,
       bookingId,
       raisedBy: raisedByUserId,
       reason,
