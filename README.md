@@ -18,6 +18,16 @@ flowchart LR
 
 The demo path uses fictional data. The configured API path adds persistence for supported flows, but does not establish live provider delivery or production readiness. See the [demo storage implementation](src/features/fixhub24/demo-provider.tsx), [API entry point](api/server.ts), [API route setup](api/app.ts), and [conceptual system context](docs/architecture/system-context.md) for the proposed platform beyond this checkout.
 
+## Disposable database recovery proof
+
+Run this only with already-installed PostgreSQL binaries. The [runner](scripts/backup-restore-postgres-proof.mjs) starts a new temporary loopback cluster, creates a synthetic source and empty restore database inside that cluster, and removes its files only after confirmed shutdown. A startup or shutdown it cannot confirm leaves the temporary directory for inspection. It cannot take a database URL or an existing database name.
+
+```sh
+node --import tsx scripts/backup-restore-postgres-proof.mjs --pg-bin "<installed PostgreSQL bin directory>"
+```
+
+The check verifies a nonempty hashed logical archive, preservation of migration checksums and a synthetic support record, restored referential integrity, and a no-op migration rerun. The measured restore time applies only to this local fixture. It does not verify staging, production backups, off-host recovery, credentials, access grants, WAL recovery or agreed RTO/RPO targets.
+
 ## Run the local demonstration
 
 Requires Node.js 22.12 or newer and npm. From the repository root:
