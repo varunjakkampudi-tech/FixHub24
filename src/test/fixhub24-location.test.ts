@@ -7,6 +7,7 @@ import {
   type Command,
 } from "@/features/fixhub24/demo-model";
 import {
+  distanceKm,
   eligibility,
   enabledServices,
   ratesFor,
@@ -19,6 +20,12 @@ import {
   googleMapsDirectionsUrl,
   googleMapsPinUrl,
 } from "@/features/fixhub24/map-adapter";
+it("keeps demo map distance finite for antipodal coordinates", () => {
+  expect(distanceKm([-87.5, 0], [87.5, 180])).toBeCloseTo(6371 * Math.PI);
+  expect(distanceKm([16.7, 81.6], [16.7, 81.6])).toBe(0);
+  expect(distanceKm([0, 0], [0, 0.01])).toBeCloseTo((6371 * Math.PI) / 18000);
+});
+
 const now = Date.parse("2026-10-15T19:00:00Z");
 function act(
   s: DemoState,
