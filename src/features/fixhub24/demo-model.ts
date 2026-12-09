@@ -1144,6 +1144,8 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       b.date = date;
       b.slot = String(p["slot"] ?? b.slot);
       b.offers = eligible(s, b.category, b.zone, b.slot, b.date, b.serviceId, b.location, now);
+      // Views and declines apply only to the previous offer round.
+      b.viewed = [];
       b.declined = [];
       b.expiresAt = now + 900000;
       b.status = b.offers.length ? "awaiting_response" : "no_availability";

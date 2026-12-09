@@ -11,6 +11,7 @@ import {
   type Command,
   type DemoState,
 } from "@/features/fixhub24/demo-model";
+import { offerState } from "@/features/fixhub24/location-model";
 import { messages } from "@/features/fixhub24/locales";
 const now = Date.parse("2026-10-15T19:00:00Z");
 function command(
@@ -122,6 +123,33 @@ describe("cross-role state machine", () => {
       true,
     );
   });
+  it("treats a rescheduled demo booking as a fresh offer for a merchant who viewed it before", () => {
+    const original = create();
+    const id = original.bookingId ?? "";
+    const prior = command(original.state, "view", "sample-m1", id);
+    expect(prior.ok).toBe(true);
+    const findBooking = (state: DemoState) => {
+      const found = state.bookings.find((booking) => booking.id === id);
+      if (!found) throw new Error("Expected the sample booking");
+      return found;
+    };
+    expect(offerState(findBooking(prior.state), "sample-m1")).toBe("viewed");
+
+    const rescheduled = command(prior.state, "reschedule", "sample-c1", id, {
+      date: "2026-10-23",
+    });
+    expect(rescheduled.ok).toBe(true);
+    const newOffer = findBooking(rescheduled.state);
+    expect(newOffer.date).toBe("2026-10-23");
+    expect(newOffer.offers).toContain("sample-m1");
+    expect(offerState(newOffer, "sample-m1")).toBe("offered");
+    expect(offerState(findBooking(prior.state), "sample-m1")).toBe("viewed");
+
+    const viewedAgain = command(rescheduled.state, "view", "sample-m1", id);
+    expect(viewedAgain.ok).toBe(true);
+    expect(offerState(findBooking(viewedAgain.state), "sample-m1")).toBe("viewed");
+  });
+
   it("runs travel, arrival, inspection, quote approval, work and completion with unchanged price", () => {
     let r = create();
     const id = r.bookingId ?? "";
