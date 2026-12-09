@@ -9,6 +9,7 @@ import {
   eligibility,
   entitySchemas,
   addressSchema,
+  parseDemoBookingDate,
   ratesFor,
   type Registry,
   type SampleAddress,
@@ -803,7 +804,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       !s.registry.localities.some((l) => l.names["en-IN"] === zone || l.id === zone) ||
       !problem ||
       problem.length > 1000 ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !parseDemoBookingDate(date) ||
       date < new Date(now).toLocaleDateString("en-CA") ||
       !["morning", "afternoon", "evening"].includes(slot)
     )
@@ -1139,7 +1140,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       )
         return fail("status");
       const date = String(p["date"]);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < new Date(now).toLocaleDateString("en-CA"))
+      if (!parseDemoBookingDate(date) || date < new Date(now).toLocaleDateString("en-CA"))
         return fail("required");
       b.date = date;
       b.slot = String(p["slot"] ?? b.slot);
