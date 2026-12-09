@@ -49,6 +49,8 @@ Current status: Phase 00 planning publication verified at main `ff6425ac1a4436bb
 
 ## Roadmap and design
 
+- [Production-readiness checklist and launch gate crosswalk](roadmap/production-readiness-checklist.md) (evidence and remaining work only; public production is a no-go).
+
 - [FixHub24 Master Execution Roadmap V4.1](roadmap/master-roadmap.md) (APPROVED governing planning roadmap through explicit owner delegation, 2026-10-15; future execution separately gated)
 - Historical V4 source and SHA-256 remain unavailable and unverified; see the [provenance ledger](governance/document-provenance.md).
 - `design/` contains a proposed design system and visual concepts; permanent brand identity remains OPEN. `engineering/` contains candidate contracts and bounded proofs. `src/` contains a local-only demo; `api/` contains a limited, non-production API foundation. Neither is production implementation or evidence of phase exit.
