@@ -2,7 +2,7 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApiApp } from "../app";
-import { defaultRepository } from "../db/repository";
+import { defaultRepository, Repository } from "../db/repository";
 import { defaultAuthService } from "../services/auth-service";
 
 describe("Smart Dispatch & Atomic First Acceptance", () => {
@@ -38,6 +38,27 @@ describe("Smart Dispatch & Atomic First Acceptance", () => {
     );
     expect(offers.length).toBeGreaterThanOrEqual(1);
     expect(offers[0].status).toBe("offered");
+  });
+
+  it("ranks actual distance before rating even when the displayed distances tie", () => {
+    const repo = new Repository();
+    const seed = repo.merchants.get("mch-001")!;
+    repo.merchants.clear();
+    for (const [id, latitude, rating] of [
+      ["farther-highest", 0.00002, 5],
+      ["near-lower", 0.00001, 3],
+      ["near-higher", -0.00001, 4],
+    ] as const) {
+      repo.merchants.set(id, { ...seed, id, latitude, longitude: 0, rating });
+    }
+
+    const candidates = repo.findMerchantsByCategoryAndLocation("electrician", 0, 0);
+    expect(candidates.map((candidate) => candidate.id)).toEqual([
+      "near-higher",
+      "near-lower",
+      "farther-highest",
+    ]);
+    expect(candidates.map((candidate) => candidate.distanceKm)).toEqual([0, 0, 0]);
   });
 
   it("prevents double-acceptance race condition when two merchants accept concurrently", async () => {
