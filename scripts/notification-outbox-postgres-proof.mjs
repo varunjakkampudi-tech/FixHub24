@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Safe, isolated PostgreSQL proof for migrations, the notification outbox and private support routes.
-// Usage: node scripts/notification-outbox-postgres-proof.mjs --pg-bin <existing PostgreSQL bin directory>
+// Usage: node --import tsx scripts/notification-outbox-postgres-proof.mjs --pg-bin <PostgreSQL bin> [--migrations-only]
 // Uses a new loopback-only temporary cluster, synthetic records, and a fake sender.
 
 import assert from "node:assert/strict";
@@ -23,12 +23,12 @@ import {
 import { verifySupportRequests } from "./support-postgres-cases.mjs";
 
 const args = process.argv.slice(2);
-assert.equal(
-  args.length,
-  2,
-  "Usage: node scripts/notification-outbox-postgres-proof.mjs --pg-bin <existing PostgreSQL bin directory>",
+assert.ok(
+  args[0] === "--pg-bin" &&
+    (args.length === 2 || (args.length === 3 && args[2] === "--migrations-only")),
+  "Usage: node --import tsx scripts/notification-outbox-postgres-proof.mjs --pg-bin <PostgreSQL bin> [--migrations-only]",
 );
-assert.equal(args[0], "--pg-bin");
+const migrationsOnly = args[2] === "--migrations-only";
 const pgBin = path.resolve(args[1]);
 const executable = (name) =>
   path.join(pgBin, `${name}${process.platform === "win32" ? ".exe" : ""}`);
@@ -109,8 +109,56 @@ async function availableLoopbackPort() {
   return port;
 }
 
+// Only used with the disposable cluster below. The fault is an actual PostgreSQL
+// error on the same transaction, after two real migrations have run.
+async function verifyMigrationRollback(isolatedPool) {
+  let successfulMigrationRecords = 0;
+  const transactionTrace = [];
+  const releaseCalls = [];
+  const failingPool = {
+    async connect() {
+      const client = await isolatedPool.connect();
+      return {
+        async query(sql, values) {
+          if (
+            successfulMigrationRecords === 2 &&
+            sql.trimStart().startsWith("ALTER TABLE service_booking")
+          ) {
+            const beforeFailure = await client.query(
+              "SELECT count(*)::int AS migration_count FROM schema_migration",
+            );
+            assert.equal(beforeFailure.rows[0]?.migration_count, 2);
+            transactionTrace.push("fault");
+            return client.query("SELECT 1 / 0");
+          }
+          const result = await client.query(sql, values);
+          if (["BEGIN", "ROLLBACK", "COMMIT"].includes(sql)) transactionTrace.push(sql);
+          if (sql.startsWith("SELECT pg_advisory_xact_lock(")) transactionTrace.push("lock");
+          if (sql.startsWith("INSERT INTO schema_migration")) successfulMigrationRecords++;
+          return result;
+        },
+        release(...args) {
+          transactionTrace.push("release");
+          releaseCalls.push(args);
+          return client.release(...args);
+        },
+      };
+    },
+  };
+
+  await assert.rejects(applyMigrations(failingPool), { code: "22012" });
+  assert.deepEqual(transactionTrace, ["BEGIN", "lock", "fault", "ROLLBACK", "release"]);
+  assert.deepEqual(releaseCalls, [[]]);
+  const rolledBack = await isolatedPool.query(
+    "SELECT to_regclass('public.schema_migration')::text AS ledger, " +
+      "to_regclass('public.identity_subject')::text AS identity_table, " +
+      "to_regclass('public.service_booking')::text AS booking_table",
+  );
+  assert.deepEqual(rolledBack.rows[0], { ledger: null, identity_table: null, booking_table: null });
+}
+
 let pool;
-try {
+async function runProof() {
   const port = await availableLoopbackPort();
   await checked(executable("initdb"), [
     "-D",
@@ -151,9 +199,22 @@ try {
     connectionTimeoutMillis: 3_000,
   });
 
+  if (migrationsOnly) await verifyMigrationRollback(pool);
   const applied = await applyMigrations(pool);
   assert.equal(applied.length, 8, "A fresh cluster must apply all eight migrations");
   assert.deepEqual(await applyMigrations(pool), [], "A second migration run must be idempotent");
+  if (migrationsOnly) {
+    console.log(
+      JSON.stringify({
+        server: (await pool.query("SHOW server_version")).rows[0].server_version,
+        rolledBackDdlAndMigrationLedger: true,
+        cleanRetryApplied: applied.length,
+        subsequentRunApplied: 0,
+      }),
+    );
+    return;
+  }
+
   const providerAttemptColumn = await pool.query(
     "SELECT count(*)::int AS count FROM information_schema.columns WHERE table_name = $1 AND column_name = $2",
     ["transactional_outbox", "provider_attempt_started_at"],
@@ -456,6 +517,10 @@ try {
       supportProof,
     }),
   );
+}
+
+try {
+  await runProof();
 } finally {
   await pool?.end();
   if (clusterMayBeRunning) {
