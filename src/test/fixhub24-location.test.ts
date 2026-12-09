@@ -60,6 +60,72 @@ function address(
   };
 }
 describe("three-city registry and precise sample location", () => {
+  it.each(["2027-02-29", "2027-04-31", "2027-13-01"])(
+    "rejects impossible calendar date %s without mutating local bookings",
+    (date) => {
+      const state = seed(now);
+      const payload = {
+        category: "electrician",
+        zone: "Tanuku",
+        problem: "SAMPLE request",
+        date,
+        slot: "morning",
+        priceVersion: 1,
+        priceTotal: 799,
+      };
+      const created = act(state, "create", payload, "sample-c1");
+      const rescheduled = act(state, "reschedule", { date }, "sample-c1", "SAMPLE-003");
+      for (const result of [created, rescheduled]) {
+        expect(result).toMatchObject({ ok: false, code: "required" });
+        expect(result.state).toEqual(state);
+      }
+      const merchant = state.merchants[0]!;
+      expect(eligibility(state, merchant, { ...payload, category: "electrician" }, now)).toContain(
+        "schedule",
+      );
+    },
+  );
+
+  it("accepts an actual future leap day in local booking and matching", () => {
+    const state = seed(now);
+    const date = "2028-02-29";
+    const payload = {
+      category: "electrician" as const,
+      zone: "Tanuku",
+      problem: "SAMPLE request",
+      date,
+      slot: "morning",
+      priceVersion: 1,
+      priceTotal: 799,
+    };
+    expect(act(state, "create", payload, "sample-c1")).toMatchObject({ ok: true });
+    expect(act(state, "reschedule", { date }, "sample-c1", "SAMPLE-003")).toMatchObject({
+      ok: true,
+    });
+    const merchant = state.merchants[0]!;
+    expect(eligibility(state, { ...merchant, workDays: [2] }, payload, now)).not.toContain(
+      "schedule",
+    );
+    expect(eligibility(state, { ...merchant, workDays: [1] }, payload, now)).toContain("schedule");
+  });
+
+  it("preserves the existing browser-local calendar cutoff at midnight", () => {
+    const state = seed(now);
+    const request = { category: "electrician" as const, zone: "Tanuku", slot: "morning" };
+    const merchant = state.merchants[0]!;
+    const beforeMidnight = new Date(2027, 0, 14, 23, 59).getTime();
+    const afterMidnight = new Date(2027, 0, 15, 0, 1).getTime();
+    expect(
+      eligibility(state, merchant, { ...request, date: "2027-01-14" }, beforeMidnight),
+    ).not.toContain("schedule");
+    expect(
+      eligibility(state, merchant, { ...request, date: "2027-01-14" }, afterMidnight),
+    ).toContain("schedule");
+    expect(
+      eligibility(state, merchant, { ...request, date: "2027-01-15" }, afterMidnight),
+    ).not.toContain("schedule");
+  });
+
   it("builds a customer pin preview containing coordinates only and rejects invalid pins", () => {
     const url = new URL(googleMapsPinUrl({ lat: 0, lng: -180 }));
     expect(url.origin).toBe("https://www.google.com");
