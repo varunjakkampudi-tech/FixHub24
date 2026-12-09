@@ -1,6 +1,6 @@
 // @vitest-environment node
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiApp } from "../app";
 import { defaultRepository } from "../db/repository";
 import { defaultAuthService } from "../services/auth-service";
@@ -38,6 +38,58 @@ describe("Smart Dispatch & Atomic First Acceptance", () => {
     );
     expect(offers.length).toBeGreaterThanOrEqual(1);
     expect(offers[0].status).toBe("offered");
+  });
+
+  it.each([
+    { label: "one millisecond before expiry", elapsed: -1, invalid: null, expected: 200 },
+    { label: "at expiry", elapsed: 0, invalid: null, expected: 409 },
+    { label: "after expiry", elapsed: 1, invalid: null, expected: 409 },
+    { label: "explicitly expired", elapsed: -1, invalid: "expired", expected: 409 },
+    { label: "malformed expiry", elapsed: -1, invalid: "malformed", expected: 409 },
+  ])("checks demo offer acceptance $label", async ({ elapsed, invalid, expected }) => {
+    const customer = defaultRepository.users.get("usr-cust-001")!;
+    const merchant = defaultRepository.users.get("usr-merch-001")!;
+    const token = defaultAuthService.generateToken(merchant);
+    const created = await request(app)
+      .post("/api/v1/bookings")
+      .set("Authorization", `Bearer ${defaultAuthService.generateToken(customer)}`)
+      .send({
+        category: "electrician",
+        serviceTitle: "Synthetic fan inspection",
+        description: "Check the demo appliance.",
+        address: "Synthetic address, Tanuku",
+        latitude: 16.756,
+        longitude: 81.681,
+      })
+      .expect(201);
+    const bookingId = created.body.booking.id;
+    const offer = [...defaultRepository.bookingOffers.values()].find(
+      (candidate) => candidate.bookingId === bookingId && candidate.merchantId === "mch-001",
+    );
+    expect(offer?.status).toBe("offered");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.parse(offer!.expiresAt) + elapsed);
+    if (invalid === "expired") offer!.status = "expired";
+    if (invalid === "malformed") offer!.expiresAt = "invalid";
+    const notificationCount = defaultRepository.notifications.size;
+    const eventCount = defaultRepository.outboxEvents.size;
+    try {
+      const response = await request(app)
+        .post(`/api/v1/bookings/${bookingId}/accept`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ merchantId: "mch-001" })
+        .expect(expected);
+      if (expected === 200) {
+        expect(response.body.booking).toMatchObject({ status: "accepted", merchantId: "mch-001" });
+        return;
+      }
+      expect(response.body.error.code).toBe("ACCEPTANCE_CONFLICT");
+      expect(defaultRepository.bookings.get(bookingId)).toMatchObject({ status: "offered" });
+      expect(defaultRepository.bookings.get(bookingId)?.merchantId).toBeUndefined();
+      expect(defaultRepository.notifications.size).toBe(notificationCount);
+      expect(defaultRepository.outboxEvents.size).toBe(eventCount);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("prevents double-acceptance race condition when two merchants accept concurrently", async () => {
