@@ -115,6 +115,16 @@ export class DispatchService {
         throw new Error(`Merchant not found: ${merchantId}`);
       }
 
+      const offer = [...this.repo.bookingOffers.values()].find(
+        (candidate) => candidate.bookingId === bookingId && candidate.merchantId === merchantId,
+      );
+      if (offer) {
+        const expiry = Date.parse(offer.expiresAt);
+        if (offer.status === "expired" || !Number.isFinite(expiry) || expiry <= Date.now()) {
+          throw new Error("This booking offer expired.");
+        }
+      }
+
       // 1. Assign merchant to booking
       booking.merchantId = merchantId;
       booking.status = "accepted";
