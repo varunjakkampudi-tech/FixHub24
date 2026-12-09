@@ -41,6 +41,18 @@ HIGH break-even at469 is mathematical under HIGH's stronger fee/conversion/coeff
 
 The “no free allowance” row equals the conservative model baseline because it applies zero Meta service allowance; it is not an independent stress. Twilio fee is a dated public list input, not a FixHub24 quote; assumed USD/INR and 11 messages/request are not verified. Acquisition/collection and support dominate these inputs; WhatsApp account eligibility, classifications, tax/BSP terms and the service-pricing source conflict remain mandatory dependencies. Fees, mix, tax and wage/safety costs may overturn BASE. Require observed demand, supply, collection and conservative all-in cost before any capital commitment.
 
+## Combined downside (offline model only)
+
+Instead of changing one input at a time, lower the assumed acceptance rate by 20% relative, lower completion given acceptance by 10% relative, and double the model's assumed Meta, Twilio and support unit rates in the same run. Hold request volume, pricing assumptions, provider allowance and all other costs constant; per-completion revenue and reserve still follow the modeled completed-job count.
+
+| Assumed scenario | Model operating result, INR/month | Combined downside, INR/month |
+| --- | ---: | ---: |
+| LOW | -47,606.00 | -55,579.60 |
+| BASE | 3,657.00 | -29,443.20 |
+| HIGH | 192,005.00 | 80,513.00 |
+
+Reproduce with `node scripts/financial-model.mjs`; see `sensitivities.combinedDownside`. Run `node scripts/financial-model.test.mjs` for independent arithmetic checks. BASE becomes loss-making under these assumptions; HIGH staying positive does not prove demand, supply, collectable fees or a safe budget. This is scenario arithmetic, not a forecast or a current provider quote, account eligibility, funding decision, Phase 01 exit or launch approval.
+
 ## Resend email cost sensitivity (not included in base model)
 
 For a bounded provider-cost illustration only, assume one transactional email to the customer and one to the eventual merchant per request; this is not an approved event design, measured volume or forecast. At 400/1,200/3,000 requests, that floor is 800/2,400/6,000 emails per month, averaging approximately 27/80/200 per day over 30 days. Resend's dated public Free plan is limited to 3,000 per month and 100 per day; therefore HIGH exceeds both average limits and LOW/BASE still have unverified daily-burst risk. Pro is listed at $20/month for 50,000/month with no daily limit; at the model's assumed ₹85/USD this would be ₹1,700/month before tax, not a current FX quote or approved purchase. Paid-plan overage is listed at $0.90 per 1,000 emails (SRC-048). The current LOW/BASE/HIGH financial outputs remain unchanged and exclude this cost. Actual offer fan-out to multiple merchants, verification/OTP, retries, support and inbound email could increase volume; define those events and recipient counts before integrating or recalibrating.
