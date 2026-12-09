@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { defaultRepository } from "../db/repository";
 import { authenticate, requireRole } from "../middleware/auth-middleware";
-import { defaultBookingService } from "../services/booking-service";
+import { BookingProgressConflict, defaultBookingService } from "../services/booking-service";
 import { defaultDispatchService } from "../services/dispatch-service";
 
 export const bookingsRouter = Router();
@@ -207,6 +207,12 @@ bookingsRouter.post(
       const updated = await defaultBookingService.updateTechnicianProgress(id, parsed.data.status);
       return res.status(200).json({ booking: updated, requestId: req.id });
     } catch (err: any) {
+      if (err instanceof BookingProgressConflict) {
+        return res.status(409).json({
+          error: { code: "PROGRESS_CONFLICT", message: err.message },
+          requestId: req.id,
+        });
+      }
       return res.status(400).json({
         error: { code: "PROGRESS_FAILED", message: err.message },
         requestId: req.id,
