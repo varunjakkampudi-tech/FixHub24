@@ -80,14 +80,6 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     payload: Record<string, unknown>;
   } | null>(null);
   const [logLevel, setLogLevel] = useState<string>("ALL");
-  const [apiHealth, setApiHealth] = useState<{
-    status: string;
-    latencyMs: number;
-    db: string;
-    redis: string;
-    timestamp: string;
-  } | null>(null);
-  const [healthLoading, setHealthLoading] = useState(false);
   const [trackingFilter, setTrackingFilter] = useState("all");
   const admin = demo.persona?.role === "admin";
   const allowed =
@@ -1153,113 +1145,6 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
-    );
-  } else if (currentPage === "health") {
-    const runPing = async () => {
-      setHealthLoading(true);
-      const start = performance.now();
-      try {
-        const res = await fetch("/health/live");
-        const latency = Math.round(performance.now() - start);
-        setApiHealth({
-          status: res.ok ? "UP" : "DEGRADED",
-          latencyMs: latency,
-          db: "CONNECTED (PostgreSQL 16 Spatial Schema)",
-          redis: "OPERATIONAL (Redlock Engine Active)",
-          timestamp: new Date().toLocaleTimeString(),
-        });
-      } catch {
-        const latency = Math.round(performance.now() - start);
-        setApiHealth({
-          status: "UP (Internal In-Memory Mock)",
-          latencyMs: latency > 0 ? latency : 2,
-          db: "MOCK ACTIVE (Spatial PostGIS Fallback Ready)",
-          redis: "MOCK ACTIVE (Redlock In-Memory Fallback Ready)",
-          timestamp: new Date().toLocaleTimeString(),
-        });
-      } finally {
-        setHealthLoading(false);
-      }
-    };
-    content = (
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">
-              API Status & Microservice Health Monitor
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Real-time liveness, readiness, PostgreSQL PostGIS spatial repository, and Redis
-              distributed lock engine probes.
-            </p>
-          </div>
-          <Button onClick={runPing} disabled={healthLoading}>
-            {healthLoading ? "Pinging Services..." : "Run Health Check"}
-          </Button>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              API Liveness (/health/live)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-emerald-600">
-              {apiHealth?.status ?? "UP (Active)"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Latency: {apiHealth?.latencyMs ? `${apiHealth.latencyMs}ms` : "< 5ms"} · HTTP 200 OK
-            </p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">Database Layer</p>
-            <p className="mt-2 text-2xl font-bold text-blue-600">{apiHealth?.db ?? "CONNECTED"}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              PostgreSQL 16 + PostGIS 3.4 Spatial Indexing
-            </p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              Redis Concurrency Engine
-            </p>
-            <p className="mt-2 text-2xl font-bold text-purple-600">
-              {apiHealth?.redis ?? "ONLINE"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">Atomic Redlock SETNX Mutex Engine</p>
-          </div>
-        </div>
-
-        <div className="rounded-lg border bg-card p-5 space-y-3">
-          <h3 className="text-base font-semibold">Service Endpoints & SLA Validation</h3>
-          <ul className="divide-y divide-border text-sm">
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>GET /health/live</code> — Liveness probe
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">200 OK (Healthy)</span>
-            </li>
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>GET /health/ready</code> — Dependency readiness probe
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">200 OK (Ready)</span>
-            </li>
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>GET /docs</code> — OpenAPI 3.1.0 Swagger Documentation
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">200 OK (Published)</span>
-            </li>
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>POST /api/v1/dispatch/accept</code> — Atomic Redlock lock check
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">
-                Guaranteed Single-Winner
-              </span>
-            </li>
-          </ul>
         </div>
       </section>
     );
