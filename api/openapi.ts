@@ -1,3 +1,27 @@
+function healthResponse(description: string, values: Record<string, string>) {
+  return {
+    description,
+    headers: {
+      "X-Request-Id": {
+        description: "Server-generated reference for this check.",
+        schema: { type: "string", format: "uuid" },
+      },
+    },
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          required: Object.keys(values),
+          additionalProperties: false,
+          properties: Object.fromEntries(
+            Object.entries(values).map(([name, value]) => [name, { type: "string", const: value }]),
+          ),
+        },
+      },
+    },
+  };
+}
+
 export const openApiDocument = {
   openapi: "3.1.0",
   info: {
@@ -111,17 +135,29 @@ export const openApiDocument = {
     "/health/live": {
       get: {
         summary: "Process liveness",
-        responses: { "200": { description: "The API process is responding." } },
+        description: "Reports whether the API process responds, not dependency or release health.",
+        responses: {
+          "200": healthResponse("The API process is responding.", {
+            status: "alive",
+            mode: "local-demo",
+          }),
+        },
       },
     },
     "/health/ready": {
       get: {
-        summary: "Demo-service readiness",
+        summary: "Demo readiness and production release gate",
         description:
-          "Production mode deliberately remains not ready until authentication and persistent storage are implemented.",
+          "Local demonstration readiness is not production approval. In production mode, the API reports not ready unless its dependencies are ready and production release approval exists.",
         responses: {
-          "200": { description: "Ready for local demonstration requests." },
-          "503": { description: "Production dependencies are not configured." },
+          "200": healthResponse("Ready for local demonstration requests.", {
+            status: "ready",
+            mode: "local-demo",
+          }),
+          "503": healthResponse(
+            "Production dependency readiness or release approval is not verified.",
+            { status: "not_ready", reason: "production_release_gates_unverified" },
+          ),
         },
       },
     },
