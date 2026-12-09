@@ -440,12 +440,14 @@ export class Repository {
           merchant.longitude,
         );
         if (dist <= maxDistanceKm) {
-          results.push({ ...merchant, distanceKm: Math.round(dist * 100) / 100 });
+          results.push({ ...merchant, distanceKm: dist });
         }
       }
     }
     // Sort by distance ascending, then rating descending
-    return results.sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating);
+    return results
+      .sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating)
+      .map((merchant) => ({ ...merchant, distanceKm: Math.round(merchant.distanceKm * 100) / 100 }));
   }
 }
 
