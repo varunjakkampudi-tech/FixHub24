@@ -15,6 +15,8 @@ export interface CreateBookingInput {
   paymentMethod?: "cash_on_completion" | "online_upi" | "online_card";
 }
 
+export class BookingProgressConflict extends Error {}
+
 export class BookingService {
   constructor(
     private repo: Repository = defaultRepository,
@@ -163,6 +165,13 @@ export class BookingService {
   ): Promise<Booking> {
     const booking = this.repo.bookings.get(bookingId);
     if (!booking) throw new Error("Booking not found");
+
+    if (booking.status === status) return booking;
+
+    const precedingStatus = status === "on_the_way" ? "technician_assigned" : "on_the_way";
+    if (booking.status !== precedingStatus) {
+      throw new BookingProgressConflict("This progress update is out of order.");
+    }
 
     booking.status = status;
     booking.updatedAt = new Date().toISOString();

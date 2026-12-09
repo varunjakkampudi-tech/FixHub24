@@ -57,20 +57,28 @@ describe("Complete Booking & Service Lifecycle", () => {
     expect(assignRes.body.booking.status).toBe("technician_assigned");
     expect(assignRes.body.booking.technicianId).toBe("tch-001");
 
-    // 4. Technician marks on the way & arrived
-    await request(app)
-      .post(`/api/v1/bookings/${bookingId}/progress`)
-      .set("Authorization", `Bearer ${merchToken}`)
-      .send({ status: "on_the_way" })
-      .expect(200);
+    // Progress is monotonic and replaying the same update does not notify twice.
+    const progress = (status: "on_the_way" | "arrived") =>
+      request(app)
+        .post(`/api/v1/bookings/${bookingId}/progress`)
+        .set("Authorization", `Bearer ${merchToken}`)
+        .send({ status });
+    const notificationCount = defaultRepository.notifications.size;
+    const earlyArrival = await progress("arrived").expect(409);
+    expect(earlyArrival.body.error.code).toBe("PROGRESS_CONFLICT");
+    expect(defaultRepository.bookings.get(bookingId)).toMatchObject({ status: "technician_assigned", updatedAt: assignRes.body.booking.updatedAt });
+    expect(defaultRepository.notifications.size).toBe(notificationCount);
 
-    const arrivedRes = await request(app)
-      .post(`/api/v1/bookings/${bookingId}/progress`)
-      .set("Authorization", `Bearer ${merchToken}`)
-      .send({ status: "arrived" })
-      .expect(200);
+    const departure = await progress("on_the_way").expect(200);
+    const duplicate = await progress("on_the_way").expect(200);
+    expect(duplicate.body.booking).toEqual(departure.body.booking);
+    expect(defaultRepository.notifications.size).toBe(notificationCount + 1);
 
+    const arrivedRes = await progress("arrived").expect(200);
     expect(arrivedRes.body.booking.status).toBe("arrived");
+    await progress("on_the_way").expect(409);
+    expect(defaultRepository.bookings.get(bookingId)).toMatchObject({ status: "arrived", updatedAt: arrivedRes.body.booking.updatedAt });
+    expect(defaultRepository.notifications.size).toBe(notificationCount + 2);
 
     // 5. Technician submits inspection quote
     const quoteRes = await request(app)
