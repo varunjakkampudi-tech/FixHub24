@@ -2,7 +2,7 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApiApp } from "../app";
-import { defaultRepository } from "../db/repository";
+import { calculateDistanceKm, defaultRepository } from "../db/repository";
 import { defaultAuthService } from "../services/auth-service";
 
 describe("Smart Dispatch & Atomic First Acceptance", () => {
@@ -10,6 +10,12 @@ describe("Smart Dispatch & Atomic First Acceptance", () => {
 
   beforeEach(() => {
     defaultRepository.reset();
+  });
+
+  it("keeps demo distance finite for coordinates on opposite sides of Earth", () => {
+    expect(calculateDistanceKm(-87.5, 0, 87.5, 180)).toBeCloseTo(6371 * Math.PI);
+    expect(calculateDistanceKm(16.7, 81.6, 16.7, 81.6)).toBe(0);
+    expect(calculateDistanceKm(0, 0, 0, 0.01)).toBeCloseTo((6371 * Math.PI) / 18000);
   });
 
   it("broadcasts booking offers to eligible nearby merchants", async () => {
