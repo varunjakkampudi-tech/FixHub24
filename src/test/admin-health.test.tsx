@@ -1,10 +1,11 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminHealthDiagnostics } from "@/features/fixhub24/admin-health";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("admin API health diagnostics", () => {
@@ -63,6 +64,74 @@ describe("admin API health diagnostics", () => {
       }),
     );
     expect(await screen.findByText("ready · local-demo")).toBeInTheDocument();
+  });
+
+  it("times out a stalled health request without discarding the completed check", async () => {
+    vi.useFakeTimers();
+    let readySignal: AbortSignal | null | undefined;
+    let readinessAttempts = 0;
+    const fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const isLive = input === "/health/live";
+      if (isLive || ++readinessAttempts > 1) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ status: isLive ? "alive" : "ready" }), { status: 200 }),
+        );
+      }
+      readySignal = init?.signal;
+      return new Promise<Response>((_, reject) => {
+        readySignal?.addEventListener(
+          "abort",
+          () => reject(new DOMException("Request aborted", "AbortError")),
+          { once: true },
+        );
+      });
+    });
+    vi.stubGlobal("fetch", fetch);
+    render(<AdminHealthDiagnostics locale="en-IN" />);
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText("alive")).toBeInTheDocument();
+    const refresh = screen.getByRole("button", { name: "Refresh checks" });
+    expect(refresh).toBeDisabled();
+    await act(async () => vi.advanceTimersByTimeAsync(7999));
+    expect(refresh).toBeDisabled();
+    await act(async () => vi.advanceTimersByTimeAsync(1));
+    expect(readySignal?.aborted).toBe(true);
+    expect(screen.getByText("alive")).toBeInTheDocument();
+    expect(screen.getByText("Check unavailable.")).toBeInTheDocument();
+    expect(refresh).toBeEnabled();
+    fireEvent.click(refresh);
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText("ready")).toBeInTheDocument();
+    expect(screen.queryByText("Check unavailable.")).not.toBeInTheDocument();
+  });
+
+  it("aborts pending health requests and clears their deadlines when unmounted", async () => {
+    vi.useFakeTimers();
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+        const signal = init?.signal;
+        if (!signal) throw new Error("Expected a health check signal");
+        signals.push(signal);
+        return new Promise<Response>((_, reject) => {
+          signal.addEventListener(
+            "abort",
+            () => reject(new DOMException("Request aborted", "AbortError")),
+            { once: true },
+          );
+        });
+      }),
+    );
+    const before = vi.getTimerCount();
+    const { unmount } = render(<AdminHealthDiagnostics locale="en-IN" />);
+    expect(signals).toHaveLength(2);
+    expect(signals.every((signal) => !signal.aborted)).toBe(true);
+    expect(vi.getTimerCount()).toBe(before + 2);
+
+    await act(async () => unmount());
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    expect(vi.getTimerCount()).toBe(before);
   });
 
   it("shows a safe correlation reference on failure without exposing raw error details", async () => {
