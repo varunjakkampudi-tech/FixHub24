@@ -32,7 +32,7 @@ In accordance with Section 21 of `FixHub24-Autonomous-Goal.md`:
 | **G09** | RG2 | TRAI SMS DLT Registration & Sender Header | Indian telecom approval for transactional OTP SMS delivery | LIVE (Telecom) | **BLOCKED** | BLOCKER-005 (`READY_FOR_OWNER`) |
 | **G10** | RG3 | WhatsApp Business Platform Channel Activation | Verified Meta System User token, approved templates | VERIFIED_PROVIDER | **BLOCKED** | BLOCKER-004 (`READY_FOR_OWNER`) |
 | **G11** | RG3 | Tanuku Customer Support & Dispute Desk | Dedicated dispute inbox, staff response SLA | TESTED_UNIT | **PASS** | `src/test/support.test.tsx` |
-| **G12** | RG3 | Bilingual English/Telugu Native Validation | 100% key parity; native speaker linguistic audit | TESTED_UNIT | **PASS (Technical)** / **BLOCKED (Native)** | BLOCKER-008 (`READY_FOR_OWNER`) |
+| **G12** | RG3 | Bilingual English/Telugu Native Validation | Keyed, approved copy and placeholder coverage across all launch-critical journeys; versioned native-speaker review | TESTED_COMPONENT (scoped, see [locale evidence](LOCALE_MATRIX.md)) | **BLOCKED** | Technical launch coverage is not proven; native review remains BLOCKER-008 (`READY_FOR_OWNER`). |
 | **G13** | RG3 | Senior-Friendly Accessibility (WCAG 2.1 AA) | High-contrast palette, 48px touch targets, Senior Mode | TESTED_UNIT | **PASS** | `src/test/fixhub24-hardening.test.ts` |
 | **G14** | RG4 | Responsive Viewports & Performance Gate | Desktop, Tablet, Mobile layout; bundle load < 1s | TESTED_BROWSER | **PASS** | `QUALITY_AUDIT.md` |
 | **G15** | RG4 | CR-01 Runtime, Console & Sensitive Leakage | Zero console errors, zero sensitive secrets in logs or client | TESTED_BROWSER | **PASS** | `QUALITY_AUDIT.md` Section 1 |
@@ -51,6 +51,6 @@ In accordance with Section 21 of `FixHub24-Autonomous-Goal.md`:
 
 ## 3. Summary of Gate Disposition
 
-- **Software Implementation & Local Engineering Gates:** **16 / 16 PASS (100%)**
-- **Owner & External Real-World Blocker Gates:** **9 BLOCKED** (Tracked in `blocker.txt` as `READY_FOR_OWNER`)
+- **Historical matrix rows marked PASS:** **16** (at the levels stated above; not production approval).
+- **Rows marked BLOCKED:** **9**. G12 has both missing technical coverage and a native-review dependency.
 - **Total DENOMINATOR:** 25 Gates

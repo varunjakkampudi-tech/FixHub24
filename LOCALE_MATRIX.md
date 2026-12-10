@@ -10,27 +10,32 @@
 
 ## 1. Bilingual Governance & Invariants
 
-1. **FR-9 Bilingual Boundary:** Only English and Telugu strings are compiled into client catalogs.
+1. **FR-9 Bilingual Boundary:** Only English and Telugu are enabled as launch locales; legacy source compatibility is described below.
 2. **Key Parity Invariant:** Every key defined in the English message catalog MUST have a corresponding translation in the Telugu catalog. Zero missing keys allowed.
 3. **Copy Truthfulness:** Terms regarding prices, inspection fees, and COD payments must accurately state that payments are offline cash-on-completion without misleading claims of online payment guarantees.
 4. **Linguistic Review Gate:** All Telugu financial, dispute, and consent strings are marked "pending native review" for formal owner audit (BLOCKER-008).
 
 ---
 
-## 2. String Namespace Catalog & Key Parity
+## 2. Keyed catalogs checked for paired entries
 
-| Namespace | Key Count (EN) | Key Count (TE) | Parity Status | Verification Test |
-|---|---|---|---|---|
-| `auth` | 14 | 14 | 100% MATCH | `src/test/fixhub24-communications.test.ts` |
-| `categories` | 12 | 12 | 100% MATCH | `src/test/fixhub24-communications.test.ts` |
-| `booking` | 22 | 22 | 100% MATCH | `src/test/demo-price-display.test.tsx` |
-| `pricing` | 16 | 16 | 100% MATCH | `src/test/demo-price-display.test.tsx` |
-| `timeline` | 18 | 18 | 100% MATCH | `src/test/fixhub24-communications.test.ts` |
-| `actions` | 24 | 24 | 100% MATCH | `src/test/fixhub24-communications.test.ts` |
-| `disputes` | 15 | 15 | 100% MATCH | `src/test/notice-support-reference.test.tsx` |
-| `admin` | 30 | 30 | 100% MATCH | `src/test/admin-health.test.tsx` |
-| `errors` | 20 | 20 | 100% MATCH | `api/test/app.test.ts` |
-| **Total Catalog** | **171** | **171** | **100.0% PARITY** | **PASS** |
+Historical namespace figures at audit commit `554fde9` are not proof of current
+coverage. At baseline `94d0f3d00426dc9b3870bda99c66b3f183eb9ef6`, the four
+catalog objects below contained 630 nonempty English/Telugu pairs. The
+localization regression verifies that both entries are nonempty and that the
+Telugu entry contains Telugu script; it deliberately does not freeze the counts.
+
+| Catalog | Observed baseline pairs |
+|---|---:|
+| Main messages (`locales.ts`) | 300 |
+| Communications (`communications-copy.ts`) | 79 |
+| Demo (`demo-copy.ts`) | 116 |
+| Location (`location-copy.ts`) | 135 |
+| Total checked | 630 |
+
+This is structural evidence only. Inline strings, rendered launch-critical
+journeys, placeholder semantics, and translation accuracy need separate
+verification. It does not close G12 or BLOCKER-008.
 
 ---
 
@@ -54,9 +59,17 @@
 
 ---
 
-## 4. Prohibited Languages Audit
+## 4. Disabled Hindi and legacy compatibility
 
-- Scanned all source files in `src/`, `api/`, `public/`:
-  - Zero references to Hindi locale `hi` or Hindi translations in runtime code.
-  - No auto-translated Hindi fallback routes exist.
-  - Conforms 100% with FR-9.
+The language selector offers English and Telugu only. An unsupported global
+browser preference falls back to English; an unsupported demo-persona preference
+does not override the supported global preference. The preview stores the supported
+effective preference back for the persona. The legacy location schema is unchanged.
+
+Legacy location records still carry a Hindi-shaped field, and inactive Hindi
+preview strings still exist in source. Their existence is not evidence of a
+selectable Hindi launch locale. No server/API locale-preference contract was
+identified in this scope, so the evidence makes no assertion about API behavior.
+
+G12 native review remains blocked until the dated, versioned review required by
+L10N-14 and BLOCKER-008 is recorded.

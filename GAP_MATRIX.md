@@ -38,7 +38,7 @@
 | FR-6 | Real tooling: strict ESLint, Prettier, TypeScript zero-error, Vitest test execution. | PARTIAL | TESTED_UNIT | 220 Vitest tests (task branch; 218 on main), 12 Playwright tests (Chromium projects), 1 doc validator test, typecheck clean. ESLint is not installed and the Prettier check fails (blocker BLOCKER-018). |
 | FR-7 | Continuous integration: triggers for push, PR, nightly, and allowlisted manual workflows. | IMPLEMENTED | OBSERVED_CODE | `.github/workflows/docs-validation.yml`. |
 | FR-8 | Tanuku geographic boundary: Haversine & PostGIS matching within Tanuku municipal coordinates. | INTEGRATED | TESTED_UNIT | `api/test/merchants.test.ts`, `src/test/fixhub24-location.test.ts`. |
-| FR-9 | Bilingual English & Telugu only: no Hindi or unapproved locales in production catalog. | INTEGRATED | TESTED_UNIT | `src/features/fixhub24/locale-context.tsx`, `src/test/fixhub24-communications.test.ts`. |
+| FR-9 | English and Telugu are the launch locales; Hindi stays disabled unless added to scope. | PARTIAL | TESTED_COMPONENT (scoped) | [Locale evidence](LOCALE_MATRIX.md) and `src/test/fixhub24-localization.test.tsx` cover supported browser preferences and four keyed catalogs. Inactive Hindi strings and legacy storage remain; launch-critical coverage and native review are not established. |
 
 ---
 
