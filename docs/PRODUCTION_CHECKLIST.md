@@ -3,21 +3,27 @@
 Single honest launch-status register for the Tanuku web/PWA +
 cash-on-completion launch approved in the
 [owner production decision of 2026-12-17](governance/owner-production-decision-2026-12-17.md).
-Last reconciled: **2026-12-18** after phase 3 on `develop`
-(merchant/customer disputes UI, locale profile sync for all roles,
-generic own-profile endpoint, technician support, admin settings,
-ESLint 36→0 warnings, mock-API authenticated E2E journeys, axe on 14
-routes, +48 API handler tests). Honest overall estimate: **~63%**
+Last reconciled: **2026-12-18** after phase 4 on `develop`
+(monolith splits: demo-pages/app-screens/real-booking to barrels +
+modules, registry-admin 1435→813 + modules, styles.css 2142→12-line
+entry + 6 partials; 14 root matrices consolidated under
+`docs/matrices/`; 128 booking EN/TE strings extracted to locale keys
+with parity; 14 unused UI components + 8 unused dependencies removed;
+axe 14→28 public routes; visual-regression baselines 5 routes x
+desktop/mobile; coverage 63.16%→68.89% lines with 380 Vitest tests;
+Playwright 99 passed + 1 flaky locale-booking test hardened and
+passing standalone). Honest overall estimate: **~66%**
 where 100% = ALL roadmap phases complete + all EN/TE wording
 production-ready + code cleanup done + deployment-ready. Breakdown:
-engineering/deployment readiness ~85% (real-PostgreSQL/staging
-verification + external rows remain); roadmap phases/gates ~50%
+engineering/deployment readiness ~87% (real-PostgreSQL/staging
+verification + external rows remain); roadmap phases/gates ~52%
 (Phase 00 closed, Phase 01 still open on field/legal evidence, phases
-mapped with evidence levels below); wording/i18n ~63% (key parity +
-new dispute/settings strings, native Telugu review + legal copy
-pending); code cleanup ~72% (ESLint zero, API coverage raised,
-monoliths/stale matrices remain); repo standard ~72% (main+develop
-locally, protection/workflow-history are remote owner steps). External blockers are listed separately below and are
+mapped with evidence levels below); wording/i18n ~70% (key parity +
+booking extraction, native Telugu review + legal copy
+pending); code cleanup ~85% (monoliths split, dead code/deps removed,
+coverage toward 70%); repo standard ~80% (matrices consolidated,
+visual baselines; protection/workflow-history are remote owner steps).
+External blockers are listed separately below and are
 not hidden inside the percentage.
 
 Status values: **PASS** (evidence exists), **PARTIAL** (real but
@@ -47,8 +53,8 @@ payments are post-launch and listed only for traceability.
 | REP-01 | Premium README (hero, badges, tables, flowcharts)                               | PASS        | [README.md](../README.md)                                                                       | Repo workstream                     |
 | REP-02 | LICENSE/NOTICE/CODE_OF_CONDUCT/CHANGELOG/CODEOWNERS/templates                   | PASS        | Root files, `.github/` templates                                                                | Repo workstream                     |
 | REP-03 | CONTRIBUTING/SECURITY accurate (code exists, private reporting)                 | PASS        | [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md)                            | Repo workstream                     |
-| REP-04 | Stale 100%/PASS matrix claims corrected                                         | PASS        | Dated banners on root matrices pointing here                                                    | Repo workstream                     |
-| REP-05 | Root matrix clutter consolidated under `docs/`                                  | NOT STARTED | Matrices kept in place to avoid breaking validator/links                                        | Repo workstream, later              |
+| REP-04 | Stale 100%/PASS matrix claims corrected                                         | PASS        | Dated banners on matrices pointing here                                                         | Repo workstream                     |
+| REP-05 | Root matrix clutter consolidated under `docs/`                                  | PASS        | 14 matrices/registers moved to `docs/matrices/` 2026-12-18, inbound links updated, docs validator green | Repo workstream                     |
 | REP-06 | CI named `ci.yml`, concurrency, npm cache, Postgres job, Dependabot npm+actions | PARTIAL     | `.github/workflows/ci.yml` prepared locally; push may need GitHub web UI (workflows permission) | Owner push / integration permission |
 
 ## Product roles and journeys
@@ -116,9 +122,9 @@ payments are post-launch and listed only for traceability.
 | ID     | Requirement                                                       | Status  | Evidence                                                                                                                   | Owner / dependency  |
 | ------ | ----------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | ENG-01 | Typecheck, lint, unit/integration tests green                     | PASS    | Phase 3: typecheck/lint/ESLint (0 warnings) PASS, Vitest 352 tests                                                         | Contributors        |
-| ENG-02 | Authenticated end-to-end tests on the real stack                  | PARTIAL | Mock-API authenticated journeys (7) + axe on 14 routes pass locally; real-stack/real-DB E2E still unverified                                                                 | Product workstream  |
+| ENG-02 | Authenticated end-to-end tests on the real stack                  | PARTIAL | Mock-API authenticated journeys (7) + axe on 28 public routes pass locally (chromium, 2026-12-18); real-stack/real-DB E2E still unverified                                                                 | Product workstream  |
 | ENG-03 | Real-PostgreSQL integration/concurrency tests in CI               | PARTIAL | Postgres service job prepared in `ci.yml`; not yet pushed/run                                                              | Owner push (REP-06) |
-| ENG-04 | Coverage, ESLint/Prettier gates, axe/Lighthouse/visual regression | PARTIAL | ESLint 0 warnings, coverage ~62% total / ~88% api (projected from subset), axe 14 routes, Lighthouse CI job; visual regression + 70% total coverage pending | Repo workstream     |
+| ENG-04 | Coverage, ESLint/Prettier gates, axe/Lighthouse/visual regression | PARTIAL | ESLint 0 warnings, coverage 68.89% lines / 66.24% statements / 55.16% functions / 54.63% branches measured 2026-12-18 (380 tests, thresholds raised to 65/62/50/50), axe 28 public routes, Lighthouse measured locally 2026-12-18 on 4 URLs: accessibility 98-100, best-practices 100, SEO 91-92 (error budgets pass), performance 68-84 vs 85 warn budget (assert exit 0, performance warnings open), visual-regression baselines for 5 routes x desktop/mobile; 70% line coverage pending | Repo workstream     |
 | ENG-05 | Documentation validator green                                     | PASS    | Audit PASS; re-run `npm run test:docs` after docs changes                                                                  | Repo workstream     |
 
 ## Deployment and reliability

@@ -28,7 +28,7 @@ export default defineConfig({
       include: ["src/features/**/*.{ts,tsx}", "api/**/*.ts"],
       exclude: ["src/test/**", "api/test/**", "**/*.d.ts"],
       // Thresholds set from measured phase-2 baseline; raise as coverage grows.
-      thresholds: { lines: 50, functions: 40, branches: 38, statements: 50 }, // measured 2026-12-17: lines 57, statements 54.57, functions 44.04, branches 41.79
+      thresholds: { lines: 65, functions: 50, branches: 50, statements: 62 }, // measured 2026-12-18 phase 4: lines 68.25+, statements 65.62, functions 54.23, branches 53.62 (pre role-surface tests)
     },
   },
 });

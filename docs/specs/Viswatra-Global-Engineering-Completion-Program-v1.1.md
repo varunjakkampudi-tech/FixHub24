@@ -15,7 +15,7 @@ Also read each product's approved Product Specification, Engineering Standards, 
 The global standard is a reusable engineering baseline, not a replacement for product-specific requirements.
 
 ### Precedence and scope
-1. Each product's approved Product Spec decides scope. This program improves engineering quality; it **never adds product features**. For a product with frozen scope (FixHub24 v1.3), anything in the standard that needs a new capability (for example an admin log viewer the spec does not include) is recorded in `GAP_MATRIX.md` and `blocker.txt` as READY_FOR_OWNER for a scope amendment, not built.
+1. Each product's approved Product Spec decides scope. This program improves engineering quality; it **never adds product features**. For a product with frozen scope (FixHub24 v1.3), anything in the standard that needs a new capability (for example an admin log viewer the spec does not include) is recorded in `docs/matrices/GAP_MATRIX.md` and `blocker.txt` as READY_FOR_OWNER for a scope amendment, not built.
 2. Each product's Engineering Standards and Autonomous Goal decide how that product is built; where they and the global standard differ, the stricter rule wins.
 3. This program does not replace a product's active Autonomous Goal. It is run **inside** that product's existing agent loop as an additional audit and adoption track, or after it, never as a second agent on the same branch at the same time.
 
@@ -316,7 +316,7 @@ Confirmed critical or high security blockers must be resolved before releasing t
 
 ## 11. Exhaustive testing and coverage
 
-Build an authoritative `TEST_MATRIX.md` mapping every requirement to the appropriate test cases.
+Build an authoritative `docs/matrices/TEST_MATRIX.md` mapping every requirement to the appropriate test cases.
 
 Cover every applicable:
 
@@ -419,7 +419,7 @@ Maintain current, consistent documentation:
 - CI/CD diagrams and branch governance.
 - ADRs, changelog, release notes and dependency inventory.
 - Cost model, known limitations and operational ownership.
-- `PROGRESS.md`, `GAP_MATRIX.md`, `QUALITY_AUDIT.md`, and actionable `blocker.txt`.
+- `PROGRESS.md`, `docs/matrices/GAP_MATRIX.md`, `docs/matrices/QUALITY_AUDIT.md`, and actionable `blocker.txt`.
 
 Use Mermaid or another maintainable text-based diagram format where appropriate. Validate diagram syntax and keep diagrams synchronized with actual architecture.
 

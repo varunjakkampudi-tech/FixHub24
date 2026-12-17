@@ -19,6 +19,20 @@ const routes = [
   "/cancellation-policy",
   "/refund-policy",
   "/accessibility",
+  "/about",
+  "/categories",
+  "/cookies",
+  "/download",
+  "/forgot-password",
+  "/locations/tanuku",
+  "/merchant-terms",
+  "/partners",
+  "/partners/benefits",
+  "/partners/faq",
+  "/register",
+  "/safety",
+  "/search",
+  "/why-fixhub24",
 ];
 
 for (const route of routes) {

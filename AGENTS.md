@@ -89,8 +89,8 @@ Use meaningful product/domain names for active files, folders and tests, not num
 - Preserve stable requirement, decision, risk, and other traceability IDs.
 - Mark facts, proposals, assumptions, and unresolved external dependencies distinctly.
 - Do not claim owner approval, roadmap completion, implementation, testing, or release evidence that is not present.
-- Root matrices keep their historical content under dated correction
-  banners; current status lives in
+- Matrices and registers under `docs/matrices/` keep their historical
+  content under dated correction banners; current status lives in
   [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md).
 - Historical roadmap V4 remains unavailable/unverified. Reconstructed V4.1
   is approved as governing future planning through explicit owner

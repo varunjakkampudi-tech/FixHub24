@@ -19,3 +19,4 @@ dist-api/
 sbom.cdx.json
 playwright-report/
 dist-fixture/
+.lighthouseci/

@@ -51,7 +51,9 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await next();
 
   const summary = main.locator("form");
-  const consent = summary.getByRole("checkbox");
+  const consent = summary.getByRole("checkbox", {
+    name: /I understand this is a demonstration|ఇది నమూనా అని/,
+  });
   await expect(page).toHaveURL(/\/customer\/book\/review$/);
   await expect(consent).toHaveAccessibleName(/^I understand this is a demonstration/);
   await expect(consent).not.toBeChecked();

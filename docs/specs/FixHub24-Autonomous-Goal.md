@@ -121,7 +121,7 @@ No check is dropped and no threshold is reduced.
 
 Inspect every route (including `/app` versus `/customer` duplicates and legacy demo views), API handler, migration, test, demo or persona data path, validator, workflow, and `blocker.txt` claim. Classify each with an evidence level. Re-verify spec section 1.1 facts on the current SHA.
 
-Produce before implementation: `GAP_MATRIX.md`, `FEATURE_MATRIX.md` (CX, MX, TX, AX, CH, DS, L10N, UX, TR, SR, AN, and EH IDs, with each EH's proposed classification and D19 status), `TEST_MATRIX.md` (spec section 18.2 columns plus failure artifacts, QA-01 to QA-34), `SERVICE_CATEGORY_MATRIX.md` (with the EH-23 readiness checklist per category), `PROVIDER_PERMISSION_MATRIX.md`, `RISK_REGISTER.md`, `APP_SCREEN_MATRIX.md`, `JOURNEY_MATRIX.md` (J01–J30), `LOCALE_MATRIX.md`, `CHANNEL_CAPABILITY_MATRIX.md`, `DISPATCH_STATE_MATRIX.md`, `COMPLETE_LAUNCH_GATE_MATRIX.md` (G01–G25 with RG0–RG5 mapping from spec 15.1). Correct `blocker.txt` so self-reported claims are marked as such.
+Produce before implementation: `docs/matrices/GAP_MATRIX.md`, `docs/matrices/FEATURE_MATRIX.md` (CX, MX, TX, AX, CH, DS, L10N, UX, TR, SR, AN, and EH IDs, with each EH's proposed classification and D19 status), `docs/matrices/TEST_MATRIX.md` (spec section 18.2 columns plus failure artifacts, QA-01 to QA-34), `docs/matrices/SERVICE_CATEGORY_MATRIX.md` (with the EH-23 readiness checklist per category), `docs/matrices/PROVIDER_PERMISSION_MATRIX.md`, `docs/matrices/RISK_REGISTER.md`, `docs/matrices/APP_SCREEN_MATRIX.md`, `docs/matrices/JOURNEY_MATRIX.md` (J01–J30), `docs/matrices/LOCALE_MATRIX.md`, `docs/matrices/CHANNEL_CAPABILITY_MATRIX.md`, `docs/matrices/DISPATCH_STATE_MATRIX.md`, `docs/matrices/COMPLETE_LAUNCH_GATE_MATRIX.md` (G01–G25 with RG0–RG5 mapping from spec 15.1). Correct `blocker.txt` so self-reported claims are marked as such.
 
 ---
 
@@ -134,7 +134,7 @@ Requirement statuses: the section 1.2 evidence levels plus IMPLEMENTED, INTEGRAT
 ## 7. Execution stages
 
 - **Stage 0 — Security quarantine:** FR-1 fixes with regression tests: roles never client-selected; no fixed or returned codes outside test mode; startup fails without signing secrets; no false "sent" messages. Keep the unsafe routes fully disabled until all four fixes are verified. Investigate whether the published default JWT secret was used in any accessible environment (repository history, CI, workflow and deployment configuration, preview or demo hosts, `blocker.txt` and docs). Record the finding in `docs/investigations/fr-1-jwt-secret.md`. If it was used or use cannot be ruled out, raise a READY_FOR_OWNER blocker to rotate the secret, invalidate affected sessions and tokens, and review authentication activity in each affected environment; the agent never touches hosted or production environments itself. Stage 0 is complete only with that evidence recorded
-- **Stage A — Foundations:** backup, matrices, ESLint, Prettier, coverage, real Playwright with the CR-01 browser runtime fixture and `EXPECTED_RUNTIME_MESSAGES.md`, sensitive-data leakage and client-bundle secret tests, secret scanning, SBOM, CI triggers for the development branch, nightly, and manual runs; log-redaction tests; fork-safe workflow permissions; skipped-means-failed summary job; Telugu key-completeness check (SR-11, L10N-14)
+- **Stage A — Foundations:** backup, matrices, ESLint, Prettier, coverage, real Playwright with the CR-01 browser runtime fixture and `docs/matrices/EXPECTED_RUNTIME_MESSAGES.md`, sensitive-data leakage and client-bundle secret tests, secret scanning, SBOM, CI triggers for the development branch, nightly, and manual runs; log-redaction tests; fork-safe workflow permissions; skipped-means-failed summary job; Telugu key-completeness check (SR-11, L10N-14)
 - **Stage B — Reconciliation:** one identity and session model (FR-2, D04); merge useful commit #21 schema parts into `api/migrations` as additive migrations or retire them (FR-3, D18); remove runtime use of in-memory repository and Redis stand-in; locale catalog to keyed ICU messages, Hindi off (FR-9)
 - **Stage C — Correctness core:** request identity and idempotency; merchant eligibility; first-wins transaction and capacity with multi-worker PostgreSQL proof (G06, QA-04); merchant capacity calendar (EH-07); dispatch reason codes (EH-09); journeys J22–J24; booking, quote, cancellation, reassignment state machines; outbox and dead letters; stuck-booking detection and recovery commands (EH-19, J04, J10, J17 variants)
 - **Stage D — Customer experience:** CX-01–CX-14; Trust Passport, Price Clarity Card, Service Evidence Timeline, no-provider rescue, quote revision and dispute packet, safe location controls (EH-01–EH-04, EH-14, EH-16); senior-friendly Telugu-first flows (EH-05, assisted part pending D20); customer rescue progress and incident reporting (EH-19, EH-21); session and device management, private files (SR-09, SR-10); journeys J01–J04, J09, J10, J21, J25
@@ -142,7 +142,7 @@ Requirement statuses: the section 1.2 evidence levels plus IMPLEMENTED, INTEGRAT
 - **Stage F — Operations and Super Admin:** AX-01–AX-15; config publishing extended to all EH-24 domains with impact preview (approver rule pending D25); category readiness checklist (EH-23); reliability signals staff view (EH-20, no dispatch effect until D24); incident cases and suspension (EH-21); flags and beta; diagnostics; journeys J13, J15, J18, J27–J29
 - **Stage G — Channels:** notifications and CH invariants; WhatsApp adapter with mocks and contract tests (J12, QA-15, QA-16) until D05 and provider approval; maintenance reminders (EH-11, J26) only after D21
 - **Stage H — Localization and accessibility completion:** L10N-01–L10N-14, J16, G12 evidence short of native review (owner-arranged, D27)
-- **Stage I — Quality and operations:** QA-01 to QA-34 coverage in `TEST_MATRIX.md`, including the spec 19.5 scenario expansion; backup restore that re-applies deletions and data-rights checks across all stores (SR-12); incident runbooks (SR-13); security, performance baselines for D22, resilience (J17), launch-blocking behaviour (J30), backup and restore drills on disposable infrastructure, runbooks; shared-image sanitization and restricted evidence originals tested separately (SR-10)
+- **Stage I — Quality and operations:** QA-01 to QA-34 coverage in `docs/matrices/TEST_MATRIX.md`, including the spec 19.5 scenario expansion; backup restore that re-applies deletions and data-rights checks across all stores (SR-12); incident runbooks (SR-13); security, performance baselines for D22, resilience (J17), launch-blocking behaviour (J30), backup and restore drills on disposable infrastructure, runbooks; shared-image sanitization and restricted evidence originals tested separately (SR-10)
 - **Stage J — Mobile:** after D06, Android and iOS per CH-02 and CH-03 (J11), real-device tests where devices are available
 - **Stage K — Reports**
 
@@ -182,7 +182,7 @@ Standards section 3 applies. Every journey is tested in English and Telugu. Neve
 
 ## 14. Providers and data permissions
 
-Twilio, Meta, maps, push, and SMS integrations stay behind adapters and mocks until the owner approves the provider and account (D04, D05, D12). Record each provider's permission state in `PROVIDER_PERMISSION_MATRIX.md`. Never report mocks as VERIFIED_PROVIDER.
+Twilio, Meta, maps, push, and SMS integrations stay behind adapters and mocks until the owner approves the provider and account (D04, D05, D12). Record each provider's permission state in `docs/matrices/PROVIDER_PERMISSION_MATRIX.md`. Never report mocks as VERIFIED_PROVIDER.
 
 ---
 
@@ -202,11 +202,11 @@ Every material change gets a review in a separate agent session with only the re
 - **16A.2 Responsive:** all screens at the Standards breakpoints
 - **16A.3 Cross-browser:** Chromium, Firefox, WebKit; real mobile browsers where available; limitations recorded
 - **16A.4 Security:** section 12; critical and high findings, including ones that predate the current change, fixed and independently retested before the function is ready. Risk exceptions follow the Viswatra Global Engineering and Quality Standard v1.1, Category 22: an independent security assessment, documented severity, exploitation conditions, affected data, compensating controls, expiry and re-evaluation dates, the owner's recorded decision and compliance confirmation in `RISK_EXCEPTIONS.md`. There is no generic waiver; an unresolved exploitable critical vulnerability is never declared production-ready; an exception never replaces legal or regulatory compliance; agents cannot create or approve exceptions
-- **16A.4a Runtime and leakage (CR-01):** manual DevTools review (Console, Network, Storage) on each supported browser and device-log review on supported phones, per major module and release candidate; record tester, environment, SHA and findings in `QUALITY_AUDIT.md`; every unexpected finding becomes a defect with a regression test
+- **16A.4a Runtime and leakage (CR-01):** manual DevTools review (Console, Network, Storage) on each supported browser and device-log review on supported phones, per major module and release candidate; record tester, environment, SHA and findings in `docs/matrices/QUALITY_AUDIT.md`; every unexpected finding becomes a defect with a regression test
 - **16A.5 Performance:** measure and propose targets for D13; no invented thresholds
 - **16A.6 Fix cycle:** reproduce, record severity, root cause, smallest safe fix, regression test, focused and integration tests, full definition of done, independent review, evidence, close only after verification. Review unavailable means "fixed, review pending". Repeated failures follow section 20.1
 - **16A.7 Continuous gates:** rerun relevant suites after each major module; a full audit before declaring development complete
-- **16A.8 Report:** `QUALITY_AUDIT.md` with category, scope, tests, issues found, fixed, remaining, severity, evidence, result
+- **16A.8 Report:** `docs/matrices/QUALITY_AUDIT.md` with category, scope, tests, issues found, fixed, remaining, severity, evidence, result
 
 ### 16B. CI/CD
 
@@ -240,7 +240,7 @@ Expected blockers: D02–D27; malware scanning service and private file storage 
 
 ## 18. Documentation and evidence
 
-Maintain the matrices from section 5, `PROGRESS.md`, `QUALITY_AUDIT.md`, `blocker.txt`, decision records, `docs/investigations/`, and runbooks, using the repository's existing documentation structure and validators. Evidence traces to code, test runs, environment, and SHA.
+Maintain the matrices from section 5, `PROGRESS.md`, `docs/matrices/QUALITY_AUDIT.md`, `blocker.txt`, decision records, `docs/investigations/`, and runbooks, using the repository's existing documentation structure and validators. Evidence traces to code, test runs, environment, and SHA.
 
 ---
 
@@ -263,7 +263,7 @@ After three failed attempts on one item: stop that approach; write a root-cause 
 
 ## 21. Gate tracking
 
-QA-01 to QA-34 refine the evidence each gate needs; they are not a second launch system (spec section 18). Track G01–G25 in `COMPLETE_LAUNCH_GATE_MATRIX.md` with source, environment, SHA, run, reviewer, and result (PASS, FAIL, BLOCKED, NOT_ASSESSED, NOT_APPLICABLE with rationale). The agent can produce TESTED_UNIT, TESTED_INTEGRATION_REAL_DB, TESTED_BROWSER, and TESTED_STAGING evidence. Gates needing field, provider, store, legal, staffing, or owner evidence (G04, G08, G09, G11, G17, G21, G24, G25 and parts of others) stay BLOCKED with exact owner actions. No weighted average hides a hard blocker. The agent cannot waive any gate.
+QA-01 to QA-34 refine the evidence each gate needs; they are not a second launch system (spec section 18). Track G01–G25 in `docs/matrices/COMPLETE_LAUNCH_GATE_MATRIX.md` with source, environment, SHA, run, reviewer, and result (PASS, FAIL, BLOCKED, NOT_ASSESSED, NOT_APPLICABLE with rationale). The agent can produce TESTED_UNIT, TESTED_INTEGRATION_REAL_DB, TESTED_BROWSER, and TESTED_STAGING evidence. Gates needing field, provider, store, legal, staffing, or owner evidence (G04, G08, G09, G11, G17, G21, G24, G25 and parts of others) stay BLOCKED with exact owner actions. No weighted average hides a hard blocker. The agent cannot waive any gate.
 
 ---
 
@@ -277,7 +277,7 @@ The final report distinguishes: development complete, technically validated (wit
 
 ## 23. Final deliverables
 
-Executive summary; Stage 0 security fixes with evidence; baseline inventory; all matrices; architecture summary; reconciliation record (identity, persistence, commit #21 disposition); test totals and coverage; concurrency proof results; security, privacy, accessibility, localization, responsive, and browser results; performance baselines and proposed targets; provider permission states; G01–G25 statuses with RG0–RG5 mapping; outstanding issues; `blocker.txt`; branch and SHA; CI run IDs; `QUALITY_AUDIT.md`.
+Executive summary; Stage 0 security fixes with evidence; baseline inventory; all matrices; architecture summary; reconciliation record (identity, persistence, commit #21 disposition); test totals and coverage; concurrency proof results; security, privacy, accessibility, localization, responsive, and browser results; performance baselines and proposed targets; provider permission states; G01–G25 statuses with RG0–RG5 mapping; outstanding issues; `blocker.txt`; branch and SHA; CI run IDs; `docs/matrices/QUALITY_AUDIT.md`.
 
 ---
 

@@ -26,9 +26,10 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. ~58% overall** (100% = all roadmap phases
+> **Pre-launch. Not live. ~66% overall** (100% = all roadmap phases
 > complete + production-ready EN/TE wording + code cleanup done +
-> deployment-ready; engineering/deployment alone is ~82%).
+> deployment-ready; engineering/deployment alone is ~87% — see the
+> production checklist for the dated breakdown).
 >
 > FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
 > on completion, per the
@@ -226,6 +227,8 @@ blockers — see the [production checklist](docs/PRODUCTION_CHECKLIST.md).
 - [Documentation index](docs/README.md) — product, architecture, journeys, governance
 - [Master roadmap V4.1](docs/roadmap/master-roadmap.md) — governing planning history
 - [Conceptual blueprint](docs/blueprint/README.md) — architecture, journeys, traceability
+- [Matrices and registers](docs/matrices/README.md) — historical audit
+  matrices (dated correction banners; not current readiness)
 - [Decision register](docs/governance/decision-register.md) ·
   [Risk register](docs/governance/risk-register.md)
 - [PROGRESS.md](PROGRESS.md) — execution register ·

@@ -91,7 +91,7 @@ The four commit #21 defects were remediated in code and tested. Status is **RESO
 |---|---|
 | P0 real Playwright browser automation | **True.** `npm run test:playwright` passes 12 of 12 tests (desktop Chromium and Pixel 5). The web server output shows API connection refusals (`blocker.txt` BLOCKER-019). |
 | P0 "duplicate authentication and persistence reconciled" | **Not true.** Two sign-in paths remain mounted, and the in-memory repository is still used at runtime (`blocker.txt` BLOCKER-010 and BLOCKER-011). |
-| P1 honest test naming and evidence levels | **Partly true.** Evidence labels were lowered in some documents. Other documents still overstate. Corrected in `TEST_MATRIX.md` and `GAP_MATRIX.md` (section 7). |
+| P1 honest test naming and evidence levels | **Partly true.** Evidence labels were lowered in some documents. Other documents still overstate. Corrected in `docs/matrices/TEST_MATRIX.md` and `docs/matrices/GAP_MATRIX.md` (section 7). |
 | P1 Prettier formatting check | **Not true.** `npm run format:check` fails (360 files on this Windows checkout). See `blocker.txt` BLOCKER-018. |
 | Comprehensive archival manifest | **Partly true.** A duplicate at the repository root contained private local paths and broken links. The root copy is removed. The `docs/archive/` copy is corrected (section 7). |
 | Spec checksum tracking | **True.** All five tracked specs match the checksums recorded in the manifest (recomputed 2026-10-20). |
@@ -138,7 +138,7 @@ Status for this checkpoint:
 | 9 | Runtime gate and leakage tests | Playwright gate present; API connection messages not allowlisted (BLOCKER-019). |
 | 10 | Build | PASS |
 | 11 | Feature flags off outside test mode | Partly. Fictional accounts now off outside test mode (BLOCKER-023). WhatsApp notifications default off (`.env.example`). |
-| 12 | `TEST_MATRIX.md` updated | Updated in section 7. Numbers in that file were corrected. |
+| 12 | `docs/matrices/TEST_MATRIX.md` updated | Updated in section 7. Numbers in that file were corrected. |
 | 13 | Telugu key completeness | Not run. No key-completeness script exists (BLOCKER-008). |
 | 14 | Log-redaction tests | Not run in this checkpoint. |
 
@@ -152,7 +152,7 @@ Status for this checkpoint:
 - Removed `PORTFOLIO_ADOPTION_MATRIX.md` from the repository. It showed other products' status columns, which the Completion Program (section 1) forbids in product repositories. A copy was moved to the owner's external backup folder. Its SHA-256 is recorded in `blocker.txt` BLOCKER-014. The file's VERIFIED claims are not supported and are listed there.
 - Removed the repository name from `README.md` and `docs/README.md` (CR-02). Other occurrences are listed in `blocker.txt` BLOCKER-013; the agent did not edit owner-controlled or checksum-tracked files.
 - Rewrote `blocker.txt`. Corrections include: `auth_sessions` and `audit_logs` do not exist (the session table is `identity_session`); `locale-context.tsx` does not exist; the Meta/WhatsApp environment names are not read by code (the code uses Twilio); AWS and an invented staging domain were removed; and the earlier "in-memory repositories pass 100%" statement was withdrawn. New register entries: BLOCKER-010 to BLOCKER-023.
-- Corrected `TEST_MATRIX.md` and `GAP_MATRIX.md`. The FR-6 claim of "strict ESLint" is not supported (ESLint is not installed). Counts were corrected to the measured values in section 5.
+- Corrected `docs/matrices/TEST_MATRIX.md` and `docs/matrices/GAP_MATRIX.md`. The FR-6 claim of "strict ESLint" is not supported (ESLint is not installed). Counts were corrected to the measured values in section 5.
 
 ### 7.2 Code cleanup and hardening (task branch only; not on `main`)
 

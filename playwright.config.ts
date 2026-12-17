@@ -10,6 +10,9 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: 1,
   reporter: [["list"], ["json", { outputFile: "test-results/playwright-results.json" }]],
+  expect: {
+    toHaveScreenshot: { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01 },
+  },
   use: {
     trace: "on-first-retry",
     screenshot: "only-on-failure",

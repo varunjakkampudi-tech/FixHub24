@@ -808,6 +808,302 @@ export const messages = {
     "Your notification preferences and display language for this account.",
     "ఈ ఖాతా కోసం మీ నోటిఫికేషన్ ప్రాధాన్యతలు, ప్రదర్శన భాష.",
   ],
+  bookingUpdatedTimeStatusChecksEvery30Seconds: [
+    "Updated {time} · status checks every 30 seconds while this page is open",
+    "చివరిగా నవీకరించిన సమయం {time} · ఈ పేజీ తెరిచి ఉన్నప్పుడు స్థితి 30 సెకన్లకు ఒకసారి తనిఖీ అవుతుంది",
+  ],
+  bookingRequestReceived: ["Request received", "అభ్యర్థన అందింది"],
+  bookingWaitingForAProvider: ["Waiting for a provider", "సేవా ప్రదాత కోసం వేచి ఉంది"],
+  bookingProviderAccepted: ["Provider accepted", "ప్రదాత అంగీకరించారు"],
+  bookingScheduled: ["Scheduled", "సమయం ఖరారైంది"],
+  bookingCancelled: ["Cancelled", "రద్దు చేయబడింది"],
+  bookingDisputed: ["Disputed", "వివాదంలో ఉంది"],
+  bookingStatusUpdate: ["Status update", "స్థితి నవీకరణ"],
+  bookingLoadingBookingDetails: ["Loading booking details…", "బుకింగ్ వివరాలు లోడ్ అవుతున్నాయి"],
+  bookingLoadingYourBookings: ["Loading your bookings…", "బుకింగ్‌లు లోడ్ అవుతున్నాయి"],
+  bookingServiceRecordLocalDemo: [
+    "FIXHUB24 — SERVICE RECORD · LOCAL DEMO",
+    "ఫిక్స్ హబ్ — సేవా రికార్డు · స్థానిక డెమో",
+  ],
+  bookingThisIsNotATaxInvoiceOr: [
+    "This is not a tax invoice or payment receipt.",
+    "ఇది పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు.",
+  ],
+  bookingProvider: ["Provider", "సేవా ప్రదాత"],
+  bookingServiceLocality: ["Service locality", "సేవా ప్రాంతం"],
+  bookingVisitCharge: ["Visit charge", "పరిశీలన ఛార్జీ"],
+  bookingLabourEstimate: ["Labour estimate", "శ్రమ అంచనా"],
+  bookingParts: ["Parts", "భాగాలు"],
+  bookingSeparateQuoteRequiredNotIncludedInDisplayed: [
+    "Separate quote required; not included in displayed total",
+    "వేరే కోట్ అవసరం; మొత్తంలో చేర్చలేదు",
+  ],
+  bookingDisplayedQuoteTotal: ["Displayed quote total", "ప్రదర్శించిన కోట్ మొత్తం"],
+  bookingCollectionMethod: ["Collection method", "వసూలు విధానం"],
+  bookingCashOnCompletion: ["Cash on completion", "పని పూర్తయ్యాక నగదు"],
+  bookingPaymentStatus: ["Payment status", "చెల్లింపు స్థితి"],
+  bookingNotRecorded: ["Not recorded", "నమోదు చేయలేదు"],
+  bookingTax: ["Tax", "పన్ను"],
+  bookingNotIncludedInThisLocalDemoRecord: [
+    "Not included in this local demo record",
+    "ఈ స్థానిక డెమో రికార్డులో చేర్చలేదు",
+  ],
+  bookingCashCollectionStatusIsNotVerifiedThis: [
+    "Cash collection status is not verified. This is not proof of payment or a tax invoice.",
+    "నగదు వసూలు స్థితి ధృవీకరించలేదు. ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు.",
+  ],
+  bookingCouldNotLoadServicesAndSavedAddresses: [
+    "Could not load services and saved addresses.",
+    "సేవలను లోడ్ చేయలేకపోయాం.",
+  ],
+  bookingLocationIsNotAvailableInThisBrowser: [
+    "Location is not available in this browser.",
+    "ఈ పరికరంలో స్థానం అందుబాటులో లేదు.",
+  ],
+  bookingYourChosenLocationWasAddedToThis: [
+    "Your chosen location was added to this address.",
+    "మీరు ఎంచుకున్న స్థానాన్ని ఫారమ్‌కు జోడించాం.",
+  ],
+  bookingLocationPermissionWasNotGrantedEnterThe: [
+    "Location permission was not granted. Enter the address-matching pin coordinates manually below.",
+    "స్థాన అనుమతి లభించలేదు. చిరునామాతో సరిపోలే పిన్ అక్షాంశం, రేఖాంశాన్ని చేతితో నమోదు చేయండి.",
+  ],
+  bookingAddressChangedShareItsLocationAgainSo: [
+    "Address changed. Share its location again so the map pin cannot point to a different place.",
+    "చిరునామా మారింది. ఈ చిరునామాకు సరైన స్థానాన్ని మళ్లీ పంచుకోండి.",
+  ],
+  bookingLocalityChangedShareItsLocationAgainSo: [
+    "Locality changed. Share its location again so the map pin cannot point to a different place.",
+    "ప్రాంతం మారింది. ఈ చిరునామాకు సరైన స్థానాన్ని మళ్లీ పంచుకోండి.",
+  ],
+  bookingCheckThatTheMapPinMatchesThe: [
+    "Check that the map pin matches the address before saving.",
+    "పిన్ చిరునామాతో సరిపోలుతుందో తనిఖీ చేయండి.",
+  ],
+  bookingEnterAValidLatitudeAndLongitudeBefore: [
+    "Enter a valid latitude and longitude before saving this service address.",
+    "చిరునామాను సేవ్ చేయడానికి సరైన అక్షాంశం, రేఖాంశం అవసరం.",
+  ],
+  bookingTheAddressCouldNotBeSaved: ["The address could not be saved.", "చిరునామా సేవ్ కాలేదు."],
+  bookingShareLocationExplicitlyWhenSavingTheAddress: [
+    "Share location explicitly when saving the address so provider coverage can be checked.",
+    "సేవా లభ్యతను తనిఖీ చేయడానికి, చిరునామాను సేవ్ చేసే సమయంలో స్థానాన్ని స్పష్టంగా పంచుకోండి.",
+  ],
+  bookingTheBookingRequestCouldNotBeCompleted: [
+    "The booking request could not be completed.",
+    "అభ్యర్థన పూర్తి కాలేదు.",
+  ],
+  bookingNoVerifiedServiceProviderIsCurrentlyAvailable: [
+    "No verified service provider is currently available for this service and location.",
+    "ఈ ప్రాంతంలో ప్రస్తుతం ధృవీకరించిన సేవా ప్రదాతలు లేరు.",
+  ],
+  bookingRequestAHomeService: ["Request a home service", "సేవను బుక్ చేయండి"],
+  bookingOnlyVerifiedProvidersAcceptingWorkInYour: [
+    "Only verified providers accepting work in your service area can receive your request.",
+    "ధరలు మరియు అందుబాటు సేవా ప్రదాతల ఆధారంగా చూపబడతాయి.",
+  ],
+  bookingSendingYourRequestPleaseWait: [
+    "Sending your request. Please wait.",
+    "మీ అభ్యర్థనను పంపుతున్నాం. దయచేసి వేచి ఉండండి.",
+  ],
+  bookingLoadingServices: ["Loading services", "సేవలు లోడ్ అవుతున్నాయి"],
+  bookingLoadingServices128C: ["Loading services…", "సేవలు లోడ్ అవుతున్నాయి…"],
+  bookingSelectAService: ["Select a service", "సేవను ఎంచుకోండి"],
+  bookingAProviderConfirmsTheInspectionAndFinal: [
+    "A provider confirms the inspection and final price before any work. Unknown costs are not treated as zero.",
+    "చివరి ఖర్చు పని తనిఖీ మరియు ధర అంగీకారానికి లోబడి ఉంటుంది.",
+  ],
+  bookingServiceAddress: ["Service address", "సేవా చిరునామా"],
+  bookingLoadingSavedAddresses: ["Loading saved addresses", "చిరునామాలు లోడ్ అవుతున్నాయి"],
+  bookingLoadingSavedAddresses20BC: ["Loading saved addresses…", "చిరునామాలు లోడ్ అవుతున్నాయి…"],
+  bookingSavedAddresses: ["Saved addresses", "సేవ్ చేసిన చిరునామాలు"],
+  bookingChooseAnAddress: ["Choose an address", "చిరునామాను ఎంచుకోండి"],
+  bookingAddressLabel: ["Address label", "చిరునామా పేరు"],
+  bookingLocalityTown: ["Locality / town", "ప్రాంతం / పట్టణం"],
+  bookingFindingYourLocation: ["Finding your location…", "స్థానాన్ని కనుగొంటున్నాం…"],
+  bookingUseMyCurrentLocation: ["Use my current location", "నా ప్రస్తుత స్థానాన్ని ఉపయోగించండి"],
+  bookingWaitingForYourDeviceSLocationPermission: [
+    "Waiting for your device’s location permission. Your location is not saved unless you choose “Save address and location.”",
+    "మీ పరికర అనుమతిని వేచి చూస్తున్నాం. మీరు “చిరునామా, స్థానాన్ని సేవ్ చేయండి” ఎంచుకునే వరకు మీ స్థానం సేవ్ కాదు.",
+  ],
+  bookingIfYouCannotGrantLocationPermissionEnter: [
+    "If you cannot grant location permission, enter the matching pin's latitude and longitude from a map app of your choice.",
+    "అనుమతి ఇవ్వలేకపోతే, మీకు నచ్చిన మ్యాప్ యాప్‌లో చిరునామాకు సరిపోయే పిన్ అక్షాంశం, రేఖాంశాన్ని నమోదు చేయండి.",
+  ],
+  bookingLatitude: ["Latitude", "అక్షాంశం"],
+  bookingLongitude: ["Longitude", "రేఖాంశం"],
+  bookingLocationPinSetForThisServiceRequest: [
+    "Location pin set for this service request",
+    "స్థానం ఎంచుకోబడింది",
+  ],
+  bookingCheckThisPinInGoogleMaps: [
+    "Check this pin in Google Maps",
+    "ఈ పిన్‌ను Google Mapsలో తనిఖీ చేయండి",
+  ],
+  bookingChoosingThisLinkOpensGoogleMapsIn: [
+    "Choosing this link opens Google Maps in a new tab and shares the selected pin with Google.",
+    "ఈ లింక్‌ను ఎంచుకుంటే కొత్త ట్యాబ్‌లో Google Maps తెరుచుకుని, ఎంచుకున్న స్థానం Googleతో పంచబడుతుంది.",
+  ],
+  bookingAnExactLocationIsNeededToCheck: [
+    "An exact location is needed to check service coverage. Full directions are shown only to an assigned provider.",
+    "సేవా పరిధిని తనిఖీ చేయడానికి ఖచ్చితమైన స్థానం అవసరం. కేటాయించిన ప్రదాతకే పూర్తి దిశలు చూపబడతాయి.",
+  ],
+  bookingAddressSaved: ["Address saved", "చిరునామా సేవ్ అయింది"],
+  bookingSaveAddressAndLocation: ["Save address and location", "చిరునామా, స్థానాన్ని సేవ్ చేయండి"],
+  bookingIndicativePriceInYourArea: ["Indicative price in your area", "మీ ప్రాంతంలో సూచనాత్మక ధర"],
+  bookingCheckingCurrentProviderPrices: [
+    "Checking current provider prices…",
+    "ధరలను తనిఖీ చేస్తున్నాం…",
+  ],
+  bookingChooseAServiceAndSaveAService: [
+    "Choose a service and save a service address to see in-area prices.",
+    "ప్రాంతపు ధరలను చూడటానికి సేవను ఎంచుకుని, చిరునామాను సేవ్ చేయండి.",
+  ],
+  bookingThisIsAnIndicativeRangeFromVerified: [
+    "This is an indicative range from verified providers currently covering your saved service address—not a guaranteed quote. The accepting provider confirms the final price, and you approve it before work starts.",
+    "ఇది మీ సేవా ప్రాంతాన్ని కవర్ చేసే ధృవీకరించిన ప్రదాతల ప్రస్తుత ధరల పరిధి మాత్రమే. తుది ధరను ప్రదాత నిర్ధారిస్తారు; పని ప్రారంభానికి ముందు మీ ఆమోదం అవసరం.",
+  ],
+  bookingPartsMayBeQuotedSeparatelyPayThe: [
+    "Parts may be quoted separately. Pay the provider in cash after service completion; no online payment is collected.",
+    "భాగాల ధర వేరుగా కోట్ చేయవచ్చు. సేవ పూర్తయ్యాక ప్రదాతకు నగదు చెల్లించాలి; ఆన్‌లైన్ చెల్లింపు లేదు.",
+  ],
+  bookingNoCurrentInAreaProviderPriceIs: [
+    "No current in-area provider price is available for this service and saved address. Availability will be checked again when you request service.",
+    "ఈ చిరునామా మరియు సేవకు ప్రస్తుతం ధర చూపించలేం. ప్రదాత లభ్యతను అభ్యర్థన సమయంలో మళ్లీ తనిఖీ చేస్తాం.",
+  ],
+  bookingPricePreviewIsTemporarilyUnavailableTheProvider: [
+    "Price preview is temporarily unavailable. The provider must confirm the final price and get your approval before work begins.",
+    "ధర ప్రివ్యూ తాత్కాలికంగా అందుబాటులో లేదు. అభ్యర్థనకు ముందు ప్రదాత తుది ధరను నిర్ధారించి, మీ ఆమోదం తీసుకుంటారు.",
+  ],
+  bookingTimingAndJobDetails: ["Timing and job details", "సమయం మరియు పని వివరాలు"],
+  bookingPreferredTimeOptional: ["Preferred time (optional)", "ఇష్టమైన సమయం (ఐచ్ఛికం)"],
+  bookingThisIsARequestOnlyNotA: [
+    "This is a request only, not a confirmed appointment.",
+    "ఇది అభ్యర్థన మాత్రమే; ధృవీకరించిన సమయం కాదు.",
+  ],
+  bookingDescribeTheIssueOptional: ["Describe the issue (optional)", "పని వివరాలు (ఐచ్ఛికం)"],
+  bookingRequestInProgress: ["Request in progress", "అభ్యర్థన పంపుతోంది"],
+  bookingSendingRequest: ["Sending request…", "అభ్యర్థన పంపుతోంది…"],
+  bookingFindEligibleProviders: ["Find eligible providers", "ధృవీకరించిన సేవా ప్రదాతలను వెతకండి"],
+  bookingCashPaidDirectlyToTheProviderAfter: [
+    "Cash paid directly to the provider after service completion.",
+    "సేవ పూర్తయిన తర్వాత నగదు.",
+  ],
+  bookingNoOnlinePaymentIsCollectedYouMust: [
+    "No online payment is collected. You must see and accept the final price before work begins.",
+    "ఇది ఆన్‌లైన్ చెల్లింపు కాదు. తుది ధరను ముందుగా మీరు అంగీకరించాలి.",
+  ],
+  bookingServiceTerms: ["Service terms", "సేవా నిబంధనలు"],
+  bookingPrivacy: ["Privacy", "గోప్యత"],
+  bookingCouldNotLoadBookings: ["Could not load bookings.", "బుకింగ్‌లను లోడ్ చేయలేకపోయాం."],
+  bookingWeCouldNotRefreshThisBooking: [
+    "We could not refresh this booking.",
+    "స్థితిని తాజా చేయలేకపోయాం.",
+  ],
+  bookingCompletionConfirmedYouCanNowRateThe: [
+    "Completion confirmed. You can now rate the service.",
+    "సేవ పూర్తయినట్లు నిర్ధారించబడింది. ఇప్పుడు మీ సమీక్షను ఇవ్వవచ్చు.",
+  ],
+  bookingCompletionCouldNotBeSavedPleaseRetry: [
+    "Completion could not be saved. Please retry.",
+    "పూర్తి నిర్ధారణను సేవ్ చేయలేకపోయాం.",
+  ],
+  bookingYouApprovedTheDisplayedCashPrice: [
+    "You approved the displayed cash price.",
+    "ప్రదర్శించిన నగదు ధరను మీరు ఆమోదించారు.",
+  ],
+  bookingQuoteApprovalCouldNotBeSavedPlease: [
+    "Quote approval could not be saved. Please retry.",
+    "ధర ఆమోదాన్ని సేవ్ చేయలేకపోయాం.",
+  ],
+  bookingThankYouYourRatingHasBeenRecorded: [
+    "Thank you. Your rating has been recorded.",
+    "ధన్యవాదాలు. మీ సమీక్ష నమోదు అయింది.",
+  ],
+  bookingYourRatingCouldNotBeSavedPlease: [
+    "Your rating could not be saved. Please retry.",
+    "సమీక్షను సేవ్ చేయలేకపోయాం.",
+  ],
+  bookingMyBookings: ["My bookings", "నా బుకింగ్‌లు"],
+  bookingRefreshingStatus: ["Refreshing status…", "తాజా స్థితి…"],
+  bookingRefreshStatus: ["Refresh status", "స్థితిని తాజా చేయి"],
+  bookingYourRequestIsSavedNotificationsToEligible: [
+    "Your request is saved. Notifications to eligible providers may be delayed or unavailable; no provider is assigned until one accepts. Check this page for current status.",
+    "మీ అభ్యర్థన సేవ్ అయింది. అర్హత గల ప్రదాతలకు సందేశాలు ఆలస్యంగా చేరవచ్చు లేదా చేరకపోవచ్చు; ఒకరు అంగీకరించే వరకు ఎవరూ కేటాయించబడరు. ప్రస్తుత స్థితి కోసం ఈ పేజీని చూడండి.",
+  ],
+  bookingQuotedAfterInspectionIfNeeded: [
+    "Quoted after inspection if needed",
+    "అవసరమైతే తనిఖీ తర్వాత కోట్",
+  ],
+  bookingDisplayedEstimate: ["Displayed estimate", "ప్రదర్శించిన మొత్తం అంచనా"],
+  bookingPartsMayBeAdditional: ["· parts may be additional", "· భాగాలు అదనం కావచ్చు"],
+  bookingIndicativeEstimateOnlyAcceptTheFinalProvider: [
+    "Indicative estimate only. Accept the final provider price before work begins. Cash on completion only; no online payment is collected.",
+    "ధర అంచనా మాత్రమే; పని ప్రారంభించే ముందు తుది ధరను మీరు అంగీకరించాలి. నగదు చెల్లింపు మాత్రమే.",
+  ],
+  bookingApproveThePriceBeforeWorkStarts: [
+    "Approve the price before work starts",
+    "సేవకు ముందు ధరను ఆమోదించండి",
+  ],
+  bookingThisApprovesTheDisplayedPriceIfA: [
+    "This approves the displayed price. If a parts price is not shown above, the provider must quote it separately and get your approval before doing that work.",
+    "ఇది ప్రదర్శించిన ధరలకు మీ అంగీకారం. అవసరమైన భాగాల ధర ఇక్కడ లేకపోతే, ఆ పని ముందు వేరే కోట్ ఇచ్చి మీ అనుమతి తీసుకోవాలి.",
+  ],
+  bookingIApproveTheDisplayedPriceForCash: [
+    "I approve the displayed price for cash payment directly to the provider on completion.",
+    "ప్రదర్శించిన నగదు ధరను నేను ఆమోదిస్తున్నాను.",
+  ],
+  bookingSaving: ["Saving…", "సేవ్ అవుతోంది…"],
+  bookingApprovePrice: ["Approve price", "ధరను ఆమోదించు"],
+  bookingYouApprovedTheDisplayedCashPriceIf: [
+    "You approved the displayed cash price. If a parts price is not shown above, your approval is still required before that work begins.",
+    "మీరు ప్రదర్శించిన నగదు ధరను ఆమోదించారు. భాగాల ధర ఇక్కడ లేకపోతే, ఆ పని ముందు మీ అనుమతి అవసరం.",
+  ],
+  bookingHasTheServiceBeenCompleted: ["Has the service been completed?", "పని పూర్తయిందా?"],
+  bookingIConfirmThatTheServiceWorkIs: [
+    "I confirm that the service work is complete.",
+    "పని పూర్తయిందని నేను నిర్ధారిస్తున్నాను.",
+  ],
+  bookingConfirmCompletion: ["Confirm completion", "పూర్తి నిర్ధారించు"],
+  bookingThisConfirmsServiceCompletionOnlyItDoes: [
+    "This confirms service completion only. It does not verify payment or create a tax invoice.",
+    "ఇది పని పూర్తి నిర్ధారణ మాత్రమే; చెల్లింపు లేదా పన్ను బిల్లు ధృవీకరణ కాదు.",
+  ],
+  bookingRateYourExperience: ["Rate your experience", "మీ అనుభవాన్ని రేట్ చేయండి"],
+  bookingRating15: ["Rating (1–5)", "రేటింగ్ (1–5)"],
+  bookingCommentOptional: ["Comment (optional)", "వ్యాఖ్య (ఐచ్ఛికం)"],
+  bookingSubmitRating: ["Submit rating", "సమీక్ష పంపు"],
+  bookingYourReviewIsStoredPrivatelyPublicDisplay: [
+    "Your review is stored privately; public display and moderation are not yet available.",
+    "ఈ సమీక్ష ప్రస్తుతం మీ ఖాతాలో మాత్రమే కనిపిస్తుంది.",
+  ],
+  bookingYourReview: ["Your review", "మీ సమీక్ష"],
+  bookingServiceRecord: ["Service record", "సేవా రికార్డు"],
+  bookingRECORD: ["RECORD", "రికార్డు"],
+  bookingLocality: ["Locality", "స్థలం"],
+  bookingBookingDate: ["Booking date", "బుకింగ్ తేదీ"],
+  bookingSeparateQuoteRequired: ["Separate quote required", "వేరే కోట్ అవసరం"],
+  bookingThisIsAFixHub24ServiceRecordOnly: [
+    "This is a FixHub24 service record only—not a tax invoice or payment receipt. Cash payment status is not recorded. Any separately quoted parts are not included.",
+    "ఇది FixHub24 సేవా రికార్డు మాత్రమే; పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు. నగదు చెల్లింపు స్థితి నమోదు చేయలేదు. భాగాల ధర వేరుగా ఉంటే ఇందులో లేదు.",
+  ],
+  bookingDownloadServiceRecordTxt: [
+    "Download service record (.txt)",
+    "సేవా రికార్డు డౌన్‌లోడ్ చేయండి (.txt)",
+  ],
+  bookingPrintSaveAsPDF: ["Print / save as PDF", "ప్రింట్ / PDFగా సేవ్ చేయి"],
+  bookingChooseSaveAsPDFInYourBrowser: [
+    "Choose “Save as PDF” in your browser’s print dialog to download a copy.",
+    "బ్రౌజర్ ప్రింట్ డైలాగ్‌లో PDFగా సేవ్ చేయండి ఎంచుకోండి.",
+  ],
+  bookingContactSupport: ["Contact support", "మద్దతును సంప్రదించండి"],
+  bookingRequestAnotherService: ["Request another service", "మరొక సేవను అభ్యర్థించండి"],
+  bookingThisBookingWasNotFound: ["This booking was not found.", "ఈ బుకింగ్ దొరకలేదు."],
+  bookingRequestAService: ["Request a service", "కొత్త సేవను అభ్యర్థించండి"],
+  bookingPartsQuotedSeparatelyIfNeededCash: [
+    "Parts quoted separately if needed · Cash",
+    "భాగాలు అవసరమైతే అదనం; నగదు",
+  ],
 } satisfies Record<string, readonly [string, string]>;
 export type MessageKey = keyof typeof messages;
 export const categories = [

@@ -434,7 +434,7 @@ BLOCKER-008: Native Telugu review
     English and Telugu scope (FR-9). It was removed on the task branch (see PROGRESS.md section 7).
 
 - Exact owner action: Arrange a native Tanuku or West Godavari reviewer. Record reviewer,
-  date and string version in QUALITY_AUDIT.md.
+  date and string version in docs/matrices/QUALITY_AUDIT.md.
 - Step-by-step instructions:
   1. Export the Telugu strings for review (the agent can produce a list on request).
   2. Review the four groups: inspection or service fees, cash on completion, cancellation,
@@ -443,7 +443,7 @@ BLOCKER-008: Native Telugu review
 - Environment variable names: none.
 - Dependencies: a reviewer you arrange (D27).
 - Expected result: Recorded review for every money, consent and safety string.
-- Verification: QUALITY_AUDIT.md entry with reviewer, date and string version.
+- Verification: docs/matrices/QUALITY_AUDIT.md entry with reviewer, date and string version.
 - Tests to rerun: npm run test:l10n
 - Evidence: src/test/fixhub24-communications.test.ts
 
@@ -860,13 +860,13 @@ BLOCKER-019: Browser run reports API connection refused (OPEN)
 - Title: Playwright web server reports ECONNREFUSED 127.0.0.1:4000 during the run
 - Priority: P2 (MEDIUM)
 - Module: Browser runtime gate (CR-01; Quality Standard section 25.4)
-- Requirement or gate: Goal section 16A.4a; EXPECTED_RUNTIME_MESSAGES.md
+- Requirement or gate: Goal section 16A.4a; docs/matrices/EXPECTED_RUNTIME_MESSAGES.md
 - Status: OPEN
 
 - Status (2026-10-20): npm run test:playwright timed out waiting on port 5173 in the final run, and manual
   preview on 5173 did not answer, while port 5175 did. Root cause not established.
   Next step: free port 5173 and rerun the standard command; if it still fails, record the environment
-  in QUALITY_AUDIT.md.
+  in docs/matrices/QUALITY_AUDIT.md.
 - Verified facts:
   - npm run test:playwright passed 12 of 12 tests (desktop Chromium and Pixel 5) on
     2026-10-20 on the working tree after the cleanup changes.
@@ -876,7 +876,7 @@ BLOCKER-019: Browser run reports API connection refused (OPEN)
     failed silently.
 
 - Exact owner or agent action (after activation): Determine which UI request targets port
-  4000 during these tests. Record each expected failure in EXPECTED_RUNTIME_MESSAGES.md
+  4000 during these tests. Record each expected failure in docs/matrices/EXPECTED_RUNTIME_MESSAGES.md
   with its exact pattern, or fix the request. Run the suite with the API started.
 
 - Environment variable names: PLAYWRIGHT_BASE_URL (optional; the config reads it).
@@ -911,7 +911,7 @@ BLOCKER-020: Scope classification of features beyond FixHub24 spec v1.3 (OPEN)
 - Environment variable names: none.
 - Dependencies: D19, D23.
 - Tests to rerun: npm run test:docs
-- Evidence: FEATURE_MATRIX.md; GAP_MATRIX.md
+- Evidence: docs/matrices/FEATURE_MATRIX.md; docs/matrices/GAP_MATRIX.md
 
 ================================================================================
 BLOCKER-021: Naming and folder structure follow-up (OPEN)
@@ -924,8 +924,9 @@ BLOCKER-021: Naming and folder structure follow-up (OPEN)
 - Status: OPEN
 
 - Verified facts:
-  - About 20 matrix and register files sit at the repository root (for example GAP_MATRIX.md,
-    TEST_MATRIX.md, FEATURE_MATRIX.md, COMPLETE_LAUNCH_GATE_MATRIX.md, RISK_REGISTER.md).
+  - RESOLVED 2026-12-18: the 14 root matrix/register files (for example docs/matrices/GAP_MATRIX.md,
+    docs/matrices/TEST_MATRIX.md, docs/matrices/FEATURE_MATRIX.md, docs/matrices/COMPLETE_LAUNCH_GATE_MATRIX.md, docs/matrices/RISK_REGISTER.md)
+    were moved under docs/matrices/ with inbound links updated. Remaining items below stay open.
   - Some document names carry phase numbers, for example
     docs/reviews/phase-01-scope-amendment-2026-10-16.md. The owner's instruction asks for
     domain names, not numbered phase names. Roadmap identifiers stay inside governing content.

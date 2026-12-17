@@ -4,48 +4,46 @@ import { Button } from "@/components/ui/button";
 import { useOptionalDemo } from "./demo-context";
 import { NotAvailablePage } from "./not-available";
 import { useFixHub24 } from "./context";
-import { PageShell, PageTop, Notice, Modal } from "./shared";
+import { PageShell, PageTop, Notice } from "./shared";
 import { DemoBookingDetail, DemoNotifications } from "./demo-pages";
 import { PriceBreakdown } from "./demo-price";
-import { calculate, money, type Category, type Command, type Persona } from "./demo-model";
+import { calculate, money, type Category, type Command } from "./demo-model";
 import {
   eligibility,
   entitySchemas,
   ratesFor,
   offerState,
   type Entity,
-  type Names,
   placeLabel,
 } from "./location-model";
+import {
+  adminLinks as links,
+  freshRegistryRecord,
+  isAdminPageAllowed,
+  normalizeAdminPage,
+  toggledRegistryRecord,
+  type RecordRow,
+} from "./registry-admin/model";
+import {
+  AdminChecks,
+  AdminField,
+  AdminFilterSelect,
+  AdminSelectField,
+} from "./registry-admin/fields";
+import { RegistryList } from "./registry-admin/registry-list";
+import {
+  AuditSection,
+  DashboardSection,
+  SettingsSection,
+  SupportSection,
+  TrackingSection,
+} from "./registry-admin/sections";
+import { RegistryAdminModals } from "./registry-admin/edit-modals";
 import { lt, type LocationKey } from "./location-copy";
-import { statusLabel, categoryLabel, eventLabel } from "./demo-copy";
+import { statusLabel, categoryLabel } from "./demo-copy";
 import { AdminHealthDiagnostics } from "./admin-health";
 import { DemoOperationsAnalytics } from "./demo-operations-analytics";
 
-const links = [
-  ["/admin/dashboard", "dashboard"],
-  ["/admin/leads", "tracking"],
-  ["/admin/analytics", "analytics"],
-  ["/admin/audit", "logs"],
-  ["/admin/health", "health"],
-  ["/admin/communications", "communications"],
-  ["/admin/cities", "cities"],
-  ["/admin/categories", "categories"],
-  ["/admin/services", "services"],
-  ["/admin/merchants", "merchants"],
-  ["/admin/leads", "leads"],
-  ["/admin/dispatch", "dispatch"],
-  ["/admin/users", "users"],
-  ["/admin/technicians", "technicians"],
-  ["/admin/operations", "operations"],
-  ["/admin/pricing", "pricing"],
-  ["/admin/notifications", "notifications"],
-  ["/admin/support", "support"],
-  ["/admin/audit", "audit"],
-  ["/admin/settings", "settings"],
-] as const;
-type RecordRow = { id: string; names?: Names; [key: string]: unknown };
-const blankNames = { "en-IN": "", "te-IN": "", "hi-IN": "" };
 export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: string }) {
   const demo = useOptionalDemo();
   const { locale } = useFixHub24();
@@ -86,46 +84,12 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
   if (!demo) return <NotAvailablePage />;
   const store = demo;
   const admin = store.persona?.role === "admin";
-  const allowed =
-    admin ||
-    (store.persona?.role === "operations" &&
-      [
-        "leads",
-        "dispatch",
-        "support",
-        "notifications",
-        "dashboard",
-        "audit",
-        "tracking",
-        "analytics",
-        "logs",
-      ].includes(page));
-  const currentPage = (
-    page.startsWith("merchants")
-      ? "merchants"
-      : page === "overview"
-        ? "dashboard"
-        : page === "bookings"
-          ? "leads"
-          : page === "customers"
-            ? "users"
-            : page === "areas" || page === "locations"
-              ? "cities"
-              : page
-  ) as string;
+  const allowed = isAdminPageAllowed(store.persona?.role, page);
+  const currentPage = normalizeAdminPage(page);
   const patch = (key: string, value: unknown) =>
     setEdit((old) => (old ? { ...old, [key]: value } : old));
   const field = (key: string, label: LocationKey, value: unknown, type = "text") => (
-    <label className="form-label" key={key}>
-      {t(label)}
-      <input
-        className="form-input mt-2"
-        type={type}
-        maxLength={300}
-        value={String(value ?? "")}
-        onChange={(e) => patch(key, type === "number" ? Number(e.target.value) : e.target.value)}
-      />
-    </label>
+    <AdminField fieldKey={key} label={t(label)} value={value} type={type} patch={patch} />
   );
   const selectField = (
     key: string,
@@ -133,20 +97,13 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     value: unknown,
     options: { value: string; label: string }[],
   ) => (
-    <label className="form-label">
-      {t(label)}
-      <select
-        className="form-input mt-2"
-        value={String(value ?? "")}
-        onChange={(e) => patch(key, e.target.value)}
-      >
-        {options.map((o) => (
-          <option value={o.value} key={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <AdminSelectField
+      fieldKey={key}
+      label={t(label)}
+      value={value}
+      options={options}
+      patch={patch}
+    />
   );
   const checks = (
     key: string,
@@ -154,29 +111,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     values: unknown,
     options: { value: string; label: string }[],
   ) => (
-    <fieldset className="min-w-0">
-      <legend className="form-label mb-2">{t(label)}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 items-center gap-3">
-            <input
-              className="size-5 shrink-0"
-              type="checkbox"
-              checked={Array.isArray(values) && values.includes(o.value)}
-              onChange={(e) =>
-                patch(
-                  key,
-                  e.target.checked
-                    ? [...(Array.isArray(values) ? values : []), o.value]
-                    : (Array.isArray(values) ? values : []).filter((v) => v !== o.value),
-                )
-              }
-            />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <AdminChecks fieldKey={key} label={t(label)} values={values} options={options} patch={patch} />
   );
   const cityOptions = store.state.registry.cities.map((c) => ({
     value: c.id,
@@ -194,43 +129,11 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     setError("");
   }
   function fresh(which: Entity): RecordRow {
-    const base = { id: "", names: { ...blankNames } };
-    if (which === "cities")
-      return {
-        ...base,
-        status: "coming-soon",
-        launch: "future-demo",
-        center: [16.7, 81.5],
-        fixture: true,
-      };
-    if (which === "localities")
-      return {
-        ...base,
-        cityId: id ?? city ?? "tanuku",
-        status: "active",
-        center: [16.7, 81.5],
-        fixture: true,
-      };
-    if (which === "areas")
-      return {
-        id: "",
-        cityId: id ?? city ?? "tanuku",
-        localityId: store.state.registry.localities[0]?.id ?? "",
-        active: true,
-        serviceIds: [],
-        radiusKm: 3,
-        center: [16.7, 81.5],
-        fixture: true,
-      };
-    if (which === "categories") return { ...base, archived: false };
-    return {
-      ...base,
-      categoryId: store.state.registry.categories[0]?.id ?? "electrician",
-      pricingCategory: "electrician",
-      description: { ...blankNames },
-      cityIds: [],
-      archived: false,
-    };
+    return freshRegistryRecord(which, {
+      cityId: id ?? city ?? "tanuku",
+      firstLocalityId: store.state.registry.localities[0]?.id ?? "",
+      firstCategoryId: store.state.registry.categories[0]?.id ?? "electrician",
+    });
   }
   async function confirmAction() {
     if (!pending) return;
@@ -276,106 +179,35 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       });
   }
   function registryList(which: Entity, records?: RecordRow[]) {
-    const source = records ?? (store.state.registry[which] as unknown as RecordRow[]);
-    const rows = source.filter((r) =>
-      `${r.id} ${JSON.stringify(r.names ?? "")}`.toLowerCase().includes(query.toLowerCase()),
-    );
     return (
-      <section className="space-y-4">
-        <div className="flex flex-wrap justify-between gap-3">
-          <h2>
-            {which === "localities"
-              ? t("locality")
-              : which === "areas"
-                ? t("radius")
-                : t(which as LocationKey)}
-          </h2>
-          {admin && (
-            <Button onClick={() => start("registry", fresh(which), which)}>{t("new")}</Button>
-          )}
-        </div>
-        <div className="grid gap-3 xl:grid-cols-2">
-          {rows.map((r) => (
-            <article className="service-card !p-4" key={r.id}>
-              <h3>{r.names?.[locale] ?? r.id}</h3>
-              <p className="text-xs break-words">
-                {r.id} ·{" "}
-                {r["status"]
-                  ? lt(
-                      r["status"] === "active"
-                        ? "active"
-                        : r["status"] === "paused"
-                          ? "paused"
-                          : r["status"] === "archived"
-                            ? "archived"
-                            : "comingSoon",
-                      locale,
-                    )
-                  : r["archived"]
-                    ? t("archived")
-                    : t("active")}
-              </p>
-              {which === "cities" && (
-                <div>
-                  <p>{t(r["launch"] === "planned" ? "planned" : "future")}</p>
-                  <Button asChild variant="outline">
-                    <Link to="/admin/cities/$id" params={{ id: r.id }}>
-                      {t("details")}
-                    </Link>
-                  </Button>
-                </div>
-              )}
-              {which === "services" && (
-                <p>
-                  {(r["cityIds"] as string[])
-                    .map(
-                      (id) => store.state.registry.cities.find((c) => c.id === id)?.names[locale],
-                    )
-                    .join(" · ")}
-                </p>
-              )}
-              {which === "areas" && <p>{Number(r["radiusKm"])} km · DEMO</p>}
-              {admin && (
-                <div className="flex flex-wrap gap-2 mt-3">
-                  <Button variant="outline" onClick={() => start("registry", r, which)}>
-                    {t("edit")}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      const updated = { ...r };
-                      if (which === "areas") updated["active"] = !r["active"];
-                      else if ("archived" in r) updated["archived"] = !r["archived"];
-                      else updated["status"] = r["status"] === "active" ? "paused" : "active";
-                      start("registry", updated, which);
-                    }}
-                  >
-                    {r["status"] === "paused" || r["archived"] ? t("restore") : t("archive")}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setReason("");
-                      setPending({
-                        type: "registry",
-                        payload: {
-                          entity: which,
-                          recordId: r.id,
-                          action: "delete",
-                          reason: "SAMPLE guarded deletion",
-                        },
-                      });
-                    }}
-                  >
-                    {t("delete")}
-                  </Button>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-        {rows.length === 0 && <p>{t("noData")}</p>}
-      </section>
+      <RegistryList
+        which={which}
+        records={records ?? (store.state.registry[which] as unknown as RecordRow[])}
+        query={query}
+        admin={admin}
+        locale={locale}
+        t={t}
+        cityName={(cityId) =>
+          store.state.registry.cities.find((c) => c.id === cityId)?.names[locale]
+        }
+        onNew={(entityKind) => start("registry", fresh(entityKind), entityKind)}
+        onEdit={(record, entityKind) => start("registry", record, entityKind)}
+        onToggle={(record, entityKind) =>
+          start("registry", toggledRegistryRecord(entityKind, record), entityKind)
+        }
+        onDelete={(record, entityKind) => {
+          setReason("");
+          setPending({
+            type: "registry",
+            payload: {
+              entity: entityKind,
+              recordId: record.id,
+              action: "delete",
+              reason: "SAMPLE guarded deletion",
+            },
+          });
+        }}
+      />
     );
   }
   const leadRecords = store.state.bookings.filter(
@@ -396,17 +228,13 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     set: (v: string) => void,
     options: { value: string; label: string }[],
   ) => (
-    <label className="form-label">
-      {t(label)}
-      <select className="form-input mt-2" value={value} onChange={(e) => set(e.target.value)}>
-        <option value="">{t("all")}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <AdminFilterSelect
+      label={t(label)}
+      allLabel={t("all")}
+      value={value}
+      set={set}
+      options={options}
+    />
   );
   let content: ReactNode;
   if (currentPage === "health") content = <AdminHealthDiagnostics locale={locale} />;
@@ -847,66 +675,24 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
   } else if (currentPage === "notifications") content = <DemoNotifications showTitle={false} />;
   else if (currentPage === "support")
     content = (
-      <div className="grid gap-4 md:grid-cols-2">
-        {store.state.tickets
-          .filter((s) => `${s.id} ${s.message}`.toLowerCase().includes(query.toLowerCase()))
-          .map((ticket) => (
-            <article className="service-card" key={ticket.id}>
-              <h3>{ticket.id}</h3>
-              <p>{ticket.message}</p>
-              <p>{t(ticket.status === "resolved" ? "resolved" : "open")}</p>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  setPending({
-                    type: "ticket_edit",
-                    payload: {
-                      ticketId: ticket.id,
-                      status: ticket.status === "resolved" ? "open" : "resolved",
-                    },
-                  })
-                }
-              >
-                {t(ticket.status === "resolved" ? "open" : "resolved")}
-              </Button>
-              <Button asChild variant="ghost">
-                <Link to="/admin/leads/$id" params={{ id: ticket.bookingId }}>
-                  {t("details")}
-                </Link>
-              </Button>
-            </article>
-          ))}
-      </div>
+      <SupportSection
+        state={store.state}
+        query={query}
+        locale={locale}
+        t={t}
+        onToggleTicket={(ticket) =>
+          setPending({
+            type: "ticket_edit",
+            payload: {
+              ticketId: ticket.id,
+              status: ticket.status === "resolved" ? "open" : "resolved",
+            },
+          })
+        }
+      />
     );
   else if (currentPage === "audit")
-    content = (
-      <section>
-        <h2>{t("audit")}</h2>
-        {store.state.registry.history
-          .filter((h) =>
-            `${h.entity} ${h.id} ${h.reason}`.toLowerCase().includes(query.toLowerCase()),
-          )
-          .map((h, i) => (
-            <article key={i} className="border-b py-4">
-              <strong>{h.id}</strong>
-              <p>{h.reason}</p>
-              <p className="text-xs">
-                {new Intl.DateTimeFormat(locale, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }).format(h.at)}{" "}
-                · {h.actor}
-              </p>
-            </article>
-          ))}
-        <h3 className="mt-6">{t("notifications")}</h3>
-        {store.state.audit.map((e) => (
-          <p className="border-b py-3" key={e.id}>
-            {e.bookingId} · {e.actor} · {eventLabel(e.event, locale)}
-          </p>
-        ))}
-      </section>
-    );
+    content = <AuditSection state={store.state} query={query} locale={locale} t={t} />;
   else if (currentPage === "analytics") {
     content = (
       <DemoOperationsAnalytics
@@ -916,158 +702,18 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       />
     );
   } else if (currentPage === "tracking") {
-    const list = store.state.bookings.filter((b) => {
-      if (trackingFilter !== "all" && b.status !== trackingFilter) return false;
-      if (
-        query &&
-        !`${b.id} ${b.problem} ${b.cityName}`.toLowerCase().includes(query.toLowerCase())
-      )
-        return false;
-      return true;
-    });
     content = (
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">
-              Live Job Tracking & Telemetry Board
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              End-to-end operational visibility into customer requests, dispatched offers, active
-              travel, and fulfillment.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {(["all", "matching", "accepted", "travel", "in_progress", "complete"] as const).map(
-              (st) => (
-                <Button
-                  key={st}
-                  size="sm"
-                  variant={trackingFilter === st ? "default" : "outline"}
-                  onClick={() => setTrackingFilter(st)}
-                >
-                  {st === "all" ? "All Jobs" : statusLabel(st, locale)}
-                </Button>
-              ),
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((job) => {
-            const assignedMerchant = store.state.merchants.find((m) => m.id === job.merchantId);
-            return (
-              <div key={job.id} className="service-card p-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start gap-2">
-                    <div>
-                      <span className="text-xs font-mono text-muted-foreground">{job.id}</span>
-                      <h3 className="font-semibold text-base mt-0.5">{job.problem}</h3>
-                    </div>
-                    <span className="inline-block rounded px-2 py-0.5 text-xs font-semibold bg-primary/10 text-primary">
-                      {statusLabel(job.status, locale)}
-                    </span>
-                  </div>
-                  <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                    <p>
-                      📍 Location:{" "}
-                      <strong>
-                        {placeLabel(job.cityName ?? "Tanuku", locale)} · {job.zone}
-                      </strong>
-                    </p>
-                    <p>
-                      🔧 Service: <strong>{categoryLabel(job.category, locale)}</strong>
-                    </p>
-                    <p>
-                      👤 Assigned:{" "}
-                      <strong>
-                        {assignedMerchant ? assignedMerchant.name : "Awaiting Acceptance"}
-                      </strong>
-                    </p>
-                    <p>
-                      💰 Estimate:{" "}
-                      <strong>
-                        {money(
-                          calculate(
-                            ratesFor(
-                              store.state,
-                              job.cityId ?? "tanuku",
-                              job.serviceId ?? job.category,
-                              job.category,
-                            ),
-                          ).total,
-                        )}
-                      </strong>
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t flex justify-between items-center">
-                  <span className="text-[11px] text-muted-foreground">
-                    {job.date} · {job.slot}
-                  </span>
-                  <Button asChild size="sm" variant="outline">
-                    <Link to="/admin/leads/$id" params={{ id: job.id }}>
-                      {t("details")}
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {!list.length && <p className="text-muted-foreground text-sm">{t("noData")}</p>}
-      </section>
+      <TrackingSection
+        state={store.state}
+        query={query}
+        locale={locale}
+        t={t}
+        trackingFilter={trackingFilter}
+        setTrackingFilter={setTrackingFilter}
+      />
     );
-  } else if (currentPage === "settings")
-    content = (
-      <>
-        <Notice>{t("boundary")}</Notice>
-        <Notice warning>{t("mapsPending")}</Notice>
-        <Button asChild>
-          <Link to="/demo">{t("reset")}</Link>
-        </Button>
-      </>
-    );
-  else
-    content = (
-      <>
-        <Notice>{t("fixture")}</Notice>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 my-6">
-          {(
-            [
-              ["cities", store.state.registry.cities.filter((c) => c.status === "active").length],
-              ["services", store.state.registry.services.filter((s) => !s.archived).length],
-              ["pending", store.state.merchants.filter((m) => m.status === "pending").length],
-              ["leads", store.state.bookings.length],
-            ] as const
-          ).map(([k, n]) => (
-            <article key={k} className="service-card">
-              <strong className="text-3xl">{new Intl.NumberFormat(locale).format(n)}</strong>
-              <h2>{t(k)}</h2>
-            </article>
-          ))}
-        </div>
-        <h2>{t("leads")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[...new Set(store.state.bookings.map((b) => b.status))].map((status) => (
-            <p className="border-b py-3" key={status}>
-              {statusLabel(status, locale)} ·{" "}
-              {store.state.bookings.filter((b) => b.status === status).length}
-            </p>
-          ))}
-        </div>
-        <h2 className="mt-6">{t("dispatch")}</h2>
-        {store.state.bookings
-          .filter((b) => ["no_availability", "expired", "disputed"].includes(b.status))
-          .map((b) => (
-            <p className="py-2" key={b.id}>
-              <Link className="text-link" to="/admin/leads/$id" params={{ id: b.id }}>
-                {b.id} · {statusLabel(b.status, locale)}
-              </Link>
-            </p>
-          ))}
-      </>
-    );
+  } else if (currentPage === "settings") content = <SettingsSection t={t} />;
+  else content = <DashboardSection state={store.state} locale={locale} t={t} />;
   return (
     <PageShell role="admin">
       <main id="main" className="wrap pb-10">
@@ -1139,296 +785,28 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
             </div>
           </div>
         )}
-        <Modal
-          open={Boolean(edit)}
-          onOpenChange={(open) => {
-            if (!open) setEdit(null);
-          }}
-          title={t("edit")}
-          description={t("safeDelete")}
-        >
-          {edit && (
-            <div className="space-y-4">
-              {field("id", "id", edit.id)}
-              {editingKind === "registry" && edit.names && (
-                <>
-                  {(["en-IN", "te-IN"] as const).map((lang) => (
-                    <label className="form-label block" key={lang}>
-                      {t(lang === "en-IN" ? "english" : "telugu")}
-                      <input
-                        maxLength={120}
-                        className="form-input mt-2"
-                        value={edit.names?.[lang] ?? ""}
-                        onChange={(e) => patch("names", { ...edit.names, [lang]: e.target.value })}
-                      />
-                    </label>
-                  ))}
-                </>
-              )}
-              {editingKind === "registry" && (
-                <>
-                  {"status" in edit &&
-                    selectField(
-                      "status",
-                      "status",
-                      edit["status"],
-                      (["active", "paused", "coming-soon", "archived"] as const).map((v) => ({
-                        value: v,
-                        label: t(v === "coming-soon" ? "comingSoon" : v),
-                      })),
-                    )}
-                  {"archived" in edit && (
-                    <label className="flex min-h-11 items-center gap-3">
-                      <input
-                        className="size-5"
-                        type="checkbox"
-                        checked={Boolean(edit["archived"])}
-                        onChange={(e) => patch("archived", e.target.checked)}
-                      />
-                      {t("archived")}
-                    </label>
-                  )}
-                  {"cityId" in edit && selectField("cityId", "city", edit["cityId"], cityOptions)}
-                  {"launch" in edit &&
-                    selectField("launch", "status", edit["launch"], [
-                      { value: "planned", label: t("planned") },
-                      { value: "future-demo", label: t("future") },
-                    ])}
-                  {"categoryId" in edit &&
-                    selectField(
-                      "categoryId",
-                      "categories",
-                      edit["categoryId"],
-                      store.state.registry.categories.map((c) => ({
-                        value: c.id,
-                        label: c.names[locale],
-                      })),
-                    )}
-                  {"pricingCategory" in edit &&
-                    selectField(
-                      "pricingCategory",
-                      "pricing",
-                      edit["pricingCategory"],
-                      (["electrician", "plumbing", "ac", "appliance"] as Category[]).map((c) => ({
-                        value: c,
-                        label: categoryLabel(c, locale),
-                      })),
-                    )}
-                  {"description" in edit &&
-                    (["en-IN", "te-IN"] as const).map((lang) => (
-                      <label className="form-label block" key={lang}>
-                        {t("description")} · {lang}
-                        <textarea
-                          className="form-input mt-2"
-                          maxLength={120}
-                          value={String((edit["description"] as Names)[lang])}
-                          onChange={(e) =>
-                            patch("description", {
-                              ...(edit["description"] as Names),
-                              [lang]: e.target.value,
-                            })
-                          }
-                        />
-                      </label>
-                    ))}
-                  {"cityIds" in edit && checks("cityIds", "cities", edit["cityIds"], cityOptions)}
-                  {"localityId" in edit &&
-                    selectField(
-                      "localityId",
-                      "locality",
-                      edit["localityId"],
-                      store.state.registry.localities
-                        .filter((l) => l.cityId === edit["cityId"])
-                        .map((l) => ({ value: l.id, label: l.names[locale] })),
-                    )}
-                  {"serviceIds" in edit &&
-                    checks("serviceIds", "services", edit["serviceIds"], serviceOptions)}
-                  {"radiusKm" in edit && field("radiusKm", "radius", edit["radiusKm"], "number")}
-                  {"active" in edit && (
-                    <label className="flex min-h-11 items-center gap-3">
-                      <input
-                        type="checkbox"
-                        className="size-5"
-                        checked={Boolean(edit["active"])}
-                        onChange={(e) => patch("active", e.target.checked)}
-                      />
-                      {t("enabled")}
-                    </label>
-                  )}
-                  {"center" in edit && (
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {[0, 1].map((n) => (
-                        <label key={n} className="form-label">
-                          {t(n === 0 ? "lat" : "lng")} · DEMO
-                          <input
-                            className="form-input mt-2"
-                            type="number"
-                            step="0.000001"
-                            value={String((edit["center"] as number[])[n])}
-                            onChange={(e) => {
-                              const c = [...(edit["center"] as number[])];
-                              c[n] = Number(e.target.value);
-                              patch("center", c);
-                            }}
-                          />
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-              {editingKind !== "registry" && field("name", "english", edit["name"])}
-              {editingKind === "merchant" && (
-                <>
-                  {selectField(
-                    "status",
-                    "status",
-                    edit["status"],
-                    (["active", "pending", "suspended", "unavailable"] as const).map((v) => ({
-                      value: v,
-                      label: t(v),
-                    })),
-                  )}
-                  {selectField(
-                    "verification",
-                    "verification",
-                    edit["verification"],
-                    (["approved", "pending", "rejected", "suspended"] as const).map((v) => ({
-                      value: v,
-                      label: t(v),
-                    })),
-                  )}
-                  {field("capacity", "capacity", edit["capacity"], "number")}
-                  {field("hours", "hours", edit["hours"])}
-                  {checks("cityIds", "cities", edit["cityIds"], cityOptions)}
-                  {checks(
-                    "zones",
-                    "locality",
-                    edit["zones"],
-                    store.state.registry.localities
-                      .filter((l) => (edit["cityIds"] as string[]).includes(l.cityId))
-                      .map((l) => ({ value: l.names["en-IN"], label: l.names[locale] })),
-                  )}
-                  {checks(
-                    "skills",
-                    "categories",
-                    edit["skills"],
-                    (["electrician", "plumbing", "ac", "appliance"] as Category[]).map((c) => ({
-                      value: c,
-                      label: categoryLabel(c, locale),
-                    })),
-                  )}
-                  {checks("serviceIds", "services", edit["serviceIds"], serviceOptions)}
-                  {field("travelRadiusKm", "radius", edit["travelRadiusKm"], "number")}
-                  <label className="form-label block">
-                    {t("workDays")}
-                    <input
-                      className="form-input mt-2"
-                      value={(edit["workDays"] as number[]).join(",")}
-                      onChange={(e) => patch("workDays", e.target.value.split(",").map(Number))}
-                    />
-                  </label>
-                  <label className="form-label block">
-                    {t("blackouts")}
-                    <input
-                      className="form-input mt-2"
-                      value={(edit["blackouts"] as string[]).join(",")}
-                      onChange={(e) =>
-                        patch(
-                          "blackouts",
-                          e.target.value ? e.target.value.split(",").map((v) => v.trim()) : [],
-                        )
-                      }
-                    />
-                  </label>
-                </>
-              )}
-              {editingKind === "person" && (
-                <>
-                  {selectField(
-                    "role",
-                    "role",
-                    edit["role"],
-                    (
-                      [
-                        "customer",
-                        "merchant",
-                        "technician",
-                        "operations",
-                        "admin",
-                      ] as Persona["role"][]
-                    ).map((role) => ({
-                      value: role,
-                      label:
-                        locale === "te-IN"
-                          ? {
-                              customer: "కస్టమర్",
-                              merchant: "వ్యాపారి",
-                              technician: "నిపుణుడు",
-                              operations: "నిర్వహణ",
-                              admin: "అడ్మిన్",
-                            }[role]
-                          : role,
-                    })),
-                  )}
-                  {selectField("merchantId", "merchants", edit["merchantId"], [
-                    { value: "", label: "—" },
-                    ...store.state.merchants.map((m) => ({ value: m.id, label: m.name })),
-                  ])}
-                  {(["deactivated", "unavailable"] as const).map((key) => (
-                    <label key={key} className="flex min-h-11 items-center gap-3">
-                      <input
-                        className="size-5"
-                        type="checkbox"
-                        checked={Boolean(edit[key])}
-                        onChange={(e) => patch(key, e.target.checked)}
-                      />
-                      {t(key)}
-                    </label>
-                  ))}
-                </>
-              )}
-              <label className="form-label block">
-                {t("reason")}
-                <textarea
-                  className="form-input mt-2"
-                  value={reason}
-                  maxLength={300}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </label>
-              {error && (
-                <p role="alert" className="text-destructive">
-                  {error}
-                </p>
-              )}
-              <Button disabled={store.busy} onClick={requestSave}>
-                {t("saveChanges")}
-              </Button>
-            </div>
-          )}
-        </Modal>
-        <Modal
-          open={Boolean(pending)}
-          onOpenChange={(open) => {
-            if (!open) setPending(null);
-          }}
-          title={t("changes")}
-          description={t("safeDelete")}
-        >
-          <p className="mb-4">{t("fixture")}</p>
-          <Button disabled={store.busy} onClick={confirmAction}>
-            {t("confirm")}
-          </Button>
-          <Button variant="ghost" onClick={() => setPending(null)}>
-            {t("cancel")}
-          </Button>
-          {error && (
-            <p role="alert" className="text-destructive mt-4">
-              {error}
-            </p>
-          )}
-        </Modal>
+        <RegistryAdminModals
+          edit={edit}
+          setEdit={setEdit}
+          editingKind={editingKind}
+          locale={locale}
+          t={t}
+          patch={patch}
+          field={field}
+          selectField={selectField}
+          checks={checks}
+          cityOptions={cityOptions}
+          serviceOptions={serviceOptions}
+          state={store.state}
+          reason={reason}
+          setReason={setReason}
+          error={error}
+          busy={store.busy}
+          onSave={requestSave}
+          pending={pending}
+          setPending={setPending}
+          onConfirm={confirmAction}
+        />
       </main>
     </PageShell>
   );

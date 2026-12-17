@@ -527,6 +527,7 @@ export function SearchBox({
     >
       <Search size={20} className="shrink-0 text-primary" aria-hidden="true" />
       <input
+        type="search"
         aria-label={t("search")}
         placeholder={t("searchPlaceholder")}
         value={value}

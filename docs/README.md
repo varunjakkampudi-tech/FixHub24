@@ -10,7 +10,7 @@ Latest [product foundation quality checkpoint](reviews/foundation-quality-review
 
 Current preparatory artifact: [Phase 02 requirements draft](product/requirements/product-requirements-draft.md), explicitly unapproved while Phase 01 exit remains open.
 
-Phase 03 preparation: [architecture and integration candidates](architecture/architecture-contracts-draft.md), [candidate API inventory](engineering/contracts/service-api-candidates.json), [bounded PostgreSQL proof with limitations](reviews/dispatch-proof-review.md), and the [local Express API foundation](engineering/api-foundation.md). The API foundation is a demo-only implementation, not an approved/deployed Phase 03 API; these artifacts do not approve Phase 03 entry or detailed architecture.
+Phase 03 preparation: [architecture and integration candidates](architecture/architecture-contracts-draft.md), [candidate API inventory](engineering/contracts/service-api-candidates.json), [bounded PostgreSQL proof with limitations](reviews/dispatch-proof-review.md), and the [local Express API foundation](engineering/api-foundation.md). That API foundation was a demo-only historical slice; the current code is the PostgreSQL-backed Express API with email-OTP sign-in (see the production checklist), and these Phase 03 artifacts still do not approve Phase 03 entry or detailed architecture.
 
 Phase 04 preparation: [behaviour and channel contracts](product/behaviour/behaviour-specification.md), [interaction references](product/behaviour/interaction-catalogue.json), [state candidates](product/behaviour/state-catalogue.json) and [notification candidates](product/behaviour/notification-catalogue.json). Proposed additions and bilingual text require review; product behavior is not implemented or approved.
 
@@ -57,8 +57,8 @@ Current status: Phase 00 planning publication verified at main `ff6425ac1a4436bb
 
 - [FixHub24 Master Execution Roadmap V4.1](roadmap/master-roadmap.md) (APPROVED governing planning roadmap through explicit owner delegation, 2026-10-15; future execution separately gated)
 - Historical V4 source and SHA-256 remain unavailable and unverified; see the [provenance ledger](governance/document-provenance.md).
-- `design/` contains a proposed design system and visual concepts; permanent brand identity remains OPEN. `engineering/` contains candidate contracts and bounded proofs. `src/` contains a local-only demo; `api/` contains a limited, non-production API foundation. Neither is production implementation or evidence of phase exit.
+- `design/` contains a proposed design system and visual concepts; permanent brand identity remains OPEN. `engineering/` contains candidate contracts and bounded proofs. `src/` contains the web/PWA app (demo personas are a development-only fixture build) and `api/` contains the PostgreSQL-backed Express API with email-OTP sign-in; neither is deployed production or evidence of phase exit.
 
-No production infrastructure or production readiness is claimed. The local demonstration and API tests are distinct from hosted validation and live service operation.
+No production infrastructure or production readiness is claimed. Local/demo-fixture tests are distinct from hosted validation and live service operation. Historical audit matrices and registers live in [matrices/](matrices/README.md) with dated correction banners.
 
 Repository-level guidance: [contributing](../CONTRIBUTING.md), [security reporting](../SECURITY.md), automated [documentation validation](../scripts/validate-documentation.mjs), and its [regression checks](../scripts/documentation-validator.test.mjs). These do not represent application security or product tests.

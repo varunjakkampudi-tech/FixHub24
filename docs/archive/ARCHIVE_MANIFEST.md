@@ -50,7 +50,7 @@ Historical planning and decision records are preserved in Git history and in the
 | Work authority | `docs/governance/product-foundation-work-authority.md` | Authority for Phase 01 to 05 preparation |
 | Phase 01 feasibility exit criteria | `docs/product/feasibility/exit-criteria.md` | Finite Phase 01 criteria and evidence gaps |
 | Decision register | `docs/governance/decision-register.md` | Stable decision IDs (DEC-nnn) |
-| Risk register | `RISK_REGISTER.md` | Stable risk IDs |
+| Risk register | `docs/matrices/RISK_REGISTER.md` | Stable risk IDs |
 | Blocker register | `blocker.txt` | Owner-actionable blockers |
 
 ---

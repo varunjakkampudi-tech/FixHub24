@@ -2,19 +2,49 @@
   "ci": {
     "assert": {
       "assertions": {
-        "categories:accessibility": ["error", { "minScore": 0.9 }],
-        "categories:best-practices": ["warn", { "minScore": 0.9 }],
-        "categories:performance": ["warn", { "minScore": 0.85 }],
-        "categories:seo": ["error", { "minScore": 0.9 }]
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:best-practices": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:performance": [
+          "warn",
+          {
+            "minScore": 0.85
+          }
+        ],
+        "categories:seo": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ]
       }
     },
     "collect": {
       "numberOfRuns": 1,
-      "settings": { "preset": "desktop" },
+      "settings": {
+        "preset": "desktop",
+        "chromeFlags": "--no-sandbox --disable-gpu"
+      },
       "startServerCommand": "npm run build && npx vite preview --port 4173 --host 127.0.0.1",
       "startServerReadyPattern": "Local:",
-      "url": ["http://127.0.0.1:4173/", "http://127.0.0.1:4173/services"]
+      "url": [
+        "http://127.0.0.1:4173/",
+        "http://127.0.0.1:4173/services",
+        "http://127.0.0.1:4173/pricing",
+        "http://127.0.0.1:4173/help"
+      ]
     },
-    "upload": { "target": "temporary-public-storage" }
+    "upload": {
+      "target": "temporary-public-storage"
+    }
   }
 }

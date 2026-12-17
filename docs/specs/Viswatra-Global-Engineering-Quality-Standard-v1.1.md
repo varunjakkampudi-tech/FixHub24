@@ -13,7 +13,7 @@
 2. The product's Engineering Standards and Autonomous Goal decide **how** that product is built.
 3. This standard applies wherever those are silent.
 4. Where they differ, the **stricter** rule wins. A product may loosen a rule here only with a written owner exception in its decision register.
-5. **Scope rule:** this standard governs engineering quality. It never adds product features to a product whose scope is frozen (for example FixHub24 v1.3). Where a category here needs a capability the product spec does not include (for example an admin log viewer), record it as a gap in `GAP_MATRIX.md` and `blocker.txt` as READY_FOR_OWNER for a scope amendment; do not build it silently.
+5. **Scope rule:** this standard governs engineering quality. It never adds product features to a product whose scope is frozen (for example FixHub24 v1.3). Where a category here needs a capability the product spec does not include (for example an admin log viewer), record it as a gap in `docs/matrices/GAP_MATRIX.md` and `blocker.txt` as READY_FOR_OWNER for a scope amendment; do not build it silently.
 
 Categories 1, 22, 23 and 24 are floors that no product document, deadline or agent decision may weaken.
 
@@ -209,7 +209,7 @@ All run in CI (category 27) and in pre-commit hooks.
 4. Static analysis on everything; **manual line-by-line review** prioritized by risk: authentication, authorization, payments or quotes, data access, file handling, webhooks, admin, configuration, then the rest.
 5. Check structure and naming against categories 4 and 5; move or rename with `git mv`.
 6. **Disposition every pre-existing finding**, not only new ones, as FIXED, FALSE_POSITIVE_WITH_PROOF, or OWNER_EXCEPTION (with decision ID, reason and review date). Existing critical and high security findings are never ignored because they predate a change; they follow category 22.
-7. Re-run the full definition of done. Record in `QUALITY_AUDIT.md` with file counts reviewed out of total and findings by disposition. Only then may cleanup be marked VERIFIED (2.5).
+7. Re-run the full definition of done. Record in `docs/matrices/QUALITY_AUDIT.md` with file counts reviewed out of total and findings by disposition. Only then may cleanup be marked VERIFIED (2.5).
 
 ---
 
@@ -356,7 +356,7 @@ Authorized administrators get:
 - Shared design tokens and component library; no duplicated UI for repeated patterns.
 - Every screen handles loading, empty, success, error, offline, permission-denied, session-expired and stale states; never shows success when the backend failed.
 - Forms: same validation schema on client and server; input kept on error; double-submit prevented; idempotency keys on create.
-- Every screen, route, modal and button listed in `APP_SCREEN_MATRIX.md` with role, permissions, API, states, strings and tests.
+- Every screen, route, modal and button listed in `docs/matrices/APP_SCREEN_MATRIX.md` with role, permissions, API, states, strings and tests.
 - Visual regression snapshots for key screens across breakpoints and themes.
 
 ---
@@ -494,7 +494,7 @@ Success; invalid, malformed and boundary input; unauthorized and cross-account a
 ### 25.3 Rules
 - Real tools only; mocks never reported as real provider, device or production evidence; no suite named Playwright unless it runs Playwright.
 - Tags (`@smoke`, `@sanity`, `@critical`, `@regression`, module) drive CI selection.
-- `TEST_MATRIX.md` maps every requirement to tests: test ID, requirement, screen/journey, role, locale, channel, environment, scenario, expected result, command, run ID, SHA, result, failure artifacts.
+- `docs/matrices/TEST_MATRIX.md` maps every requirement to tests: test ID, requirement, screen/journey, role, locale, channel, environment, scenario, expected result, command, run ID, SHA, result, failure artifacts.
 - Coverage on changed code ≥ 80% lines and 70% branches; 100% branches on authorization, money and core state machines; mutation score tracked for critical domains. Coverage is necessary, not sufficient.
 - Flaky: at most two retries; retry-only passes reported FLAKY and fixed by root cause.
 - Deterministic factory data; no order or wall-clock dependence; no real personal data.
@@ -502,7 +502,7 @@ Success; invalid, malformed and boundary input; unauthorized and cross-account a
 
 ### 25.4 Browser runtime gate [web] (CR-01)
 - Every Playwright journey uses a shared fixture that records console messages (`error` and `warning`), `pageerror` (uncaught exceptions), unhandled promise rejections, hydration errors, failed requests (`requestfailed`), and unsuccessful HTTP responses on critical requests.
-- The test **fails on any unexpected finding**. Expected messages and responses (for example a deliberate 401 in a denial test, or a 404 on a not-found page) are listed in `EXPECTED_RUNTIME_MESSAGES.md` with exact pattern, journey, reason, owner and review date; no broad wildcards. Expected responses get their own explicit tests.
+- The test **fails on any unexpected finding**. Expected messages and responses (for example a deliberate 401 in a denial test, or a 404 on a not-found page) are listed in `docs/matrices/EXPECTED_RUNTIME_MESSAGES.md` with exact pattern, journey, reason, owner and review date; no broad wildcards. Expected responses get their own explicit tests.
 - React and framework warnings appear only in development builds, so launch-critical journeys run against **both** a development build (warnings, hydration) and the production build (errors, network failures).
 - Third-party script noise is not ignored silently: it is either removed, fixed or listed in the allowlist with a reason.
 - Mobile [mobile]: device-log capture (logcat, Xcode console) during device test runs, checked for crashes, uncaught exceptions and sensitive data.
@@ -512,7 +512,7 @@ Success; invalid, malformed and boundary input; unauthorized and cross-account a
 ## 26. Functional verification
 
 Before a module is done and before every release candidate:
-1. Inventories: `FEATURE_MATRIX.md`, `APP_SCREEN_MATRIX.md`, OpenAPI endpoints, `JOURNEY_MATRIX.md`, domain commands, jobs, notifications, admin configurations and flags.
+1. Inventories: `docs/matrices/FEATURE_MATRIX.md`, `docs/matrices/APP_SCREEN_MATRIX.md`, OpenAPI endpoints, `docs/matrices/JOURNEY_MATRIX.md`, domain commands, jobs, notifications, admin configurations and flags.
 2. Every link and button: a crawler finds broken links, dead buttons, and buttons that report success without a real backend result.
 3. Every form: valid, invalid, empty, too long, special characters, each language, double submit, slow network.
 4. Every endpoint and command: success, validation failure, unauthorized, forbidden, not found, conflict, rate limit.
@@ -521,7 +521,7 @@ Before a module is done and before every release candidate:
 7. Every integration: success, timeout, error, duplicate and delayed callbacks with mocks; with the real provider only after owner approval.
 8. Every admin action and flag: effect, audit record, rollback.
 9. Every deployment and recovery procedure rehearsed on staging.
-10. **Manual runtime review (CR-01):** during each major module audit and each release-candidate test, a tester walks the launch-critical journeys with browser DevTools open (Console, Network, Application/Storage) on each supported browser, and reviews device logs on supported mobile devices. Record tester, environment, browser or device, SHA and findings in `QUALITY_AUDIT.md`; every unexpected finding becomes a defect (category 11).
+10. **Manual runtime review (CR-01):** during each major module audit and each release-candidate test, a tester walks the launch-critical journeys with browser DevTools open (Console, Network, Application/Storage) on each supported browser, and reviews device logs on supported mobile devices. Record tester, environment, browser or device, SHA and findings in `docs/matrices/QUALITY_AUDIT.md`; every unexpected finding becomes a defect (category 11).
 Results recorded with evidence and denominators; anything failing becomes a defect or blocker.
 
 ---
@@ -566,7 +566,7 @@ Least-privilege workflow permissions; pinned actions; caching for speed; concurr
 ## 29. Documentation and GitHub maintenance
 
 ### 29.1 Documentation set
-README (setup in under 10 minutes, troubleshooting); product overview and approved requirements; roadmap; architecture with **C4 context, container and component diagrams**; **ERD** and data-flow diagrams; **sequence diagrams** for key journeys; **state machines** for lifecycles; threat model and trust boundaries; API contracts and version policy; `CONFIG_REFERENCE.md`; deployment, backup, recovery and incident runbooks; security and privacy architecture; accessibility and localization guides; test strategy and `TEST_MATRIX.md`; feature, screen and journey inventories; CI/CD diagram and branch governance; ADRs; `CHANGELOG.md` and release notes; dependency inventory and SBOM; cost model; known limitations; operational ownership; `PROGRESS.md`, `GAP_MATRIX.md`, `QUALITY_AUDIT.md`, `CHANGE_REGISTER.md`, `blocker.txt`; `docs/PRODUCT_PROFILE.md`.
+README (setup in under 10 minutes, troubleshooting); product overview and approved requirements; roadmap; architecture with **C4 context, container and component diagrams**; **ERD** and data-flow diagrams; **sequence diagrams** for key journeys; **state machines** for lifecycles; threat model and trust boundaries; API contracts and version policy; `CONFIG_REFERENCE.md`; deployment, backup, recovery and incident runbooks; security and privacy architecture; accessibility and localization guides; test strategy and `docs/matrices/TEST_MATRIX.md`; feature, screen and journey inventories; CI/CD diagram and branch governance; ADRs; `CHANGELOG.md` and release notes; dependency inventory and SBOM; cost model; known limitations; operational ownership; `PROGRESS.md`, `docs/matrices/GAP_MATRIX.md`, `docs/matrices/QUALITY_AUDIT.md`, `CHANGE_REGISTER.md`, `blocker.txt`; `docs/PRODUCT_PROFILE.md`.
 
 Diagrams in **Mermaid** (or another text format), syntax-validated in CI (for example with mermaid-cli), and updated in the same change that alters the architecture. Update canonical documents; never create contradictory duplicates.
 
@@ -594,7 +594,7 @@ Diagrams in **Mermaid** (or another text format), syntax-validated in CI (for ex
 14. Build succeeds; no agent files in the artifact
 15. Documentation, diagrams and matrices updated
 16. Independent review done or labelled pending
-17. `TEST_MATRIX.md`, `PROGRESS.md` and `CHANGE_REGISTER.md` updated with commands, run IDs, SHA and results
+17. `docs/matrices/TEST_MATRIX.md`, `PROGRESS.md` and `CHANGE_REGISTER.md` updated with commands, run IDs, SHA and results
 
 ### 30.2 Release readiness
 All product launch gates satisfied with evidence; full regression green on the release SHA; **no launch-critical feature marked PASS while it has an unresolved reproducible runtime error, unhandled exception, unauthorized data exposure or unexplained critical network failure** (CR-01); manual runtime review recorded; security, privacy, accessibility and localization sign-offs; performance measured against approved targets; backup, restore and rollback rehearsed; monitoring and alerts live; legal pages published; analytics verified on staging; sitemap and structured data validated; provider and app-store approvals where needed; field acceptance where required; owner GO recorded. Missing any applicable item = NO GO.

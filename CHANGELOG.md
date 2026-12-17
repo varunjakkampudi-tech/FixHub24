@@ -9,6 +9,21 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Changed (phase 4, 2026-12-18)
+
+- Split demo-pages, app-screens and real-booking monoliths into module
+  folders with barrel re-exports; registry-admin reduced 1435→813 lines
+  plus extracted modules; styles.css split into six partials under
+  `src/styles/`. No behaviour change.
+- Consolidated 14 root matrices/registers under `docs/matrices/` with
+  an index; inbound links updated, documentation validator green.
+- Extracted 128 inline booking EN/TE strings into locale keys with
+  parity coverage; fixed the `FIXHUB2424` service-record typo.
+- Removed 14 unused UI components and 8 unused dependencies.
+- Axe coverage extended to 28 public routes; visual-regression
+  baselines added for 5 routes on desktop and mobile; Lighthouse
+  budgets cover 4 URLs. Coverage raised to 68.89% lines (380 tests).
+
 - Merged remote `develop` work: local self-hosted fonts, Vite 8.4.4,
   disposable PostgreSQL backup/restore and migration-rollback proofs,
   honest demo analytics, bilingual demo continuity tests. Demo-router
@@ -42,9 +57,14 @@ has been made, so there are no released versions yet. Entries before
   [SECURITY.md](SECURITY.md) updated: application code exists, the
   local-only statements are superseded for the approved scope, and
   security reporting uses GitHub private vulnerability reporting.
-- Stale 100% / PASS claims in the root matrices carry dated correction
+- Stale 100% / PASS claims in the matrices carry dated correction
   banners pointing to the production checklist. Historical content is
   preserved below the banners.
+- Root matrices/registers consolidated under `docs/matrices/`
+  (2026-12-18) with an index; inbound links updated. Launch sign-in
+  wording corrected to email OTP + PostgreSQL atomic acceptance
+  (no phone-OTP/Redlock in launch scope); native apps and online
+  payments remain post-launch.
 
 ## History (pre-2026-12-17, summarised)
 
