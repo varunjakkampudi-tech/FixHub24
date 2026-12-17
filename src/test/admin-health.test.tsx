@@ -15,8 +15,8 @@ describe("admin API health diagnostics", () => {
         new Response(
           JSON.stringify(
             input === "/health/live"
-              ? { status: "alive", mode: "local-demo" }
-              : { status: "ready", mode: "local-demo" },
+              ? { status: "alive", mode: "test" }
+              : { status: "ready", mode: "test" },
           ),
           { status: 200, headers: { "content-type": "application/json" } },
         ),
@@ -25,8 +25,8 @@ describe("admin API health diagnostics", () => {
 
     render(<AdminHealthDiagnostics locale="en-IN" />);
 
-    expect(await screen.findByText("alive · local-demo")).toBeInTheDocument();
-    expect(screen.getByText("ready · local-demo")).toBeInTheDocument();
+    expect(await screen.findByText("alive · test")).toBeInTheDocument();
+    expect(screen.getByText("ready · test")).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith(
       "/health/live",
       expect.objectContaining({ credentials: "include" }),
@@ -42,7 +42,7 @@ describe("admin API health diagnostics", () => {
     const fetch = vi.fn((input: RequestInfo | URL) =>
       input === "/health/live"
         ? Promise.resolve(
-            new Response(JSON.stringify({ status: "alive", mode: "local-demo" }), {
+            new Response(JSON.stringify({ status: "alive", mode: "test" }), {
               status: 200,
               headers: { "content-type": "application/json" },
             }),
@@ -55,15 +55,15 @@ describe("admin API health diagnostics", () => {
 
     render(<AdminHealthDiagnostics locale="en-IN" />);
 
-    expect(await screen.findByText("alive · local-demo")).toBeInTheDocument();
+    expect(await screen.findByText("alive · test")).toBeInTheDocument();
     expect(screen.getByText("Checking…")).toBeInTheDocument();
     finishReady(
-      new Response(JSON.stringify({ status: "ready", mode: "local-demo" }), {
+      new Response(JSON.stringify({ status: "ready", mode: "test" }), {
         status: 200,
         headers: { "content-type": "application/json" },
       }),
     );
-    expect(await screen.findByText("ready · local-demo")).toBeInTheDocument();
+    expect(await screen.findByText("ready · test")).toBeInTheDocument();
   });
 
   it("times out a stalled health request without discarding the completed check", async () => {
@@ -138,7 +138,7 @@ describe("admin API health diagnostics", () => {
     const requestId = "11111111-2222-4333-8444-555555555555";
     const fetch = vi.fn(async (input: RequestInfo | URL) =>
       input === "/health/live"
-        ? new Response(JSON.stringify({ status: "alive", mode: "local-demo" }), {
+        ? new Response(JSON.stringify({ status: "alive", mode: "test" }), {
             status: 200,
             headers: { "content-type": "application/json" },
           })

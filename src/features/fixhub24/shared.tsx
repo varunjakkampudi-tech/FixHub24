@@ -34,7 +34,7 @@ import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
 import { DemoControls } from "./demo-controls";
-import { useDemo } from "./demo-context";
+import { useOptionalDemo } from "./demo-context";
 import { CityPicker } from "./location-ui";
 import { enabledServices } from "./location-model";
 export const icons = [
@@ -132,10 +132,10 @@ export function Header({
   authState?: "signed-in" | "signed-out";
 }) {
   const { t, locale, draft } = useFixHub24();
-  const demo = useDemo();
+  const demo = useOptionalDemo();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const cityLabel =
-    demo.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
+    demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
     t("location");
   const [menu, setMenu] = useState(false);
   const [location, setLocation] = useState(false);
@@ -157,7 +157,7 @@ export function Header({
             ))}
           </nav>
           <div className="header-actions">
-            {functionalPreview ? (
+            {functionalPreview || !demo ? (
               <span className="desktop-location location-label">
                 <MapPin className="text-orange" />
                 {cityLabel}
@@ -186,7 +186,7 @@ export function Header({
                     ? authState === "signed-in"
                       ? "/customer/bookings"
                       : "/sign-in"
-                    : demo.persona
+                    : demo?.persona
                       ? "/demo"
                       : "/sign-in"
                 }
@@ -195,7 +195,7 @@ export function Header({
                   ? authState === "signed-in"
                     ? t("bookings")
                     : t("signin")
-                  : demo.persona
+                  : demo?.persona
                     ? "SAMPLE"
                     : t("signin")}
               </Link>
@@ -211,7 +211,7 @@ export function Header({
             </Button>
           </div>
         </div>
-        {!functionalPreview && (
+        {!functionalPreview && demo && (
           <div className="wrap mobile-location">
             <Button variant="ghost" onClick={() => setLocation(true)}>
               <MapPin className="text-primary" />
@@ -225,14 +225,16 @@ export function Header({
       {functionalPreview ? (
         <div className="preview-strip">
           {locale === "te-IN"
-            ? "ఫంక్షనల్ ప్రివ్యూ · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు సక్రియంగా లేవు. WhatsApp సందేశాలు సక్రియం చేసినా అవి ఉత్తమ ప్రయత్నంతో మాత్రమే అందుతాయి."
-            : "Functional preview · Automated assignment and online payments are not active. WhatsApp messages, if enabled, are best-effort."}
+            ? "ప్రారంభానికి సిద్ధం · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు ఇంకా సక్రియంగా లేవు."
+            : "Preparing to launch · Automated assignment and online payments are not active yet."}
         </div>
-      ) : (
+      ) : demo ? (
         <>
           <div className="preview-strip">{t("preview")}</div>
           <DemoControls />
         </>
+      ) : (
+        <div className="preview-strip">{t("preLaunchStrip")}</div>
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
         <nav className="flex flex-col gap-1">
@@ -250,7 +252,7 @@ export function Header({
           <Button asChild onClick={() => setMenu(false)}>
             <Link to="/sign-in">{t("signin")}</Link>
           </Button>
-          {!functionalPreview && (
+          {!functionalPreview && demo && (
             <>
               <h2 className="mt-5 text-xs font-bold text-muted-foreground">{t("previewRoles")}</h2>
               {[
@@ -273,19 +275,22 @@ export function Header({
           )}
         </nav>
       </Modal>
-      <Modal
-        open={location}
-        onOpenChange={setLocation}
-        title={t("changeLocation")}
-        description={t("areasDesc")}
-      >
-        <CityPicker onSelected={() => setLocation(false)} />
-      </Modal>
+      {demo && (
+        <Modal
+          open={location}
+          onOpenChange={setLocation}
+          title={t("changeLocation")}
+          description={t("areasDesc")}
+        >
+          <CityPicker onSelected={() => setLocation(false)} />
+        </Modal>
+      )}
     </>
   );
 }
 export function Footer({ functionalPreview = false }: { functionalPreview?: boolean }) {
   const { t, locale } = useFixHub24();
+  const demo = useOptionalDemo();
   const groups: [MessageKey, [string, MessageKey][]][] = [
     [
       "quick",
@@ -349,13 +354,15 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
                   ? "సేవా ప్రదాతల సందేశాలు ఇంకా సక్రియంగా లేవు"
                   : "Provider dispatch is not active"}
               </p>
-            ) : (
+            ) : demo ? (
               <>
                 <p>{t("demo")}</p>
                 <Link to="/customer">
                   {t("previewRoles")} <ArrowRight size={13} />
                 </Link>
               </>
+            ) : (
+              <p>{t("preLaunchStrip")}</p>
             )}
           </div>
         </div>
@@ -466,10 +473,28 @@ export function CategoryIcon({ id }: { id: string }) {
 }
 export function CategoryGrid() {
   const { locale, draft } = useFixHub24();
-  const { state } = useDemo();
+  const demo = useOptionalDemo();
+  if (!demo) {
+    // Production: static service catalogue only; no fictional providers.
+    return (
+      <div className="category-grid">
+        {categories.map((c) => (
+          <Link
+            to="/services/$category"
+            params={{ category: c.id }}
+            className="category-link"
+            key={c.id}
+          >
+            <CategoryIcon id={c.id} />
+            <span>{locale === "te-IN" ? c.te : c.en}</span>
+          </Link>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="category-grid">
-      {enabledServices(state, draft.cityId ?? "tanuku").map((c) => (
+      {enabledServices(demo.state, draft.cityId ?? "tanuku").map((c) => (
         <Link
           to="/services/$category"
           params={{ category: c.id }}

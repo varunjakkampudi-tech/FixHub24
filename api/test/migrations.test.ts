@@ -15,12 +15,12 @@ const migrations = [
   "006_notification_outbox_leases.sql",
   "007_notification_provider_attempts.sql",
   "008_support_requests.sql",
+  "009_onboarding_technicians_audit.sql",
+  "010_booking_lifecycle.sql",
+  "011_customer_account_notifications.sql",
 ];
 
-function migrationPool(
-  seed: Record<string, string> = {},
-  onStatement?: (sql: string) => void,
-) {
+function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: string) => void) {
   const rows = new Map(Object.entries(seed).map(([name, checksum]) => [name, { checksum }]));
   const executed: string[] = [];
   const query = vi.fn(async (sql: string, values: unknown[] = []) => {
@@ -62,6 +62,11 @@ function migrationPool(
       executed.push("007_notification_provider_attempts.sql");
     if (normalized.startsWith("CREATE TABLE support_ticket"))
       executed.push("008_support_requests.sql");
+    if (normalized.includes("CREATE TABLE merchant_application"))
+      executed.push("009_onboarding_technicians_audit.sql");
+    if (normalized.includes("ADD COLUMN technician_id")) executed.push("010_booking_lifecycle.sql");
+    if (normalized.includes("CREATE TABLE user_notification"))
+      executed.push("011_customer_account_notifications.sql");
     return { rows: [] };
   });
   const release = vi.fn<(destroy?: boolean) => void>();
@@ -75,9 +80,9 @@ describe("database migrations", () => {
     const fixture = migrationPool();
     expect(await applyMigrations(fixture.pool)).toEqual(migrations);
     expect(fixture.executed).toEqual(migrations);
-    expect(fixture.rows.size).toBe(8);
+    expect(fixture.rows.size).toBe(11);
     expect(await applyMigrations(fixture.pool)).toEqual([]);
-    expect(fixture.executed).toHaveLength(8);
+    expect(fixture.executed).toHaveLength(11);
   });
 
   it.each([false, true])(

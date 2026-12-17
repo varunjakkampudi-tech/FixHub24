@@ -126,7 +126,9 @@ test("combined downside stresses conversion and costs simultaneously", () => {
       result.operatingResult +
       (completedDownside - result.completed) *
         (scenario.platformFeePerCompletion - scenario.disputeReservePerCompletion) -
-      result.whatsappMetaCost - result.whatsappTwilioCost - result.supportCost;
+      result.whatsappMetaCost -
+      result.whatsappTwilioCost -
+      result.supportCost;
     near(result.sensitivities.combinedDownside, expected[name]);
     near(result.sensitivities.combinedDownside, independentResult);
   }

@@ -1,5 +1,14 @@
 # FixHub24 — Complete Launch Gate Matrix (G01 to G25 mapped to RG0–RG5)
 
+> **Correction banner — 2026-12-17.** The PASS / 100% claims below are
+> historical and were found unreliable by the production audit of `main`
+> `94d0f3d` (demo/in-memory paths and mocked database clients sit behind
+> several green gates; the product is not production-ready or launched).
+> Do not cite this file as current readiness. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (Section 15.1, 18.4) & `FixHub24-Autonomous-Goal.md` (Section 21)  
 **Status Vocabulary:** `PASS`, `FAIL`, `BLOCKED`, `NOT_ASSESSED`, `NOT_APPLICABLE`  

@@ -1,15 +1,154 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { PageShell, PageTop, Notice } from "./shared";
 import { DemoRolePage } from "./demo-pages";
-import { resolveApiSessionMode, type ApiSessionMode, apiRequest, ApiError } from "./api-client";
+import {
+  resolveApiSession,
+  resolveApiSessionMode,
+  type ApiSessionMode,
+  apiRequest,
+  ApiError,
+} from "./api-client";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { NotAvailablePage } from "./not-available";
+import { CustomerAddresses, CustomerProfileForm, NotificationsPanel } from "./real-account";
+
 export function AccountPage({ page = "profile" }: { page?: string }) {
+  const { t, locale, setLocale } = useFixHub24();
+  const [session, setSession] = useState<"checking" | { mode: ApiSessionMode; roles: string[] }>(
+    DEMO_MODE_ENABLED ? { mode: "demo", roles: [] } : "checking",
+  );
+  useEffect(() => {
+    if (DEMO_MODE_ENABLED || page.includes("delete-account")) return;
+    let active = true;
+    void resolveApiSession().then((value) => {
+      if (active) setSession(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [page]);
   if (page.includes("delete-account")) return <DeletionRequestGate />;
-  if (page === "notifications") return <WhatsAppPreferencesGate role="customer" />;
-  return <DemoRolePage role="customer" page={page} />;
+  if (DEMO_MODE_ENABLED) return <DemoRolePage role="customer" page={page} />;
+  if (
+    session === "checking" ||
+    session.mode !== "authenticated" ||
+    !session.roles.includes("customer")
+  ) {
+    return (
+      <PageShell functionalPreview>
+        <main id="main" className="wrap">
+          <PageTop title={t("customer")} />
+          {session === "checking" ? (
+            <p role="status" aria-live="polite">
+              {t("checkingAccess")}
+            </p>
+          ) : session.mode === "unauthenticated" ? (
+            <Notice warning>
+              <Link to="/sign-in">{t("signin")}</Link>
+            </Notice>
+          ) : session.mode !== "authenticated" ? (
+            <Notice warning>{t("serviceUnavailable")}</Notice>
+          ) : (
+            <Notice error>{t("accessDeniedReal")}</Notice>
+          )}
+        </main>
+      </PageShell>
+    );
+  }
+
+  let content: ReactNode;
+  if (page === "addresses" || page === "addresses/new" || page === "location") {
+    content = <CustomerAddresses startAdding={page === "addresses/new"} />;
+  } else if (page === "notifications") {
+    content = (
+      <section className="space-y-8">
+        <PageTop title={t("notifications")} />
+        <NotificationsPanel />
+        <WhatsAppPreferencesSection role="customer" />
+      </section>
+    );
+  } else if (page === "settings/language") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t("languageSettings")} />
+        <div className="flex flex-wrap gap-3" role="group" aria-label={t("language")}>
+          <Button
+            type="button"
+            variant={locale === "en-IN" ? "default" : "outline"}
+            aria-pressed={locale === "en-IN"}
+            onClick={() => setLocale("en-IN")}
+          >
+            English
+          </Button>
+          <Button
+            type="button"
+            variant={locale === "te-IN" ? "default" : "outline"}
+            aria-pressed={locale === "te-IN"}
+            onClick={() => setLocale("te-IN")}
+          >
+            తెలుగు
+          </Button>
+        </div>
+        <p role="status" aria-live="polite">
+          {t("savedData")}
+        </p>
+      </section>
+    );
+  } else if (page === "settings/privacy") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t("security")} />
+        <nav aria-label={t("security")} className="flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <Link to="/privacy">{t("privacy")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/customer/settings/delete-account">{t("delete")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/customer/notifications">{t("notifications")}</Link>
+          </Button>
+        </nav>
+      </section>
+    );
+  } else if (["overview", "profile", "settings"].includes(page)) {
+    content = (
+      <section className="space-y-8">
+        <PageTop title={t(page === "settings" ? "settings" : "profile")} />
+        <CustomerProfileForm />
+        <nav aria-label={t("accountLinks")} className="flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <Link to="/customer/addresses">{t("addressesTitle")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/customer/notifications">{t("notifications")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/customer/bookings">{t("bookings")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/customer/settings/language">{t("languageSettings")}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/customer/settings/privacy">{t("security")}</Link>
+          </Button>
+        </nav>
+      </section>
+    );
+  } else {
+    return <NotAvailablePage title={t("customer")} />;
+  }
+  return (
+    <PageShell role="customer" functionalPreview authState="signed-in">
+      <main id="main" className="wrap pb-10">
+        {content}
+      </main>
+    </PageShell>
+  );
 }
 
 type WhatsAppContact = {
@@ -67,6 +206,19 @@ export function WhatsAppPreferencesGate({ role = "customer" }: { role?: "custome
 }
 
 function LiveWhatsAppPreferences({ role }: { role: "customer" | "merchant" }) {
+  const { t } = useFixHub24();
+  return (
+    <PageShell role={role} functionalPreview authState="signed-in">
+      <main id="main" className="wrap pb-10">
+        <PageTop title={t("notificationPrefsTitle")} />
+        <WhatsAppPreferencesSection role={role} />
+      </main>
+    </PageShell>
+  );
+}
+
+export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merchant" }) {
+  void role;
   const { locale } = useFixHub24();
   const te = locale === "te-IN";
   const [contact, setContact] = useState<WhatsAppContact | null>(null);
@@ -190,154 +342,141 @@ function LiveWhatsAppPreferences({ role }: { role: "customer" | "merchant" }) {
   }
 
   return (
-    <PageShell role={role} functionalPreview authState="signed-in">
-      <main id="main" className="wrap pb-10">
-        <PageTop
-          title={te ? "సందేశాల అభిరుచులు" : "Messaging preferences"}
-          desc={
-            te
-              ? "మీ సేవా నవీకరణలను ఎలా పొందాలో ఎంచుకోండి."
-              : "Choose whether you want service updates over WhatsApp."
-          }
-        />
-        {stage === "loading" ? (
-          <p role="status">{te ? "లోడ్ అవుతోంది…" : "Loading…"}</p>
-        ) : stage === "unavailable" ? (
-          <Notice warning>
-            {te
-              ? "WhatsApp ధృవీకరణ ప్రస్తుతం అందుబాటులో లేదు. ఇమెయిల్/యాప్‌లోని బుకింగ్ స్థితినే ఆధారంగా తీసుకోండి."
-              : "WhatsApp verification is not enabled. Use the booking status shown in your account as the source of truth."}
-          </Notice>
-        ) : (
-          <section className="summary-panel max-w-2xl space-y-4">
-            <h2 className="text-lg font-semibold">{te ? "సేవా సందేశాలు" : "Service messages"}</h2>
-            {contact && (
-              <p role="status">
-                {te
-                  ? `నంబర్: ${contact.phone} · ధృవీకరణ: ${contact.verified ? "పూర్తి" : "పెండింగ్"} · సమ్మతి: ${contact.consented ? "ఇచ్చారు" : "లేదు"}`
-                  : `Number: ${contact.phone} · Verification: ${contact.verified ? "verified" : "pending"} · Consent: ${contact.consented ? "on" : "off"}`}
-              </p>
-            )}
-            {stage === "code" ? (
-              <form onSubmit={verify} className="space-y-4">
-                <label className="form-group">
-                  <span className="form-label">
-                    {te ? "ఆరు అంకెల ధృవీకరణ కోడ్" : "Six-digit verification code"}
-                  </span>
-                  <input
-                    className="form-input"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    minLength={6}
-                    maxLength={6}
-                    required
-                    value={code}
-                    onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                  />
-                </label>
-                <Button type="submit" disabled={busy || code.length !== 6}>
-                  {busy
-                    ? te
-                      ? "ధృవీకరిస్తోంది…"
-                      : "Verifying…"
-                    : te
-                      ? "నంబర్ ధృవీకరించండి"
-                      : "Verify number"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => {
-                    setCode("");
-                    setPhone("");
-                    setConsent(false);
-                    setStage("ready");
-                  }}
-                >
-                  {te
-                    ? "మరొక నంబర్ లేదా కొత్త కోడ్ కోసం తిరిగి వెళ్లండి"
-                    : "Back to enter the number and request another code"}
-                </Button>
-              </form>
-            ) : !contact?.consented || !contact.verified ? (
-              <form onSubmit={requestVerification} className="space-y-4">
-                <label className="form-group">
-                  <span className="form-label">
-                    {te ? "WhatsApp నంబర్ (దేశ కోడ్‌తో)" : "WhatsApp number (with country code)"}
-                  </span>
-                  <input
-                    className="form-input"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="+919876543210"
-                    pattern="\+[1-9][0-9]{7,14}"
-                    maxLength={16}
-                    required
-                    value={phone}
-                    onChange={(event) =>
-                      setPhone(event.target.value.replace(/[^+0-9]/g, "").slice(0, 16))
-                    }
-                  />
-                </label>
-                <label className="flex min-h-11 items-start gap-3 text-sm">
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-5"
-                    checked={consent}
-                    onChange={(event) => setConsent(event.target.checked)}
-                  />
-                  <span>
-                    {te
-                      ? "నా బుకింగ్‌లు మరియు ఖాతాకు సంబంధించిన సేవా సందేశాలను FixHub24 నుంచి WhatsApp ద్వారా పొందడానికి నేను అంగీకరిస్తున్నాను. ఇది ఐచ్ఛికం; ఎప్పుడైనా సమ్మతిని వెనక్కి తీసుకోవచ్చు. ప్రమోషనల్ సందేశాలకు ఈ సమ్మతిని ఉపయోగించరు."
-                      : "I agree to receive optional service-related WhatsApp messages from FixHub24 about my bookings and account. I can withdraw consent at any time. This consent will not be used for promotional messages."}
-                  </span>
-                </label>
-                <Button
-                  type="submit"
-                  disabled={busy || !consent || !/^\+[1-9]\d{7,14}$/.test(phone)}
-                >
-                  {busy
-                    ? te
-                      ? "కోడ్ అభ్యర్థిస్తోంది…"
-                      : "Requesting code…"
-                    : te
-                      ? "సమ్మతించి ధృవీకరణ కోడ్ పొందండి"
-                      : "Agree and request verification code"}
-                </Button>
-              </form>
-            ) : (
-              <Button variant="outline" disabled={busy} onClick={() => void revoke()}>
+    <section className="space-y-4">
+      {stage === "loading" ? (
+        <p role="status">{te ? "లోడ్ అవుతోంది…" : "Loading…"}</p>
+      ) : stage === "unavailable" ? (
+        <Notice warning>
+          {te
+            ? "WhatsApp ధృవీకరణ ప్రస్తుతం అందుబాటులో లేదు. ఇమెయిల్/యాప్‌లోని బుకింగ్ స్థితినే ఆధారంగా తీసుకోండి."
+            : "WhatsApp verification is not enabled. Use the booking status shown in your account as the source of truth."}
+        </Notice>
+      ) : (
+        <section className="summary-panel max-w-2xl space-y-4">
+          <h2 className="text-lg font-semibold">{te ? "సేవా సందేశాలు" : "Service messages"}</h2>
+          {contact && (
+            <p role="status">
+              {te
+                ? `నంబర్: ${contact.phone} · ధృవీకరణ: ${contact.verified ? "పూర్తి" : "పెండింగ్"} · సమ్మతి: ${contact.consented ? "ఇచ్చారు" : "లేదు"}`
+                : `Number: ${contact.phone} · Verification: ${contact.verified ? "verified" : "pending"} · Consent: ${contact.consented ? "on" : "off"}`}
+            </p>
+          )}
+          {stage === "code" ? (
+            <form onSubmit={verify} className="space-y-4">
+              <label className="form-group">
+                <span className="form-label">
+                  {te ? "ఆరు అంకెల ధృవీకరణ కోడ్" : "Six-digit verification code"}
+                </span>
+                <input
+                  className="form-input"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  minLength={6}
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                />
+              </label>
+              <Button type="submit" disabled={busy || code.length !== 6}>
                 {busy
                   ? te
-                    ? "నవీకరిస్తోంది…"
-                    : "Updating…"
+                    ? "ధృవీకరిస్తోంది…"
+                    : "Verifying…"
                   : te
-                    ? "WhatsApp సమ్మతిని ఉపసంహరించండి"
-                    : "Withdraw WhatsApp consent"}
+                    ? "నంబర్ ధృవీకరించండి"
+                    : "Verify number"}
               </Button>
-            )}
-            <p className="text-sm text-muted-foreground">
-              {te
-                ? "సందేశం ఆలస్యమైనా లేదా అందకపోయినా, బుకింగ్ స్థితి FixHub24 ఖాతాలోనే ప్రామాణికం."
-                : "Messages may be delayed or unavailable. Your FixHub24 account remains the source of truth for booking status."}
-            </p>
-            {message && (
-              <div role="status">
-                <Notice>{message}</Notice>
-              </div>
-            )}
-            {error && (
-              <div role="alert">
-                <Notice error>{error}</Notice>
-              </div>
-            )}
-          </section>
-        )}
-      </main>
-    </PageShell>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  setCode("");
+                  setPhone("");
+                  setConsent(false);
+                  setStage("ready");
+                }}
+              >
+                {te
+                  ? "మరొక నంబర్ లేదా కొత్త కోడ్ కోసం తిరిగి వెళ్లండి"
+                  : "Back to enter the number and request another code"}
+              </Button>
+            </form>
+          ) : !contact?.consented || !contact.verified ? (
+            <form onSubmit={requestVerification} className="space-y-4">
+              <label className="form-group">
+                <span className="form-label">
+                  {te ? "WhatsApp నంబర్ (దేశ కోడ్‌తో)" : "WhatsApp number (with country code)"}
+                </span>
+                <input
+                  className="form-input"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+919876543210"
+                  pattern="\+[1-9][0-9]{7,14}"
+                  maxLength={16}
+                  required
+                  value={phone}
+                  onChange={(event) =>
+                    setPhone(event.target.value.replace(/[^+0-9]/g, "").slice(0, 16))
+                  }
+                />
+              </label>
+              <label className="flex min-h-11 items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-5"
+                  checked={consent}
+                  onChange={(event) => setConsent(event.target.checked)}
+                />
+                <span>
+                  {te
+                    ? "నా బుకింగ్‌లు మరియు ఖాతాకు సంబంధించిన సేవా సందేశాలను FixHub24 నుంచి WhatsApp ద్వారా పొందడానికి నేను అంగీకరిస్తున్నాను. ఇది ఐచ్ఛికం; ఎప్పుడైనా సమ్మతిని వెనక్కి తీసుకోవచ్చు. ప్రమోషనల్ సందేశాలకు ఈ సమ్మతిని ఉపయోగించరు."
+                    : "I agree to receive optional service-related WhatsApp messages from FixHub24 about my bookings and account. I can withdraw consent at any time. This consent will not be used for promotional messages."}
+                </span>
+              </label>
+              <Button type="submit" disabled={busy || !consent || !/^\+[1-9]\d{7,14}$/.test(phone)}>
+                {busy
+                  ? te
+                    ? "కోడ్ అభ్యర్థిస్తోంది…"
+                    : "Requesting code…"
+                  : te
+                    ? "సమ్మతించి ధృవీకరణ కోడ్ పొందండి"
+                    : "Agree and request verification code"}
+              </Button>
+            </form>
+          ) : (
+            <Button variant="outline" disabled={busy} onClick={() => void revoke()}>
+              {busy
+                ? te
+                  ? "నవీకరిస్తోంది…"
+                  : "Updating…"
+                : te
+                  ? "WhatsApp సమ్మతిని ఉపసంహరించండి"
+                  : "Withdraw WhatsApp consent"}
+            </Button>
+          )}
+          <p className="text-sm text-muted-foreground">
+            {te
+              ? "సందేశం ఆలస్యమైనా లేదా అందకపోయినా, బుకింగ్ స్థితి FixHub24 ఖాతాలోనే ప్రామాణికం."
+              : "Messages may be delayed or unavailable. Your FixHub24 account remains the source of truth for booking status."}
+          </p>
+          {message && (
+            <div role="status">
+              <Notice>{message}</Notice>
+            </div>
+          )}
+          {error && (
+            <div role="alert">
+              <Notice error>{error}</Notice>
+            </div>
+          )}
+        </section>
+      )}
+    </section>
   );
 }
 

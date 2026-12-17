@@ -3,7 +3,7 @@ import type { Request, Response, RequestHandler } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
 
-import { inTransaction } from "./database";
+import { inTransaction } from "./database.js";
 
 const emailSchema = z
   .string()
@@ -30,6 +30,10 @@ export function authConfigFromEnvironment(environment: NodeJS.ProcessEnv): AuthC
   if (!secret) return null;
   if (Buffer.byteLength(secret, "utf8") < 32 || !secret.trim())
     throw new Error("AUTH_HMAC_SECRET must contain at least 32 non-whitespace bytes");
+  if (/^(changeme|change-me|secret|password|placeholder|replace-me)/i.test(secret.trim()))
+    throw new Error(
+      "AUTH_HMAC_SECRET is a known weak/placeholder value; generate a unique random secret",
+    );
   const webOrigins = (
     environment.FIXHUB24_WEB_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173"
   )
@@ -253,6 +257,22 @@ export function createAuthHandlers(
         return response.status(403).json({
           error: { code: "ACCOUNT_UNAVAILABLE", message: "This account cannot sign in." },
         });
+      }
+      // A merchant may have invited this email as a technician before the
+      // account existed; link those profiles and grant the technician role.
+      const linkedTechnicians = await client.query<{ merchant_id: string }>(
+        `UPDATE technician_profile SET subject_id = $1, invited_email_normalized = NULL,
+           updated_at = clock_timestamp()
+         WHERE invited_email_normalized = $2 AND subject_id IS NULL AND active = true
+         RETURNING merchant_id`,
+        [subject.rows[0].id, email],
+      );
+      if (linkedTechnicians.rows.length) {
+        await client.query(
+          `INSERT INTO identity_role (subject_id, role, granted_by)
+           VALUES ($1, 'technician', $2) ON CONFLICT (subject_id, role) DO NOTHING`,
+          [subject.rows[0].id, linkedTechnicians.rows[0].merchant_id],
+        );
       }
       const existingRoles = await client.query<{ role: string }>(
         "SELECT role FROM identity_role WHERE subject_id = $1 ORDER BY role",

@@ -1,0 +1,63 @@
+# FixHub24 — self-hosted deployment baseline (Hostinger VPS friendly).
+# Copy .env.example to .env on the host and fill real values there; never
+# commit .env. Required secrets fail fast via ${VAR:?} placeholders.
+# See docs/runbooks/deployment.md before first use. Pre-launch: staging and
+# production hosting/domain/TLS are owner-provisioned blockers.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fixhub24:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: "4000"
+      WEB_PORT: "8080"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Explicit origin allowlist, comma-separated. Never "*".
+      FIXHUB24_WEB_ORIGINS: ${FIXHUB24_WEB_ORIGINS:?Set FIXHUB24_WEB_ORIGINS to the public web origin}
+      DATABASE_URL: postgres://${POSTGRES_USER:-fixhub24}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-fixhub24}
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+      AUTH_HMAC_SECRET: ${AUTH_HMAC_SECRET:?Set a unique AUTH_HMAC_SECRET in .env}
+      # Optional providers stay off until owner-approved activation.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      FIXHUB24_WHATSAPP_VERIFICATION_ENABLED: ${FIXHUB24_WHATSAPP_VERIFICATION_ENABLED:-false}
+      FIXHUB24_WHATSAPP_NOTIFICATIONS_ENABLED: ${FIXHUB24_WHATSAPP_NOTIFICATIONS_ENABLED:-false}
+    ports:
+      # Bind to localhost; terminate TLS in a host reverse proxy (Caddy/Nginx).
+      - "127.0.0.1:${WEB_HOST_PORT:-8080}:8080"
+      - "127.0.0.1:${API_HOST_PORT:-4000}:4000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fixhub24}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-fixhub24}
+    volumes:
+      - fixhub24-postgres-data:/var/lib/postgresql/data
+    # No host port: the database is reachable only on the compose network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-fixhub24} -d $${POSTGRES_DB:-fixhub24}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  fixhub24-postgres-data:
+    name: fixhub24-postgres-data

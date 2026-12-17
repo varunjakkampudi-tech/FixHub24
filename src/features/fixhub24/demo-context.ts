@@ -21,3 +21,8 @@ export function useDemo() {
   if (!store) throw new Error("DemoProvider is required");
   return store;
 }
+
+/** Returns the demo store only when DemoProvider is mounted (local demo mode). */
+export function useOptionalDemo() {
+  return useContext(DemoContext);
+}

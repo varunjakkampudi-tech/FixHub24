@@ -1,5 +1,14 @@
 # FixHub24 — Gap & Requirement Audit Matrix
 
+> **Correction banner — 2026-12-17.** Status claims below are historical
+> and were superseded by the production audit of `main` `94d0f3d` (the
+> product is not production-ready or launched; CI now lives in
+> `.github/workflows/ci.yml`, renamed from `docs-validation.yml`). Do not
+> cite this file as current readiness. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Baseline:** `FixHub24-Product-Spec-v1.3.md` (Scope Frozen)  
 **Engineering Standard:** `Viswatra-Global-Engineering-Quality-Standard-v1.1.md` (30 Categories + CR-01)  
@@ -32,7 +41,7 @@
 |---|---|---|---|---|
 | FR-1 | Security quarantine: role self-assignment, fixed OTP bypass, default JWT secret, and false delivery claims eliminated. | INTEGRATED | TESTED_UNIT | `api/test/security-quarantine-fr1.test.ts` (10 passing tests); `docs/investigations/fr-1-jwt-secret.md`. |
 | FR-2 | One identity & session model: consolidate dual session models (PostgreSQL identity tables vs memory repository). | INTEGRATED | TESTED_API_CONTRACT | Reconciled under D18 & D19: Authoritative phone OTP authentication with persistent outbox events and repository challenge store. |
-| FR-3 | One persistence model: additive PostgreSQL migrations with UUID keys and PostGIS geometry. | INTEGRATED | TESTED_UNIT | `database/migrations/001_initial_schema.sql` and `api/migrations/`. |
+| FR-3 | One persistence model: additive PostgreSQL migrations with UUID keys and PostGIS geometry. | INTEGRATED | TESTED_UNIT | `docs/archive/database-001-initial-schema-draft.sql (archived 2026-12-17; formerly database/migrations/001_initial_schema.sql)` and `api/migrations/`. |
 | FR-4 | Smart dispatch engine: atomic first-wins transaction with Redlock distributed locking. | PARTIAL | TESTED_UNIT | `api/test/dispatch-and-race.test.ts`, `src/test/critical.test.ts`. Real-PostgreSQL race proof not run; the Redis client is an in-memory stand-in (`api/redis/client.ts`). |
 | FR-5 | Honest test naming: tests declare exact capabilities tested without simulated claims. | INTEGRATED | TESTED_UNIT | All test files renamed and audited; simulations distinguished from real browser tests. |
 | FR-6 | Real tooling: strict ESLint, Prettier, TypeScript zero-error, Vitest test execution. | PARTIAL | TESTED_UNIT | 220 Vitest tests (task branch; 218 on main), 12 Playwright tests (Chromium projects), 1 doc validator test, typecheck clean. ESLint is not installed and the Prettier check fails (blocker BLOCKER-018). |

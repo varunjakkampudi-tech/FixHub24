@@ -15,7 +15,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-it("serves liveness during a pending readiness probe, but never opens readiness without approval", async () => {
+it("serves liveness during a pending readiness probe, but never opens readiness without configured dependencies", async () => {
   const probeEntered = deferred<void>();
   const firstProbe = deferred<boolean>();
   const dependenciesReady = vi
@@ -29,7 +29,7 @@ it("serves liveness during a pending readiness probe, but never opens readiness 
   const app = createApiApp({
     // Exercise the handler's production-mode contract only on an ephemeral loopback listener.
     environment: "production",
-    allowedOrigins: ["http://127.0.0.1:5173"],
+    allowedOrigins: ["https://example.test"],
     logger: pino({ level: "silent" }),
     runtimeDependenciesReady: dependenciesReady,
     // No productionApproval or real database/provider configuration is supplied.
@@ -74,7 +74,8 @@ it("serves liveness during a pending readiness probe, but never opens readiness 
     expect(failed.status).toBe(503);
     expect(await failed.json()).toEqual({
       status: "not_ready",
-      reason: "production_release_gates_unverified",
+      mode: "production",
+      dependencies: { database: "not_configured", auth: "not_configured", email: "not_configured" },
     });
 
     const recovered = await http("/health/ready");
@@ -82,7 +83,8 @@ it("serves liveness during a pending readiness probe, but never opens readiness 
     expect(recovered.status).toBe(503);
     expect(await recovered.json()).toEqual({
       status: "not_ready",
-      reason: "production_release_gates_unverified",
+      mode: "production",
+      dependencies: { database: "not_configured", auth: "not_configured", email: "not_configured" },
     });
   } finally {
     firstProbe.resolve(false);

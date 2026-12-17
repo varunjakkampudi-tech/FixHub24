@@ -1,5 +1,13 @@
 # FixHub24 — Channel Capability Matrix (CH-01 to CH-08)
 
+> **Correction banner — 2026-12-17.** Status claims below are historical.
+> No channel (email, WhatsApp, SMS) is verified live; provider activation
+> remains blocked on owner accounts, templates, consent and budget.
+> Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (Section 7, 18.2)  
 **Audit Commit:** `554fde9`  

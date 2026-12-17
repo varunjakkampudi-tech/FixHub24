@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  notFound,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -12,25 +11,28 @@ import {
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { FixHub24Provider } from "../features/fixhub24/context";
+import { FixHub24Provider, useFixHub24 } from "../features/fixhub24/context";
 import { DemoProvider } from "../features/fixhub24/demo-provider";
+import { DEMO_MODE_ENABLED } from "../features/fixhub24/demo-mode";
+import { CookieConsentBanner } from "../features/fixhub24/cookie-consent";
+import { registerServiceWorker } from "../features/fixhub24/pwa";
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
+  const { t } = useFixHub24();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("pageNotFoundTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("pageNotFoundDesc")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            {t("goHome")}
           </Link>
         </div>
       </div>
@@ -41,16 +43,15 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const { t } = useFixHub24();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {t("pageLoadErrorTitle")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("pageLoadErrorDesc")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -59,13 +60,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {t("retry")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {t("goHome")}
           </a>
         </div>
       </div>
@@ -74,28 +75,32 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: ({ location }) => {
-    if (import.meta.env.PROD && import.meta.env.MODE !== "fixture" && /^\/demo(\/|$)/.test(location.pathname)) {
-      throw notFound();
-    }
-  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#009e8f" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "FixHub24" },
       { title: "FixHub24 · Local services in Tanuku" },
       {
         name: "description",
-        content: "FixHub24 by Viswatra. Explore local household services in Tanuku.",
+        content:
+          "FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.",
       },
       { name: "author", content: "Viswatra" },
       { property: "og:title", content: "FixHub24 · Local services in Tanuku" },
       {
         property: "og:description",
-        content: "Local household services in Tanuku, in English and Telugu.",
+        content:
+          "English and Telugu local household services in Tanuku, preparing to launch with verified providers.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "FixHub24" },
+      { property: "og:image", content: "/icon-512.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/icon-512.png" },
     ],
     links: [
       {
@@ -103,6 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -112,6 +119,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
   return (
     <html lang="en">
       <head>
@@ -119,10 +129,19 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         <FixHub24Provider>
-          <DemoProvider>
-            {children}
-            <Toaster />
-          </DemoProvider>
+          {DEMO_MODE_ENABLED ? (
+            <DemoProvider>
+              {children}
+              <Toaster />
+              <CookieConsentBanner />
+            </DemoProvider>
+          ) : (
+            <>
+              {children}
+              <Toaster />
+              <CookieConsentBanner />
+            </>
+          )}
         </FixHub24Provider>
         <Scripts />
       </body>

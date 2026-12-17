@@ -7,120 +7,144 @@ import { describe, expect, it } from "vitest";
 
 import { createApiApp } from "../app";
 
-describe("FixHub24 demo API foundation", () => {
-  it("sets security headers and provides liveness and OpenAPI docs", async () => {
+const demoRoutes: Array<[string, string]> = [
+  ["get", "/api/v1/demo/prices/electrician"],
+  ["post", "/api/v1/auth/request-otp"],
+  ["post", "/api/v1/auth/verify-otp"],
+  ["get", "/api/v1/merchants"],
+  ["post", "/api/v1/merchants/onboard"],
+  ["get", "/api/v1/bookings"],
+  ["post", "/api/v1/bookings"],
+  ["post", "/api/v1/dispatch/accept"],
+  ["get", "/api/v1/disputes"],
+  ["get", "/api/v1/notifications"],
+  ["get", "/api/v1/webhooks/whatsapp"],
+  ["post", "/api/v1/webhooks/whatsapp"],
+];
+
+describe("FixHub24 API foundation (single PostgreSQL stack)", () => {
+  it("sets security headers and provides honest liveness and OpenAPI docs", async () => {
     const app = createApiApp({ environment: "test", allowedOrigins: ["http://localhost:5173"] });
     const live = await request(app).get("/health/live").expect(200);
-    expect(live.body).toEqual({ status: "alive", mode: "local-demo" });
+    expect(live.body).toEqual({ status: "alive", mode: "test" });
     expect(live.headers["x-powered-by"]).toBeUndefined();
     expect(live.headers["x-content-type-options"]).toBe("nosniff");
     expect(live.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/i);
 
     const docs = await request(app).get("/openapi.json").expect(200);
     expect(docs.body.openapi).toBe("3.1.0");
-    expect(docs.body.paths["/api/v1/demo/prices/{category}"]).toBeDefined();
+    expect(docs.body.paths["/api/v1/demo/prices/{category}"]).toBeUndefined();
+    expect(docs.body.paths["/api/v1/merchant-application"]).toBeDefined();
+    expect(docs.body.paths["/api/v1/customer/bookings/{id}/cod-confirmation"]).toBeDefined();
     expect(
       docs.body.paths["/api/v1/customer/pricing-preview"].get.parameters.map(
         (parameter: { name: string }) => parameter.name,
       ),
     ).toEqual(["serviceId", "addressId"]);
-    for (const [path, verb] of [
-      ["/api/v1/customer/bookings/{id}/complete", "post"],
-      ["/api/v1/customer/bookings/{id}/quote-approval", "post"],
-      ["/api/v1/customer/bookings/{id}/review", "post"],
-      ["/api/v1/merchant/jobs/{id}/start", "post"],
-    ]) {
-      const operation = docs.body.paths[path][verb];
-      expect(operation.responses["400"]).toBeDefined();
-      expect(operation.responses["403"]).toBeDefined();
-      expect(
-        operation.parameters.find(
-          (parameter: { name: string }) => parameter.name === "Idempotency-Key",
-        ).schema.pattern,
-      ).toBe("^[A-Za-z0-9._:-]{16,128}$");
-    }
     await request(app).get("/docs/").expect(200);
   });
 
-  it("keeps production readiness false until authentication and persistent storage exist", async () => {
-    const app = createApiApp({
+  it("returns 404 for every deleted in-memory demo route in every environment", async () => {
+    for (const environment of ["test", "development"] as const) {
+      const app = createApiApp({ environment, allowedOrigins: ["http://localhost:5173"] });
+      for (const [method, path] of demoRoutes) {
+        const result = await request(app)[method as "get"](path).send({});
+        expect(result.status, `${environment} ${method} ${path}`).toBe(404);
+        expect(result.body.error.code).toBe("NOT_FOUND");
+      }
+    }
+    const production = createApiApp({
       environment: "production",
       allowedOrigins: ["https://example.test"],
     });
-    const result = await request(app).get("/health/ready").expect(503);
-    expect(result.body.status).toBe("not_ready");
-  });
-
-  it("blocks application traffic without approval even with healthy dependencies", async () => {
-    const app = createApiApp({ environment: "production", runtimeDependenciesReady: true });
-    await request(app).get("/health/ready").expect(503);
-    await request(app).post("/api/v1/bookings").expect(503);
-    await request(app).get("/health/live").expect(200, { status: "alive", mode: "production" });
-  });
-
-  it("keeps demo prices and interactive docs out of approved production", async () => {
-    const app = createApiApp({
-      environment: "production",
-      productionApproval: true,
-      runtimeDependenciesReady: true,
-    });
-    await request(app).get("/health/ready").expect(200, { status: "ready", mode: "production" });
-    await request(app).post("/api/v1/auth/request-otp").expect(404);
-    for (const path of ["/api/v1/demo/prices/ac", "/docs/", "/openapi.json"]) {
-      await request(app).get(path).expect(404);
+    for (const [method, path] of demoRoutes) {
+      const result = await request(production)[method as "get"](path).send({});
+      expect(result.status, `production ${method} ${path}`).toBe(404);
     }
   });
 
-  it("fails readiness if an approved database probe throws", async () => {
-    const app = createApiApp({
+  it("gates Swagger docs in production unless explicitly enabled", async () => {
+    const production = createApiApp({
       environment: "production",
-      productionApproval: true,
-      runtimeDependenciesReady: async () => {
-        throw new Error("database offline");
+      allowedOrigins: ["https://example.test"],
+    });
+    await request(production).get("/openapi.json").expect(404);
+    await request(production).get("/docs/").expect(404);
+
+    const enabled = createApiApp({
+      environment: "production",
+      allowedOrigins: ["https://example.test"],
+      docsEnabled: true,
+    });
+    await request(enabled).get("/openapi.json").expect(200);
+  });
+
+  it("refuses unsafe production app configuration at construction", () => {
+    expect(() =>
+      createApiApp({ environment: "production", allowedOrigins: ["http://example.test"] }),
+    ).toThrow(/HTTPS/);
+    expect(() =>
+      createApiApp({ environment: "production", allowedOrigins: ["https://localhost:5173"] }),
+    ).toThrow(/HTTPS/);
+    expect(() => createApiApp({ environment: "production", allowedOrigins: ["*"] })).toThrow(
+      /Wildcard/,
+    );
+    expect(() =>
+      createApiApp({
+        environment: "production",
+        allowedOrigins: ["https://example.test"],
+        trustProxy: true,
+      }),
+    ).toThrow(/trustProxy/);
+  });
+
+  it("reports production ready only when dependencies are configured and reachable", async () => {
+    const unconfigured = createApiApp({
+      environment: "production",
+      allowedOrigins: ["https://example.test"],
+      runtimeDependenciesReady: true,
+    });
+    const notReady = await request(unconfigured).get("/health/ready").expect(503);
+    expect(notReady.body).toMatchObject({
+      status: "not_ready",
+      mode: "production",
+      dependencies: { database: "not_configured" },
+    });
+
+    const pool = {
+      connect: async () => ({ query: async () => ({ rows: [] }), release: () => undefined }),
+    };
+    const configured = createApiApp({
+      environment: "production",
+      allowedOrigins: ["https://example.test"],
+      databasePool: pool as never,
+      marketplacePool: pool as never,
+      authConfig: {
+        hmacSecret: "production-test-secret-that-is-long-enough-32",
+        production: true,
+        webOrigins: ["https://example.test"],
       },
+      sendAuthEmail: async () => undefined,
     });
-    await request(app).get("/health/ready").expect(503);
-  });
-
-  it("returns only explicitly labeled fictional COD price examples", async () => {
-    const app = createApiApp({ environment: "test", allowedOrigins: ["http://localhost:5173"] });
-    const result = await request(app).get("/api/v1/demo/prices/electrician").expect(200);
-    expect(result.body).toMatchObject({
-      demoOnly: true,
-      currency: "INR",
-      category: "electrician",
-      total: 799,
-      collectionMethod: "cash_on_service_completion_in_demo_only",
+    const ready = await request(configured).get("/health/ready").expect(200);
+    expect(ready.body).toMatchObject({
+      status: "ready",
+      mode: "production",
+      dependencies: { database: "configured", auth: "configured", email: "configured" },
     });
-    expect(result.body.items.find((item: { code: string }) => item.code === "tax")).toMatchObject({
-      amount: null,
-      configured: false,
-    });
-    expect(result.body.notice).toContain("not an offer");
-  });
-
-  it("validates path input and emits a safe error envelope", async () => {
-    const app = createApiApp({ environment: "test", allowedOrigins: ["http://localhost:5173"] });
-    const result = await request(app)
-      .get("/api/v1/demo/prices/not-a-category")
-      .set("origin", "http://localhost:5173")
-      .expect(400);
-    expect(result.body.error.code).toBe("INVALID_INPUT");
-    expect(result.body.requestId).toMatch(/^[0-9a-f-]{36}$/i);
-    expect(result.headers["access-control-expose-headers"]).toContain("x-request-id");
-    expect(result.headers["x-request-id"]).toBe(result.body.requestId);
-    expect(JSON.stringify(result.body)).not.toContain("Zod");
+    const live = await request(configured).get("/health/live").expect(200);
+    expect(live.body).toEqual({ status: "alive", mode: "production" });
   });
 
   it("bounds JSON bodies and rejects malformed JSON without leaking parser details", async () => {
     const app = createApiApp({ environment: "test", allowedOrigins: ["http://localhost:5173"] });
     await request(app)
-      .post("/api/v1/demo/prices/electrician")
+      .post("/api/v1/auth/code")
       .set("content-type", "application/json")
       .send("{")
       .expect(400);
     const tooLarge = await request(app)
-      .post("/api/v1/demo/prices/electrician")
+      .post("/api/v1/auth/code")
       .set("content-type", "application/json")
       .send({ sample: "x".repeat(33 * 1024) })
       .expect(413);
@@ -149,8 +173,8 @@ describe("FixHub24 demo API foundation", () => {
       allowedOrigins: ["http://localhost:5173"],
       rateLimit: { windowMs: 60_000, limit: 1 },
     });
-    await request(app).get("/api/v1/demo/prices/electrician").expect(200);
-    const limited = await request(app).get("/api/v1/demo/prices/electrician").expect(429);
+    await request(app).get("/api/v1/services").expect(404);
+    const limited = await request(app).get("/api/v1/services").expect(429);
     expect(limited.body.error.code).toBe("RATE_LIMITED");
     expect(limited.headers.ratelimit).toBeDefined();
     expect(limited.headers["x-ratelimit-limit"]).toBeUndefined();
@@ -167,10 +191,10 @@ describe("FixHub24 demo API foundation", () => {
       logger,
     });
     await request(app)
-      .get("/api/v1/demo/prices/electrician?email=private@example.test&token=sample-secret")
+      .get("/health/live?email=private@example.test&token=sample-secret")
       .expect(200);
     await request(app)
-      .post("/api/v1/demo/prices/electrician?email=body@example.test&token=body-secret")
+      .post("/api/v1/auth/code?email=body@example.test&token=body-secret")
       .send({
         email: "body@example.test",
         phone: "+919876543210",

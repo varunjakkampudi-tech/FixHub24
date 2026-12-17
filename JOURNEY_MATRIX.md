@@ -1,5 +1,14 @@
 # FixHub24 — End-to-End User Journey Matrix (J01 to J30)
 
+> **Correction banner — 2026-12-17.** The PASS / 100% claims below are
+> historical and were found unreliable by the production audit of `main`
+> `94d0f3d` (journeys ran largely on demo/in-memory paths; the product is
+> not production-ready or launched). Do not cite this file as current
+> readiness. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (Section 10 & 18.2)  
 **Audit Commit:** `554fde9`  

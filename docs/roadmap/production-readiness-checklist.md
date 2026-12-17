@@ -256,10 +256,10 @@ The status column describes **partial supporting evidence**, not completion of t
 | FH-PR-10-034 | [API auth tests](../../api/test/auth.test.ts), synthetic identity/session cases only; no full account recovery or deletion attestation. |
 | FH-PR-10-035 | [API support tests](../../api/test/support.test.ts) and [synthetic DB support proof](../../scripts/support-postgres-cases.mjs), selected support ownership and staff cases; no claim of complete privilege coverage. |
 | FH-PR-11-039 | [Location tests](../../src/test/fixhub24-location.test.ts), fictional city/location and availability rules; no verified merchant supply. |
-| FH-PR-12-042 | [Dispatch race tests](../../api/test/dispatch-and-race.test.ts), synthetic concurrency tests; no staging or real field assignment. |
+| FH-PR-12-042 | [Dispatch race tests](../../api/test/onboarding-lifecycle.test.ts), synthetic concurrency tests; no staging or real field assignment. |
 | FH-PR-12-043 | [Local booking and dispatch model tests](../../src/test/fixhub24-demo.test.ts), selected fictional eligibility/offer behavior only. |
 | FH-PR-13-045 | [API journey tests](../../src/test/e2e-journey-api.test.ts), sample flow through local APIs; no real field completion. |
-| FH-PR-13-046 | [Booking lifecycle](../../api/test/booking-lifecycle.test.ts) and [fictional bill](../../src/test/demo-bill.test.ts) tests; not evidence of taxes, settlement or every policy path. |
+| FH-PR-13-046 | [Booking lifecycle](../../api/test/onboarding-lifecycle.test.ts) and [fictional bill](../../src/test/demo-bill.test.ts) tests; not evidence of taxes, settlement or every policy path. |
 | FH-PR-14-049 | [Bounded PostgreSQL proof review](../reviews/dispatch-proof-review.md), fake sender and synthetic outbox; no live provider delivery. |
 | FH-PR-15-052 | [#41 browser smoke](https://github.com/varunjakkampudi-tech/FixHub24/pull/41) and [support UI tests](../../src/test/support.test.tsx), selected surfaces only, not completed multi-role integration. |
 | FH-PR-15-053 | [#41 emulated browser checks](https://github.com/varunjakkampudi-tech/FixHub24/pull/41) and [communications locale tests](../../src/test/fixhub24-communications.test.ts), narrow subsets; no audited keyboard/offline/accessibility coverage. |

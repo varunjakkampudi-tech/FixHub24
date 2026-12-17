@@ -1,34 +1,10 @@
-function healthResponse(description: string, values: Record<string, string>) {
-  return {
-    description,
-    headers: {
-      "X-Request-Id": {
-        description: "Server-generated reference for this check.",
-        schema: { type: "string", format: "uuid" },
-      },
-    },
-    content: {
-      "application/json": {
-        schema: {
-          type: "object",
-          required: Object.keys(values),
-          additionalProperties: false,
-          properties: Object.fromEntries(
-            Object.entries(values).map(([name, value]) => [name, name === "mode" ? { type: "string", enum: ["local-demo", "production"] } : { type: "string", const: value }]),
-          ),
-        },
-      },
-    },
-  };
-}
-
 export const openApiDocument = {
   openapi: "3.1.0",
   info: {
-    title: "FixHub24 local demonstration API",
+    title: "FixHub24 API",
     version: "0.1.0",
     description:
-      "Local demonstration endpoints only. This is not the approved production API. Booking notifications and payment collection are not active. Optional WhatsApp contact verification is disabled by default and requires explicit operator configuration.",
+      "PostgreSQL-backed marketplace API: email-code auth, merchant onboarding with admin verification, first-valid-acceptance dispatch, quote consent, cash-on-completion confirmation and invoices, disputes, technician assignment, and audit logging. Online payments are post-launch. WhatsApp verification/notifications are disabled unless explicitly enabled by the operator. API docs are disabled in production unless FIXHUB24_ENABLE_API_DOCS=true.",
   },
   servers: [{ url: "http://127.0.0.1:4000", description: "Local development API" }],
   paths: {
@@ -135,52 +111,93 @@ export const openApiDocument = {
     "/health/live": {
       get: {
         summary: "Process liveness",
-        description: "Reports whether the API process responds, not dependency or release health.",
         responses: {
-          "200": healthResponse("The API process is responding.", {
-            status: "alive",
-            mode: "local-demo",
-          }),
+          "200": {
+            description: "The API process is responding.",
+            headers: {
+              "X-Request-Id": { schema: { type: "string", format: "uuid" } },
+            },
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["status", "mode"],
+                  properties: {
+                    status: { const: "alive" },
+                    mode: { type: "string", enum: ["development", "test", "production"] },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },
     "/health/ready": {
       get: {
-        summary: "Demo readiness and production release gate",
+        summary: "Dependency readiness",
         description:
-          "Local demonstration readiness is not production approval. In production mode, the API reports not ready unless its dependencies are ready and production release approval exists.",
-        responses: {
-          "200": healthResponse("Ready for requests in the configured environment.", {
-            status: "ready",
-            mode: "local-demo",
-          }),
-          "503": healthResponse(
-            "Production dependency readiness or release approval is not verified.",
-            { status: "not_ready", reason: "production_release_gates_unverified" },
-          ),
-        },
-      },
-    },
-    "/api/v1/demo/prices/{category}": {
-      get: {
-        summary: "Read a fictional baseline price example",
-        description:
-          "Returns only a sample estimate from the fictional demo fixture. It is not an offer, quote, tax determination, or merchant commitment.",
-        parameters: [
-          {
-            name: "category",
-            in: "path",
-            required: true,
-            schema: { type: "string", enum: ["electrician", "plumbing", "ac", "appliance"] },
-          },
-        ],
+          "Ready only when PostgreSQL, auth, and email delivery are configured and the database probe succeeds. Production without those dependencies is never ready.",
         responses: {
           "200": {
-            description: "Fictional, non-binding estimate example.",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/DemoPrice" } } },
+            description: "Ready to serve requests.",
+            headers: {
+              "X-Request-Id": { schema: { type: "string", format: "uuid" } },
+            },
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["status", "mode", "dependencies"],
+                  properties: {
+                    status: { const: "ready" },
+                    mode: { type: "string", enum: ["development", "test", "production"] },
+                    dependencies: {
+                      type: "object",
+                      additionalProperties: false,
+                      required: ["database", "auth", "email"],
+                      properties: {
+                        database: { type: "string", enum: ["configured", "not_configured"] },
+                        auth: { type: "string", enum: ["configured", "not_configured"] },
+                        email: { type: "string", enum: ["configured", "not_configured"] },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
-          "400": { description: "Invalid route input." },
-          "429": { description: "Demo API rate limit reached." },
+          "503": {
+            description: "Dependencies are not configured or not reachable.",
+            headers: {
+              "X-Request-Id": { schema: { type: "string", format: "uuid" } },
+            },
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["status", "mode", "dependencies"],
+                  properties: {
+                    status: { const: "not_ready" },
+                    mode: { type: "string", enum: ["development", "test", "production"] },
+                    dependencies: {
+                      type: "object",
+                      additionalProperties: false,
+                      required: ["database", "auth", "email"],
+                      properties: {
+                        database: { type: "string", enum: ["configured", "not_configured"] },
+                        auth: { type: "string", enum: ["configured", "not_configured"] },
+                        email: { type: "string", enum: ["configured", "not_configured"] },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },
@@ -753,6 +770,749 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/v1/merchant-application": {
+      post: {
+        summary: "Submit a merchant onboarding application for admin review",
+        responses: {
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "409": { description: "State conflict." },
+          "429": { description: "Rate limited." },
+        },
+      },
+      get: {
+        summary: "Read the caller's latest merchant application",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/merchant-application/withdraw": {
+      post: {
+        summary: "Withdraw a pending merchant application",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/merchant-applications": {
+      get: {
+        summary: "List merchant applications (admin, paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/admin/merchant-applications/{id}/decision": {
+      post: {
+        summary: "Approve or reject a merchant application (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/merchants/{id}/verification": {
+      post: {
+        summary: "Set merchant verification status; suspension cancels pending offers (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/admin/roles/grant": {
+      post: {
+        summary: "Grant an identity role (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/roles/revoke": {
+      post: {
+        summary: "Revoke an identity role and end sessions (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/audit-log": {
+      get: {
+        summary: "List audit log entries (admin, paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/merchant/profile": {
+      get: {
+        summary: "Read own merchant profile and priced services",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+      patch: {
+        summary: "Update own merchant profile / accepting-jobs toggle",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/services": {
+      put: {
+        summary: "Upsert own service pricing (merchant-set prices)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/merchant/technicians": {
+      get: {
+        summary: "List own technicians (paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+      post: {
+        summary: "Add a technician, optionally inviting by email",
+        responses: {
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/technicians/{id}": {
+      patch: {
+        summary: "Update own technician",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/cancel": {
+      post: {
+        summary: "Cancel own booking before work starts",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/reschedule": {
+      post: {
+        summary: "Reschedule own booking",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/no-show": {
+      post: {
+        summary: "Report merchant no-show after the scheduled time",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/cod-confirmation": {
+      post: {
+        summary: "Confirm cash paid on completion; issues the invoice record",
+        responses: {
+          "200": { description: "OK." },
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/invoice": {
+      get: {
+        summary: "Read own booking invoice (tax not configured until legal/GST decision)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/disputes": {
+      post: {
+        summary: "Raise a dispute on own booking",
+        responses: {
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+          "429": { description: "Rate limited." },
+        },
+      },
+    },
+    "/api/v1/customer/disputes": {
+      get: {
+        summary: "List disputes on own bookings (paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/cancel": {
+      post: {
+        summary: "Merchant cancels an accepted job; booking re-dispatches to other merchants",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/no-show": {
+      post: {
+        summary: "Report customer no-show after the scheduled time",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/quote": {
+      post: {
+        summary: "Submit a revised quote; invalidates prior customer consent",
+        responses: {
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/cod-confirmation": {
+      post: {
+        summary: "Confirm cash received for a completed job",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/invoice": {
+      get: {
+        summary: "Read the invoice for an assigned job",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/assign-technician": {
+      post: {
+        summary: "Assign one of the merchant's active technicians to a job",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/jobs/{id}/disputes": {
+      post: {
+        summary: "Raise a dispute on an assigned job",
+        responses: {
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+          "429": { description: "Rate limited." },
+        },
+      },
+    },
+    "/api/v1/merchant/disputes": {
+      get: {
+        summary: "List disputes on assigned jobs (paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/technician/jobs": {
+      get: {
+        summary: "List jobs assigned to the signed-in technician (paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/technician/jobs/{id}/start": {
+      post: {
+        summary: "Start an assigned job after customer quote approval",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/disputes": {
+      get: {
+        summary: "List disputes (support/admin, paginated)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/admin/disputes/{id}/resolution": {
+      post: {
+        summary: "Resolve, reject, or mark a dispute in review (support/admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/bookings/{id}/invoice": {
+      get: {
+        summary: "Read any booking invoice (support/admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/customer/profile": {
+      get: {
+        summary: "Read own customer profile (display name, locale)",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+      patch: {
+        summary: "Update own display name and/or locale (en-IN|te-IN); displayName null clears it",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                minProperties: 1,
+                properties: {
+                  displayName: { type: ["string", "null"], minLength: 1, maxLength: 80 },
+                  locale: { type: "string", enum: ["en-IN", "te-IN"] },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/customer/addresses/{id}": {
+      patch: {
+        summary:
+          "Update own saved address (partial; latitude/longitude together, both null clears)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                minProperties: 1,
+                properties: {
+                  label: { type: "string", minLength: 1, maxLength: 40 },
+                  address: { type: "string", minLength: 5, maxLength: 500 },
+                  locality: { type: "string", minLength: 2, maxLength: 120 },
+                  latitude: { type: ["number", "null"], minimum: -90, maximum: 90 },
+                  longitude: { type: ["number", "null"], minimum: -180, maximum: 180 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+      delete: {
+        summary: "Soft-delete own saved address; bookings referencing it keep working",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/notifications": {
+      get: {
+        summary: "List own notifications (paginated, newest first, with unreadCount)",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+          { name: "unreadOnly", in: "query", schema: { type: "string", enum: ["true", "false"] } },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+        },
+      },
+    },
+    "/api/v1/notifications/{id}/read": {
+      post: {
+        summary: "Mark own notification read (idempotent)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/notification-preferences": {
+      get: {
+        summary: "Read own email/WhatsApp notification preferences and WhatsApp consent state",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication/CSRF required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+      put: {
+        summary: "Replace own notification preferences; WhatsApp requires verified consent",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["emailEnabled", "whatsappEnabled"],
+                properties: {
+                  emailEnabled: { type: "boolean" },
+                  whatsappEnabled: { type: "boolean" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/merchant/analytics": {
+      get: {
+        summary: "Own merchant analytics: offers, jobs by status, COD totals, rating, last 30 days",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/merchant/availability": {
+      patch: {
+        summary: "Toggle accepting jobs (same readiness rules as merchant profile acceptingJobs)",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["accepting"],
+                properties: { accepting: { type: "boolean" } },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/admin/bookings": {
+      get: {
+        summary:
+          "List all bookings (admin only, paginated, optional status filter; no address text)",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+          {
+            name: "status",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: [
+                "requested",
+                "offered",
+                "accepted",
+                "scheduled",
+                "in_progress",
+                "completed",
+                "cancelled",
+                "disputed",
+              ],
+            },
+          },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/admin/merchants": {
+      get: {
+        summary: "List merchants (admin only, paginated, optional verificationStatus filter)",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+          {
+            name: "verificationStatus",
+            in: "query",
+            schema: { type: "string", enum: ["pending", "verified", "rejected", "suspended"] },
+          },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+        },
+      },
+    },
+    "/api/v1/technician/jobs/{id}/accept": {
+      post: {
+        summary: "Confirm an assigned accepted/scheduled job (idempotent)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/technician/jobs/{id}/quote": {
+      post: {
+        summary:
+          "Submit a quote for an assigned accepted job; clears customer consent for re-approval",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["visitPricePaise", "laborEstimatePaise"],
+                properties: {
+                  visitPricePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+                  laborEstimatePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+                  partsEstimatePaise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+                  note: { type: "string", maxLength: 1000 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Created." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
+    "/api/v1/technician/jobs/{id}/complete": {
+      post: {
+        summary: "Mark an assigned in-progress job completed (idempotent)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication/CSRF required." },
+          "403": { description: "Role or eligibility required." },
+          "404": { description: "Not found or not owned by the caller." },
+          "409": { description: "State conflict." },
+        },
+      },
+    },
   },
   components: {
     schemas: {
@@ -812,18 +1572,6 @@ export const openApiDocument = {
             items: { $ref: "#/components/schemas/SupportTicket" },
           },
           nextCursor: { type: ["string", "null"] },
-        },
-      },
-      DemoPrice: {
-        type: "object",
-        required: ["demoOnly", "currency", "category", "items", "total", "collectionMethod"],
-        properties: {
-          demoOnly: { const: true },
-          currency: { const: "INR" },
-          category: { type: "string" },
-          items: { type: "array", items: { type: "object" } },
-          total: { type: "number", minimum: 0 },
-          collectionMethod: { const: "cash_on_service_completion_in_demo_only" },
         },
       },
       ApiError: {

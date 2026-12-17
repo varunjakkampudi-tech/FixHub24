@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public routes only. Replace each relative <loc> with the absolute URL on
+     the approved production domain before submitting to search engines;
+     the FixHub24 domain is still open (brand identity decision pending). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc></url>
+  <url><loc>/services</loc></url>
+  <url><loc>/categories</loc></url>
+  <url><loc>/how-it-works</loc></url>
+  <url><loc>/why-fixhub24</loc></url>
+  <url><loc>/partners</loc></url>
+  <url><loc>/partners/benefits</loc></url>
+  <url><loc>/partners/faq</loc></url>
+  <url><loc>/about</loc></url>
+  <url><loc>/contact</loc></url>
+  <url><loc>/help</loc></url>
+  <url><loc>/faq</loc></url>
+  <url><loc>/safety</loc></url>
+  <url><loc>/pricing</loc></url>
+  <url><loc>/download</loc></url>
+  <url><loc>/service-areas</loc></url>
+  <url><loc>/locations/tanuku</loc></url>
+  <url><loc>/accessibility</loc></url>
+  <url><loc>/privacy</loc></url>
+  <url><loc>/terms</loc></url>
+  <url><loc>/cancellation-policy</loc></url>
+  <url><loc>/refund-policy</loc></url>
+  <url><loc>/merchant-terms</loc></url>
+  <url><loc>/cookies</loc></url>
+</urlset>

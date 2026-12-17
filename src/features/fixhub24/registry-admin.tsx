@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { useDemo } from "./demo-context";
+import { useOptionalDemo } from "./demo-context";
+import { NotAvailablePage } from "./not-available";
 import { useFixHub24 } from "./context";
 import { PageShell, PageTop, Notice, Modal } from "./shared";
 import { DemoBookingDetail, DemoNotifications } from "./demo-pages";
@@ -46,7 +47,7 @@ const links = [
 type RecordRow = { id: string; names?: Names; [key: string]: unknown };
 const blankNames = { "en-IN": "", "te-IN": "", "hi-IN": "" };
 export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: string }) {
-  const demo = useDemo();
+  const demo = useOptionalDemo();
   const { locale } = useFixHub24();
   const t = (k: LocationKey) => lt(k, locale);
   const [query, setQuery] = useState("");
@@ -80,12 +81,14 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     type: Command["type"];
     payload: Record<string, unknown>;
   } | null>(null);
-  const [logLevel, setLogLevel] = useState<string>("ALL");
   const [trackingFilter, setTrackingFilter] = useState("all");
-  const admin = demo.persona?.role === "admin";
+  // Registry admin is a demo-only surface; production must fail closed.
+  if (!demo) return <NotAvailablePage />;
+  const store = demo;
+  const admin = store.persona?.role === "admin";
   const allowed =
     admin ||
-    (demo.persona?.role === "operations" &&
+    (store.persona?.role === "operations" &&
       [
         "leads",
         "dispatch",
@@ -175,11 +178,11 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       </div>
     </fieldset>
   );
-  const cityOptions = demo.state.registry.cities.map((c) => ({
+  const cityOptions = store.state.registry.cities.map((c) => ({
     value: c.id,
     label: c.names[locale],
   }));
-  const serviceOptions = demo.state.registry.services.map((c) => ({
+  const serviceOptions = store.state.registry.services.map((c) => ({
     value: c.id,
     label: c.names[locale],
   }));
@@ -212,7 +215,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       return {
         id: "",
         cityId: id ?? city ?? "tanuku",
-        localityId: demo.state.registry.localities[0]?.id ?? "",
+        localityId: store.state.registry.localities[0]?.id ?? "",
         active: true,
         serviceIds: [],
         radiusKm: 3,
@@ -222,7 +225,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     if (which === "categories") return { ...base, archived: false };
     return {
       ...base,
-      categoryId: demo.state.registry.categories[0]?.id ?? "electrician",
+      categoryId: store.state.registry.categories[0]?.id ?? "electrician",
       pricingCategory: "electrician",
       description: { ...blankNames },
       cityIds: [],
@@ -231,7 +234,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
   }
   async function confirmAction() {
     if (!pending) return;
-    const r = await demo.act(pending);
+    const r = await store.act(pending);
     if (r.ok) {
       setPending(null);
       setEdit(null);
@@ -249,7 +252,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
         setError(t("validation"));
         return;
       }
-      const before = (demo.state.registry[entity] as { id: string }[]).find(
+      const before = (store.state.registry[entity] as { id: string }[]).find(
         (r) => r.id === edit.id,
       );
       if (before)
@@ -273,7 +276,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       });
   }
   function registryList(which: Entity, records?: RecordRow[]) {
-    const source = records ?? (demo.state.registry[which] as unknown as RecordRow[]);
+    const source = records ?? (store.state.registry[which] as unknown as RecordRow[]);
     const rows = source.filter((r) =>
       `${r.id} ${JSON.stringify(r.names ?? "")}`.toLowerCase().includes(query.toLowerCase()),
     );
@@ -325,7 +328,9 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
               {which === "services" && (
                 <p>
                   {(r["cityIds"] as string[])
-                    .map((id) => demo.state.registry.cities.find((c) => c.id === id)?.names[locale])
+                    .map(
+                      (id) => store.state.registry.cities.find((c) => c.id === id)?.names[locale],
+                    )
                     .join(" · ")}
                 </p>
               )}
@@ -373,7 +378,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       </section>
     );
   }
-  const leadRecords = demo.state.bookings.filter(
+  const leadRecords = store.state.bookings.filter(
     (b) =>
       (!id || !page.includes("lead") || b.id === id) &&
       (!city || (b.cityId ?? b.location?.cityId ?? "tanuku") === city) &&
@@ -411,24 +416,24 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
         {registryList(
           "cities",
           id
-            ? (demo.state.registry.cities.filter((c) => c.id === id) as unknown as RecordRow[])
+            ? (store.state.registry.cities.filter((c) => c.id === id) as unknown as RecordRow[])
             : undefined,
         )}
         {id && (
           <>
             {registryList(
               "localities",
-              demo.state.registry.localities.filter(
+              store.state.registry.localities.filter(
                 (l) => l.cityId === id,
               ) as unknown as RecordRow[],
             )}
             {registryList(
               "areas",
-              demo.state.registry.areas.filter((a) => a.cityId === id) as unknown as RecordRow[],
+              store.state.registry.areas.filter((a) => a.cityId === id) as unknown as RecordRow[],
             )}
             {registryList(
               "services",
-              demo.state.registry.services.filter((s) =>
+              store.state.registry.services.filter((s) =>
                 s.cityIds.includes(id),
               ) as unknown as RecordRow[],
             )}
@@ -439,7 +444,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
   else if (currentPage === "categories" || currentPage === "services")
     content = registryList(currentPage);
   else if (currentPage === "merchants") {
-    const rows = demo.state.merchants.filter(
+    const rows = store.state.merchants.filter(
       (m) =>
         (!id || m.id === id) &&
         (!city || m.cityIds?.includes(city)) &&
@@ -455,7 +460,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
             "categories",
             category,
             setCategory,
-            demo.state.registry.categories.map((c) => ({ value: c.id, label: c.names[locale] })),
+            store.state.registry.categories.map((c) => ({ value: c.id, label: c.names[locale] })),
           )}
           {filter(
             "status",
@@ -533,7 +538,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                 </Button>
               )}
               <h3 className="mt-4">{t("leads")}</h3>
-              {demo.state.bookings
+              {store.state.bookings
                 .filter((b) => b.merchantId === m.id || b.offers.includes(m.id))
                 .map((b) => (
                   <p key={b.id} className="py-2">
@@ -561,19 +566,19 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
             "merchants",
             merchant,
             setMerchant,
-            demo.state.merchants.map((m) => ({ value: m.id, label: m.name })),
+            store.state.merchants.map((m) => ({ value: m.id, label: m.name })),
           )}
           {filter(
             "categories",
             category,
             setCategory,
-            demo.state.registry.categories.map((c) => ({ value: c.id, label: c.names[locale] })),
+            store.state.registry.categories.map((c) => ({ value: c.id, label: c.names[locale] })),
           )}
           {filter(
             "status",
             status,
             setStatus,
-            [...new Set(demo.state.bookings.map((b) => b.status))].map((v) => ({
+            [...new Set(store.state.bookings.map((b) => b.status))].map((v) => ({
               value: v,
               label: statusLabel(v, locale),
             })),
@@ -630,8 +635,8 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
               </Button>
               <h3 className="mt-4">{t("dispatch")}</h3>
               <div className="space-y-2 my-4">
-                {demo.state.merchants.map((m) => {
-                  const reasons = eligibility(demo.state, m, {
+                {store.state.merchants.map((m) => {
+                  const reasons = eligibility(store.state, m, {
                     category: lead.category,
                     zone: lead.zone,
                     slot: lead.slot,
@@ -657,7 +662,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       </>
     );
   else if (["users", "technicians", "operations"].includes(currentPage)) {
-    const rows = demo.state.personas.filter(
+    const rows = store.state.personas.filter(
       (p) =>
         (currentPage === "users" ||
           p.role === (currentPage === "technicians" ? "technician" : "operations")) &&
@@ -703,7 +708,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
               </p>
               <p className="text-xs">{p.id}</p>
               <Button
-                disabled={p.id === demo.persona?.id}
+                disabled={p.id === store.persona?.id}
                 variant="outline"
                 onClick={() =>
                   start("person", {
@@ -723,11 +728,11 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     );
   } else if (currentPage === "pricing") {
     const service =
-      demo.state.registry.services.find((s) => s.id === priceService) ??
-      demo.state.registry.services[0];
+      store.state.registry.services.find((s) => s.id === priceService) ??
+      store.state.registry.services[0];
     const rates = service
-      ? ratesFor(demo.state, priceCity, service.id, service.pricingCategory)
-      : demo.state.policy.electrician;
+      ? ratesFor(store.state, priceCity, service.id, service.pricingCategory)
+      : store.state.policy.electrician;
     const values = priceEdit ?? {
       visit: String(rates.visit),
       labor: String(rates.labor),
@@ -843,7 +848,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
   else if (currentPage === "support")
     content = (
       <div className="grid gap-4 md:grid-cols-2">
-        {demo.state.tickets
+        {store.state.tickets
           .filter((s) => `${s.id} ${s.message}`.toLowerCase().includes(query.toLowerCase()))
           .map((ticket) => (
             <article className="service-card" key={ticket.id}>
@@ -877,7 +882,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     content = (
       <section>
         <h2>{t("audit")}</h2>
-        {demo.state.registry.history
+        {store.state.registry.history
           .filter((h) =>
             `${h.entity} ${h.id} ${h.reason}`.toLowerCase().includes(query.toLowerCase()),
           )
@@ -895,7 +900,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
             </article>
           ))}
         <h3 className="mt-6">{t("notifications")}</h3>
-        {demo.state.audit.map((e) => (
+        {store.state.audit.map((e) => (
           <p className="border-b py-3" key={e.id}>
             {e.bookingId} · {e.actor} · {eventLabel(e.event, locale)}
           </p>
@@ -905,137 +910,13 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
   else if (currentPage === "analytics") {
     content = (
       <DemoOperationsAnalytics
-        bookings={demo.state.bookings}
-        merchants={demo.state.merchants}
+        bookings={store.state.bookings}
+        merchants={store.state.merchants}
         locale={locale}
       />
     );
-  } else if (currentPage === "logs") {
-    const rawLogs = [
-      {
-        id: "log-1",
-        timestamp: new Date(Date.now() - 1000 * 45).toISOString(),
-        level: "INFO",
-        source: "AuthService",
-        message: "OTP 000000 verified successfully for customer session",
-        metadata: { phone: "+919876543210", role: "customer" },
-      },
-      {
-        id: "log-2",
-        timestamp: new Date(Date.now() - 1000 * 90).toISOString(),
-        level: "INFO",
-        source: "DispatchEngine",
-        message: "Broadcasting lead offer to 3 nearby merchants in Tanuku radius (3.0km)",
-        metadata: { bookingId: "bk-01", eligible: ["sample-m1", "sample-m2", "sample-m3"] },
-      },
-      {
-        id: "log-3",
-        timestamp: new Date(Date.now() - 1000 * 120).toISOString(),
-        level: "INFO",
-        source: "RedlockSync",
-        message: "Acquired atomic lock 'lock:booking:bk-01:claim' TTL: 5000ms token: e4b2-9a1f",
-        metadata: { lockKey: "lock:booking:bk-01:claim", durationMs: 4 },
-      },
-      {
-        id: "log-4",
-        timestamp: new Date(Date.now() - 1000 * 180).toISOString(),
-        level: "WARN",
-        source: "SecurityGuard",
-        message: "Rate limit threshold monitored: 14 req/min for IP 127.0.0.1 (limit: 120)",
-        metadata: { ip: "127.0.0.1", path: "/api/v1/auth/request-otp" },
-      },
-      {
-        id: "log-5",
-        timestamp: new Date(Date.now() - 1000 * 240).toISOString(),
-        level: "INFO",
-        source: "PaymentSettlement",
-        message: "COD collection confirmed for booking bk-sample-1, gross: ₹450, fee: ₹40",
-        metadata: { method: "COD", status: "settled", amount: 450 },
-      },
-      {
-        id: "log-6",
-        timestamp: new Date(Date.now() - 1000 * 300).toISOString(),
-        level: "ERROR",
-        source: "DispatchEngine",
-        message: "Redlock race competitor rejected: lock already owned by sample-m1",
-        metadata: { bookingId: "bk-01", rejectedActor: "sample-m2" },
-      },
-    ];
-    const filteredLogs = rawLogs.filter((log) => {
-      if (logLevel !== "ALL" && log.level !== logLevel) return false;
-      if (query && !JSON.stringify(log).toLowerCase().includes(query.toLowerCase())) return false;
-      return true;
-    });
-    content = (
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">System Logs & Event Auditing</h2>
-            <p className="text-sm text-muted-foreground">
-              Structured diagnostics, microservice traces, Redlock concurrency audits, and security
-              telemetry.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {(["ALL", "INFO", "WARN", "ERROR"] as const).map((lvl) => (
-              <Button
-                key={lvl}
-                size="sm"
-                variant={logLevel === lvl ? "default" : "outline"}
-                onClick={() => setLogLevel(lvl)}
-              >
-                {lvl}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-lg border bg-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-muted/50 text-xs font-semibold uppercase text-muted-foreground">
-                <tr>
-                  <th className="p-3">Timestamp</th>
-                  <th className="p-3">Level</th>
-                  <th className="p-3">Service</th>
-                  <th className="p-3">Message</th>
-                  <th className="p-3">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border font-mono text-xs">
-                {filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="p-3 whitespace-nowrap text-muted-foreground">
-                      {log.timestamp.slice(11, 19)}
-                    </td>
-                    <td className="p-3">
-                      <span
-                        className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${
-                          log.level === "INFO"
-                            ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
-                            : log.level === "WARN"
-                              ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                              : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                        }`}
-                      >
-                        {log.level}
-                      </span>
-                    </td>
-                    <td className="p-3 font-semibold text-foreground">{log.source}</td>
-                    <td className="p-3 text-foreground">{log.message}</td>
-                    <td className="p-3 text-muted-foreground max-w-xs truncate">
-                      {JSON.stringify(log.metadata)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    );
   } else if (currentPage === "tracking") {
-    const list = demo.state.bookings.filter((b) => {
+    const list = store.state.bookings.filter((b) => {
       if (trackingFilter !== "all" && b.status !== trackingFilter) return false;
       if (
         query &&
@@ -1074,7 +955,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((job) => {
-            const assignedMerchant = demo.state.merchants.find((m) => m.id === job.merchantId);
+            const assignedMerchant = store.state.merchants.find((m) => m.id === job.merchantId);
             return (
               <div key={job.id} className="service-card p-4 flex flex-col justify-between">
                 <div>
@@ -1109,7 +990,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                         {money(
                           calculate(
                             ratesFor(
-                              demo.state,
+                              store.state,
                               job.cityId ?? "tanuku",
                               job.serviceId ?? job.category,
                               job.category,
@@ -1154,10 +1035,10 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 my-6">
           {(
             [
-              ["cities", demo.state.registry.cities.filter((c) => c.status === "active").length],
-              ["services", demo.state.registry.services.filter((s) => !s.archived).length],
-              ["pending", demo.state.merchants.filter((m) => m.status === "pending").length],
-              ["leads", demo.state.bookings.length],
+              ["cities", store.state.registry.cities.filter((c) => c.status === "active").length],
+              ["services", store.state.registry.services.filter((s) => !s.archived).length],
+              ["pending", store.state.merchants.filter((m) => m.status === "pending").length],
+              ["leads", store.state.bookings.length],
             ] as const
           ).map(([k, n]) => (
             <article key={k} className="service-card">
@@ -1168,15 +1049,15 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
         </div>
         <h2>{t("leads")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          {[...new Set(demo.state.bookings.map((b) => b.status))].map((status) => (
+          {[...new Set(store.state.bookings.map((b) => b.status))].map((status) => (
             <p className="border-b py-3" key={status}>
               {statusLabel(status, locale)} ·{" "}
-              {demo.state.bookings.filter((b) => b.status === status).length}
+              {store.state.bookings.filter((b) => b.status === status).length}
             </p>
           ))}
         </div>
         <h2 className="mt-6">{t("dispatch")}</h2>
-        {demo.state.bookings
+        {store.state.bookings
           .filter((b) => ["no_availability", "expired", "disputed"].includes(b.status))
           .map((b) => (
             <p className="py-2" key={b.id}>
@@ -1250,9 +1131,9 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                   {t("undo")}
                 </Button>
               )}
-              {(error || demo.error) && (
+              {(error || store.error) && (
                 <p role="alert" className="text-destructive my-3">
-                  {error || demo.error}
+                  {error || store.error}
                 </p>
               )}
             </div>
@@ -1318,7 +1199,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                       "categoryId",
                       "categories",
                       edit["categoryId"],
-                      demo.state.registry.categories.map((c) => ({
+                      store.state.registry.categories.map((c) => ({
                         value: c.id,
                         label: c.names[locale],
                       })),
@@ -1356,7 +1237,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                       "localityId",
                       "locality",
                       edit["localityId"],
-                      demo.state.registry.localities
+                      store.state.registry.localities
                         .filter((l) => l.cityId === edit["cityId"])
                         .map((l) => ({ value: l.id, label: l.names[locale] })),
                     )}
@@ -1424,7 +1305,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                     "zones",
                     "locality",
                     edit["zones"],
-                    demo.state.registry.localities
+                    store.state.registry.localities
                       .filter((l) => (edit["cityIds"] as string[]).includes(l.cityId))
                       .map((l) => ({ value: l.names["en-IN"], label: l.names[locale] })),
                   )}
@@ -1492,7 +1373,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                   )}
                   {selectField("merchantId", "merchants", edit["merchantId"], [
                     { value: "", label: "—" },
-                    ...demo.state.merchants.map((m) => ({ value: m.id, label: m.name })),
+                    ...store.state.merchants.map((m) => ({ value: m.id, label: m.name })),
                   ])}
                   {(["deactivated", "unavailable"] as const).map((key) => (
                     <label key={key} className="flex min-h-11 items-center gap-3">
@@ -1521,7 +1402,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
                   {error}
                 </p>
               )}
-              <Button disabled={demo.busy} onClick={requestSave}>
+              <Button disabled={store.busy} onClick={requestSave}>
                 {t("saveChanges")}
               </Button>
             </div>
@@ -1536,7 +1417,7 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
           description={t("safeDelete")}
         >
           <p className="mb-4">{t("fixture")}</p>
-          <Button disabled={demo.busy} onClick={confirmAction}>
+          <Button disabled={store.busy} onClick={confirmAction}>
             {t("confirm")}
           </Button>
           <Button variant="ghost" onClick={() => setPending(null)}>

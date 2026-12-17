@@ -99,13 +99,13 @@ it("runs the real API entrypoint locally and exits cleanly via its shutdown hand
       redirect: "error",
     });
     expect(live.status).toBe(200);
-    expect(await live.json()).toEqual({ status: "alive", mode: "local-demo" });
+    expect(await live.json()).toEqual({ status: "alive", mode: "development" });
     const ready = await fetch(`${url}/health/ready`, {
       signal: AbortSignal.timeout(3000),
       redirect: "error",
     });
     expect(ready.status).toBe(200);
-    expect(await ready.json()).toEqual({ status: "ready", mode: "local-demo" });
+    expect(await ready.json()).toMatchObject({ status: "ready", mode: "development" });
 
     await new Promise<void>((resolve, reject) => {
       child.send("invoke-shutdown-handler", (error) => (error ? reject(error) : resolve()));

@@ -1,5 +1,13 @@
 # FixHub24 — Comprehensive Risk Register
 
+> **Correction banner — 2026-12-17.** This register is a historical
+> checkpoint. Current launch risks and blockers are tracked in
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md);
+> the governed risk register remains
+> [docs/governance/risk-register.md](docs/governance/risk-register.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Standard:** `Viswatra-Global-Engineering-Quality-Standard-v1.1.md` (Category 22)  
 **Review Reference:** Solo-Maintainer Governance & Spec Section 16A.4  

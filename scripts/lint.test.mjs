@@ -24,10 +24,7 @@ function runLint(source) {
 }
 
 test("lint CLI accepts CRLF and tabs between TypeScript tokens", () => {
-  for (const source of [
-    "const value = 1;\r\n",
-    "const\tvalue = 1;\n",
-  ]) {
+  for (const source of ["const value = 1;\r\n", "const\tvalue = 1;\n"]) {
     const result = runLint(source);
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stderr);
@@ -35,10 +32,7 @@ test("lint CLI accepts CRLF and tabs between TypeScript tokens", () => {
 });
 
 test("lint CLI rejects tabs anywhere in leading TypeScript indentation", () => {
-  for (const source of [
-    "\tconst value = 1;\n",
-    "  \tconst value = 1;\r\n",
-  ]) {
+  for (const source of ["\tconst value = 1;\n", "  \tconst value = 1;\r\n"]) {
     const result = runLint(source);
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stdout + result.stderr);

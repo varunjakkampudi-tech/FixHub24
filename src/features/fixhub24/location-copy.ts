@@ -5,10 +5,10 @@ export const locationCopy = {
   city: ["City", "నగరం"],
   locality: ["Locality", "ప్రాంతం"],
   planned: [
-    "Planned initial market · DEMO availability only",
-    "ప్రణాళికలోని తొలి మార్కెట్ · డెమో లభ్యత మాత్రమే",
+    "Planned initial market · preparing to launch",
+    "ప్రణాళికలోని తొలి మార్కెట్ · ప్రారంభానికి సిద్ధం",
   ],
-  future: ["Future-market DEMO · not launched", "భవిష్యత్ మార్కెట్ డెమో · ప్రారంభించలేదు"],
+  future: ["Future market · not launched yet", "భవిష్యత్ మార్కెట్ · ఇంకా ప్రారంభించలేదు"],
   boundary: [
     "Preview data is local to this browser. SAMPLE addresses only; no live tracking.",
     "ప్రివ్యూ సమాచారం ఈ బ్రౌజర్‌లో మాత్రమే ఉంటుంది. నమూనా చిరునామాలు మాత్రమే; ప్రత్యక్ష ట్రాకింగ్ లేదు.",

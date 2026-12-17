@@ -1,0 +1,85 @@
+# Runbook — deployment
+
+Self-hosted deployment for FixHub24 (Tanuku web/PWA + COD). Direction:
+Docker Compose on a single VPS (for example Hostinger KVM) behind a TLS
+reverse proxy. No AWS. **Pre-launch:** staging/production hosting, domain,
+TLS and production secrets are owner-provisioned blockers in the
+[production checklist](../PRODUCTION_CHECKLIST.md) — this runbook does not
+authorise a public launch.
+
+## Topology
+
+```mermaid
+flowchart LR
+  Internet["Customers / merchants"] --> Proxy["Caddy or Nginx on host, TLS"]
+  Proxy --> App["app container, web :8080 and API :4000, localhost only"]
+  App --> DB[("postgres container, compose network only")]
+  App -.->|"Only after owner activation"| Providers["Resend / Twilio WhatsApp"]
+```
+
+## Prerequisites
+
+- VPS with Docker Engine + Compose plugin, a non-root deploy user, SSH keys.
+- Domain DNS pointing at the VPS (owner decision; brand/domain still open).
+- `.env` on the host created from `.env.example`, filled with unique
+  per-environment secrets, file mode `600`, never committed.
+- `FIXHUB24_WEB_ORIGINS` set to the exact public origin, never `*`.
+- WhatsApp flags left `false` until provider/template/consent/budget
+  approval is recorded.
+
+## First deploy (staging first, always)
+
+1. Clone the repository on the host and check out `develop` for staging
+   (production promotes only from verified `main`).
+2. Create `.env` from `.env.example`; set every `${VAR:?}` required value
+   in `docker-compose.yml`.
+3. Build and start:
+
+   ```bash
+   docker compose build
+   docker compose up -d
+   docker compose ps
+   docker compose logs -f app
+   ```
+
+4. Migrations: the API applies `api/migrations/` on startup today. Treat
+   migration as a deliberate step — take a backup first (see
+   [backup and restore](backup-restore.md)), deploy, then verify schema
+   and logs before opening traffic. A separate migration job is the
+   target state.
+5. Verify locally on the host:
+
+   ```bash
+   curl -fsS http://127.0.0.1:4000/health/live
+   curl -fsS http://127.0.0.1:8080/ >/dev/null
+   ```
+
+   Check `/health/ready` behaviour before relying on it; readiness wiring
+   was a known audit gap and must be verified in the deployed build.
+6. Put Caddy/Nginx in front with automatic TLS, proxying the web origin
+   to `127.0.0.1:8080` and the API path to `127.0.0.1:4000`. Keep both
+   container ports bound to localhost only, as in `docker-compose.yml`.
+7. Smoke test with synthetic accounts only: sign-in, booking creation,
+   merchant offer, support request. Never seed demo/fictional accounts in
+   staging or production.
+
+## Routine release
+
+1. Confirm CI green on the exact commit; note the commit SHA.
+2. Backup the database ([backup and restore](backup-restore.md)).
+3. `git pull`, `docker compose build`, `docker compose up -d`.
+4. Watch logs and health endpoints; run the smoke checks above.
+5. Record the deployed SHA, time and operator in the release log.
+6. If anything fails, follow
+   [rollback and kill-switch](rollback-killswitch.md).
+
+## Known platform gaps
+
+- API runs via `tsx` and web via `vite preview` (no compiled start
+  scripts yet). Replace with a compiled API + dedicated static server
+  before public launch; tracked in the production checklist.
+- No staging environment exists yet; creating one is the first deployment
+  milestone, before any production host.
+- Pushing `.github/workflows/` changes may require the GitHub web UI
+  (integration lacks the workflows permission), so CI changes and host
+  deploys are separate steps.

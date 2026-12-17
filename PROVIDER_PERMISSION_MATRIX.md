@@ -1,5 +1,13 @@
 # FixHub24 — Provider & External Integration Permission Matrix
 
+> **Correction banner — 2026-12-17.** Permission/status claims below are
+> historical. No provider (email, WhatsApp, maps, payments) is activated
+> for production; activation needs explicit owner approval and evidence.
+> Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (Section 14 & 18.4)  
 **Standard:** `Viswatra-Global-Engineering-Quality-Standard-v1.1.md` (Category 12, 13, 22)  

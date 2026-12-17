@@ -38,6 +38,7 @@ import { enabledServices, formattedAddress, ratesFor, placeLabel } from "./locat
 import { eligibleMerchants } from "./provider-availability";
 import { servicePhoto } from "./service-photos";
 import { Brand, CategoryIcon, LocaleControl } from "./shared";
+import { DemoOnly } from "./not-available";
 
 type Loc = "en-IN" | "te-IN" | "hi-IN";
 const L = (locale: Loc, en: string, te: string) => (locale === "te-IN" ? te : en);
@@ -180,7 +181,7 @@ function usePrice(category: Category) {
 }
 
 /* ---------- 1. Splash ---------- */
-export function AppWelcome() {
+function AppWelcomeDemo() {
   const { tr, city, locale } = useApp();
   return (
     <AppShell nav={false}>
@@ -238,7 +239,7 @@ export function AppWelcome() {
 }
 
 /* ---------- 2. Home ---------- */
-export function AppHome() {
+function AppHomeDemo() {
   const { tr, locale, state, cityId, city, persona } = useApp();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -380,7 +381,7 @@ export function AppHome() {
 }
 
 /* ---------- 4. Service details ---------- */
-export function AppService({ id }: { id: string }) {
+function AppServiceDemo({ id }: { id: string }) {
   const { tr, locale, state, cityId, updateDraft } = useApp();
   const category = catOf(id);
   const svc = enabledServices(state, cityId).find((s) => s.categoryId === category);
@@ -519,7 +520,7 @@ function initials(name: string) {
     .slice(0, 2)
     .join("");
 }
-export function AppProviders({ id }: { id: string }) {
+function AppProvidersDemo({ id }: { id: string }) {
   const { tr, locale, state, cityId, city } = useApp();
   const category = catOf(id);
   const price = usePrice(category);
@@ -592,7 +593,7 @@ export function AppProviders({ id }: { id: string }) {
 }
 
 /* ---------- 6. Provider profile ---------- */
-export function AppProvider({ id }: { id: string }) {
+function AppProviderDemo({ id }: { id: string }) {
   const { tr, locale, state } = useApp();
   const m = state.merchants.find((x) => x.id === id);
   const team = state.personas.filter((p) => p.role === "technician" && p.merchantId === id);
@@ -670,7 +671,7 @@ const needs = [
   ["Not sure — inspect first", "ఖచ్చితంగా తెలియదు — ముందు పరిశీలన"],
 ] as const;
 export type BookSearch = { category: string; merchant: string; date: string };
-export function AppBookDetails({ search }: { search: BookSearch }) {
+function AppBookDetailsDemo({ search }: { search: BookSearch }) {
   const { tr, locale, state, cityId, draft, updateDraft } = useApp();
   const category = catOf(search.category);
   const price = usePrice(category);
@@ -742,7 +743,7 @@ function nextDays(n: number, locale: Loc) {
     };
   });
 }
-export function AppBookAddress({ search }: { search: BookSearch }) {
+function AppBookAddressDemo({ search }: { search: BookSearch }) {
   const { tr, locale, state, cityId, persona, draft, updateDraft, act, login } = useApp();
   const navigate = useNavigate();
   const days = nextDays(4, locale);
@@ -880,7 +881,7 @@ export function AppBookAddress({ search }: { search: BookSearch }) {
 }
 
 /* ---------- 9. Confirm ---------- */
-export function AppBookConfirm({ search }: { search: BookSearch }) {
+function AppBookConfirmDemo({ search }: { search: BookSearch }) {
   const { tr, locale, state, cityId, persona, draft, act, login, busy } = useApp();
   const navigate = useNavigate();
   const category = catOf(search.category);
@@ -1037,7 +1038,7 @@ function statusLabel(b: Booking, locale: Loc) {
     "ముగిసింది: " + b.status.replace("_", " "),
   );
 }
-export function AppTrack({ id }: { id: string }) {
+function AppTrackDemo({ id }: { id: string }) {
   const { tr, locale, state } = useApp();
   const b = state.bookings.find((x) => x.id === id);
   if (!b)
@@ -1140,7 +1141,7 @@ export function AppTrack({ id }: { id: string }) {
 }
 
 /* ---------- 11. Completed ---------- */
-export function AppComplete({ id }: { id: string }) {
+function AppCompleteDemo({ id }: { id: string }) {
   const { tr, locale, state } = useApp();
   const b = state.bookings.find((x) => x.id === id);
   const [stars, setStars] = useState(0);
@@ -1292,7 +1293,7 @@ export function AppComplete({ id }: { id: string }) {
 }
 
 /* ---------- 12. Profile ---------- */
-export function AppProfile() {
+function AppProfileDemo() {
   const { tr, persona, logout, login, locale } = useApp();
   const navigate = useNavigate();
   const rows: [typeof Home, string, string, string?][] = [
@@ -1355,5 +1356,84 @@ export function AppProfile() {
         </ul>
       </section>
     </AppShell>
+  );
+}
+
+/* Demo-only app preview: production renders an honest not-available state. */
+export function AppWelcome() {
+  return (
+    <DemoOnly>
+      <AppWelcomeDemo />
+    </DemoOnly>
+  );
+}
+export function AppHome() {
+  return (
+    <DemoOnly>
+      <AppHomeDemo />
+    </DemoOnly>
+  );
+}
+export function AppService({ id }: { id: string }) {
+  return (
+    <DemoOnly>
+      <AppServiceDemo id={id} />
+    </DemoOnly>
+  );
+}
+export function AppProviders({ id }: { id: string }) {
+  return (
+    <DemoOnly>
+      <AppProvidersDemo id={id} />
+    </DemoOnly>
+  );
+}
+export function AppProvider({ id }: { id: string }) {
+  return (
+    <DemoOnly>
+      <AppProviderDemo id={id} />
+    </DemoOnly>
+  );
+}
+export function AppBookDetails({ search }: { search: BookSearch }) {
+  return (
+    <DemoOnly>
+      <AppBookDetailsDemo search={search} />
+    </DemoOnly>
+  );
+}
+export function AppBookAddress({ search }: { search: BookSearch }) {
+  return (
+    <DemoOnly>
+      <AppBookAddressDemo search={search} />
+    </DemoOnly>
+  );
+}
+export function AppBookConfirm({ search }: { search: BookSearch }) {
+  return (
+    <DemoOnly>
+      <AppBookConfirmDemo search={search} />
+    </DemoOnly>
+  );
+}
+export function AppTrack({ id }: { id: string }) {
+  return (
+    <DemoOnly>
+      <AppTrackDemo id={id} />
+    </DemoOnly>
+  );
+}
+export function AppComplete({ id }: { id: string }) {
+  return (
+    <DemoOnly>
+      <AppCompleteDemo id={id} />
+    </DemoOnly>
+  );
+}
+export function AppProfile() {
+  return (
+    <DemoOnly>
+      <AppProfileDemo />
+    </DemoOnly>
   );
 }

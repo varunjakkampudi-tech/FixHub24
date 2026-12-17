@@ -1,0 +1,299 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { ApiError } from "./api-client";
+import { useFixHub24 } from "./context";
+import type { MessageKey } from "./locales";
+import { Notice } from "./shared";
+
+/** Loose record from an API list endpoint (snake_case or camelCase). */
+export type ApiRecord = Record<string, unknown>;
+export type Paged<T> = {
+  items: T[];
+  pagination?: { limit: number; offset: number; total: number };
+};
+
+export function asRecord(value: unknown): ApiRecord {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as ApiRecord) : {};
+}
+
+/** Items from `{items:[...]}`, a bare array, or `{<key>:[...]}` envelopes. */
+export function itemsOf<T = ApiRecord>(value: unknown, key?: string): T[] {
+  if (Array.isArray(value)) return value as T[];
+  const record = asRecord(value);
+  if (Array.isArray(record.items)) return record.items as T[];
+  if (key && Array.isArray(record[key])) return record[key] as T[];
+  return [];
+}
+
+export function totalOf(value: unknown, fallback: number): number {
+  const pagination = asRecord(asRecord(value).pagination);
+  const total = Number(pagination.total);
+  return Number.isFinite(total) ? total : fallback;
+}
+
+/** First non-empty string/number among alternate field names. */
+export function field(record: ApiRecord, ...names: string[]): string {
+  for (const name of names) {
+    const value = record[name];
+    if (typeof value === "string" && value.trim()) return value;
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  }
+  return "";
+}
+
+export function money(paise: unknown, locale: string): string {
+  const amount = Number(paise);
+  if (!Number.isFinite(amount)) return "—";
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount / 100);
+}
+
+export function dateTime(value: unknown, locale: string, fallback: string): string {
+  if (typeof value !== "string" || !value) return fallback;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? fallback
+    : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+/** Honest error text: 404 = endpoint not deployed yet, 403 = no access. */
+export function errorText(cause: unknown, t: (key: MessageKey) => string): string {
+  if (cause instanceof ApiError && cause.status === 404) return t("featureUnavailable");
+  if (cause instanceof ApiError && cause.status === 403) return t("accessDeniedReal");
+  if (cause instanceof Error && cause.message) return cause.message;
+  return t("loadFailed");
+}
+
+export function isNotFound(cause: unknown): boolean {
+  return cause instanceof ApiError && cause.status === 404;
+}
+
+type LoadState<T> = {
+  data: T | null;
+  setData: (value: T | null) => void;
+  loading: boolean;
+  error: string;
+  reload: () => void;
+};
+
+/** Load once per dependency change; `reload` refetches with a status region. */
+export function useLoad<T>(loader: () => Promise<T>, deps: unknown[] = []): LoadState<T> {
+  const { t } = useFixHub24();
+  const loaderRef = useRef(loader);
+  loaderRef.current = loader;
+  const tRef = useRef(t);
+  tRef.current = t;
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [nonce, setNonce] = useState(0);
+  const depsKey = JSON.stringify(deps);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    loaderRef
+      .current()
+      .then((value) => {
+        if (active) setData(value);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(errorText(cause, tRef.current));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [depsKey, nonce]);
+  const reload = useCallback(() => setNonce((value) => value + 1), []);
+  return { data, setData, loading, error, reload };
+}
+
+export function LoadingState() {
+  const { t } = useFixHub24();
+  return (
+    <div role="status" aria-live="polite" aria-busy="true" className="space-y-3">
+      <p>{t("loadingData")}</p>
+      {[0, 1].map((item) => (
+        <div
+          key={item}
+          aria-hidden="true"
+          className="h-24 animate-pulse motion-reduce:animate-none rounded-xl border bg-muted/40"
+        />
+      ))}
+    </div>
+  );
+}
+
+export function ErrorState({ error, onRetry }: { error: string; onRetry?: () => void }) {
+  const { t } = useFixHub24();
+  return (
+    <div role="alert" className="space-y-3">
+      <Notice error>{error}</Notice>
+      {onRetry && (
+        <Button type="button" variant="outline" onClick={onRetry}>
+          {t("retry")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function EmptyState({ messageKey = "emptyList" }: { messageKey?: MessageKey }) {
+  const { t } = useFixHub24();
+  return (
+    <div role="status">
+      <Notice>{t(messageKey)}</Notice>
+    </div>
+  );
+}
+
+/** aria-live status + alert regions for form/action outcomes. */
+export function ActionStatus({ message, error }: { message?: string; error?: string }) {
+  return (
+    <>
+      {message && (
+        <div role="status" aria-live="polite">
+          <Notice>{message}</Notice>
+        </div>
+      )}
+      {error && (
+        <div role="alert">
+          <Notice error>{error}</Notice>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="form-group block">
+      <span className="form-label">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+export function Pagination({
+  offset,
+  limit,
+  total,
+  onChange,
+}: {
+  offset: number;
+  limit: number;
+  total: number;
+  onChange: (offset: number) => void;
+}) {
+  const { t } = useFixHub24();
+  if (total <= limit && offset === 0) return null;
+  return (
+    <nav aria-label={t("totalRecords")} className="flex flex-wrap items-center gap-3">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={offset <= 0}
+        onClick={() => onChange(Math.max(0, offset - limit))}
+      >
+        {t("previousPage")}
+      </Button>
+      <span role="status">
+        {offset + 1}–{Math.min(offset + limit, total)} / {total} {t("totalRecords")}
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={offset + limit >= total}
+        onClick={() => onChange(offset + limit)}
+      >
+        {t("nextPage")}
+      </Button>
+    </nav>
+  );
+}
+
+export const serviceCategories = ["electrician", "plumbing", "ac", "appliance"] as const;
+export type ServiceCategory = (typeof serviceCategories)[number];
+
+const categoryKeys: Record<ServiceCategory, MessageKey> = {
+  electrician: "catElectrician",
+  plumbing: "catPlumbing",
+  ac: "catAc",
+  appliance: "catAppliance",
+};
+
+export function CategoryCheckboxes({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (value: string[]) => void;
+}) {
+  const { t } = useFixHub24();
+  return (
+    <fieldset className="form-group">
+      <legend className="form-label">{t("serviceCategoriesField")}</legend>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {serviceCategories.map((category) => (
+          <label key={category} className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={value.includes(category)}
+              onChange={(event) =>
+                onChange(
+                  event.target.checked
+                    ? [...value, category]
+                    : value.filter((item) => item !== category),
+                )
+              }
+            />
+            {t(categoryKeys[category])}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function categoryLabel(category: string, t: (key: MessageKey) => string): string {
+  return (serviceCategories as readonly string[]).includes(category)
+    ? t(categoryKeys[category as ServiceCategory])
+    : category;
+}
+
+/** Numeric count cards from an analytics/counts payload; nothing invented. */
+export function CountCards({ value }: { value: unknown }) {
+  const record = asRecord(value);
+  const nested = asRecord(record.analytics ?? record.counts ?? record.summary);
+  const source = Object.keys(nested).length ? nested : record;
+  const entries: [string, number][] = [];
+  for (const [key, entry] of Object.entries(source)) {
+    if (typeof entry === "number" && Number.isFinite(entry)) entries.push([key, entry]);
+    else if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+      for (const [subKey, subEntry] of Object.entries(entry as ApiRecord)) {
+        if (typeof subEntry === "number" && Number.isFinite(subEntry))
+          entries.push([`${key} · ${subKey}`, subEntry]);
+      }
+    }
+  }
+  if (!entries.length) return <EmptyState />;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {entries.map(([key, count]) => (
+        <article key={key} className="rounded-xl border p-4">
+          <h2 className="text-sm font-medium text-muted-foreground">
+            {key.replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2")}
+          </h2>
+          <p className="mt-1 text-2xl font-semibold">{count}</p>
+        </article>
+      ))}
+    </div>
+  );
+}

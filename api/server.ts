@@ -3,22 +3,25 @@ import "dotenv/config";
 import pino from "pino";
 import { z } from "zod";
 
-import { createApiApp } from "./app";
-import { authConfigFromEnvironment } from "./auth";
-import { createDatabasePool } from "./database";
-import { createResendEmailSender, resendConfigFromEnvironment } from "./email";
-import { applyMigrations } from "./migrations";
+import { createApiApp } from "./app.js";
+import { authConfigFromEnvironment } from "./auth.js";
+import { runtimeConfigFromEnvironment } from "./config.js";
+import { createDatabasePool } from "./database.js";
+import { expireOffersAndRedispatch } from "./dispatch.js";
+import { createResendEmailSender, resendConfigFromEnvironment } from "./email.js";
+import { applyMigrations } from "./migrations.js";
 import {
   createTwilioBookingNotificationSender,
   createTwilioWhatsAppSender,
   twilioConfigFromEnvironment,
-} from "./twilio";
-import { whatsappContactEncryptionKeyFromEnvironment } from "./whatsapp-contact";
-import { createNotificationOutboxDispatcher } from "./notification-outbox";
-import { getAuthJwtSecret } from "./services/auth-service";
+} from "./twilio.js";
+import { whatsappContactEncryptionKeyFromEnvironment } from "./whatsapp-contact.js";
+import { createNotificationOutboxDispatcher } from "./notification-outbox.js";
 
-// FR-1: Validate JWT secret on startup; halts process if invalid or leaked default in non-test mode
-getAuthJwtSecret();
+// Fail closed before opening any socket: unsafe production configuration
+// (demo variables, weak/reused secrets, non-HTTPS origins, NODE_ENV mismatch)
+// refuses boot. See api/config.ts.
+const runtime = runtimeConfigFromEnvironment(process.env);
 
 const port = z.coerce
   .number()
@@ -29,7 +32,6 @@ const port = z.coerce
 if (!port.success) throw new Error("API_PORT must be an integer between 1 and 65535");
 
 const host = process.env.API_HOST ?? "127.0.0.1";
-const production = process.env.NODE_ENV === "production";
 const logger = pino({ level: process.env.LOG_LEVEL ?? "info" });
 const databasePool = createDatabasePool(process.env, (code) =>
   logger.error({ code }, "Database pool error"),
@@ -67,16 +69,28 @@ if (
     "WhatsApp enablement requires complete credentials, the enabled feature's approved templates, and contact-protection keys",
   );
 }
-if (production && (!databasePool || !authConfig || !resendConfig)) {
+if (runtime.production && (!databasePool || !authConfig || !resendConfig)) {
   throw new Error(
     "Production startup requires PostgreSQL, AUTH_HMAC_SECRET, and Resend credentials",
   );
 }
 
-if (databasePool) await applyMigrations(databasePool);
+const runMigrationsOnBoot = process.env.FIXHUB24_RUN_MIGRATIONS_ON_BOOT !== "false";
+if (databasePool && runMigrationsOnBoot) {
+  const applied = await applyMigrations(databasePool);
+  if (applied.length) logger.info({ applied }, "Database migrations applied");
+} else if (databasePool) {
+  logger.warn(
+    "FIXHUB24_RUN_MIGRATIONS_ON_BOOT=false; migrations must be applied separately (npm run migrate:api)",
+  );
+}
 const sendAuthEmail = resendConfig ? createResendEmailSender(resendConfig) : undefined;
 const app = createApiApp({
-  environment: production ? "production" : "development",
+  environment: runtime.environment,
+  allowedOrigins: runtime.webOrigins,
+  docsEnabled: runtime.docsEnabled,
+  trustProxy: runtime.trustProxy,
+  offerTtlMinutes: runtime.offerTtlMinutes,
   logger,
   databasePool: databasePool ?? undefined,
   marketplacePool: databasePool ?? undefined,
@@ -100,13 +114,18 @@ const app = createApiApp({
         }
       : undefined,
   runtimeDependenciesReady: async () => {
-    if (!databasePool || !authConfig || !sendAuthEmail) return false;
+    // Local development may run without dependencies; production may not
+    // (boot already refused that combination above).
+    if (!databasePool || !authConfig || !sendAuthEmail) return !runtime.production;
     await databasePool.query("SELECT 1");
     return true;
   },
 });
 const server = app.listen(port.data, host, () =>
-  logger.info({ host, port: port.data }, "FixHub24 API listening"),
+  logger.info(
+    { host, port: port.data, environment: runtime.environment, docsEnabled: runtime.docsEnabled },
+    "FixHub24 API listening",
+  ),
 );
 const dispatcher =
   notificationsEnabled &&
@@ -136,9 +155,33 @@ const dispatcherTimer = dispatcher
   : undefined;
 dispatcherTimer?.unref();
 
+// Offer expiry / re-dispatch maintenance. Runs regardless of WhatsApp
+// enablement; set FIXHUB24_DISPATCH_INTERVAL_MS=0 only when an external
+// scheduler invokes the same job.
+const dispatchTimer =
+  databasePool && runtime.dispatchIntervalMs > 0
+    ? setInterval(() => {
+        void expireOffersAndRedispatch(databasePool, {
+          offerTtlMinutes: runtime.offerTtlMinutes,
+        })
+          .then((summary) => {
+            if (summary.expiredOffers || summary.redispatchedBookings || summary.exhaustedBookings)
+              logger.info(summary, "Dispatch maintenance pass");
+          })
+          .catch((error: unknown) => {
+            logger.error(
+              { errorType: error instanceof Error ? error.name : "UnknownError" },
+              "Dispatch maintenance failed",
+            );
+          });
+      }, runtime.dispatchIntervalMs)
+    : undefined;
+dispatchTimer?.unref();
+
 function shutdown(signal: string) {
   logger.info({ signal }, "Closing API server");
   if (dispatcherTimer) clearInterval(dispatcherTimer);
+  if (dispatchTimer) clearInterval(dispatchTimer);
   server.close((error) => {
     if (error) {
       logger.error({ errorType: error.name }, "API server shutdown failed");

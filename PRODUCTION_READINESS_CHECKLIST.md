@@ -6,7 +6,7 @@ This register governs completion tracking. Source matrices and the dated roadmap
 
 ## Evidence and maintenance
 
-Record the candidate commit, environment, command, result and reviewer in each change request. Rerun affected checks after every change. The integration baseline includes the development fixes at 871100f and the 36 other branch tips reviewed on 17 December. Local execution used Node 24, temporary Chromium, and PostgreSQL 19 on loopback. Browser fixtures do not establish real customer journeys. The database proof does not cover backup restoration. Build and scan commands are recorded in the [workflow](.github/workflows/docs-validation.yml). Native review, real supply, provider authorization, staging and independent acceptance are open.
+Record the candidate commit, environment, command, result and reviewer in each change request. Rerun affected checks after every change. The integration baseline includes the development fixes at 871100f and the 36 other branch tips reviewed on 17 December. Local execution used Node 24, temporary Chromium, and PostgreSQL 19 on loopback. Browser fixtures do not establish real customer journeys. The database proof does not cover backup restoration. Build and scan commands are recorded in the [workflow](.github/workflows/ci.yml). Native review, real supply, provider authorization, staging and independent acceptance are open.
 
 183 tracked checks. 9 Verified, 145 Partial, 0 Not Started, 29 Blocked, 0 Not Applicable.
 

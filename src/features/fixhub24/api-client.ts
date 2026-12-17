@@ -1,3 +1,5 @@
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -62,12 +64,15 @@ export type ApiSessionMode = "authenticated" | "unauthenticated" | "demo" | "una
 export type ApiSession = { mode: ApiSessionMode; roles: string[] };
 
 export async function resolveApiSession(): Promise<ApiSession> {
+  // Demo personas exist only in explicit local demo mode (never production).
+  if (DEMO_MODE_ENABLED) return { mode: "demo", roles: [] };
   try {
     const response = await fetch("/api/v1/auth/me", {
       credentials: "include",
       headers: { accept: "application/json" },
     });
-    if (response.status === 404 && (!import.meta.env.PROD || import.meta.env.MODE === "fixture")) return { mode: "demo", roles: [] };
+    // Fail closed: a missing/unconfigured API is "unavailable", never demo.
+    if (response.status === 404) return { mode: "unavailable", roles: [] };
     if (response.status === 401) return { mode: "unauthenticated", roles: [] };
     if (!response.ok) return { mode: "unavailable", roles: [] };
     const result = (await response.json()) as { authenticated?: unknown; roles?: unknown };

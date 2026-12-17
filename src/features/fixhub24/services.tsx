@@ -6,7 +6,8 @@ import { useFixHub24 } from "./context";
 import { PageShell, PageTop, SearchBox, CategoryIcon, Empty, Notice } from "./shared";
 import { useState } from "react";
 import { ServicePrice } from "./demo-price";
-import { useDemo } from "./demo-context";
+import { useOptionalDemo } from "./demo-context";
+import { categories } from "./locales";
 import { CityPicker, SampleProviders } from "./location-ui";
 import { enabledServices } from "./location-model";
 export function ServicesPage({
@@ -21,8 +22,16 @@ export function ServicesPage({
   const { t, locale, updateDraft, draft } = useFixHub24();
   const navigate = useNavigate();
   const [search, setSearch] = useState(query);
-  const { state } = useDemo();
-  const available = enabledServices(state, draft.cityId ?? "tanuku");
+  const demo = useOptionalDemo();
+  // Production uses the static service catalogue; demo rates/providers and
+  // the city registry exist only in explicit local demo mode.
+  const available = demo
+    ? enabledServices(demo.state, draft.cityId ?? "tanuku")
+    : categories.map((c) => ({
+        id: c.id,
+        names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
+        description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
+      }));
   const selected = available.find(
     (c) => c.id === (category === "appliances" ? "appliance" : category),
   );
@@ -38,7 +47,7 @@ export function ServicesPage({
     <PageShell>
       <main id="main" className="wrap pb-10">
         <PageTop title={title} desc={selected ? selected.description[locale] : t("discoverDesc")} />
-        <CityPicker />
+        {demo ? <CityPicker /> : <Notice>{t("preLaunchStrip")}</Notice>}
         {!selected && (
           <div className="mb-8">
             <SearchBox initial={query} onSearch={setSearch} />
@@ -76,20 +85,14 @@ export function ServicesPage({
                     <span className="svc-text">
                       <strong>{c.names[locale]}</strong>
                       <span>{c.description[locale]}</span>
-                      <em className="svc-price">
-                        {locale === "te-IN" ? "అంచనా ధర లోపల చూడండి" : "See estimated price"}
-                      </em>
+                      <em className="svc-price">{t("quoteOnRequest")}</em>
                     </span>
                     <ChevronRight className="svc-chev" aria-hidden="true" />
                   </Link>
                 </li>
               );
             })}
-            <li className="svc-sample-note">
-              {locale === "te-IN"
-                ? "చిత్రాలు నమూనా మాత్రమే — నిజమైన నిపుణులు కాదు."
-                : "Photos are SAMPLE images — not real FixHub24 professionals."}
-            </li>
+            <li className="svc-sample-note">{t("photosIllustrative")}</li>
           </ul>
         ) : (
           <div className="content-grid">
@@ -98,15 +101,21 @@ export function ServicesPage({
                 {servicePhoto(c.id) ? (
                   <figure className="svc-hero">
                     <img src={servicePhoto(c.id)} alt="" width={944} height={704} />
-                    <figcaption>SAMPLE</figcaption>
+                    <figcaption>{t("photosIllustrative")}</figcaption>
                   </figure>
                 ) : (
                   <CategoryIcon id={c.id} />
                 )}
                 <h2>{c.names[locale]}</h2>
                 <p>{c.description[locale]}</p>
-                <ServicePrice category={c.id} compact={!selected} />
-                <SampleProviders serviceId={c.id} />
+                {demo ? (
+                  <>
+                    <ServicePrice category={c.id} compact={!selected} />
+                    <SampleProviders serviceId={c.id} />
+                  </>
+                ) : (
+                  <Notice>{t("pricingHowDesc")}</Notice>
+                )}
                 {selected ? (
                   <>
                     <Notice>{t("serviceInfo")}</Notice>

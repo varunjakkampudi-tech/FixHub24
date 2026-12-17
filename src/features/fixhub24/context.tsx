@@ -49,8 +49,11 @@ export function useFixHub24() {
   if (!context) throw new Error("FixHub24Provider is required");
   return context;
 }
-export function meta(title: string, privatePage = false) {
-  const description = `${title} · FixHub24 by Viswatra. English and Telugu local service demonstration for planned Tanuku and future Eluru/Bhimavaram markets.`;
+const siteUrl = (import.meta.env.VITE_FIXHUB24_SITE_URL as string | undefined)?.replace(/\/$/, "");
+
+export function meta(title: string, privatePage = false, path?: string) {
+  const description = `${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
+  const canonical = siteUrl && path ? `${siteUrl}${path}` : undefined;
   return {
     meta: [
       { title: `${title} | FixHub24` },
@@ -58,8 +61,21 @@ export function meta(title: string, privatePage = false) {
       { property: "og:title", content: `${title} | FixHub24` },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "FixHub24" },
+      {
+        property: "og:image",
+        content: siteUrl ? `${siteUrl}/icon-512.png` : "/icon-512.png",
+      },
+      ...(canonical ? [{ property: "og:url", content: canonical }] : []),
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:image",
+        content: siteUrl ? `${siteUrl}/icon-512.png` : "/icon-512.png",
+      },
       ...(privatePage ? [{ name: "robots", content: "noindex,nofollow" }] : []),
     ],
+    // Canonical is emitted only once an approved production domain is
+    // configured via VITE_FIXHUB24_SITE_URL; the domain is still open.
+    ...(canonical ? { links: [{ rel: "canonical", href: canonical }] } : {}),
   };
 }

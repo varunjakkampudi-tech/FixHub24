@@ -1,5 +1,14 @@
 # FixHub24 — Bilingual Locale & Key Completeness Matrix (FR-9, L10N-01 to L10N-14)
 
+> **Correction banner — 2026-12-17.** Key-parity claims below are
+> historical and technical only; native Telugu review has not happened
+> and the product is not production-ready or launched (production audit
+> of `main` `94d0f3d`). Do not cite this file as current readiness.
+> Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (FR-9, L10N-01 to L10N-14)  
 **Languages Approved:** English (`en`), Telugu (`te`) strictly.  

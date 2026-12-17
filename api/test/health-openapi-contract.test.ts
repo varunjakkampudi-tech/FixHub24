@@ -10,7 +10,9 @@ it.each(["development", "production"] as const)(
   async (environment) => {
     const app = createApiApp({
       environment,
-      allowedOrigins: ["http://127.0.0.1:5173"],
+      allowedOrigins: [
+        environment === "production" ? "https://example.test" : "http://127.0.0.1:5173",
+      ],
       logger: pino({ level: "silent" }),
       runtimeDependenciesReady: async () => true,
       // Healthy synthetic dependencies, intentionally no production approval.
@@ -19,8 +21,10 @@ it.each(["development", "production"] as const)(
     try {
       await once(server, "listening");
       const http = request(server);
-      if (environment === "production") await http.get("/openapi.json").expect(503);
-      const spec = await request(createApiApp({ environment: "test" })).get("/openapi.json").expect(200);
+      if (environment === "production") await http.get("/openapi.json").expect(404);
+      const spec = await request(createApiApp({ environment: "test" }))
+        .get("/openapi.json")
+        .expect(200);
       for (const [path, status] of [
         ["/health/live", 200],
         ["/health/ready", environment === "production" ? 503 : 200],
@@ -34,7 +38,11 @@ it.each(["development", "production"] as const)(
         for (const [key, value] of Object.entries(result.body)) {
           if (key === "mode") {
             expect(schema.properties[key].enum).toContain(value);
-            expect(value).toBe(environment === "production" ? "production" : "local-demo");
+            expect(value).toBe(environment);
+          } else if (key === "dependencies") {
+            expect(Object.keys(schema.properties[key].properties).sort()).toEqual(
+              Object.keys(value as object).sort(),
+            );
           } else expect(schema.properties[key]).toMatchObject({ const: value });
         }
         expect(contract.headers["X-Request-Id"].schema).toEqual({
@@ -45,8 +53,8 @@ it.each(["development", "production"] as const)(
           /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i,
         );
         if (status === 503) {
-          expect(contract.description).toMatch(/release approval/i);
-          expect(result.body.reason).toBe("production_release_gates_unverified");
+          expect(contract.description).toMatch(/not configured/i);
+          expect(result.body.status).toBe("not_ready");
         }
       }
     } finally {

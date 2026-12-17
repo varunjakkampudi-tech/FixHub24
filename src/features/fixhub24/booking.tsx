@@ -14,6 +14,8 @@ import { enabledServices, ratesFor } from "./location-model";
 import { DemoBookings } from "./demo-pages";
 import { resolveApiSessionMode, type ApiSessionMode } from "./api-client";
 import { RealBookingHistory, RealBookingPage } from "./real-booking";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { NotAvailablePage } from "./not-available";
 const paths = [
   "/customer/book/new",
   "/customer/book/details",
@@ -46,11 +48,27 @@ export function BookingPage({ step = 0 }: { step?: number }) {
   return (
     <PageShell functionalPreview>
       <main id="main" className="wrap">
-        <PageTop title={locale === "te-IN" ? "సైన్ ఇన్ అవసరం" : "Sign in required"} />
+        <PageTop
+          title={
+            mode === "unauthenticated"
+              ? locale === "te-IN"
+                ? "సైన్ ఇన్ అవసరం"
+                : "Sign in required"
+              : locale === "te-IN"
+                ? "సేవ అందుబాటులో లేదు"
+                : "Service unavailable"
+          }
+        />
         <Notice warning>
-          <Link to="/sign-in">
-            {locale === "te-IN" ? "సైన్ ఇన్ చేయండి" : "Sign in to book a service"}
-          </Link>
+          {mode === "unauthenticated" ? (
+            <Link to="/sign-in">
+              {locale === "te-IN" ? "సైన్ ఇన్ చేయండి" : "Sign in to book a service"}
+            </Link>
+          ) : locale === "te-IN" ? (
+            "బుకింగ్ సేవ తాత్కాలికంగా అందుబాటులో లేదు. కొద్దిసేపటి తరువాత మళ్లీ ప్రయత్నించండి."
+          ) : (
+            "The booking service is temporarily unavailable. Please try again shortly."
+          )}
         </Notice>
       </main>
     </PageShell>
@@ -468,6 +486,7 @@ export function BookingHistory(props: { role?: Role; detail?: boolean; mode?: st
 }
 export function SubmittedPage() {
   const { t } = useFixHub24();
+  if (!DEMO_MODE_ENABLED) return <NotAvailablePage title={t("bookings")} />;
   return (
     <PageShell>
       <main id="main" className="wrap">

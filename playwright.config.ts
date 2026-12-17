@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Pre-build first (npm run test:playwright does): production dist/ + fixture dist-fixture/.
+// Two servers: production build (fail-closed shell, axe) on 5173 and an
+// explicit fixture/demo build (fictional data, demo-only specs) on 5174.
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -8,24 +11,38 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["json", { outputFile: "test-results/playwright-results.json" }]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5173",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      testIgnore: [/demo-.*\.spec\.ts/, /locale-booking-continuity\.spec\.ts/],
+      use: { ...devices["Desktop Chrome"], baseURL: "http://127.0.0.1:5173" },
     },
     {
       name: "mobile-chromium",
-      use: { ...devices["Pixel 5"] },
+      testIgnore: [/demo-.*\.spec\.ts/, /locale-booking-continuity\.spec\.ts/],
+      use: { ...devices["Pixel 5"], baseURL: "http://127.0.0.1:5173" },
+    },
+    {
+      name: "demo-fixture",
+      testMatch: [/demo-.*\.spec\.ts/, /locale-booking-continuity\.spec\.ts/],
+      use: { ...devices["Desktop Chrome"], baseURL: "http://127.0.0.1:5174" },
     },
   ],
-  webServer: {
-    command: "npm run build -- --mode fixture && npx vite preview --mode fixture --port 5173 --host 127.0.0.1",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: !process.env.CI,
-    timeout: 60000,
-  },
+  webServer: [
+    {
+      command: "npx vite preview --port 5173 --host 127.0.0.1",
+      url: "http://127.0.0.1:5173",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
+    {
+      command: "npx vite preview --mode fixture --outDir dist-fixture --port 5174 --host 127.0.0.1",
+      url: "http://127.0.0.1:5174",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+    },
+  ],
 });

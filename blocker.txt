@@ -5,7 +5,29 @@ Document:            blocker.txt
 Governing rules:     docs/specs/FixHub24-Autonomous-Goal.md (sections 0.1, 17, 20)
                      docs/specs/Viswatra-Global-Engineering-Quality-Standard-v1.1.md (section 3, item 11)
 Repository:          this repository; default branch main
-Last updated:        2026-10-20 (cleanup checkpoint, see PROGRESS.md section 7)
+Last updated:        2026-12-17 (production decision checkpoint; see note below.
+                     Historical register below last reconciled 2026-10-20)
+
+================================================================================
+UPDATE NOTE 2026-12-17 (agent-written status note, NOT an owner approval entry)
+================================================================================
+The owner approved production completion on 2026-12-17 with this scope:
+Tanuku web/PWA + cash on completion first, proprietary licence,
+develop-only branch rule, native apps and online payments post-launch,
+brand identity still open. The governing record is
+docs/governance/owner-production-decision-2026-12-17.md. It supersedes the
+local-only / AWAITING_OWNER_APPROVAL consequences stated in the historical
+OWNER APPROVAL RECORDS section below, for that scope only. Agents have not
+created, edited or backdated any owner approval entry; that section is
+preserved as history.
+
+Current honest launch status is docs/PRODUCTION_CHECKLIST.md. External
+blockers in this register (legal entity/GST, WhatsApp/SMS provider
+activation, staging/hosting/domain/TLS, native Telugu review, verified
+Tanuku supply and pricing, support staffing, final launch GO) remain
+BLOCKED / READY_FOR_OWNER until real-world evidence exists. Production
+audit baseline: main 94d0f3d, not production-ready; earlier readiness
+percentages are withdrawn.
 Baseline reviewed:   main at 2383a109c35a1259a490db050929690db32c4bc7
 
 HOW TO READ THIS FILE

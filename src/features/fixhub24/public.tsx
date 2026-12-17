@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { DemoAuth } from "./demo-pages";
 import { RealAuth } from "./real-auth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { NotAvailablePage } from "./not-available";
+import { readCookieConsent, saveCookieConsent } from "./cookie-consent";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { Button } from "@/components/ui/button";
@@ -56,6 +59,10 @@ export function PublicPage({ page }: { page: string }) {
   const { t } = useFixHub24();
   const [saved, setSaved] = useState(false);
   const [analytics, setAnalytics] = useState(false);
+  useEffect(() => {
+    const consent = readCookieConsent();
+    if (consent) setAnalytics(consent.analytics);
+  }, []);
   const title = t(publicTitles[page] ?? "help");
   const legal = [
     "privacy",
@@ -93,7 +100,9 @@ export function PublicPage({ page }: { page: string }) {
           <div className="wrap prose-content">
             {legal ? (
               <>
-                <Notice warning>{t("legalDesc")}</Notice>
+                <Notice warning>
+                  {t("legalDraft")} — {t("legalDesc")} {t("legalEntityPending")}
+                </Notice>
                 <h2>{t("policyScope")}</h2>
                 <p>{t("security")}</p>
                 <p>{t("quoteNote")}</p>
@@ -121,12 +130,31 @@ export function PublicPage({ page }: { page: string }) {
                     className="size-5 accent-primary"
                   />
                 </label>
-                <Button onClick={() => setSaved(true)}>{t("save")}</Button>
+                <Button
+                  onClick={() => {
+                    saveCookieConsent(analytics);
+                    setSaved(true);
+                  }}
+                >
+                  {t("cookieSave")}
+                </Button>
                 {saved && (
                   <div className="mt-5">
-                    <Notice>{t("saved")}</Notice>
+                    <Notice>{t("cookieSaved")}</Notice>
                   </div>
                 )}
+              </>
+            ) : page === "pricing" ? (
+              <>
+                <h2>{t("pricingHowTitle")}</h2>
+                <p>{t("pricingHowDesc")}</p>
+                <Notice>
+                  {t("quoteBeforeWork")} · {t("cashOnCompletion")}
+                </Notice>
+                <p>{t("serviceInfo")}</p>
+                <Button asChild>
+                  <Link to="/services">{t("services")}</Link>
+                </Button>
               </>
             ) : page === "contact" ? (
               <Button asChild>
@@ -228,6 +256,9 @@ export function PublicPage({ page }: { page: string }) {
   );
 }
 export function AuthPage({ mode = "sign-in" }: { mode?: string }) {
+  const { t } = useFixHub24();
   if (mode === "sign-in" || mode.includes("register")) return <RealAuth mode={mode} />;
+  // Password/OTP recovery screens have no real API flow yet.
+  if (!DEMO_MODE_ENABLED) return <NotAvailablePage title={t("signin")} />;
   return <DemoAuth mode={mode} />;
 }

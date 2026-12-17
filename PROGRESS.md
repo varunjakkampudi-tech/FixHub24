@@ -1,5 +1,32 @@
 # FixHub24 — Autonomous Execution and Progress Register
 
+## 0. Current status — 2026-12-17 (read this first)
+
+The owner approved production completion on 2026-12-17: Tanuku web/PWA +
+cash on completion first, proprietary licence, `develop`-only branch rule,
+native apps and online payments post-launch, brand identity still open.
+Full record:
+[docs/governance/owner-production-decision-2026-12-17.md](docs/governance/owner-production-decision-2026-12-17.md).
+This supersedes the local-only / `AWAITING_OWNER_APPROVAL` posture in
+section 1 below for that scope; section 1 onward is preserved history.
+
+The production audit of `main` `94d0f3d` found the product **not
+production-ready**: two backends mounted together (real PostgreSQL slice
+plus in-memory demo stack with authorisation holes), demo as the default
+frontend shell, technician workspace fully demo, no real merchant/admin
+creation path, missing lifecycle pieces, and no deployment platform.
+Local checks were green (typecheck, lint, Vitest 220/220, docs validator,
+build) but cover demo/in-memory/mocked paths, so they do not prove
+readiness. Earlier readiness percentages are withdrawn.
+
+Current honest status, with PASS / PARTIAL / BLOCKED / NOT STARTED and
+named external dependencies, is
+[docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md). External
+blockers (legal/GST/policies, verified Tanuku supply and pricing,
+WhatsApp/email activation, hosting/domain/TLS/secrets, support staffing,
+native Telugu review, final launch GO) remain blocked. Root matrices
+carry dated correction banners; their historical content is preserved.
+
 **Project:** FixHub24 (Viswatra)
 **Governing documents (tracked copies, checksum-verified on 2026-10-20):**
 - `docs/specs/FixHub24-Product-Spec-v1.3.md` — `F549D93B52E1EB8A08CC1426F6B4244DA4C9A4EE569DE9D7031316923DEBC52D`

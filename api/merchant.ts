@@ -3,8 +3,12 @@ import type { Request, Response } from "express";
 import type { Pool, QueryResultRow } from "pg";
 import { z } from "zod";
 
-import { inTransaction } from "./database";
-import { bookingQuoteHash } from "./quote";
+import { actorOf, authRequired, conflict, invalidInput, notFound } from "./actor.js";
+import { writeBookingCustomerNotification } from "./notifications.js";
+import { writeAuditLog } from "./audit.js";
+import { inTransaction } from "./database.js";
+import { paginated, parsePagination } from "./pagination.js";
+import { bookingQuoteHash } from "./quote.js";
 
 function subjectId(response: Response): string | undefined {
   const auth = response.locals.auth as { subjectId?: unknown } | undefined;
@@ -12,7 +16,12 @@ function subjectId(response: Response): string | undefined {
 }
 
 export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
-  async function listOffers(_request: Request, response: Response) {
+  async function listOffers(request: Request, response: Response) {
+    const pagination = parsePagination(request);
+    if (!pagination)
+      return response
+        .status(400)
+        .json({ error: { code: "INVALID_INPUT", message: "Check the pagination parameters." } });
     const merchantId = subjectId(response);
     if (!merchantId)
       return response
@@ -23,7 +32,8 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
       const result = await client.query(
         `SELECT o.id AS offer_id, b.id AS booking_id, s.name AS service_name, s.category,
                 b.scheduled_at, a.locality, o.visit_price_paise AS visit_estimate_paise,
-                o.labor_price_paise AS labor_estimate_paise, o.expires_at
+                o.labor_price_paise AS labor_estimate_paise, o.expires_at,
+                count(*) OVER() AS total_count
          FROM merchant_profile m
          JOIN booking_offer o ON o.merchant_id = m.subject_id
          JOIN service_booking b ON b.id = o.booking_id
@@ -32,10 +42,10 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
          WHERE m.subject_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
            AND o.status = 'pending' AND (o.expires_at IS NULL OR o.expires_at > clock_timestamp())
            AND b.merchant_id IS NULL AND b.status = 'offered'
-         ORDER BY o.offered_at ASC LIMIT 100`,
-        [merchantId],
+         ORDER BY o.offered_at ASC, o.id ASC LIMIT $2 OFFSET $3`,
+        [merchantId, pagination.limit, pagination.offset],
       );
-      return response.status(200).json({ items: result.rows });
+      return response.status(200).json(paginated(result.rows, pagination));
     } finally {
       client.release();
     }
@@ -225,6 +235,14 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
       }
 
       if (input.data.decision === "decline") {
+        await writeAuditLog(client, {
+          actorId: merchantId,
+          actorRole: "merchant",
+          action: "booking.offer_declined",
+          entityType: "service_booking",
+          entityId: current.booking_id,
+          metadata: { offerId: offerId.data },
+        });
         const body = { offer: { id: offerId.data, status: "declined" } };
         await client.query(
           "UPDATE request_idempotency SET response_body = $4 WHERE subject_id = $1 AND route_key = $2 AND idempotency_key = $3",
@@ -271,6 +289,21 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
           `booking-accepted:${current.booking_id}`,
         ],
       );
+      await writeBookingCustomerNotification(client, {
+        eventType: "customer.booking_accepted",
+        title: "Provider assigned",
+        body: "A provider accepted your request.",
+        bookingId: current.booking_id,
+        dedupeKey: `booking-accepted:${current.booking_id}`,
+      });
+      await writeAuditLog(client, {
+        actorId: merchantId,
+        actorRole: "merchant",
+        action: "booking.offer_accepted",
+        entityType: "service_booking",
+        entityId: current.booking_id,
+        metadata: { offerId: offerId.data },
+      });
       const body = {
         offer: { id: offerId.data, bookingId: current.booking_id, status: "accepted" },
       };
@@ -283,7 +316,12 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
     return response.status(result.status).json(result.body);
   }
 
-  async function listJobs(_request: Request, response: Response) {
+  async function listJobs(request: Request, response: Response) {
+    const pagination = parsePagination(request);
+    if (!pagination)
+      return response
+        .status(400)
+        .json({ error: { code: "INVALID_INPUT", message: "Check the pagination parameters." } });
     const merchantId = subjectId(response);
     if (!merchantId)
       return response
@@ -294,14 +332,15 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
       const result = await client.query(
         `SELECT b.id, b.status, b.scheduled_at, b.visit_price_paise, b.labor_estimate_paise,
                 b.parts_estimate_paise, b.currency, b.payment_method, b.created_at, b.customer_quote_accepted_at,
-                b.customer_accepted_quote_hash, s.name AS service_name,
-                a.label AS address_label, a.address_text, a.locality, a.latitude, a.longitude
+                b.customer_accepted_quote_hash, b.technician_id, s.name AS service_name,
+                a.label AS address_label, a.address_text, a.locality, a.latitude, a.longitude,
+                count(*) OVER() AS total_count
          FROM service_booking b JOIN service_catalog s ON s.id = b.service_id
          JOIN customer_address a ON a.id = b.address_id AND a.customer_id = b.customer_id
          JOIN merchant_profile m ON m.subject_id = b.merchant_id
          WHERE b.merchant_id = $1 AND m.verification_status = 'verified'
-         ORDER BY b.created_at DESC LIMIT 100`,
-        [merchantId],
+         ORDER BY b.created_at DESC, b.id DESC LIMIT $2 OFFSET $3`,
+        [merchantId, pagination.limit, pagination.offset],
       );
       const items = result.rows.map((row) => {
         const currentQuoteHash = bookingQuoteHash(row as Parameters<typeof bookingQuoteHash>[0]);
@@ -314,7 +353,14 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
           ),
         };
       });
-      return response.status(200).json({ items });
+      const page = paginated(result.rows, pagination);
+      const pageItems = items.map((item) => {
+        const { total_count: _totalCount, ...rest } = item as typeof item & {
+          total_count?: unknown;
+        };
+        return rest;
+      });
+      return response.status(200).json({ items: pageItems, pagination: page.pagination });
     } finally {
       client.release();
     }
@@ -469,6 +515,20 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
           `booking-in-progress:${bookingId.data}`,
         ],
       );
+      await writeBookingCustomerNotification(client, {
+        eventType: "customer.booking_in_progress",
+        title: "Work started",
+        body: "Your provider has started the job.",
+        bookingId: bookingId.data,
+        dedupeKey: `booking-in-progress:${bookingId.data}`,
+      });
+      await writeAuditLog(client, {
+        actorId: merchantId,
+        actorRole: "merchant",
+        action: "booking.started",
+        entityType: "service_booking",
+        entityId: bookingId.data,
+      });
       const body = { job: { id: bookingId.data, status: "in_progress" } };
       await client.query(
         "UPDATE request_idempotency SET response_body = $4 WHERE subject_id = $1 AND route_key = $2 AND idempotency_key = $3",
@@ -479,5 +539,166 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
     return response.status(result.status).json(result.body);
   }
 
-  return { listOffers, respondToOffer, listJobs, startJob };
+  async function getAnalytics(_request: Request, response: Response) {
+    const actor = actorOf(response);
+    if (!actor) return authRequired(response);
+    const client = await pool.connect();
+    try {
+      const result = await client.query(
+        `SELECT
+           (SELECT count(*)::int FROM booking_offer WHERE merchant_id = $1) AS offers_total,
+           (SELECT count(*)::int FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'pending') AS offers_pending,
+           (SELECT count(*)::int FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'accepted') AS offers_accepted,
+           (SELECT count(*)::int FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'declined') AS offers_declined,
+           (SELECT count(*)::int FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'expired') AS offers_expired,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'accepted') AS jobs_accepted,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'scheduled') AS jobs_scheduled,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'in_progress') AS jobs_in_progress,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'completed') AS jobs_completed,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'cancelled') AS jobs_cancelled,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'disputed') AS jobs_disputed,
+           (SELECT COALESCE(sum(p.amount_paise), 0)::bigint FROM booking_payment p
+             JOIN service_booking b ON b.id = p.booking_id
+             WHERE b.merchant_id = $1 AND p.status = 'confirmed') AS cod_confirmed_paise,
+           (SELECT COALESCE(sum(p.amount_paise), 0)::bigint FROM booking_payment p
+             JOIN service_booking b ON b.id = p.booking_id
+             WHERE b.merchant_id = $1 AND p.status = 'customer_confirmed')
+             AS cod_awaiting_confirmation_paise,
+           (SELECT count(*)::int FROM booking_review WHERE merchant_id = $1) AS rating_count,
+           (SELECT avg(rating)::float8 FROM booking_review WHERE merchant_id = $1)
+             AS rating_average,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1
+               AND created_at >= clock_timestamp() - interval '30 days')
+             AS bookings_last_30_days,
+           (SELECT count(*)::int FROM service_booking
+             WHERE merchant_id = $1 AND status = 'completed'
+               AND completed_at >= clock_timestamp() - interval '30 days')
+             AS completed_last_30_days,
+           (SELECT COALESCE(sum(p.amount_paise), 0)::bigint FROM booking_payment p
+             JOIN service_booking b ON b.id = p.booking_id
+             WHERE b.merchant_id = $1 AND p.status = 'confirmed'
+               AND p.merchant_confirmed_at >= clock_timestamp() - interval '30 days')
+             AS cod_confirmed_last_30_days_paise
+         FROM merchant_profile WHERE subject_id = $1`,
+        [actor.subjectId],
+      );
+      if (!result.rows.length)
+        return notFound(
+          response,
+          "MERCHANT_NOT_FOUND",
+          "No merchant profile exists for this account.",
+        );
+      const row = result.rows[0] as Record<string, number | string | null>;
+      const count = (value: number | string | null) => Number(value ?? 0);
+      return response.status(200).json({
+        analytics: {
+          offers: {
+            total: count(row.offers_total),
+            pending: count(row.offers_pending),
+            accepted: count(row.offers_accepted),
+            declined: count(row.offers_declined),
+            expired: count(row.offers_expired),
+          },
+          jobs: {
+            accepted: count(row.jobs_accepted),
+            scheduled: count(row.jobs_scheduled),
+            inProgress: count(row.jobs_in_progress),
+            completed: count(row.jobs_completed),
+            cancelled: count(row.jobs_cancelled),
+            disputed: count(row.jobs_disputed),
+          },
+          cod: {
+            confirmedPaise: count(row.cod_confirmed_paise),
+            awaitingConfirmationPaise: count(row.cod_awaiting_confirmation_paise),
+            currency: "INR",
+          },
+          rating: {
+            average: row.rating_average === null ? null : Number(row.rating_average),
+            count: count(row.rating_count),
+          },
+          last30Days: {
+            bookings: count(row.bookings_last_30_days),
+            completed: count(row.completed_last_30_days),
+            codConfirmedPaise: count(row.cod_confirmed_last_30_days_paise),
+          },
+        },
+      });
+    } finally {
+      client.release();
+    }
+  }
+
+  async function setAvailability(request: Request, response: Response) {
+    const actor = actorOf(response);
+    if (!actor) return authRequired(response);
+    const parsed = z.object({ accepting: z.boolean() }).strict().safeParse(request.body);
+    if (!parsed.success) return invalidInput(response);
+    const result = await inTransaction(pool, async (client) => {
+      const profile = await client.query<{
+        verification_status: string;
+        latitude: string | null;
+        longitude: string | null;
+      }>(
+        "SELECT verification_status, latitude, longitude FROM merchant_profile WHERE subject_id = $1 FOR UPDATE",
+        [actor.subjectId],
+      );
+      if (!profile.rows.length) return { status: 404 as const };
+      if (parsed.data.accepting) {
+        // Same readiness rules as PATCH /merchant/profile acceptingJobs.
+        const activeServices = await client.query<{ count: string }>(
+          "SELECT count(*)::text AS count FROM merchant_service WHERE merchant_id = $1 AND active = true",
+          [actor.subjectId],
+        );
+        if (
+          profile.rows[0].verification_status !== "verified" ||
+          profile.rows[0].latitude === null ||
+          profile.rows[0].longitude === null ||
+          Number(activeServices.rows[0]?.count ?? 0) < 1
+        )
+          return { status: 409 as const };
+      }
+      await client.query(
+        `UPDATE merchant_profile SET accepting_jobs = $2, updated_at = clock_timestamp()
+         WHERE subject_id = $1`,
+        [actor.subjectId, parsed.data.accepting],
+      );
+      await writeAuditLog(client, {
+        actorId: actor.subjectId,
+        actorRole: "merchant",
+        action: "merchant.availability_changed",
+        entityType: "merchant_profile",
+        entityId: actor.subjectId,
+        metadata: { accepting: parsed.data.accepting },
+      });
+      return { status: 200 as const };
+    });
+    if (result.status === 404)
+      return notFound(
+        response,
+        "MERCHANT_NOT_FOUND",
+        "No merchant profile exists for this account.",
+      );
+    if (result.status === 409)
+      return conflict(
+        response,
+        "MERCHANT_NOT_READY",
+        "A verified profile with a location and at least one active service is required before accepting jobs.",
+      );
+    return response.status(200).json({
+      availability: { accepting: parsed.data.accepting, acceptingJobs: parsed.data.accepting },
+    });
+  }
+
+  return { listOffers, respondToOffer, listJobs, startJob, getAnalytics, setAvailability };
 }

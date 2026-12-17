@@ -172,7 +172,7 @@ function fixture(
     }
     if (sql.startsWith("SELECT status FROM identity_subject"))
       return { rows: [{ status: options.identityActive === false ? "suspended" : "active" }] };
-    if (sql.startsWith("SELECT phone_ciphertext"))
+    if (sql.includes("FROM whatsapp_contact w"))
       return {
         rows:
           options.contact === false

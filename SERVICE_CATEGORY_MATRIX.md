@@ -1,5 +1,13 @@
 # FixHub24 — Service Category & Readiness Matrix (EH-23)
 
+> **Correction banner — 2026-12-17.** Readiness claims below are
+> historical. No Tanuku merchant supply, pricing or coverage is verified
+> yet, and none may be invented; field verification remains blocked on
+> owner outreach. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Launch Geography:** Tanuku Municipal Region, Andhra Pradesh  
 **Specification:** `FixHub24-Product-Spec-v1.3.md` (Section 2 & EH-23)  

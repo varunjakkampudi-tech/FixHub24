@@ -9,7 +9,7 @@ describe("Smoke Test Suite (test:smoke)", () => {
   it("verifies Express server boots and responds on /health/live with 200 OK", async () => {
     const res = await request(app).get("/health/live");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: "alive", mode: "local-demo" });
+    expect(res.body).toEqual({ status: "alive", mode: "test" });
   });
 
   it("verifies security headers are injected by Helmet", async () => {

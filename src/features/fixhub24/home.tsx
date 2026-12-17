@@ -11,13 +11,13 @@ import {
 import { Button } from "@/components/ui/button";
 import technicianImage from "@/assets/fixhub24-technician.jpg";
 import { useFixHub24 } from "./context";
-import { useDemo } from "./demo-context";
+import { useOptionalDemo } from "./demo-context";
 import { lt } from "./location-copy";
 import { PageShell, SearchBox, CategoryGrid, Steps, Trust, Brand, CategoryIcon } from "./shared";
 export function HomePage() {
   const { t, locale, draft } = useFixHub24();
-  const { state } = useDemo();
-  const city = state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"));
+  const demo = useOptionalDemo();
+  const city = demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"));
   const navigate = useNavigate();
   return (
     <PageShell>
@@ -43,14 +43,18 @@ export function HomePage() {
                 {t("hero2")} <em>{city?.names[locale] ?? t("hero3")}</em>
               </h1>
               <p className="hero-description">
-                {lt(city?.launch === "planned" ? "planned" : "future", locale)}
+                {demo
+                  ? lt(city?.launch === "planned" ? "planned" : "future", locale)
+                  : t("preLaunchStrip")}
               </p>
               <SearchBox onSearch={(q) => navigate({ to: "/search", search: { q } })} />
               <div className="hero-booking">
-                <Link className="text-link" to="/app">
-                  {locale === "te-IN" ? "యాప్ ప్రివ్యూ తెరవండి" : "Open the app preview"}
-                  <ArrowRight size={15} />
-                </Link>
+                {demo && (
+                  <Link className="text-link" to="/app">
+                    {t("appPreviewLink")}
+                    <ArrowRight size={15} />
+                  </Link>
+                )}
                 <Link className="text-link" to="/customer/book/new">
                   {t("book")}
                   <ArrowRight size={15} />
@@ -103,6 +107,29 @@ export function HomePage() {
         </section>
         <Steps />
         <Trust />
+        <section className="wrap section" aria-labelledby="diff-title">
+          <div className="center-heading">
+            <h2 id="diff-title">{t("diffTitle")}</h2>
+            <p>{t("diffDesc")}</p>
+          </div>
+          <div className="diff-grid">
+            {(
+              [
+                ["diffVerified", "diffVerifiedDesc"],
+                ["diffQuote", "diffQuoteDesc"],
+                ["diffCod", "diffCodDesc"],
+                ["diffTelugu", "diffTeluguDesc"],
+                ["diffDispatch", "diffDispatchDesc"],
+                ["diffWhatsApp", "diffWhatsAppDesc"],
+              ] as const
+            ).map(([title, desc]) => (
+              <article className="diff-card" key={title}>
+                <h3>{t(title)}</h3>
+                <p>{t(desc)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
         <section className="wrap section">
           <div className="partner-band">
             <BriefcaseBusiness className="partner-art" aria-hidden="true" />

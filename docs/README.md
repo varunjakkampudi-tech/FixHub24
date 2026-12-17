@@ -2,6 +2,8 @@
 
 This tree contains product foundation and governance documents for FixHub24, the owner-selected product name under parent company Viswatra. `A–Z Services` and `viswatra-marketplace` are historical planning identifiers. `fixhub24-platform` is a recommended identifier; the current public repository uses `main` as its default branch. Logo, visual identity, colors, typography, domain, and tagline remain OPEN.
 
+**Current status (2026-12-17):** the owner approved production completion — Tanuku web/PWA + cash on completion, proprietary licence, `develop`-only, native apps and online payments post-launch. Start with the [owner production decision](governance/owner-production-decision-2026-12-17.md) and the [production checklist](PRODUCTION_CHECKLIST.md) for honest launch status. Operations runbooks: [deployment](runbooks/deployment.md), [backup and restore](runbooks/backup-restore.md), [monitoring and incidents](runbooks/monitoring-incident.md), [rollback and kill-switch](runbooks/rollback-killswitch.md). The product is pre-launch and not live; planning history below is preserved.
+
 ## Product
 
 Latest [product foundation quality checkpoint](reviews/foundation-quality-review.md) separates verified cleanup, review limitations, local tests and remaining approval gates.

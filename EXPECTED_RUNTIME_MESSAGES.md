@@ -1,5 +1,12 @@
 # FixHub24 — Expected Browser Runtime Messages Register (CR-01 Gate)
 
+> **Correction banner — 2026-12-17.** Claims below are a historical
+> checkpoint, not current production evidence; the product is not
+> production-ready or launched. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Standard:** `Viswatra-Global-Engineering-Quality-Standard-v1.1.md` (CR-01 & Category 30)  
 **Scope:** Strict allowlist of permissible browser console and runtime messages during automated E2E and component testing.  

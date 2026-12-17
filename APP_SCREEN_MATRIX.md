@@ -1,5 +1,14 @@
 # FixHub24 — Application Screen & Responsive UI Matrix
 
+> **Correction banner — 2026-12-17.** The 100% / PASS claims below are
+> historical and were found unreliable by the production audit of `main`
+> `94d0f3d` (many screens were demo-backed; the product is not
+> production-ready or launched). Do not cite this file as current
+> readiness. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (Section 3–6, 16A.2)  
 **Engineering Standards:** `FixHub24-Engineering-Standards.md` (Breakpoints: Mobile <= 767px, Tablet 768px-1023px, Desktop >= 1024px)  

@@ -42,7 +42,10 @@ describe("address handler coordinate response contract", () => {
       expect([listed.body.items[0].latitude, listed.body.items[0].longitude]).toEqual(expected);
       expect(query).toHaveBeenCalledWith(expect.stringContaining("WHERE customer_id = $1"), [
         customerId,
+        50,
+        0,
       ]);
+      expect(listed.body.pagination).toEqual({ limit: 50, offset: 0, total: 1 });
       const created = await request(app)
         .post("/addresses")
         .send({

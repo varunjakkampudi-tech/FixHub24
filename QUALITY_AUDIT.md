@@ -1,5 +1,14 @@
 # FixHub24 — Quality, Security & Engineering Audit Report
 
+> **Correction banner — 2026-12-17.** The PASS claims below are historical
+> and were found unreliable by the production audit of `main` `94d0f3d`
+> (demo/in-memory paths and mocked database clients sit behind several
+> green gates; the product is not production-ready or launched). Do not
+> cite this file as current readiness. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Standard:** `Viswatra-Global-Engineering-Quality-Standard-v1.1.md` (30 Categories)  
 **CR-01 Status:** Enforced & Verified via Real Browser Automation (Categories 11, 12, 13, 22, 25, 26, 27, 30)  

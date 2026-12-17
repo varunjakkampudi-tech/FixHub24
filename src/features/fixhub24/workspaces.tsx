@@ -20,10 +20,34 @@ import { useFixHub24 } from "./context";
 import { type MessageKey } from "./locales";
 import { PageShell, PageTop, Notice } from "./shared";
 import { RegistryAdmin } from "./registry-admin";
-import { DemoRolePage } from "./demo-pages";
+import { DemoRolePage, DemoOnboarding } from "./demo-pages";
 import { resolveApiSession, type ApiSessionMode } from "./api-client";
 import { RealMerchantPage } from "./real-merchant";
-import { WhatsAppPreferencesGate } from "./account";
+import { WhatsAppPreferencesSection } from "./account";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { AdminHealthDiagnostics } from "./admin-health";
+import { TechnicianJobs } from "./real-technician";
+import {
+  AdminApplications,
+  AdminAuditLog,
+  AdminBookings,
+  AdminDisputes,
+  AdminMerchants,
+  AdminOverview,
+  AdminRoles,
+} from "./real-admin";
+import {
+  MerchantAnalytics,
+  MerchantApplicationForm,
+  MerchantAvailability,
+  MerchantOverview,
+  MerchantProfileForm,
+  MerchantServicesPricing,
+  MerchantTeam,
+  MerchantVerificationStatus,
+} from "./real-merchant-manage";
+import { CustomerProfileForm, NotificationsPanel } from "./real-account";
+
 const merchantNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/merchant", "overview", LayoutDashboard],
   ["/merchant/requests", "incoming", ClipboardList],
@@ -33,6 +57,8 @@ const merchantNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/merchant/availability", "availability", Clock],
   ["/merchant/verification", "verificationCenter", ShieldCheck],
   ["/merchant/pricing", "earnings", Wallet],
+  ["/merchant/analytics", "analyticsTitle", ClipboardList],
+  ["/merchant/notifications", "notifications", Bell],
   ["/merchant/settings", "settings", Settings],
   ["/merchant/support", "help", CircleHelp],
 ];
@@ -40,13 +66,13 @@ const adminNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/admin", "overview", LayoutDashboard],
   ["/admin/operations", "operations", ClipboardList],
   ["/admin/bookings", "bookings", CalendarDays],
-  ["/admin/customers", "customers", Users],
   ["/admin/merchants", "merchants", Users],
-  ["/admin/technicians", "team", Users],
   ["/admin/dispatch", "dispatch", MapPin],
   ["/admin/verification", "verificationCenter", ShieldCheck],
-  ["/admin/reports", "reports", ClipboardList],
+  ["/admin/complaints", "disputesTitle", CircleHelp],
+  ["/admin/access/roles", "rolesTitle", ShieldCheck],
   ["/admin/audit", "audit", Clock],
+  ["/admin/health", "healthChecks", ShieldCheck],
   ["/admin/support", "help", CircleHelp],
   ["/admin/settings", "settings", Settings],
 ];
@@ -58,6 +84,7 @@ const technicianNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/technician/profile", "profile", Users],
   ["/technician/support", "help", CircleHelp],
 ];
+
 function Workspace({
   role,
   children,
@@ -99,75 +126,317 @@ function Workspace({
     </PageShell>
   );
 }
-export function MerchantPage({ page = "overview" }: { page?: string }) {
-  const [mode, setMode] = useState<"checking" | ApiSessionMode>("checking");
-  const [roles, setRoles] = useState<string[]>([]);
+
+type SessionState = "checking" | { mode: ApiSessionMode; roles: string[] };
+
+function useSession(): SessionState {
+  const [session, setSession] = useState<SessionState>(
+    DEMO_MODE_ENABLED ? { mode: "demo", roles: [] } : "checking",
+  );
   useEffect(() => {
+    if (DEMO_MODE_ENABLED) return;
     let active = true;
     void resolveApiSession().then((value) => {
-      if (active) {
-        setMode(value.mode);
-        setRoles(value.roles);
-      }
+      if (active) setSession(value);
     });
     return () => {
       active = false;
     };
   }, []);
-  if (mode === "checking")
+  return session;
+}
+
+/**
+ * Fail-closed gate shared by the real workspaces. Returns the blocked UI, or
+ * null when the signed-in account holds the required role.
+ */
+function gateBlocked(
+  session: SessionState,
+  titleKey: MessageKey,
+  role: string,
+  t: (key: MessageKey) => string,
+): ReactNode | null {
+  if (session === "checking")
     return (
       <PageShell functionalPreview>
         <main id="main" className="wrap">
-          <p role="status" className="animate-pulse motion-reduce:animate-none">
-            Checking merchant access…
+          <PageTop title={t(titleKey)} />
+          <p role="status" aria-live="polite" className="animate-pulse motion-reduce:animate-none">
+            {t("checkingAccess")}
           </p>
         </main>
       </PageShell>
     );
-  if (mode === "demo") return <DemoRolePage role="merchant" page={page} />;
-  if (mode !== "authenticated")
+  if (session.mode === "unauthenticated")
     return (
       <PageShell functionalPreview>
         <main id="main" className="wrap">
+          <PageTop title={t(titleKey)} />
           <Notice warning>
-            {mode === "unauthenticated" ? (
-              <Link to="/sign-in">Sign in with a provisioned merchant account</Link>
-            ) : (
-              "Merchant services are temporarily unavailable."
-            )}
+            <Link to="/sign-in">{t("signin")}</Link>
           </Notice>
         </main>
       </PageShell>
     );
-  if (!roles.includes("merchant"))
+  if (session.mode !== "authenticated")
     return (
       <PageShell functionalPreview>
         <main id="main" className="wrap">
-          <Notice error>This account is not authorized for the merchant workspace.</Notice>
+          <PageTop title={t(titleKey)} />
+          <Notice warning>{t("serviceUnavailable")}</Notice>
         </main>
       </PageShell>
     );
-  if (page === "requests" || page === "jobs") {
+  if (!session.roles.includes(role))
     return (
-      <Workspace role="merchant" functionalPreview>
-        <RealMerchantPage page={page} />
-      </Workspace>
+      <PageShell functionalPreview>
+        <main id="main" className="wrap">
+          <PageTop title={t(titleKey)} />
+          <Notice error>{t("accessDeniedReal")}</Notice>
+          {role === "merchant" && (
+            <p className="mt-4">
+              <Link className="underline" to="/merchant/onboarding">
+                {t("applyTitle")}
+              </Link>
+            </p>
+          )}
+        </main>
+      </PageShell>
     );
-  }
-  if (page === "notifications") return <WhatsAppPreferencesGate role="merchant" />;
+  return null;
+}
+
+function WorkspaceNotAvailable({ role }: { role: string }) {
+  const { t } = useFixHub24();
   return (
-    <Workspace role="merchant" functionalPreview>
-      <PageTop title={page === "overview" ? "Merchant workspace" : "Merchant settings"} />
-      <Notice warning>
-        This merchant workspace section is not connected to live account settings yet.
-      </Notice>
+    <Workspace role={role} functionalPreview>
+      <PageTop title={t("notAvailableTitle")} />
+      <Notice warning>{t("notAvailableDesc")}</Notice>
     </Workspace>
   );
 }
+
+export function MerchantPage({ page = "overview" }: { page?: string }) {
+  const { t } = useFixHub24();
+  const session = useSession();
+  if (DEMO_MODE_ENABLED) return <DemoRolePage role="merchant" page={page} />;
+  const blocked = gateBlocked(session, "merchant", "merchant", t);
+  if (blocked) return blocked;
+
+  let content: ReactNode;
+  if (page === "requests" || page.startsWith("requests/")) {
+    content = <RealMerchantPage page="requests" />;
+  } else if (
+    page === "jobs" ||
+    page.startsWith("jobs/") ||
+    page === "calendar" ||
+    page === "history"
+  ) {
+    content = <RealMerchantPage page="jobs" />;
+  } else if (page === "overview") {
+    content = <MerchantOverview />;
+  } else if (page === "analytics") {
+    content = <MerchantAnalytics />;
+  } else if (page === "availability") {
+    content = <MerchantAvailability />;
+  } else if (page === "verification") {
+    content = <MerchantVerificationStatus />;
+  } else if (page === "pricing" || page === "services") {
+    content = <MerchantServicesPricing />;
+  } else if (page === "profile" || page === "settings" || page === "coverage") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t(page === "profile" ? "profile" : "settings")} />
+        <MerchantProfileForm />
+      </section>
+    );
+  } else if (
+    page === "technicians" ||
+    page.startsWith("technicians/") ||
+    page === "settings/team"
+  ) {
+    content = <MerchantTeam />;
+  } else if (page === "notifications") {
+    content = (
+      <section className="space-y-8">
+        <PageTop title={t("notifications")} />
+        <NotificationsPanel />
+        <WhatsAppPreferencesSection role="merchant" />
+      </section>
+    );
+  } else {
+    return <WorkspaceNotAvailable role="merchant" />;
+  }
+  return (
+    <Workspace role="merchant" functionalPreview>
+      {content}
+    </Workspace>
+  );
+}
+
 export function TechnicianPage({ page = "overview" }: { page?: string }) {
-  return <DemoRolePage role="technician" page={page} />;
+  const { t } = useFixHub24();
+  const session = useSession();
+  if (DEMO_MODE_ENABLED) return <DemoRolePage role="technician" page={page} />;
+  const blocked = gateBlocked(session, "technician", "technician", t);
+  if (blocked) return blocked;
+
+  let content: ReactNode;
+  if (
+    [
+      "overview",
+      "jobs",
+      "acknowledge",
+      "approval",
+      "completion",
+      "directions",
+      "quote",
+      "start-work",
+    ].includes(page) ||
+    page.startsWith("jobs/")
+  ) {
+    content = <TechnicianJobs />;
+  } else if (page === "upcoming") {
+    content = <TechnicianJobs upcomingOnly />;
+  } else if (page === "notifications") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t("notifications")} />
+        <NotificationsPanel />
+      </section>
+    );
+  } else if (page === "profile" || page === "settings") {
+    content = (
+      <section className="space-y-8">
+        <PageTop title={t("profile")} />
+        <CustomerProfileForm />
+      </section>
+    );
+  } else if (page === "support") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t("help")} />
+        <Notice warning>{t("notAvailableDesc")}</Notice>
+        <Link className="underline" to="/help">
+          {t("help")}
+        </Link>
+      </section>
+    );
+  } else {
+    return <WorkspaceNotAvailable role="technician" />;
+  }
+  return (
+    <Workspace role="technician" functionalPreview>
+      {content}
+    </Workspace>
+  );
 }
+
 export function AdminPage({ page = "overview" }: { page?: string }) {
-  return <RegistryAdmin page={page} />;
+  const { t, locale } = useFixHub24();
+  const session = useSession();
+  if (DEMO_MODE_ENABLED) return <RegistryAdmin page={page} />;
+  const blocked = gateBlocked(session, "admin", "admin", t);
+  if (blocked) return blocked;
+
+  let content: ReactNode;
+  if (["overview", "dashboard", "analytics", "reports"].includes(page)) {
+    content = <AdminOverview />;
+  } else if (page === "health") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t("admin")} />
+        <AdminHealthDiagnostics locale={locale} />
+      </section>
+    );
+  } else if (
+    page === "verification" ||
+    page === "merchants/applications" ||
+    page === "merchants/$id/verify"
+  ) {
+    content = (
+      <div className="space-y-10">
+        <AdminApplications />
+        <AdminMerchants />
+      </div>
+    );
+  } else if (page === "merchants" || page === "merchants/$id") {
+    content = <AdminMerchants />;
+  } else if (page === "access" || page === "access/roles") {
+    content = <AdminRoles />;
+  } else if (page === "audit") {
+    content = <AdminAuditLog />;
+  } else if (
+    page === "operations" ||
+    page === "bookings" ||
+    page === "bookings/$id" ||
+    page === "dispatch"
+  ) {
+    content = <AdminBookings />;
+  } else if (page === "dispatch/exceptions") {
+    content = <AdminBookings exceptionsOnly />;
+  } else if (page === "complaints" || page.startsWith("disputes/")) {
+    content = <AdminDisputes />;
+  } else if (page === "notifications") {
+    content = (
+      <section className="space-y-5">
+        <PageTop title={t("notifications")} />
+        <NotificationsPanel />
+      </section>
+    );
+  } else {
+    return <WorkspaceNotAvailable role="admin" />;
+  }
+  return (
+    <Workspace role="admin" functionalPreview>
+      {content}
+    </Workspace>
+  );
 }
-export { DemoOnboarding as OnboardingPage } from "./demo-pages";
+
+export function OnboardingPage({ step = 0 }: { step?: number }) {
+  const { t } = useFixHub24();
+  const session = useSession();
+  void step;
+  if (DEMO_MODE_ENABLED) return <DemoOnboarding step={step} />;
+  if (session === "checking")
+    return (
+      <PageShell functionalPreview>
+        <main id="main" className="wrap">
+          <PageTop title={t("onboard")} />
+          <p role="status" aria-live="polite">
+            {t("checkingAccess")}
+          </p>
+        </main>
+      </PageShell>
+    );
+  if (session.mode === "unauthenticated")
+    return (
+      <PageShell functionalPreview>
+        <main id="main" className="wrap">
+          <PageTop title={t("onboard")} />
+          <Notice warning>
+            <Link to="/sign-in">{t("signin")}</Link>
+          </Notice>
+        </main>
+      </PageShell>
+    );
+  if (session.mode !== "authenticated")
+    return (
+      <PageShell functionalPreview>
+        <main id="main" className="wrap">
+          <PageTop title={t("onboard")} />
+          <Notice warning>{t("serviceUnavailable")}</Notice>
+        </main>
+      </PageShell>
+    );
+  // The application endpoint enforces the customer role and review rules;
+  // every onboarding step maps to this one real form + status view.
+  return (
+    <PageShell functionalPreview>
+      <main id="main" className="wrap pb-10">
+        <MerchantApplicationForm />
+      </main>
+    </PageShell>
+  );
+}

@@ -1,5 +1,15 @@
 # FixHub24 — Automated & Manual Test Matrix (QA-01 to QA-34)
 
+> **Correction banner — 2026-12-17.** Test counts and PASS claims below
+> are historical checkpoints. The production audit of `main` `94d0f3d`
+> verified Vitest 220/220 locally but found many tests cover demo,
+> in-memory or mocked-database paths, so green tests do not prove
+> production readiness; the product is not launched. Current honest
+> status is [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md),
+> under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Baseline for this checkpoint:** main at `2383a109c35a1259a490db050929690db32c4bc7` (measured 2026-10-20)  
 **Total Vitest Suites:** 43 test files; 218 tests on main and 220 on the task branch; all passing on 2026-10-20  

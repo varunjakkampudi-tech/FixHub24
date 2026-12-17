@@ -19,6 +19,7 @@ import {
   type Status,
 } from "./demo-model";
 import { rolePath } from "./demo-controls";
+import { DemoOnly } from "./not-available";
 import { formattedAddress, offerState, placeLabel } from "./location-model";
 import { lt } from "./location-copy";
 import { canOpenAssignedDirections, googleMapsDirectionsUrl } from "./map-adapter";
@@ -35,7 +36,7 @@ const scenarioOptions: [string, DemoKey][] = [
   ["status-error", "statusError"],
   ["expiry", "expiryScenario"],
 ];
-export function DemoPage() {
+function DemoPageInner() {
   const demo = useDemo();
   const { locale } = useFixHub24();
   const d = (k: DemoKey) => dt(k, locale);
@@ -853,7 +854,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
     </div>
   );
 }
-export function DemoBookingRoute({ id }: { id: string }) {
+function DemoBookingRouteInner({ id }: { id: string }) {
   const demo = useDemo();
   const { locale } = useFixHub24();
   const b = demo.state.bookings.find((b) => b.id === (id === "demo" ? demo.lastBookingId : id));
@@ -1476,5 +1477,21 @@ export function DemoOnboarding({ step = 0 }: { step?: number }) {
         </RoleGate>
       </main>
     </PageShell>
+  );
+}
+
+/* Demo routes exist only in explicit local demo mode. */
+export function DemoPage() {
+  return (
+    <DemoOnly>
+      <DemoPageInner />
+    </DemoOnly>
+  );
+}
+export function DemoBookingRoute({ id }: { id: string }) {
+  return (
+    <DemoOnly>
+      <DemoBookingRouteInner id={id} />
+    </DemoOnly>
   );
 }

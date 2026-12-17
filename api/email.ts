@@ -12,6 +12,26 @@ export function resendConfigFromEnvironment(environment: NodeJS.ProcessEnv): Res
     throw new Error("RESEND_API_KEY and RESEND_FROM_EMAIL must be configured together");
   if (!/^.+<[^<>\s@]+@[^<>\s@]+>$/.test(from))
     throw new Error("RESEND_FROM_EMAIL must use the format Name <address@example.com>");
+  if (environment.NODE_ENV === "production") {
+    // Fail closed: a placeholder sender or a redirected API endpoint would
+    // silently break or leak sign-in codes in production.
+    const domain = from.slice(from.lastIndexOf("@") + 1, -1).toLowerCase();
+    if (
+      domain === "localhost" ||
+      domain.endsWith(".test") ||
+      domain.endsWith(".example") ||
+      domain === "example.com" ||
+      domain.endsWith(".example.com")
+    )
+      throw new Error("RESEND_FROM_EMAIL must use a real verified sending domain in production");
+    if (apiKey.length < 20)
+      throw new Error("RESEND_API_KEY looks like a placeholder; configure the real Resend key");
+    if (environment.RESEND_API_BASE_URL) {
+      const base = new URL(environment.RESEND_API_BASE_URL);
+      if (base.protocol !== "https:" || ["localhost", "127.0.0.1", "::1"].includes(base.hostname))
+        throw new Error("RESEND_API_BASE_URL must be a non-loopback HTTPS URL in production");
+    }
+  }
   return { apiKey, from, apiBaseUrl: environment.RESEND_API_BASE_URL };
 }
 

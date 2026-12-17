@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ServicesPage } from "@/features/fixhub24/services";
 import { meta } from "@/features/fixhub24/context";
 export const Route = createFileRoute("/services")({
-  head: () => meta("Services", false),
+  head: () => meta("Services", false, "/services"),
   component: Screen,
 });
 function Screen() {

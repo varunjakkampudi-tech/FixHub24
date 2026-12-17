@@ -5,6 +5,7 @@ import { PageShell, PageTop, Notice, Modal } from "./shared";
 import { useDemo } from "./demo-context";
 import { useFixHub24 } from "./context";
 import { rolePath } from "./demo-controls";
+import { DemoOnly } from "./not-available";
 import { eventLabel } from "./demo-copy";
 import { ct, type CommKey } from "./communications-copy";
 import {
@@ -46,7 +47,7 @@ const OPTION_TE: Record<string, string> = {
   completed: "పూర్తయింది",
   cancelled: "రద్దు చేయబడింది",
 };
-export function PhoneVerification() {
+function PhoneVerificationInner() {
   const demo = useDemo();
   const { locale } = useFixHub24();
   const t = (k: CommKey) => ct(k, locale);
@@ -222,7 +223,7 @@ const links = [
   ["/admin/communications/limits", "limits"],
   ["/admin/communications/consent", "consent"],
 ] as const;
-export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
+function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
   const demo = useDemo();
   const { locale } = useFixHub24();
   const t = (k: CommKey) => ct(k, locale);
@@ -861,5 +862,21 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
         </Button>
       </Modal>
     </PageShell>
+  );
+}
+
+/* Communications simulation is demo-only until a real provider is connected. */
+export function PhoneVerification() {
+  return (
+    <DemoOnly>
+      <PhoneVerificationInner />
+    </DemoOnly>
+  );
+}
+export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
+  return (
+    <DemoOnly>
+      <CommunicationsPageInner page={page} />
+    </DemoOnly>
   );
 }

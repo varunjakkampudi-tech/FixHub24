@@ -1,5 +1,14 @@
 # FixHub24 — Feature Matrix & Traceability Register
 
+> **Correction banner — 2026-12-17.** Status claims below are historical
+> and were found unreliable by the production audit of `main` `94d0f3d`
+> (demo/in-memory paths sit behind several claimed features; the product
+> is not production-ready or launched). Do not cite this file as current
+> readiness. Current honest status is
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), under the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Historical content is preserved unchanged below this banner.
+
 **Project:** FixHub24 (Viswatra)  
 **Spec Reference:** `FixHub24-Product-Spec-v1.3.md` (Scope Frozen)  
 **Status Reference:** Spec Section 18.4 & Autonomous Goal Section 5  
