@@ -56,10 +56,9 @@ function PhoneVerificationInner() {
   const [sample, setSample] = useState(true);
   const [otp, setOtp] = useState(initialOtp);
   const [code, setCode] = useState("");
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [channel, setChannel] = useState("sms");
   useEffect(() => {
-    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);

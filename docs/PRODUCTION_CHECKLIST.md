@@ -3,18 +3,21 @@
 Single honest launch-status register for the Tanuku web/PWA +
 cash-on-completion launch approved in the
 [owner production decision of 2026-12-17](governance/owner-production-decision-2026-12-17.md).
-Last reconciled: **2026-12-17** after phase 1+2 on `develop`
-(single PostgreSQL stack, real role workspaces wired to APIs, premium
-repo, quality gates). Honest overall estimate: **~58%** where 100% = ALL roadmap phases
-complete + all EN/TE wording production-ready + code cleanup done +
-deployment-ready. Breakdown: engineering/deployment readiness ~82%
-(real-PostgreSQL/staging verification + external rows remain);
-roadmap phases/gates ~45% (Phase 00 closed, Phase 01 still open,
-later phases draft/preparation only); wording/i18n ~60% (key parity
-done, native Telugu review + legal copy pending); code cleanup ~65%
-(demo stack deleted, monoliths/stale matrices remain); repo standard
-~70% (main+develop locally, protection/workflow-history are remote
-owner steps). External blockers are listed separately below and are
+Last reconciled: **2026-12-18** after phase 3 on `develop`
+(merchant/customer disputes UI, locale profile sync for all roles,
+generic own-profile endpoint, technician support, admin settings,
+ESLint 36→0 warnings, mock-API authenticated E2E journeys, axe on 14
+routes, +48 API handler tests). Honest overall estimate: **~63%**
+where 100% = ALL roadmap phases complete + all EN/TE wording
+production-ready + code cleanup done + deployment-ready. Breakdown:
+engineering/deployment readiness ~85% (real-PostgreSQL/staging
+verification + external rows remain); roadmap phases/gates ~50%
+(Phase 00 closed, Phase 01 still open on field/legal evidence, phases
+mapped with evidence levels below); wording/i18n ~63% (key parity +
+new dispute/settings strings, native Telugu review + legal copy
+pending); code cleanup ~72% (ESLint zero, API coverage raised,
+monoliths/stale matrices remain); repo standard ~72% (main+develop
+locally, protection/workflow-history are remote owner steps). External blockers are listed separately below and are
 not hidden inside the percentage.
 
 Status values: **PASS** (evidence exists), **PARTIAL** (real but
@@ -112,10 +115,10 @@ payments are post-launch and listed only for traceability.
 
 | ID     | Requirement                                                       | Status  | Evidence                                                                                                                   | Owner / dependency  |
 | ------ | ----------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| ENG-01 | Typecheck, lint, unit/integration tests green                     | PASS    | Audit: typecheck/lint PASS, Vitest 220/220 on `94d0f3d`                                                                    | Contributors        |
-| ENG-02 | Authenticated end-to-end tests on the real stack                  | PARTIAL | Playwright exists; authenticated real-stack E2E unverified                                                                 | Product workstream  |
+| ENG-01 | Typecheck, lint, unit/integration tests green                     | PASS    | Phase 3: typecheck/lint/ESLint (0 warnings) PASS, Vitest 352 tests                                                         | Contributors        |
+| ENG-02 | Authenticated end-to-end tests on the real stack                  | PARTIAL | Mock-API authenticated journeys (7) + axe on 14 routes pass locally; real-stack/real-DB E2E still unverified                                                                 | Product workstream  |
 | ENG-03 | Real-PostgreSQL integration/concurrency tests in CI               | PARTIAL | Postgres service job prepared in `ci.yml`; not yet pushed/run                                                              | Owner push (REP-06) |
-| ENG-04 | Coverage, ESLint/Prettier gates, axe/Lighthouse/visual regression | PARTIAL | ESLint flat config, coverage thresholds, axe Playwright spec, Lighthouse CI job added (phase 2); visual regression pending | Repo workstream     |
+| ENG-04 | Coverage, ESLint/Prettier gates, axe/Lighthouse/visual regression | PARTIAL | ESLint 0 warnings, coverage ~62% total / ~88% api (projected from subset), axe 14 routes, Lighthouse CI job; visual regression + 70% total coverage pending | Repo workstream     |
 | ENG-05 | Documentation validator green                                     | PASS    | Audit PASS; re-run `npm run test:docs` after docs changes                                                                  | Repo workstream     |
 
 ## Deployment and reliability
@@ -137,6 +140,44 @@ payments are post-launch and listed only for traceability.
 | LCH-02 | Public launch announcement and support readiness       | NOT STARTED | Depends on GOV-05                                                   | Owner              |
 | LCH-03 | Native Android/iOS apps (post-launch)                  | NOT STARTED | Deferred by 2026-12-17 decision; store accounts not in launch scope | Owner, post-launch |
 | LCH-04 | Online payments/escrow (post-launch)                   | NOT STARTED | Deferred by 2026-12-17 decision                                     | Owner, post-launch |
+
+## Roadmap phases and gates (evidence map)
+
+Evidence levels: **SPECIFIED** (docs only) → **CODED** → **UNIT-TESTED**
+→ **BROWSER-TESTED** (mock/fixture API) → **REAL-DB-TESTED** →
+**STAGING-VERIFIED** → **PROVIDER-VERIFIED** → **FIELD-VALIDATED** →
+**LIVE**. A phase is closed only at the level its exit criteria name.
+Scope amendments from the 2026-12-17 owner decision: Phase 07 (Lovable)
+is superseded by direct implementation in this repo; Phase 16 (native
+apps) and online payments are post-launch; the single coordinated
+public launch (Phase 19) applies to the Tanuku web/PWA + COD scope.
+
+| Phase | Subject | Status | Evidence level | Remaining / blocker |
+| ----- | ------- | ------ | -------------- | ------------------- |
+| 00 | Product foundation & governance | PASS | SPECIFIED + owner record | Closed as planning |
+| 01 | Market, commercial, legal & technical feasibility | PARTIAL | SPECIFIED | Zero customer/merchant interviews claimed; field evidence, legal/GST, pricing/supply are external (LEG-01, OPS-01/02). Exit cannot pass on documents alone |
+| 02 | Complete product requirements | PARTIAL | SPECIFIED | Spec v1.3 + matrices exist; independent coverage review pending |
+| 03 | System architecture & integration contracts | PARTIAL | CODED | Single PostgreSQL stack + OpenAPI implemented; staging contract verification pending (DEP-03) |
+| 04 | Journeys, state machines & notification flows | PARTIAL | UNIT-TESTED | Lifecycle/dispatch state machines tested with mocked DB; real-DB proof in CI pending push (ENG-03) |
+| 05 | Branding & design system | BLOCKED | CODED (current identity) | Permanent logo/colours/domain/tagline await owner approval (BRD-01) |
+| 06 | UI/UX screen specifications | PARTIAL | BROWSER-TESTED | Real role workspaces wired; remaining not-available surfaces tracked in PRD rows |
+| 07 | Lovable UI implementation | SUPERSEDED | — | Replaced by direct implementation per owner decision |
+| 08 | Frontend portability & mobile compatibility | PARTIAL | BROWSER-TESTED | Responsive PWA; real-device matrix pending |
+| 09 | Engineering baseline & CI/CD | PARTIAL | CODED | CI prepared locally; workflow push + branch protection are remote owner steps (REP-06) |
+| 10 | Backend, identity, authorization & privacy | PARTIAL | UNIT-TESTED | Email-code auth, RBAC, audit log; live email provider blocked (CHN-01), privacy policy blocked (LEG-01) |
+| 11 | Merchant marketplace, catalog & search | PARTIAL | UNIT-TESTED | Onboarding/KYC/services/pricing coded; verified supply blocked (OPS-01) |
+| 12 | Smart dispatch & atomic first acceptance | PARTIAL | UNIT-TESTED | Row-lock first-accept + expiry/re-dispatch coded; real-PostgreSQL concurrency proof pending CI/staging |
+| 13 | Booking & service lifecycle | PARTIAL | UNIT-TESTED | Cancel/reschedule/quote/COD/dispute coded; authenticated real-DB E2E pending |
+| 14 | WhatsApp, push & real-time | BLOCKED | CODED (flags off) | Provider verification/templates/budget external (CHN-02) |
+| 15 | Customer, merchant & admin web integration | PARTIAL | BROWSER-TESTED | Role workspaces wired to APIs; disputes/settings completion in phase 3 |
+| 16 | Android & iOS applications | POST-LAUNCH | NOT STARTED | Deferred by owner decision (LCH-03) |
+| 17 | Security, reliability, performance & operations | PARTIAL | CODED | Secret-scan/SBOM/axe/Lighthouse gates added; staging, monitoring, restore drill pending (DEP-03/05, DAT-02) |
+| 18 | Private pilot, QA & store approvals | NOT STARTED | — | Depends on staging + verified supply (OPS-03); store approvals post-launch |
+| 19 | Coordinated public production launch | BLOCKED | — | Owner GO after every launch row PASS (GOV-05, LCH-01) |
+
+Gates G0–G5 remain governed by the
+[master roadmap](roadmap/master-roadmap.md); no gate is marked passed
+here without the evidence its exit criteria require.
 
 ## How to update this file
 

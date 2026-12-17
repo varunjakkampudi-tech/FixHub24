@@ -1,5 +1,12 @@
 import { communicationsSeed } from "./communications-model";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 import { DemoContext } from "./demo-context";
 import {
@@ -15,6 +22,12 @@ import { useFixHub24 } from "./context";
 import { dt, eventLabel, type DemoKey } from "./demo-copy";
 import { ct, type CommKey } from "./communications-copy";
 import { DemoHydration } from "./demo-hydration";
+import type { Draft } from "./store-context";
+
+// Layout effect on the client (applies the restored draft/locale before
+// paint), plain effect during server rendering where it never runs.
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const subscribeNever = () => () => {};
 const key = "fixhub24-fictional-demo-v1";
 function read(): DemoState | null {
   try {
@@ -47,20 +60,104 @@ function read(): DemoState | null {
     return null;
   }
 }
+type DemoBoot = {
+  state: DemoState;
+  personaId: string;
+  lastBookingId: string;
+  error: string;
+  savedDraft: Partial<Draft> | null;
+  preferredLocale: "en-IN" | "te-IN" | null;
+};
+
+/**
+ * One-time browser-storage snapshot taken in a lazy state initializer, so
+ * the first client render already holds the restored demo session instead
+ * of an effect copying storage into state after mount. The server snapshot
+ * is the fixed seed with no session, matching the hydration placeholder.
+ * Storage failures keep the seeded state and surface the same error the
+ * previous effect-based startup produced.
+ */
+function loadBoot(locale: string): DemoBoot {
+  let initial = seed(1792080000000);
+  if (typeof window === "undefined") {
+    return {
+      state: initial,
+      personaId: "",
+      lastBookingId: "",
+      error: "",
+      savedDraft: null,
+      preferredLocale: null,
+    };
+  }
+  try {
+    const existing = read();
+    initial = existing ?? seed();
+    if (!existing) localStorage.setItem(key, JSON.stringify(initial));
+    const saved = sessionStorage.getItem("fixhub24-demo-persona") ?? "";
+    let savedDraft: Partial<Draft> | null = null;
+    if (saved) {
+      try {
+        const rawDraft = sessionStorage.getItem(`fixhub24-demo-draft-${saved}`);
+        if (rawDraft) savedDraft = JSON.parse(rawDraft) as Partial<Draft>;
+      } catch {
+        /* keep safe defaults */
+      }
+    }
+    const lastBookingId = sessionStorage.getItem("fixhub24-demo-last-booking") ?? "";
+    const preferred = saved ? localStorage.getItem(`fixhub24-demo-language-${saved}`) : null;
+    return {
+      state: initial,
+      personaId: saved,
+      lastBookingId,
+      error: "",
+      savedDraft,
+      preferredLocale: preferred === "en-IN" || preferred === "te-IN" ? preferred : null,
+    };
+  } catch {
+    return {
+      state: initial,
+      personaId: "",
+      lastBookingId: "",
+      error:
+        locale === "te-IN"
+          ? "బ్రౌజర్ నిల్వ అందుబాటులో లేదు. ఈ ప్రివ్యూలో మార్పులు నిల్వ కాకపోవచ్చు."
+          : locale === "hi-IN"
+            ? "ब्राउज़र स्टोरेज उपलब्ध नहीं है। इस प्रीव्यू में बदलाव सहेजे नहीं जा सकते।"
+            : "Browser storage is unavailable. Changes may not be saved in this preview.",
+      savedDraft: null,
+      preferredLocale: null,
+    };
+  }
+}
+
 export function DemoProvider({ children }: { children: ReactNode }) {
   const { locale, setLocale, draft, updateDraft } = useFixHub24();
-  const [state, setState] = useState(() => seed(1792080000000));
-  const ref = useRef(state);
-  const [ready, setReady] = useState(false);
-  const [personaId, setPersonaId] = useState("");
+  const [boot] = useState(() => loadBoot(locale));
+  const [state, setState] = useState(boot.state);
+  const ref = useRef(boot.state);
+  // False for the server snapshot, true once mounted on the client; this
+  // gates session-dependent children behind the hydration placeholder.
+  const ready = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  const [personaId, setPersonaId] = useState(boot.personaId);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(boot.error);
   const channel = useRef<BroadcastChannel | null>(null);
-  const [lastBookingId, setLastBookingId] = useState("");
+  const [lastBookingId, setLastBookingId] = useState(boot.lastBookingId);
   const localeRef = useRef(locale);
-  const personaRef = useRef(personaId);
-  localeRef.current = locale;
-  personaRef.current = personaId;
+  const personaRef = useRef(boot.personaId);
+  const updateDraftRef = useRef(updateDraft);
+  const setLocaleRef = useRef(setLocale);
+  // Latest-ref sync after commit (never during render).
+  useBeforePaint(() => {
+    localeRef.current = locale;
+    personaRef.current = personaId;
+    updateDraftRef.current = updateDraft;
+    setLocaleRef.current = setLocale;
+  });
   function apply(s: DemoState) {
     ref.current = s;
     setState(s);
@@ -70,40 +167,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     apply(s);
     channel.current?.postMessage({ revision: s.revision });
   }
-  useEffect(() => {
-    try {
-      const existing = read();
-      const initial = existing ?? seed();
-      apply(initial);
-      if (!existing) localStorage.setItem(key, JSON.stringify(initial));
-      const saved = sessionStorage.getItem("fixhub24-demo-persona") ?? "";
-      setPersonaId(saved);
-      personaRef.current = saved;
-      if (saved) {
-        try {
-          const savedDraft = sessionStorage.getItem(`fixhub24-demo-draft-${saved}`);
-          if (savedDraft) updateDraft(JSON.parse(savedDraft));
-        } catch {
-          /* keep safe defaults */
-        }
-      }
-      setLastBookingId(sessionStorage.getItem("fixhub24-demo-last-booking") ?? "");
-      if (saved) {
-        const preferred = localStorage.getItem(`fixhub24-demo-language-${saved}`);
-        if (preferred === "en-IN" || preferred === "te-IN") setLocale(preferred);
-      }
-    } catch {
-      setPersonaId("");
-      personaRef.current = "";
-      setLastBookingId("");
-      setError(
-        locale === "te-IN"
-          ? "బ్రౌజర్ నిల్వ అందుబాటులో లేదు. ఈ ప్రివ్యూలో మార్పులు నిల్వ కాకపోవచ్చు."
-          : locale === "hi-IN"
-            ? "ब्राउज़र स्टोरेज उपलब्ध नहीं है। इस प्रीव्यू में बदलाव सहेजे नहीं जा सकते।"
-            : "Browser storage is unavailable. Changes may not be saved in this preview.",
-      );
-    }
+  // Apply the restored draft/locale once (before paint, via the latest
+  // refs so an unstable context callback cannot re-run this), then keep
+  // this tab in sync with demo writes from other tabs.
+  useBeforePaint(() => {
+    if (boot.savedDraft) updateDraftRef.current(boot.savedDraft);
+    if (boot.preferredLocale) setLocaleRef.current(boot.preferredLocale);
     const sync = () => {
       const next = read();
       if (next) apply(next);
@@ -116,19 +185,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       channel.current = new BroadcastChannel("fixhub24-fictional-demo");
       channel.current.onmessage = sync;
     }
-    setReady(true);
     return () => {
       window.removeEventListener("storage", onStorage);
       channel.current?.close();
     };
-  }, []);
+  }, [boot]);
   useEffect(() => {
     if (ready && personaId) localStorage.setItem(`fixhub24-demo-language-${personaId}`, locale);
   }, [locale, personaId, ready]);
+  const personaIsCustomer = state.personas.find((p) => p.id === personaId)?.role === "customer";
   useEffect(() => {
-    if (ready && personaId && state.personas.find((p) => p.id === personaId)?.role === "customer")
+    if (ready && personaId && personaIsCustomer)
       sessionStorage.setItem(`fixhub24-demo-draft-${personaId}`, JSON.stringify(draft));
-  }, [draft, ready, personaId]);
+  }, [draft, ready, personaId, personaIsCustomer]);
   const previousNotifications = useRef(new Set<string>());
   const notificationPersona = useRef("");
   useEffect(() => {

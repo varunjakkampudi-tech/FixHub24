@@ -129,7 +129,11 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
     }
   }
 
-  loadRef.current = load;
+  // Latest-ref sync after commit; declared before the load effect so a
+  // page change always loads with the newest closure.
+  useEffect(() => {
+    loadRef.current = load;
+  });
 
   useEffect(() => {
     void loadRef.current(true);

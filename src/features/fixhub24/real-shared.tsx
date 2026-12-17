@@ -79,39 +79,61 @@ type LoadState<T> = {
   reload: () => void;
 };
 
-/** Load once per dependency change; `reload` refetches with a status region. */
+/**
+ * Load once per dependency change; `reload` refetches with a status region.
+ * The settled result is tagged with the request key that produced it, so
+ * `loading`/`error` derive from the current key instead of an effect
+ * resetting them. Previous data stays visible while a reload is in flight.
+ */
 export function useLoad<T>(loader: () => Promise<T>, deps: unknown[] = []): LoadState<T> {
   const { t } = useFixHub24();
   const loaderRef = useRef(loader);
-  loaderRef.current = loader;
   const tRef = useRef(t);
-  tRef.current = t;
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Latest-ref sync after commit; declared before the load effect so a
+  // dependency change always loads with the newest loader/locale.
+  useEffect(() => {
+    loaderRef.current = loader;
+    tRef.current = t;
+  });
   const [nonce, setNonce] = useState(0);
-  const depsKey = JSON.stringify(deps);
+  const requestKey = `${JSON.stringify(deps)}#${nonce}`;
+  const [result, setResult] = useState<{ key: string | null; data: T | null; error: string }>({
+    key: null,
+    data: null,
+    error: "",
+  });
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
     loaderRef
       .current()
       .then((value) => {
-        if (active) setData(value);
+        if (active) setResult({ key: requestKey, data: value, error: "" });
       })
       .catch((cause: unknown) => {
-        if (active) setError(errorText(cause, tRef.current));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active)
+          setResult((current) => ({
+            key: requestKey,
+            data: current.data,
+            error: errorText(cause, tRef.current),
+          }));
       });
     return () => {
       active = false;
     };
-  }, [depsKey, nonce]);
+  }, [requestKey]);
   const reload = useCallback(() => setNonce((value) => value + 1), []);
-  return { data, setData, loading, error, reload };
+  const setData = useCallback(
+    (value: T | null) => setResult((current) => ({ ...current, data: value })),
+    [],
+  );
+  const settled = result.key === requestKey;
+  return {
+    data: result.data,
+    setData,
+    loading: !settled,
+    error: settled ? result.error : "",
+    reload,
+  };
 }
 
 export function LoadingState() {

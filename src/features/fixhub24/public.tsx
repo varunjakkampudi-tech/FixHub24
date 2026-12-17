@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { DemoAuth } from "./demo-pages";
 import { RealAuth } from "./real-auth";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { NotAvailablePage } from "./not-available";
-import { readCookieConsent, saveCookieConsent } from "./cookie-consent";
+import { readCookieConsent, saveCookieConsent, subscribeCookieConsent } from "./cookie-consent";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { Button } from "@/components/ui/button";
@@ -58,11 +58,13 @@ const publicTitles: Record<string, MessageKey> = {
 export function PublicPage({ page }: { page: string }) {
   const { t } = useFixHub24();
   const [saved, setSaved] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
-  useEffect(() => {
-    const consent = readCookieConsent();
-    if (consent) setAnalytics(consent.analytics);
-  }, []);
+  const storedAnalytics = useSyncExternalStore(
+    subscribeCookieConsent,
+    () => readCookieConsent()?.analytics ?? false,
+    () => false,
+  );
+  const [analyticsChoice, setAnalyticsChoice] = useState<boolean | null>(null);
+  const analytics = analyticsChoice ?? storedAnalytics;
   const title = t(publicTitles[page] ?? "help");
   const legal = [
     "privacy",
@@ -126,7 +128,7 @@ export function PublicPage({ page }: { page: string }) {
                   <input
                     type="checkbox"
                     checked={analytics}
-                    onChange={(e) => setAnalytics(e.target.checked)}
+                    onChange={(e) => setAnalyticsChoice(e.target.checked)}
                     className="size-5 accent-primary"
                   />
                 </label>

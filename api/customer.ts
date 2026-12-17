@@ -109,8 +109,8 @@ export function createCustomerHandlers(pool: Pick<Pool, "connect">) {
       if (!updated.rows.length) return null;
       await writeAuditLog(client, {
         actorId: actor.subjectId,
-        actorRole: "customer",
-        action: "customer.profile_updated",
+        actorRole: actor.roles[0] ?? "customer",
+        action: "profile.updated",
         entityType: "identity_subject",
         entityId: actor.subjectId,
         metadata: {
@@ -156,7 +156,7 @@ export function createCustomerHandlers(pool: Pick<Pool, "connect">) {
       if (!updated.rows.length) return null;
       await writeAuditLog(client, {
         actorId: actor.subjectId,
-        actorRole: "customer",
+        actorRole: actor.roles[0] ?? "customer",
         action: "customer.address_updated",
         entityType: "customer_address",
         entityId: id.data,
@@ -189,7 +189,7 @@ export function createCustomerHandlers(pool: Pick<Pool, "connect">) {
       if (!deleted.rows.length) return null;
       await writeAuditLog(client, {
         actorId: actor.subjectId,
-        actorRole: "customer",
+        actorRole: actor.roles[0] ?? "customer",
         action: "customer.address_deleted",
         entityType: "customer_address",
         entityId: id.data,

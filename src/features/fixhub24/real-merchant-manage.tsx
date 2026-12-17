@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "./api-client";
 import { useFixHub24 } from "./context";
@@ -248,24 +248,43 @@ async function loadMerchantProfile(): Promise<MerchantProfileData> {
   };
 }
 
+type MerchantProfileDraft = {
+  businessName: string;
+  publicPhone: string;
+  radius: string;
+  latitude: string;
+  longitude: string;
+};
+
 export function MerchantProfileForm() {
   const { t } = useFixHub24();
   const { data, loading, error, reload } = useLoad(loadMerchantProfile);
-  const [businessName, setBusinessName] = useState("");
-  const [publicPhone, setPublicPhone] = useState("");
-  const [radius, setRadius] = useState("");
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
+  // Edits are tagged with the payload they were made against; a fresh
+  // payload (initial load or reload) re-seeds the form by derivation.
+  const [edit, setEdit] = useState<{
+    source: MerchantProfileData;
+    draft: MerchantProfileDraft;
+  } | null>(null);
+  const seeded: MerchantProfileDraft = data
+    ? {
+        businessName: field(data.profile, "business_name", "businessName"),
+        publicPhone: field(data.profile, "public_phone", "publicPhone"),
+        radius: field(data.profile, "service_radius_km", "serviceRadiusKm"),
+        latitude: field(data.profile, "latitude"),
+        longitude: field(data.profile, "longitude"),
+      }
+    : { businessName: "", publicPhone: "", radius: "", latitude: "", longitude: "" };
+  const draft = data && edit?.source === data ? edit.draft : seeded;
+  const { businessName, publicPhone, radius, latitude, longitude } = draft;
+  const updateDraft = (patch: Partial<MerchantProfileDraft>) => {
+    if (data) setEdit({ source: data, draft: { ...draft, ...patch } });
+  };
+  const setBusinessName = (value: string) => updateDraft({ businessName: value });
+  const setPublicPhone = (value: string) => updateDraft({ publicPhone: value });
+  const setRadius = (value: string) => updateDraft({ radius: value });
+  const setLatitude = (value: string) => updateDraft({ latitude: value });
+  const setLongitude = (value: string) => updateDraft({ longitude: value });
   const action = useAction();
-
-  useEffect(() => {
-    if (!data) return;
-    setBusinessName(field(data.profile, "business_name", "businessName"));
-    setPublicPhone(field(data.profile, "public_phone", "publicPhone"));
-    setRadius(field(data.profile, "service_radius_km", "serviceRadiusKm"));
-    setLatitude(field(data.profile, "latitude"));
-    setLongitude(field(data.profile, "longitude"));
-  }, [data]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -456,15 +475,14 @@ export function MerchantServicesPricing() {
     }
     return { catalog: itemsOf(catalog, "services"), priced };
   });
-  const [serviceId, setServiceId] = useState("");
+  const [chosenServiceId, setChosenServiceId] = useState("");
   const [visit, setVisit] = useState("");
   const [labour, setLabour] = useState("");
   const [active, setActive] = useState(true);
   const action = useAction();
-
-  useEffect(() => {
-    if (data?.catalog.length && !serviceId) setServiceId(field(data.catalog[0] ?? {}, "id"));
-  }, [data, serviceId]);
+  // Default to the first catalog service until the merchant picks another.
+  const serviceId = chosenServiceId || field(data?.catalog[0] ?? {}, "id");
+  const setServiceId = setChosenServiceId;
 
   async function save(event: FormEvent) {
     event.preventDefault();

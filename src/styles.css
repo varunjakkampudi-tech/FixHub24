@@ -819,6 +819,10 @@
   border-left: 1px solid var(--border);
   padding: 10px 0 10px 30px;
   align-self: start;
+}
+/* Only the sidebar summary sticks; stacked form sections must stay in
+   flow or they overlap and intercept clicks on later controls. */
+aside.summary-panel {
   position: sticky;
   top: 25px;
 }

@@ -4,7 +4,22 @@ import AxeBuilder from "@axe-core/playwright";
 // WCAG 2.1 A/AA automated checks on key public routes. Automated axe
 // coverage complements, and does not replace, manual keyboard/screen-reader
 // review (tracked in docs/PRODUCTION_CHECKLIST.md A11Y-01).
-const routes = ["/", "/services", "/sign-in", "/help"];
+const routes = [
+  "/",
+  "/services",
+  "/sign-in",
+  "/help",
+  "/faq",
+  "/contact",
+  "/pricing",
+  "/how-it-works",
+  "/service-areas",
+  "/terms",
+  "/privacy",
+  "/cancellation-policy",
+  "/refund-policy",
+  "/accessibility",
+];
 
 for (const route of routes) {
   test(`axe: no serious/critical violations on ${route}`, async ({ page }) => {

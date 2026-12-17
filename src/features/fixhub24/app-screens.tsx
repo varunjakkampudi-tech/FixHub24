@@ -747,12 +747,25 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
   const { tr, locale, state, cityId, persona, draft, updateDraft, act, login } = useApp();
   const navigate = useNavigate();
   const days = nextDays(4, locale);
-  async function addSample() {
+  const owner = persona?.role === "customer" ? persona.id : "sample-c1";
+  const addresses = state.registry.addresses.filter(
+    (a) => a.customerId === owner && a.cityId === cityId,
+  );
+  const [addr, setAddr] = useState(
+    draft.addressId ?? addresses.find((a) => a.preferred)?.id ?? addresses[0]?.id ?? "",
+  );
+  const [date, setDate] = useState(search.date || draft.date || days[0]!.iso);
+  const [slot, setSlot] = useState(draft.time || "morning");
+  const [notes, setNotes] = useState("");
+  // Event handler only (button onClick), so the timestamp/id are minted at
+  // click time, never during render.
+  const addSample = async () => {
     if (persona?.role !== "customer") login("sample-c1");
     const loc = state.registry.localities.find((l) => l.cityId === cityId);
     if (!loc) return;
+    const now = Date.now();
     const a = {
-      id: `ADDR-${Date.now()}`,
+      id: `ADDR-${now}`,
       customerId: persona?.role === "customer" ? persona.id : "sample-c1",
       label: "Home" as const,
       house: "SAMPLE 1-1",
@@ -765,24 +778,14 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
       instructions: "",
       lat: loc.center[0],
       lng: loc.center[1],
-      confirmedAt: Date.now(),
+      confirmedAt: now,
       preferred: true,
       consent: true as const,
       mode: "demo" as const,
     };
     const r = await act({ type: "address", payload: { address: a } });
     if (r.ok) setAddr(a.id);
-  }
-  const owner = persona?.role === "customer" ? persona.id : "sample-c1";
-  const addresses = state.registry.addresses.filter(
-    (a) => a.customerId === owner && a.cityId === cityId,
-  );
-  const [addr, setAddr] = useState(
-    draft.addressId ?? addresses.find((a) => a.preferred)?.id ?? addresses[0]?.id ?? "",
-  );
-  const [date, setDate] = useState(search.date || draft.date || days[0]!.iso);
-  const [slot, setSlot] = useState(draft.time || "morning");
-  const [notes, setNotes] = useState("");
+  };
   const ready = !!addr && !!date;
   return (
     <AppShell nav={false}>

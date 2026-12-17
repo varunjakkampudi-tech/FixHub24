@@ -39,10 +39,20 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
     session?.mode === "authenticated" &&
     (staff
       ? session.roles.some((role) => role === "admin" || role === "support")
-      : session.roles.some((role) => role === "customer" || role === "merchant"));
+      : session.roles.some(
+          (role) => role === "customer" || role === "merchant" || role === "technician",
+        ));
   return (
     <PageShell
-      role={staff ? "admin" : session?.roles.includes("merchant") ? "merchant" : "customer"}
+      role={
+        staff
+          ? "admin"
+          : session?.roles.includes("merchant")
+            ? "merchant"
+            : session?.roles.includes("technician")
+              ? "technician"
+              : "customer"
+      }
       functionalPreview
     >
       <main id="main" className="wrap pb-10">
@@ -99,13 +109,23 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
 }
 
 function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
-  const [items, setItems] = useState<Ticket[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [view, setView] = useState("active");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // The settled page is tagged with its request key, so loading and the
+  // load error derive from the current key; action errors are separate so
+  // a failed submit still shows while a page load is in flight.
+  const requestKey = JSON.stringify([staff, view, cursor, refresh]);
+  const [page, setPage] = useState<{
+    key: string | null;
+    items: Ticket[];
+    nextCursor: string | null;
+    error: string;
+  }>({ key: null, items: [], nextCursor: null, error: "" });
+  const [actionError, setActionError] = useState("");
+  const { items, nextCursor } = page;
+  const loading = page.key !== requestKey;
+  const error = actionError || (loading ? "" : page.error);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [bookingId, setBookingId] = useState("");
@@ -113,38 +133,43 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
   const [receipt, setReceipt] = useState("");
   const retry = useRef<{ payload: string; key: string } | null>(null);
   const reportFailure = useCallback((cause: unknown) => {
-    setError(failure(cause));
+    setActionError(failure(cause));
     if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
-      setItems([]);
-      setNextCursor(null);
+      setPage((current) => ({ ...current, items: [], nextCursor: null }));
     }
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     const query = new URLSearchParams(staff ? { view } : {});
     if (cursor) query.set("cursor", cursor);
     void apiRequest<TicketPage>(`/api/v1/support/${staff ? "inbox" : "requests"}?${query}`, {
       signal: controller.signal,
     })
-      .then((page) => {
-        if (!controller.signal.aborted) {
-          setItems((current) => (cursor ? [...current, ...page.items] : page.items));
-          setNextCursor(page.nextCursor);
-        }
+      .then((loaded) => {
+        if (controller.signal.aborted) return;
+        setPage((current) => ({
+          key: requestKey,
+          items: cursor ? [...current.items, ...loaded.items] : loaded.items,
+          nextCursor: loaded.nextCursor,
+          error: "",
+        }));
       })
-      .catch((cause) => {
-        if (!controller.signal.aborted) reportFailure(cause);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        const denied = cause instanceof ApiError && (cause.status === 401 || cause.status === 403);
+        setPage((current) => ({
+          key: requestKey,
+          items: denied ? [] : current.items,
+          nextCursor: denied ? null : current.nextCursor,
+          error: failure(cause),
+        }));
       });
     return () => controller.abort();
-  }, [staff, view, cursor, refresh, reportFailure]);
+  }, [staff, view, cursor, requestKey]);
 
   function reload() {
+    setActionError("");
     setCursor(null);
     setRefresh((value) => value + 1);
   }
@@ -158,7 +183,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
     });
     if (retry.current?.payload !== payload) retry.current = { payload, key: crypto.randomUUID() };
     setBusy(true);
-    setError("");
+    setActionError("");
     setReceipt("");
     try {
       const result = await apiRequest<{ ticket: Ticket }>("/api/v1/support/requests", {
@@ -280,6 +305,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
                 className="form-input"
                 value={view}
                 onChange={(e) => {
+                  setActionError("");
                   setCursor(null);
                   setView(e.target.value);
                 }}
@@ -314,6 +340,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             variant="outline"
             disabled={loading}
             onClick={() => {
+              setActionError("");
               setCursor(nextCursor);
               setRefresh((value) => value + 1);
             }}

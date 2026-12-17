@@ -631,7 +631,10 @@ export const messages = {
   directionsLabel: ["Open directions in Google Maps", "Google Mapsలో దిశలు తెరవండి"],
   timeNotConfirmed: ["Time not confirmed", "సమయం నిర్ధారణ కాలేదు"],
   notificationsInbox: ["Notifications inbox", "నోటిఫికేషన్ల ఇన్‌బాక్స్"],
-  noNotificationsReal: ["No notifications yet.", "ఇంకా నోటిఫికేషన్లు లేవు."],
+  noNotificationsReal: [
+    "No notifications yet. Booking and account updates will appear here.",
+    "ఇంకా నోటిఫికేషన్లు లేవు. బుకింగ్, ఖాతా వివరాలు ఇక్కడ కనిపిస్తాయి.",
+  ],
   markAsRead: ["Mark as read", "చదివినట్లు నమోదు చేయండి"],
   notificationPrefsTitle: ["Notification preferences", "నోటిఫికేషన్ ప్రాధాన్యతలు"],
   prefEmail: ["Email updates", "ఇమెయిల్ వివరాలు"],
@@ -756,6 +759,55 @@ export const messages = {
   languageSettings: ["Language settings", "భాష సెట్టింగ్‌లు"],
   accountLinks: ["Your account", "మీ ఖాతా"],
   healthChecks: ["Health checks", "ఆరోగ్య తనిఖీలు"],
+  disputesDesc: [
+    "Raise a dispute on an accepted, scheduled, in-progress or completed booking. Support reviews it and the booking stays marked disputed until a decision is saved.",
+    "అంగీకరించిన, షెడ్యూల్ చేసిన, జరుగుతున్న లేదా పూర్తయిన బుకింగ్‌పై వివాదం నమోదు చేయండి. సహాయ బృందం సమీక్షిస్తుంది; నిర్ణయం నమోదయ్యే వరకు బుకింగ్ వివాదంలో ఉన్నట్లు ఉంటుంది.",
+  ],
+  raiseDispute: ["Raise a dispute", "వివాదం నమోదు చేయండి"],
+  disputeJobField: ["Job", "పని"],
+  disputeBookingField: ["Booking", "బుకింగ్"],
+  disputeSelectPlaceholder: ["Select one", "ఒకదాన్ని ఎంచుకోండి"],
+  disputeCategoryField: ["Dispute category", "వివాద రకం"],
+  disputeDescriptionField: ["What happened?", "ఏమి జరిగింది?"],
+  disputeDescriptionHint: [
+    "Describe the issue in at least 10 characters so support can review it.",
+    "సహాయ బృందం సమీక్షించేందుకు సమస్యను కనీసం 10 అక్షరాల్లో వివరించండి.",
+  ],
+  disputeSubmitted: [
+    "Dispute submitted. Support will review it.",
+    "వివాదం నమోదయింది. సహాయ బృందం సమీక్షిస్తుంది.",
+  ],
+  noEligibleJobsDispute: [
+    "No job can take a new dispute right now. Only accepted, scheduled, in-progress or completed jobs without an open dispute qualify.",
+    "ప్రస్తుతం కొత్త వివాదానికి అర్హమైన పని లేదు. తెరిచిన వివాదం లేని, అంగీకరించిన, షెడ్యూల్ చేసిన, జరుగుతున్న లేదా పూర్తయిన పనులు మాత్రమే అర్హం.",
+  ],
+  noEligibleBookingsDispute: [
+    "No booking can take a new dispute right now. Only accepted, scheduled, in-progress or completed bookings without an open dispute qualify.",
+    "ప్రస్తుతం కొత్త వివాదానికి అర్హమైన బుకింగ్ లేదు. తెరిచిన వివాదం లేని, అంగీకరించిన, షెడ్యూల్ చేసిన, జరుగుతున్న లేదా పూర్తయిన బుకింగ్‌లు మాత్రమే అర్హం.",
+  ],
+  disputeCategoryServiceQuality: ["Service quality", "సేవ నాణ్యత"],
+  disputeCategoryPrice: ["Price", "ధర"],
+  disputeCategoryNoShow: ["No-show", "రాలేదు"],
+  disputeCategoryDamage: ["Damage", "నష్టం"],
+  disputeCategoryBehaviour: ["Behaviour", "ప్రవర్తన"],
+  disputeCategoryOther: ["Other", "ఇతరం"],
+  disputeStatusOpen: ["Open", "తెరిచి ఉంది"],
+  disputeStatusInReview: ["In review", "సమీక్షలో ఉంది"],
+  disputeStatusResolved: ["Resolved", "పరిష్కరించబడింది"],
+  disputeStatusRejected: ["Rejected", "తిరస్కరించబడింది"],
+  disputeRaisedByYou: ["Raised by you", "మీరు నమోదు చేశారు"],
+  disputeRaisedByOther: ["Raised by the other party", "మరో పక్షం నమోదు చేసింది"],
+  disputeBookingRef: ["Booking reference", "బుకింగ్ సూచన"],
+  disputeResolutionLabel: ["Support decision", "సహాయ బృందం నిర్ణయం"],
+  markAllAsRead: ["Mark all as read", "అన్నీ చదివినట్లు నమోదు చేయండి"],
+  allNotificationsRead: [
+    "All notifications marked as read.",
+    "అన్ని నోటిఫికేషన్లు చదివినట్లు నమోదయ్యాయి.",
+  ],
+  adminSettingsDesc: [
+    "Your notification preferences and display language for this account.",
+    "ఈ ఖాతా కోసం మీ నోటిఫికేషన్ ప్రాధాన్యతలు, ప్రదర్శన భాష.",
+  ],
 } satisfies Record<string, readonly [string, string]>;
 export type MessageKey = keyof typeof messages;
 export const categories = [

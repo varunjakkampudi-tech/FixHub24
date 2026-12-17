@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "./api-client";
 import { useFixHub24 } from "./context";
@@ -40,6 +40,13 @@ export function NotificationsInbox() {
     [offset],
   );
   const items = itemsOf(data, "notifications");
+  const pageUnread = items.filter((item) => !isRead(item));
+  const reportedUnread = Number(asRecord(data).unreadCount);
+  const unreadCount =
+    Number.isFinite(reportedUnread) && reportedUnread >= pageUnread.length
+      ? reportedUnread
+      : pageUnread.length;
+  const [markingAll, setMarkingAll] = useState(false);
 
   async function markRead(id: string) {
     setBusyId(id);
@@ -52,6 +59,7 @@ export function NotificationsInbox() {
       });
       setData({
         ...asRecord(data),
+        unreadCount: Math.max(0, unreadCount - 1),
         items: items.map((item) => (field(item, "id") === id ? { ...item, read: true } : item)),
       });
       setMessage(t("savedData"));
@@ -62,15 +70,70 @@ export function NotificationsInbox() {
     }
   }
 
+  /**
+   * No bulk endpoint exists, so mark-all walks the unread list
+   * (GET ?unreadOnly=true, max 100/page) and POSTs each read, bounded at
+   * 500 notifications per click. Partial failure is reported honestly.
+   */
+  async function markAllRead() {
+    setMarkingAll(true);
+    setMessage("");
+    setActionError("");
+    try {
+      let marked = 0;
+      for (let page = 0; page < 5; page += 1) {
+        const result = await apiRequest<unknown>(
+          "/api/v1/notifications?limit=100&offset=0&unreadOnly=true",
+        );
+        const unread = itemsOf(result, "notifications").filter(
+          (item) => !isRead(item) && field(item, "id"),
+        );
+        if (!unread.length) break;
+        for (const item of unread) {
+          await apiRequest(`/api/v1/notifications/${encodeURIComponent(field(item, "id"))}/read`, {
+            method: "POST",
+            body: JSON.stringify({}),
+          });
+          marked += 1;
+        }
+        if (unread.length < 100) break;
+      }
+      setMessage(marked ? t("allNotificationsRead") : t("savedData"));
+      reload();
+    } catch (cause) {
+      setActionError(errorText(cause, t));
+      reload();
+    } finally {
+      setMarkingAll(false);
+    }
+  }
+
   return (
     <section className="space-y-4" aria-labelledby="notifications-inbox-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="notifications-inbox-title" className="text-lg font-semibold">
           {t("notificationsInbox")}
+          {unreadCount > 0 && (
+            <span className="ml-2 rounded-full border px-2 py-0.5 text-xs font-medium">
+              {unreadCount} {t("unread")}
+            </span>
+          )}
         </h2>
-        <Button type="button" variant="outline" onClick={reload} disabled={loading}>
-          {t("refreshData")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {unreadCount > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void markAllRead()}
+              disabled={loading || markingAll}
+            >
+              {markingAll ? t("savingData") : t("markAllAsRead")}
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={reload} disabled={loading}>
+            {t("refreshData")}
+          </Button>
+        </div>
       </div>
       <ActionStatus message={message} error={actionError} />
       {loading ? (
@@ -159,14 +222,14 @@ export function NotificationPreferences() {
     }))
     .filter((channel) => channel.fieldName);
 
-  useEffect(() => {
-    if (!data) return;
+  // Re-seed only when a fresh payload arrives (render-adjust pattern, no effect).
+  const [seededFrom, setSeededFrom] = useState<unknown>(null);
+  if (data && data !== seededFrom) {
+    setSeededFrom(data);
     const next: Record<string, boolean> = {};
     for (const channel of present) next[channel.key] = source[channel.fieldName ?? ""] === true;
     setValues(next);
-    // Re-seed only when a fresh payload arrives.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -241,9 +304,7 @@ export function NotificationsPanel() {
 
 export function CustomerProfileForm() {
   const { t } = useFixHub24();
-  const { data, loading, error, reload } = useLoad(() =>
-    apiRequest<unknown>("/api/v1/customer/profile"),
-  );
+  const { data, loading, error, reload } = useLoad(() => apiRequest<unknown>("/api/v1/profile"));
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -260,24 +321,25 @@ export function CustomerProfileForm() {
   );
   const email = field(profile, "email");
 
-  useEffect(() => {
-    if (!data) return;
+  // Re-seed only when a fresh payload arrives (render-adjust pattern, no effect).
+  const [seededFrom, setSeededFrom] = useState<unknown>(null);
+  if (data && data !== seededFrom) {
+    setSeededFrom(data);
     setName(nameField ? field(profile, nameField) : "");
     setPhone(phoneField ? field(profile, phoneField) : "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const payload: Record<string, string> = {};
-    if (nameField) payload[nameField] = name.trim();
-    if (phoneField) payload[phoneField] = phone.trim();
-    if (!Object.keys(payload).length) return;
+    // PATCH /api/v1/profile accepts only displayName and locale
+    // (strict schema); phone is display-only here.
+    if (!nameField) return;
+    const payload = { displayName: name.trim() ? name.trim() : null };
     setBusy(true);
     setMessage("");
     setActionError("");
     try {
-      await apiRequest("/api/v1/customer/profile", {
+      await apiRequest("/api/v1/profile", {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
@@ -321,11 +383,11 @@ export function CustomerProfileForm() {
             autoComplete="tel"
             maxLength={16}
             value={phone}
-            onChange={(event) => setPhone(event.target.value)}
+            readOnly
           />
         </Field>
       )}
-      {(nameField || phoneField) && (
+      {nameField && (
         <Button type="submit" disabled={busy}>
           {busy ? t("savingData") : t("saveProfile")}
         </Button>
@@ -354,9 +416,11 @@ export function CustomerAddresses({ startAdding = false }: { startAdding?: boole
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
 
-  useEffect(() => {
+  const [prevStartAdding, setPrevStartAdding] = useState(startAdding);
+  if (startAdding !== prevStartAdding) {
+    setPrevStartAdding(startAdding);
     if (startAdding) setForm(blankAddress);
-  }, [startAdding]);
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();

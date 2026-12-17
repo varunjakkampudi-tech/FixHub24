@@ -12,12 +12,18 @@ const HEALTH_CHECK_TIMEOUT_MS = 8000;
 export function AdminHealthDiagnostics({ locale }: { locale: string }) {
   const te = locale === "te-IN";
   const [refresh, setRefresh] = useState(0);
-  const [checks, setChecks] = useState<Checks>({ live: checking, ready: checking });
+  // Results are tagged with the refresh round that produced them, so a new
+  // round reads as "checking" by derivation instead of an effect resetting it.
+  const [result, setResult] = useState<{ round: number; checks: Checks }>({
+    round: 0,
+    checks: { live: checking, ready: checking },
+  });
+  const checks: Checks =
+    result.round === refresh ? result.checks : { live: checking, ready: checking };
   const busy = checks.live.state === "checking" || checks.ready.state === "checking";
 
   useEffect(() => {
     const controller = new AbortController();
-    setChecks({ live: checking, ready: checking });
 
     const check = async (path: string): Promise<Check> => {
       const requestController = new AbortController();
@@ -44,12 +50,18 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
       }
     };
 
-    void check("/health/live").then((live) => {
-      if (!controller.signal.aborted) setChecks((current) => ({ ...current, live }));
-    });
-    void check("/health/ready").then((ready) => {
-      if (!controller.signal.aborted) setChecks((current) => ({ ...current, ready }));
-    });
+    const record = (patch: Partial<Checks>) => {
+      if (controller.signal.aborted) return;
+      setResult((current) => ({
+        round: refresh,
+        checks: {
+          ...(current.round === refresh ? current.checks : { live: checking, ready: checking }),
+          ...patch,
+        },
+      }));
+    };
+    void check("/health/live").then((live) => record({ live }));
+    void check("/health/ready").then((ready) => record({ ready }));
     return () => controller.abort();
   }, [refresh]);
 

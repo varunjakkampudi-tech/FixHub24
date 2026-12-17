@@ -15,6 +15,7 @@ import {
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { NotAvailablePage } from "./not-available";
 import { CustomerAddresses, CustomerProfileForm, NotificationsPanel } from "./real-account";
+import { CustomerDisputes } from "./real-disputes";
 
 export function AccountPage({ page = "profile" }: { page?: string }) {
   const { t, locale, setLocale } = useFixHub24();
@@ -63,6 +64,8 @@ export function AccountPage({ page = "profile" }: { page?: string }) {
   let content: ReactNode;
   if (page === "addresses" || page === "addresses/new" || page === "location") {
     content = <CustomerAddresses startAdding={page === "addresses/new"} />;
+  } else if (page === "disputes") {
+    content = <CustomerDisputes />;
   } else if (page === "notifications") {
     content = (
       <section className="space-y-8">

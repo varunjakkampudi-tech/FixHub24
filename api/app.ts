@@ -264,6 +264,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
     const adminRole = auth.requireAnyRole("admin");
     const supportStaff = auth.requireAnyRole("support", "admin");
     const customerOrMerchantRole = auth.requireAnyRole("customer", "merchant");
+    const supportRequesterRole = auth.requireAnyRole("customer", "merchant", "technician");
     app.post(
       "/api/v1/customer/account-deletion",
       auth.requireSession,
@@ -324,13 +325,13 @@ export function createApiApp(options: ApiAppOptions = {}) {
       app.get(
         "/api/v1/support/requests",
         auth.requireSession,
-        customerOrMerchantRole,
+        supportRequesterRole,
         support.listMine,
       );
       app.post(
         "/api/v1/support/requests",
         auth.requireSession,
-        customerOrMerchantRole,
+        supportRequesterRole,
         supportLimiter,
         support.create,
       );
@@ -366,6 +367,10 @@ export function createApiApp(options: ApiAppOptions = {}) {
       );
       const customer = createCustomerHandlers(options.marketplacePool);
       app.get("/api/v1/customer/profile", auth.requireSession, customerRole, customer.getProfile);
+      // Generic own-profile for every authenticated role (technician/admin
+      // workspaces reuse the same form; handler is subject-scoped).
+      app.get("/api/v1/profile", auth.requireSession, customer.getProfile);
+      app.patch("/api/v1/profile", auth.requireSession, customer.updateProfile);
       app.patch(
         "/api/v1/customer/profile",
         auth.requireSession,

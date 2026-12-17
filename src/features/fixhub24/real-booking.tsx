@@ -175,7 +175,9 @@ export function RealBookingPage() {
   const te = locale === "te-IN";
   const [services, setServices] = useState<Service[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
-  const [initialDataLoading, setInitialDataLoading] = useState(true);
+  // Locale round whose initial load has settled; loading derives from it.
+  const [initialDataLoadedFor, setInitialDataLoadedFor] = useState<boolean | null>(null);
+  const initialDataLoading = initialDataLoadedFor !== te;
   const [serviceId, setServiceId] = useState("");
   const [addressId, setAddressId] = useState("");
   const [label, setLabel] = useState("Home");
@@ -194,10 +196,22 @@ export function RealBookingPage() {
   const [error, setError] = useState("");
   const [savedAddress, setSavedAddress] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState("");
-  const [pricePreview, setPricePreview] = useState<PricePreview | null>(null);
-  const [pricePreviewStatus, setPricePreviewStatus] = useState<
-    "idle" | "loading" | "ready" | "unavailable"
-  >("idle");
+  // Preview result tagged with the service/address pair it was fetched for;
+  // idle/loading derive from the current selection, so a stale price for a
+  // previous selection can never render.
+  const [pricePreviewResult, setPricePreviewResult] = useState<{
+    key: string;
+    preview: PricePreview | null;
+    status: "ready" | "unavailable";
+  } | null>(null);
+  const pricePreviewKey = serviceId && addressId ? `${serviceId}|${addressId}` : "";
+  const pricePreview =
+    pricePreviewResult?.key === pricePreviewKey ? pricePreviewResult.preview : null;
+  const pricePreviewStatus: "idle" | "loading" | "ready" | "unavailable" = !pricePreviewKey
+    ? "idle"
+    : pricePreviewResult?.key === pricePreviewKey
+      ? pricePreviewResult.status
+      : "loading";
   const validCoordinates =
     latitude !== null &&
     longitude !== null &&
@@ -217,7 +231,6 @@ export function RealBookingPage() {
 
   useEffect(() => {
     let active = true;
-    setInitialDataLoading(true);
     Promise.all([
       apiRequest<{ items: Service[] }>("/api/v1/services"),
       apiRequest<{ items: Address[] }>("/api/v1/customer/addresses"),
@@ -251,7 +264,7 @@ export function RealBookingPage() {
           );
       })
       .finally(() => {
-        if (active) setInitialDataLoading(false);
+        if (active) setInitialDataLoadedFor(te);
       });
     return () => {
       active = false;
@@ -259,23 +272,16 @@ export function RealBookingPage() {
   }, [te]);
 
   useEffect(() => {
-    if (!serviceId || !addressId) {
-      setPricePreview(null);
-      setPricePreviewStatus("idle");
-      return;
-    }
+    if (!serviceId || !addressId) return;
     let active = true;
+    const key = `${serviceId}|${addressId}`;
     const params = new URLSearchParams({ serviceId, addressId });
-    setPricePreview(null);
-    setPricePreviewStatus("loading");
     apiRequest<PricePreview>(`/api/v1/customer/pricing-preview?${params.toString()}`)
       .then((preview) => {
-        if (!active) return;
-        setPricePreview(preview);
-        setPricePreviewStatus("ready");
+        if (active) setPricePreviewResult({ key, preview, status: "ready" });
       })
       .catch(() => {
-        if (active) setPricePreviewStatus("unavailable");
+        if (active) setPricePreviewResult({ key, preview: null, status: "unavailable" });
       });
     return () => {
       active = false;
@@ -933,14 +939,17 @@ export function RealBookingPage() {
 
 export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?: string }) {
   const { locale } = useFixHub24();
+  const te = locale === "te-IN";
   const path = useRouterState({ select: (state) => state.location.pathname });
   const id = path.split("/")[3] ?? "";
   const currentBookingId = useRef(id);
-  currentBookingId.current = id;
   const [items, setItems] = useState<Booking[]>([]);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  // Request key whose load has settled; loading derives from it.
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loadKey = JSON.stringify([detail, id, te]);
+  const loading = loadedKey !== loadKey;
   const [confirmComplete, setConfirmComplete] = useState(false);
   const [confirmQuote, setConfirmQuote] = useState(false);
   const [rating, setRating] = useState(5);
@@ -954,7 +963,6 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
   const refreshQueued = useRef(false);
   const refreshRef = useRef<() => Promise<void>>(async () => {});
   const actionKeys = useRef(new Map<string, string>());
-  const te = locale === "te-IN";
   const recordFile =
     booking?.status === "completed" && booking.customer_quote_accepted
       ? serviceRecordDownload(booking, locale)
@@ -962,7 +970,6 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     const request = detail
       ? apiRequest<{ booking: Booking }>(`/api/v1/customer/bookings/${encodeURIComponent(id)}`)
       : apiRequest<{ items: Booking[] }>("/api/v1/customer/bookings");
@@ -985,12 +992,12 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
           );
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(loadKey);
       });
     return () => {
       active = false;
     };
-  }, [detail, id, te]);
+  }, [detail, id, te, loadKey]);
 
   async function refreshBooking() {
     if (!detail || !id) return;
@@ -1030,11 +1037,16 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
     }
   }
 
-  refreshRef.current = refreshBooking;
-
+  // Latest-ref sync after commit, before the polling effect below runs.
   useEffect(() => {
-    if (!detail || !booking || booking.status === "completed" || booking.status === "cancelled")
-      return;
+    currentBookingId.current = id;
+    refreshRef.current = refreshBooking;
+  });
+
+  const polling =
+    detail && booking !== null && booking.status !== "completed" && booking.status !== "cancelled";
+  useEffect(() => {
+    if (!polling) return;
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") void refreshRef.current();
     };
@@ -1046,7 +1058,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       document.removeEventListener("visibilitychange", refreshWhenVisible);
       window.clearInterval(timer);
     };
-  }, [detail, id, booking?.status]);
+  }, [polling]);
 
   async function completeBooking() {
     if (!booking || actionBusy || !confirmComplete) return;

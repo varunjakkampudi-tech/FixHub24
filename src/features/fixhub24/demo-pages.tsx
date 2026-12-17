@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageShell, PageTop, Notice, Modal } from "./shared";
 import { useDemo } from "./demo-context";
@@ -204,9 +204,13 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
   const [error, setError] = useState("");
   const denied = mode.includes("denied") || mode.includes("suspended") || mode.includes("pending");
   const expired = mode.includes("expired");
+  const logoutRef = useRef(demo.logout);
   useEffect(() => {
-    if (expired) demo.logout();
-  }, [mode]);
+    logoutRef.current = demo.logout;
+  });
+  useEffect(() => {
+    if (expired) logoutRef.current();
+  }, [expired]);
   const otp = mode.includes("otp") || mode.includes("verification") || stage === 1;
   const recovery = mode.includes("password");
   const register = mode.includes("register") || mode.includes("sign-up");
@@ -486,16 +490,16 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
   const technician = demo.persona?.id === booking.technicianId;
   const ops = demo.persona?.role === "admin" || demo.persona?.role === "operations";
   const offered = merchant && booking.offers.includes(demo.persona?.merchantId ?? "");
-  const pending =
-    !booking.merchantId &&
-    ["awaiting_response", "matching"].includes(booking.status) &&
-    booking.expiresAt > Date.now() &&
-    !booking.declined.includes(demo.persona?.merchantId ?? "");
-  const [clock, setClock] = useState(Date.now());
+  const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 5000);
     return () => clearInterval(timer);
   }, []);
+  const pending =
+    !booking.merchantId &&
+    ["awaiting_response", "matching"].includes(booking.status) &&
+    booking.expiresAt > clock &&
+    !booking.declined.includes(demo.persona?.merchantId ?? "");
   const call = (type: Command["type"], payload: Record<string, unknown> = {}) =>
     demo.act({ type, bookingId: booking.id, payload });
   const next: Record<string, Status> = {

@@ -273,7 +273,7 @@ export function createWhatsAppContactHandlers(
         contact: { phone: maskedPhone(outcome.lastFour), verified: true, consented: true },
       });
 
-    let verificationSent = false;
+    let verificationSent: boolean;
     try {
       verificationSent = await inTransaction(pool, async (client) => {
         const identity = await client.query<{ status: string }>(

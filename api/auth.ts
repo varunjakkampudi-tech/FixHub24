@@ -198,7 +198,7 @@ export function createAuthHandlers(
     let released = false;
     let token: string | undefined;
     let csrf: string | undefined;
-    let roles: string[] = [];
+    let roles: string[];
     try {
       await client.query("BEGIN");
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`fixhub24-login:${email}`]);

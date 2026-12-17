@@ -47,6 +47,7 @@ import {
   MerchantVerificationStatus,
 } from "./real-merchant-manage";
 import { CustomerProfileForm, NotificationsPanel } from "./real-account";
+import { MerchantDisputes } from "./real-disputes";
 
 const merchantNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/merchant", "overview", LayoutDashboard],
@@ -58,6 +59,7 @@ const merchantNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/merchant/verification", "verificationCenter", ShieldCheck],
   ["/merchant/pricing", "earnings", Wallet],
   ["/merchant/analytics", "analyticsTitle", ClipboardList],
+  ["/merchant/disputes", "disputesTitle", CircleHelp],
   ["/merchant/notifications", "notifications", Bell],
   ["/merchant/settings", "settings", Settings],
   ["/merchant/support", "help", CircleHelp],
@@ -256,6 +258,8 @@ export function MerchantPage({ page = "overview" }: { page?: string }) {
     page === "settings/team"
   ) {
     content = <MerchantTeam />;
+  } else if (page === "disputes") {
+    content = <MerchantDisputes />;
   } else if (page === "notifications") {
     content = (
       <section className="space-y-8">
@@ -313,6 +317,8 @@ export function TechnicianPage({ page = "overview" }: { page?: string }) {
       </section>
     );
   } else if (page === "support") {
+    // The technician support route renders SupportPage directly; this
+    // branch is only a fallback for direct TechnicianPage use.
     content = (
       <section className="space-y-5">
         <PageTop title={t("help")} />
@@ -329,6 +335,35 @@ export function TechnicianPage({ page = "overview" }: { page?: string }) {
     <Workspace role="technician" functionalPreview>
       {content}
     </Workspace>
+  );
+}
+
+function LanguageSettings() {
+  const { t, locale, setLocale } = useFixHub24();
+  return (
+    <section className="space-y-3" aria-labelledby="language-settings-title">
+      <h2 id="language-settings-title" className="text-lg font-semibold">
+        {t("languageSettings")}
+      </h2>
+      <div className="flex flex-wrap gap-3" role="group" aria-label={t("language")}>
+        <Button
+          type="button"
+          variant={locale === "en-IN" ? "default" : "outline"}
+          aria-pressed={locale === "en-IN"}
+          onClick={() => setLocale("en-IN")}
+        >
+          English
+        </Button>
+        <Button
+          type="button"
+          variant={locale === "te-IN" ? "default" : "outline"}
+          aria-pressed={locale === "te-IN"}
+          onClick={() => setLocale("te-IN")}
+        >
+          తెలుగు
+        </Button>
+      </div>
+    </section>
   );
 }
 
@@ -381,6 +416,17 @@ export function AdminPage({ page = "overview" }: { page?: string }) {
     content = (
       <section className="space-y-5">
         <PageTop title={t("notifications")} />
+        <NotificationsPanel />
+      </section>
+    );
+  } else if (page === "settings") {
+    // Real account settings for the signed-in admin: own profile (generic
+    // /api/v1/profile), notification preferences/inbox, display language.
+    content = (
+      <section className="space-y-8">
+        <PageTop title={t("settings")} desc={t("adminSettingsDesc")} />
+        <CustomerProfileForm />
+        <LanguageSettings />
         <NotificationsPanel />
       </section>
     );

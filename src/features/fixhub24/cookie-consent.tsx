@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
@@ -31,6 +31,21 @@ export function readCookieConsent(
   }
 }
 
+const consentListeners = new Set<() => void>();
+
+/** Subscribe to consent changes (this tab's saves and other tabs' writes). */
+export function subscribeCookieConsent(listener: () => void): () => void {
+  consentListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === COOKIE_CONSENT_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    consentListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 export function saveCookieConsent(analytics: boolean): CookieConsent {
   const consent: CookieConsent = {
     essential: true,
@@ -42,20 +57,26 @@ export function saveCookieConsent(analytics: boolean): CookieConsent {
   } catch {
     // Storage may be unavailable (private mode); the choice simply will not persist.
   }
+  for (const listener of consentListeners) listener();
   return consent;
 }
 
 /** Banner shown until the visitor makes a choice; the choice persists locally. */
 export function CookieConsentBanner() {
   const { t } = useFixHub24();
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    setVisible(readCookieConsent() === null);
-  }, []);
-  if (!visible) return null;
+  // Hidden on the server/first paint (matching the previous effect-gated
+  // banner); shown after mount only while no choice is stored. `dismissed`
+  // also hides it for this session if storage cannot persist the choice.
+  const needsConsent = useSyncExternalStore(
+    subscribeCookieConsent,
+    () => readCookieConsent() === null,
+    () => false,
+  );
+  const [dismissed, setDismissed] = useState(false);
+  if (!needsConsent || dismissed) return null;
   const choose = (analytics: boolean) => {
     saveCookieConsent(analytics);
-    setVisible(false);
+    setDismissed(true);
   };
   return (
     <section

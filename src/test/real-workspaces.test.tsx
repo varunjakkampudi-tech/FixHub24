@@ -486,9 +486,9 @@ describe("customer account", () => {
 
   it("saves the customer profile with the field names the API returned", async () => {
     mockFetch((url, method) => {
-      if (url === "/api/v1/customer/profile" && method === "GET")
+      if (url === "/api/v1/profile" && method === "GET")
         return { json: { profile: { displayName: "Customer", email: "c@example.com" } } };
-      if (url === "/api/v1/customer/profile" && method === "PATCH") return { json: {} };
+      if (url === "/api/v1/profile" && method === "PATCH") return { json: {} };
       return { status: 404, json: {} };
     });
     ui(<CustomerProfileForm />);

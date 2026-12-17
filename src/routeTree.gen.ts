@@ -99,6 +99,7 @@ import { Route as CommunicationsPreferencesRouteImport } from './routes/communic
 import { Route as CommunicationsVerifyRouteImport } from './routes/communications_.verify'
 import { Route as CustomerAddressesRouteImport } from './routes/customer_.addresses'
 import { Route as CustomerBookingsRouteImport } from './routes/customer_.bookings'
+import { Route as CustomerDisputesRouteImport } from './routes/customer_.disputes'
 import { Route as CustomerLocationRouteImport } from './routes/customer_.location'
 import { Route as CustomerNotificationsRouteImport } from './routes/customer_.notifications'
 import { Route as CustomerProfileRouteImport } from './routes/customer_.profile'
@@ -673,6 +674,11 @@ const CustomerAddressesRoute = CustomerAddressesRouteImport.update({
 const CustomerBookingsRoute = CustomerBookingsRouteImport.update({
   id: '/customer_/bookings',
   path: '/customer/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomerDisputesRoute = CustomerDisputesRouteImport.update({
+  id: '/customer_/disputes',
+  path: '/customer/disputes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomerLocationRoute = CustomerLocationRouteImport.update({
@@ -1406,6 +1412,7 @@ export interface FileRoutesByFullPath {
   '/communications/verify': typeof CommunicationsVerifyRoute
   '/customer/addresses': typeof CustomerAddressesRoute
   '/customer/bookings': typeof CustomerBookingsRoute
+  '/customer/disputes': typeof CustomerDisputesRoute
   '/customer/location': typeof CustomerLocationRoute
   '/customer/notifications': typeof CustomerNotificationsRoute
   '/customer/profile': typeof CustomerProfileRoute
@@ -1620,6 +1627,7 @@ export interface FileRoutesByTo {
   '/communications/verify': typeof CommunicationsVerifyRoute
   '/customer/addresses': typeof CustomerAddressesRoute
   '/customer/bookings': typeof CustomerBookingsRoute
+  '/customer/disputes': typeof CustomerDisputesRoute
   '/customer/location': typeof CustomerLocationRoute
   '/customer/notifications': typeof CustomerNotificationsRoute
   '/customer/profile': typeof CustomerProfileRoute
@@ -1835,6 +1843,7 @@ export interface FileRoutesById {
   '/communications_/verify': typeof CommunicationsVerifyRoute
   '/customer_/addresses': typeof CustomerAddressesRoute
   '/customer_/bookings': typeof CustomerBookingsRoute
+  '/customer_/disputes': typeof CustomerDisputesRoute
   '/customer_/location': typeof CustomerLocationRoute
   '/customer_/notifications': typeof CustomerNotificationsRoute
   '/customer_/profile': typeof CustomerProfileRoute
@@ -2051,6 +2060,7 @@ export interface FileRouteTypes {
     | '/communications/verify'
     | '/customer/addresses'
     | '/customer/bookings'
+    | '/customer/disputes'
     | '/customer/location'
     | '/customer/notifications'
     | '/customer/profile'
@@ -2265,6 +2275,7 @@ export interface FileRouteTypes {
     | '/communications/verify'
     | '/customer/addresses'
     | '/customer/bookings'
+    | '/customer/disputes'
     | '/customer/location'
     | '/customer/notifications'
     | '/customer/profile'
@@ -2479,6 +2490,7 @@ export interface FileRouteTypes {
     | '/communications_/verify'
     | '/customer_/addresses'
     | '/customer_/bookings'
+    | '/customer_/disputes'
     | '/customer_/location'
     | '/customer_/notifications'
     | '/customer_/profile'
@@ -2694,6 +2706,7 @@ export interface RootRouteChildren {
   CommunicationsVerifyRoute: typeof CommunicationsVerifyRoute
   CustomerAddressesRoute: typeof CustomerAddressesRoute
   CustomerBookingsRoute: typeof CustomerBookingsRoute
+  CustomerDisputesRoute: typeof CustomerDisputesRoute
   CustomerLocationRoute: typeof CustomerLocationRoute
   CustomerNotificationsRoute: typeof CustomerNotificationsRoute
   CustomerProfileRoute: typeof CustomerProfileRoute
@@ -3448,6 +3461,13 @@ declare module '@tanstack/react-router' {
       path: '/customer/bookings'
       fullPath: '/customer/bookings'
       preLoaderRoute: typeof CustomerBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customer_/disputes': {
+      id: '/customer_/disputes'
+      path: '/customer/disputes'
+      fullPath: '/customer/disputes'
+      preLoaderRoute: typeof CustomerDisputesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/customer_/location': {
@@ -4398,6 +4418,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunicationsVerifyRoute: CommunicationsVerifyRoute,
   CustomerAddressesRoute: CustomerAddressesRoute,
   CustomerBookingsRoute: CustomerBookingsRoute,
+  CustomerDisputesRoute: CustomerDisputesRoute,
   CustomerLocationRoute: CustomerLocationRoute,
   CustomerNotificationsRoute: CustomerNotificationsRoute,
   CustomerProfileRoute: CustomerProfileRoute,
