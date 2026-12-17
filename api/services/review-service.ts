@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { type Repository, type Review, defaultRepository } from "../db/repository";
 
+export class ReviewAlreadyExistsError extends Error {}
+
 export class ReviewService {
   constructor(private repo: Repository = defaultRepository) {}
 
@@ -9,7 +11,7 @@ export class ReviewService {
     customerId: string,
     rating: number,
     comment?: string,
-  ): Promise<Review> {
+  ): Promise<{ review: Review; created: boolean }> {
     const booking = this.repo.bookings.get(bookingId);
     if (!booking) throw new Error("Booking not found");
     if (booking.customerId !== customerId) throw new Error("Unauthorized to review this booking");
@@ -18,13 +20,24 @@ export class ReviewService {
     }
     if (!booking.merchantId) throw new Error("No merchant associated with booking");
 
+    const normalizedRating = Math.max(1, Math.min(5, Math.round(rating)));
+    const existing = Array.from(this.repo.reviews.values()).find(
+      (review) => review.bookingId === bookingId && review.customerId === customerId,
+    );
+    if (existing) {
+      if (existing.rating === normalizedRating && existing.comment === comment) {
+        return { review: existing, created: false };
+      }
+      throw new ReviewAlreadyExistsError("This booking already has a review.");
+    }
+
     const review: Review = {
       id: `rev-${crypto.randomUUID()}`,
       bookingId,
       customerId,
       merchantId: booking.merchantId,
       technicianId: booking.technicianId,
-      rating: Math.max(1, Math.min(5, Math.round(rating))),
+      rating: normalizedRating,
       comment,
       createdAt: new Date().toISOString(),
     };
@@ -40,7 +53,7 @@ export class ReviewService {
         Math.round(((currentScoreSum + review.rating) / merchant.totalReviews) * 100) / 100;
     }
 
-    return review;
+    return { review, created: true };
   }
 
   async listReviewsForMerchant(merchantId: string): Promise<Review[]> {

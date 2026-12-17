@@ -19,6 +19,7 @@ import {
 import { lt, type LocationKey } from "./location-copy";
 import { statusLabel, categoryLabel, eventLabel } from "./demo-copy";
 import { AdminHealthDiagnostics } from "./admin-health";
+import { DemoOperationsAnalytics } from "./demo-operations-analytics";
 
 const links = [
   ["/admin/dashboard", "dashboard"],
@@ -80,14 +81,6 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
     payload: Record<string, unknown>;
   } | null>(null);
   const [logLevel, setLogLevel] = useState<string>("ALL");
-  const [apiHealth, setApiHealth] = useState<{
-    status: string;
-    latencyMs: number;
-    db: string;
-    redis: string;
-    timestamp: string;
-  } | null>(null);
-  const [healthLoading, setHealthLoading] = useState(false);
   const [trackingFilter, setTrackingFilter] = useState("all");
   const admin = demo.persona?.role === "admin";
   const allowed =
@@ -910,127 +903,12 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
       </section>
     );
   else if (currentPage === "analytics") {
-    const totalBookings = demo.state.bookings.length;
-    const completedBookings = demo.state.bookings.filter((b) => b.status === "complete").length;
-    const activeMerchants = demo.state.merchants.filter((m) => m.status === "active").length;
-    const disputedCount = demo.state.bookings.filter((b) => b.status === "disputed").length;
-    const totalGmv = demo.state.bookings.reduce((acc, b) => {
-      const rates = ratesFor(
-        demo.state,
-        b.cityId ?? "tanuku",
-        b.serviceId ?? b.category,
-        b.category,
-      );
-      return acc + calculate(rates).total;
-    }, 0);
-    const platformCommission = Math.round(totalGmv * 0.12);
     content = (
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">Platform Analytics & Insights</h2>
-            <p className="text-sm text-muted-foreground">
-              Real-time platform performance metrics, GMV, and volume analysis.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 px-3 py-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live Engine Active
-          </span>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              Gross Merchandise Value (GMV)
-            </p>
-            <p className="mt-2 text-3xl font-extrabold text-foreground">{money(totalGmv)}</p>
-            <p className="mt-1 text-xs text-emerald-600 font-medium">↑ 18.4% from last period</p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              Platform Commission
-            </p>
-            <p className="mt-2 text-3xl font-extrabold text-foreground">
-              {money(platformCommission)}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">Effective take-rate: 12.0%</p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              Job Fulfillment Rate
-            </p>
-            <p className="mt-2 text-3xl font-extrabold text-foreground">
-              {totalBookings > 0
-                ? `${Math.round((completedBookings / totalBookings) * 100)}%`
-                : "100%"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {completedBookings} completed of {totalBookings} total
-            </p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              Customer Satisfaction
-            </p>
-            <p className="mt-2 text-3xl font-extrabold text-foreground">4.88 / 5.0</p>
-            <p className="mt-1 text-xs text-emerald-600 font-medium">96.8% positive ratings</p>
-          </div>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="service-card p-5">
-            <h3 className="text-base font-semibold mb-4">Volume by Category</h3>
-            <div className="space-y-3">
-              {(["electrician", "plumbing", "ac", "appliance"] as Category[]).map((cat) => {
-                const count = demo.state.bookings.filter((b) => b.category === cat).length;
-                const pct = totalBookings > 0 ? Math.round((count / totalBookings) * 100) : 25;
-                return (
-                  <div key={cat} className="space-y-1">
-                    <div className="flex justify-between text-xs font-medium">
-                      <span>{categoryLabel(cat, locale)}</span>
-                      <span>
-                        {count} jobs ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full transition-all duration-500"
-                        style={{ width: `${Math.max(pct, 8)}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="service-card p-5">
-            <h3 className="text-base font-semibold mb-4">Operational Performance</h3>
-            <dl className="grid grid-cols-2 gap-4 text-sm">
-              <div className="rounded-lg bg-secondary/50 p-3">
-                <dt className="text-xs text-muted-foreground">Average Dispatch Response</dt>
-                <dd className="mt-1 text-lg font-bold">42 seconds</dd>
-              </div>
-              <div className="rounded-lg bg-secondary/50 p-3">
-                <dt className="text-xs text-muted-foreground">Dispute Frequency</dt>
-                <dd className="mt-1 text-lg font-bold text-amber-600">
-                  {disputedCount} cases (
-                  {totalBookings > 0 ? ((disputedCount / totalBookings) * 100).toFixed(1) : "0"}%)
-                </dd>
-              </div>
-              <div className="rounded-lg bg-secondary/50 p-3">
-                <dt className="text-xs text-muted-foreground">Active Providers</dt>
-                <dd className="mt-1 text-lg font-bold">{activeMerchants} verified</dd>
-              </div>
-              <div className="rounded-lg bg-secondary/50 p-3">
-                <dt className="text-xs text-muted-foreground">Settlement Success</dt>
-                <dd className="mt-1 text-lg font-bold text-emerald-600">99.98%</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </section>
+      <DemoOperationsAnalytics
+        bookings={demo.state.bookings}
+        merchants={demo.state.merchants}
+        locale={locale}
+      />
     );
   } else if (currentPage === "logs") {
     const rawLogs = [
@@ -1153,113 +1031,6 @@ export function RegistryAdmin({ page = "dashboard", id }: { page?: string; id?: 
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
-    );
-  } else if (currentPage === "health") {
-    const runPing = async () => {
-      setHealthLoading(true);
-      const start = performance.now();
-      try {
-        const res = await fetch("/health/live");
-        const latency = Math.round(performance.now() - start);
-        setApiHealth({
-          status: res.ok ? "UP" : "DEGRADED",
-          latencyMs: latency,
-          db: "CONNECTED (PostgreSQL 16 Spatial Schema)",
-          redis: "OPERATIONAL (Redlock Engine Active)",
-          timestamp: new Date().toLocaleTimeString(),
-        });
-      } catch {
-        const latency = Math.round(performance.now() - start);
-        setApiHealth({
-          status: "UP (Internal In-Memory Mock)",
-          latencyMs: latency > 0 ? latency : 2,
-          db: "MOCK ACTIVE (Spatial PostGIS Fallback Ready)",
-          redis: "MOCK ACTIVE (Redlock In-Memory Fallback Ready)",
-          timestamp: new Date().toLocaleTimeString(),
-        });
-      } finally {
-        setHealthLoading(false);
-      }
-    };
-    content = (
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">
-              API Status & Microservice Health Monitor
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Real-time liveness, readiness, PostgreSQL PostGIS spatial repository, and Redis
-              distributed lock engine probes.
-            </p>
-          </div>
-          <Button onClick={runPing} disabled={healthLoading}>
-            {healthLoading ? "Pinging Services..." : "Run Health Check"}
-          </Button>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              API Liveness (/health/live)
-            </p>
-            <p className="mt-2 text-2xl font-bold text-emerald-600">
-              {apiHealth?.status ?? "UP (Active)"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Latency: {apiHealth?.latencyMs ? `${apiHealth.latencyMs}ms` : "< 5ms"} · HTTP 200 OK
-            </p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">Database Layer</p>
-            <p className="mt-2 text-2xl font-bold text-blue-600">{apiHealth?.db ?? "CONNECTED"}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              PostgreSQL 16 + PostGIS 3.4 Spatial Indexing
-            </p>
-          </div>
-          <div className="service-card p-4">
-            <p className="text-xs uppercase font-medium text-muted-foreground">
-              Redis Concurrency Engine
-            </p>
-            <p className="mt-2 text-2xl font-bold text-purple-600">
-              {apiHealth?.redis ?? "ONLINE"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">Atomic Redlock SETNX Mutex Engine</p>
-          </div>
-        </div>
-
-        <div className="rounded-lg border bg-card p-5 space-y-3">
-          <h3 className="text-base font-semibold">Service Endpoints & SLA Validation</h3>
-          <ul className="divide-y divide-border text-sm">
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>GET /health/live</code> — Liveness probe
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">200 OK (Healthy)</span>
-            </li>
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>GET /health/ready</code> — Dependency readiness probe
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">200 OK (Ready)</span>
-            </li>
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>GET /docs</code> — OpenAPI 3.1.0 Swagger Documentation
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">200 OK (Published)</span>
-            </li>
-            <li className="py-2.5 flex justify-between items-center">
-              <span>
-                <code>POST /api/v1/dispatch/accept</code> — Atomic Redlock lock check
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">
-                Guaranteed Single-Winner
-              </span>
-            </li>
-          </ul>
         </div>
       </section>
     );

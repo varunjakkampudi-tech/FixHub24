@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { defaultRepository } from "../db/repository";
 import { authenticate, requireRole } from "../middleware/auth-middleware";
-import { defaultBookingService } from "../services/booking-service";
+import { BookingCancellationConflict, BookingProgressConflict, defaultBookingService } from "../services/booking-service";
 import { defaultDispatchService } from "../services/dispatch-service";
 
 export const bookingsRouter = Router();
@@ -15,8 +15,11 @@ const createBookingSchema = z.object({
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   scheduledType: z.enum(["instant", "scheduled"]).optional(),
-  scheduledTime: z.string().optional(),
+  scheduledTime: z.iso.datetime({ offset: true }).optional(),
   paymentMethod: z.enum(["cash_on_completion", "online_upi", "online_card"]).optional(),
+}).refine((input) => input.scheduledType !== "scheduled" || input.scheduledTime !== undefined, {
+  path: ["scheduledTime"],
+  message: "A scheduled booking needs an ISO date-time with a timezone offset.",
 });
 
 const assignTechSchema = z.object({
@@ -207,6 +210,12 @@ bookingsRouter.post(
       const updated = await defaultBookingService.updateTechnicianProgress(id, parsed.data.status);
       return res.status(200).json({ booking: updated, requestId: req.id });
     } catch (err: any) {
+      if (err instanceof BookingProgressConflict) {
+        return res.status(409).json({
+          error: { code: "PROGRESS_CONFLICT", message: err.message },
+          requestId: req.id,
+        });
+      }
       return res.status(400).json({
         error: { code: "PROGRESS_FAILED", message: err.message },
         requestId: req.id,
@@ -340,6 +349,12 @@ bookingsRouter.post("/:id/cancel", authenticate, async (req, res) => {
       .status(200)
       .json({ booking, message: "Booking cancelled successfully.", requestId: req.id });
   } catch (err: any) {
+    if (err instanceof BookingCancellationConflict) {
+      return res.status(409).json({
+        error: { code: "CANCELLATION_ALREADY_RECORDED", message: err.message },
+        requestId: req.id,
+      });
+    }
     return res.status(400).json({
       error: { code: "CANCELLATION_FAILED", message: err.message },
       requestId: req.id,

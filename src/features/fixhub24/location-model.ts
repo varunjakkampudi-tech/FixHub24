@@ -239,7 +239,16 @@ export function distanceKm(a: [number, number], b: [number, number]) {
   const x =
     Math.sin(((b[0] - a[0]) * rad) / 2) ** 2 +
     Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(((b[1] - a[1]) * rad) / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  // Floating-point roundoff can push antipodal distances slightly above one.
+  const bounded = Math.min(1, Math.max(0, x));
+  return 6371 * 2 * Math.atan2(Math.sqrt(bounded), Math.sqrt(1 - bounded));
+}
+export function parseDemoBookingDate(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+    ? date
+    : null;
 }
 export function eligibility(
   s: DemoState,
@@ -313,11 +322,11 @@ export function eligibility(
   )
     reasons.push("hours");
   if (request.date) {
-    const day = new Date(request.date + "T12:00:00").getDay();
+    const date = parseDemoBookingDate(request.date);
     if (
-      !Number.isFinite(day) ||
+      !date ||
       request.date < new Date(now).toLocaleDateString("en-CA") ||
-      !(m.workDays ?? [0, 1, 2, 3, 4, 5, 6]).includes(day)
+      !(m.workDays ?? [0, 1, 2, 3, 4, 5, 6]).includes(date.getUTCDay())
     )
       reasons.push("schedule");
     if (m.blackouts?.includes(request.date)) reasons.push("blackout");

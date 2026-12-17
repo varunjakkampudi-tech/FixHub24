@@ -1,6 +1,6 @@
 // @vitest-environment node
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiApp } from "../app";
 import { defaultRepository } from "../db/repository";
 import { defaultAuthService } from "../services/auth-service";
@@ -57,6 +57,27 @@ describe("Disputes, Notifications & Webhooks API", () => {
           "Technician spent only 5 minutes but charged 200 labor for just flipping the breaker.",
       })
       .expect(201);
+
+    const anotherBooking = { ...booking, id: "bk-dispute-test-other", status: "completed" as const };
+    defaultRepository.bookings.set(anotherBooking.id, anotherBooking);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+    try {
+      const raise = (bookingId: string) =>
+        request(app)
+          .post("/api/v1/disputes")
+          .set("Authorization", `Bearer ${custToken}`)
+          .send({ bookingId, reason: "Synthetic support case", details: "Different booking" })
+          .expect(201);
+      // Separate cases opened in the same millisecond must have distinct references.
+      const another = { ...booking, id: "bk-dispute-test-third", status: "completed" as const };
+      defaultRepository.bookings.set(another.id, another);
+      const cases = await Promise.all([raise(anotherBooking.id), raise(another.id)]);
+      const references = [raiseRes, ...cases].map(({ body }) => body.dispute.disputeReference);
+      expect(references).toHaveLength(3);
+      expect(new Set(references).size).toBe(3);
+    } finally {
+      clock.mockRestore();
+    }
 
     const disputeId = raiseRes.body.dispute.id;
     expect(raiseRes.body.dispute.status).toBe("open");

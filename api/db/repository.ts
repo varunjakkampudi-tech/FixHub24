@@ -182,7 +182,9 @@ export function calculateDistanceKm(
       Math.cos((lat2 * Math.PI) / 180) *
       Math.sin(dLon / 2) *
       Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  // Floating-point roundoff can push antipodal distances slightly above one.
+  const bounded = Math.min(1, Math.max(0, a));
+  const c = 2 * Math.atan2(Math.sqrt(bounded), Math.sqrt(1 - bounded));
   return R * c;
 }
 
@@ -440,12 +442,14 @@ export class Repository {
           merchant.longitude,
         );
         if (dist <= maxDistanceKm) {
-          results.push({ ...merchant, distanceKm: Math.round(dist * 100) / 100 });
+          results.push({ ...merchant, distanceKm: dist });
         }
       }
     }
     // Sort by distance ascending, then rating descending
-    return results.sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating);
+    return results
+      .sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating)
+      .map((merchant) => ({ ...merchant, distanceKm: Math.round(merchant.distanceKm * 100) / 100 }));
   }
 }
 

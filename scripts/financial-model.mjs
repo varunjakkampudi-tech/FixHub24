@@ -173,6 +173,11 @@ export function runModel(config) {
     throw new Error("Expected exact LOW/BASE/HIGH inventory");
   const results = {};
   for (const [name, s] of Object.entries(config.scenarios)) {
+    const doubledMessagingSupportRates = {
+      messageRate: s.messageRate * 2,
+      twilioFeeUsdPerMessage: s.twilioFeeUsdPerMessage * 2,
+      supportHourlyCost: s.supportHourlyCost * 2,
+    };
     results[name] = {
       ...evaluate(s, config.operatingCashInr, config.fxInrPerUsd),
       breakEvenRequests: breakEven(s, 0, config.fxInrPerUsd),
@@ -188,11 +193,16 @@ export function runModel(config) {
           config.fxInrPerUsd,
         ).operatingResult,
         doubleMessagingSupport: evaluate(
+          { ...s, ...doubledMessagingSupportRates },
+          config.operatingCashInr,
+          config.fxInrPerUsd,
+        ).operatingResult,
+        combinedDownside: evaluate(
           {
             ...s,
-            messageRate: s.messageRate * 2,
-            twilioFeeUsdPerMessage: s.twilioFeeUsdPerMessage * 2,
-            supportHourlyCost: s.supportHourlyCost * 2,
+            ...doubledMessagingSupportRates,
+            acceptance: s.acceptance * 0.8,
+            completionGivenAcceptance: s.completionGivenAcceptance * 0.9,
           },
           config.operatingCashInr,
           config.fxInrPerUsd,

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
+  notFound,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -73,6 +74,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: ({ location }) => {
+    if (import.meta.env.PROD && import.meta.env.MODE !== "fixture" && /^\/demo(\/|$)/.test(location.pathname)) {
+      throw notFound();
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },

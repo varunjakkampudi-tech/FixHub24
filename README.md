@@ -1,5 +1,12 @@
 # FixHub24 | Viswatra product planning
 
+[Readiness checklist](PRODUCTION_READINESS_CHECKLIST.md) · [Change history](CHANGELOG.md) · [Workflow runs](https://github.com/varunjakkampudi-tech/FixHub24/actions)
+
+**Release on hold.** The local preview below shows fictional availability. The standard build still contains preview UI. Use synthetic data only.
+
+![Local desktop preview of the Tanuku catalog with English and Telugu controls](docs/design/home-preview.png)
+
+
 FixHub24 is the owner-selected product name under the confirmed parent company Viswatra. `A–Z Services` and `viswatra-marketplace` are historical planning identifiers, not current product names. Logo, visual identity, colors, typography, domain, and tagline remain open. `fixhub24-platform` is a recommended identifier; this public repository uses `main` as its default branch.
 
 This repository contains planning documentation, a locally runnable UI demonstration and an optional PostgreSQL-backed API implementation. Local tests and synthetic database proofs cover selected behavior; live provider delivery and production operation remain unverified. The marketplace has not launched, and the UI is not an approved final product design. See [the documentation index](docs/README.md), [approved governing roadmap V4.1](docs/roadmap/master-roadmap.md), [document provenance](docs/governance/document-provenance.md), [contribution guidance](CONTRIBUTING.md), and [security policy](SECURITY.md).
@@ -17,6 +24,16 @@ flowchart LR
 ```
 
 The demo path uses fictional data. The configured API path adds persistence for supported flows, but does not establish live provider delivery or production readiness. See the [demo storage implementation](src/features/fixhub24/demo-provider.tsx), [API entry point](api/server.ts), [API route setup](api/app.ts), and [conceptual system context](docs/architecture/system-context.md) for the proposed platform beyond this checkout.
+
+## Disposable database recovery proof
+
+Run this only with already-installed PostgreSQL binaries. The [runner](scripts/backup-restore-postgres-proof.mjs) starts a new temporary loopback cluster, creates a synthetic source and empty restore database inside that cluster, and removes its files only after confirmed shutdown. A startup or shutdown it cannot confirm leaves the temporary directory for inspection. It cannot take a database URL or an existing database name.
+
+```sh
+node --import tsx scripts/backup-restore-postgres-proof.mjs --pg-bin "<installed PostgreSQL bin directory>"
+```
+
+The check verifies a nonempty hashed logical archive, preservation of migration checksums and a synthetic support record, restored referential integrity, and a no-op migration rerun. The measured restore time applies only to this local fixture. It does not verify staging, production backups, off-host recovery, credentials, access grants, WAL recovery or agreed RTO/RPO targets.
 
 ## Run the local demonstration
 
@@ -44,3 +61,46 @@ With the database/authentication dependencies configured, `/contact`, `/customer
 The remaining proposed engineering directories in the reference architecture are specifications only; this demonstration does not authorize production infrastructure or deployment.
 
 Read the [conceptual blueprint guide](docs/blueprint/README.md) and [owner-delegated planning approval](docs/reviews/foundation-approval.md) for architecture, all role journeys, all 20 phase plans and traceability. Phase 00 is published and closed as planning. Phase 01 remains IN PROGRESS; the [execution and evidence index](docs/product/feasibility/README.md) records ten retained scored criteria, currently ten PASS (100.0% scoped assessment coverage). The [2026-10-16 owner amendment](docs/reviews/phase-01-scope-amendment-2026-10-16.md) defers provider evidence and retains a separate owner exit gate. Zero customer or merchant interviews are claimed. Historical 12- and 14-criterion assessments are retained as history. Formal Phase 02 execution awaits Phase 01 exit; separately authorized draft preparation does not pass that gate.
+
+## Merchant acceptance in the persistent API
+
+The [merchant handler](api/merchant.ts) serializes competing responses against the booking. A database concurrency rehearsal across separate API workers remains a release requirement.
+
+```mermaid
+sequenceDiagram
+  participant Merchant
+  participant API
+  participant PostgreSQL
+  Merchant->>API: Respond to offer with idempotency key
+  API->>PostgreSQL: Check replay and lock booking and offer
+  alt Expired or already assigned
+    API-->>Merchant: Reject stale response
+  else Eligible acceptance
+    API->>PostgreSQL: Assign merchant and expire competing offers
+    PostgreSQL-->>API: Commit
+    API-->>Merchant: Return accepted booking
+  end
+```
+
+### Persistent booking records
+
+Selected foreign keys from the [runtime migrations](api/migrations). The separate database directory contains a different schema.
+
+```mermaid
+erDiagram
+  identity_subject ||--o{ customer_address : owns
+  customer_address ||--o{ service_booking : locates
+  service_catalog ||--o{ service_booking : classifies
+  service_booking ||--o{ booking_offer : generates
+  merchant_profile ||--o{ booking_offer : receives
+  merchant_profile o|--o{ service_booking : accepts
+  service_booking ||--o| booking_review : receives
+```
+
+## Verification and release boundaries
+
+Run the browser suite on loopback with `npm run test:playwright`. This builds a **fixture** bundle for synthetic journeys. Rebuild with `npm run build` before inspecting standard behavior. Never publish fixture output. To start the API locally, supply a temporary randomly generated JWT_SECRET of at least 32 characters in the process environment and use `node --import tsx api/server.ts`. Keep credentials outside Git.
+
+A healthy process can return 200 from /health/live while /health/ready returns 503. Check PostgreSQL connectivity, authentication and mail configuration, and the release decision. The server supplies no production approval. Production blocks ordinary requests in that state. Treat it as a release stop. Background delivery and migrations need their own controls.
+
+Before any rollout, rehearse the eight migrations and a backup restore on an isolated database, record the candidate and rollback digests, and verify authenticated requests with synthetic users. On failure stop intake and delivery workers, preserve the outbox, restore the previous compatible version and reconcile assignments and pending messages before resuming. A deployable web server, approved operational targets and production sign-off remain outstanding.

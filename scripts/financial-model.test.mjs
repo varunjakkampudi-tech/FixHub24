@@ -115,6 +115,22 @@ test("conversion and cost sensitivities are adverse", () => {
   near(results.BASE.sensitivities.noShows, -3304.5);
   near(results.BASE.sensitivities.doubleMessagingSupport, -9951);
 });
+test("combined downside stresses conversion and costs simultaneously", () => {
+  const expected = { LOW: -55579.6, BASE: -29443.2, HIGH: 80513 };
+  for (const [name, scenario] of Object.entries(config.scenarios)) {
+    const result = results[name];
+    const completedDownside =
+      scenario.requests * (scenario.acceptance * 0.8) * (scenario.completionGivenAcceptance * 0.9);
+    // Only completed-job fee/reserve and the three doubled costs change.
+    const independentResult =
+      result.operatingResult +
+      (completedDownside - result.completed) *
+        (scenario.platformFeePerCompletion - scenario.disputeReservePerCompletion) -
+      result.whatsappMetaCost - result.whatsappTwilioCost - result.supportCost;
+    near(result.sensitivities.combinedDownside, expected[name]);
+    near(result.sensitivities.combinedDownside, independentResult);
+  }
+});
 test("runway is not infinite for profitable scenarios", () => {
   near(results.LOW.runwayMonths, 300000 / 47606);
   assert.equal(results.BASE.runwayMonths, null);

@@ -15,6 +15,9 @@ export interface CreateBookingInput {
   paymentMethod?: "cash_on_completion" | "online_upi" | "online_card";
 }
 
+export class BookingCancellationConflict extends Error {}
+export class BookingProgressConflict extends Error {}
+
 export class BookingService {
   constructor(
     private repo: Repository = defaultRepository,
@@ -25,9 +28,9 @@ export class BookingService {
    * Creates a new booking and automatically broadcasts offers to eligible merchants.
    */
   async createBooking(input: CreateBookingInput): Promise<Booking> {
-    const bookingId = `bk-${crypto.randomUUID()}`;
-    const timestamp = Date.now().toString().slice(-6);
-    const bookingReference = `FIX-${input.category.slice(0, 3).toUpperCase()}-${timestamp}`;
+    const bookingKey = crypto.randomUUID();
+    const bookingId = `bk-${bookingKey}`;
+    const bookingReference = `FIX-${input.category.slice(0, 3).toUpperCase()}-${bookingKey}`;
 
     // Standard inspection charges in Tanuku
     const baseInspectionRates: Record<string, number> = {
@@ -141,8 +144,9 @@ export class BookingService {
     booking.updatedAt = new Date().toISOString();
 
     // Notify customer
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: "Technician Assigned!",
       message: `${tech.name} (${tech.phone}) has been assigned to your service request.`,
@@ -164,14 +168,22 @@ export class BookingService {
     const booking = this.repo.bookings.get(bookingId);
     if (!booking) throw new Error("Booking not found");
 
+    if (booking.status === status) return booking;
+
+    const precedingStatus = status === "on_the_way" ? "technician_assigned" : "on_the_way";
+    if (booking.status !== precedingStatus) {
+      throw new BookingProgressConflict("This progress update is out of order.");
+    }
+
     booking.status = status;
     booking.updatedAt = new Date().toISOString();
 
     const tech = booking.technicianId ? this.repo.technicians.get(booking.technicianId) : undefined;
     const techName = tech ? tech.name : "Your technician";
 
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: status === "on_the_way" ? "Technician On The Way!" : "Technician Arrived!",
       message:
@@ -221,8 +233,9 @@ export class BookingService {
     booking.updatedAt = new Date().toISOString();
 
     // Customer notification
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: "New Service Quote Available",
       message: `Inspection complete. Total estimated bill: ₹${totalAmount}. Please review and accept in app.`,
@@ -266,8 +279,9 @@ export class BookingService {
     booking.status = "completed";
     booking.updatedAt = new Date().toISOString();
 
-    this.repo.notifications.set(`notif-${crypto.randomUUID()}`, {
-      id: `notif-${crypto.randomUUID()}`,
+    const notificationId = `notif-${crypto.randomUUID()}`;
+    this.repo.notifications.set(notificationId, {
+      id: notificationId,
       userId: booking.customerId,
       title: "Service Completed!",
       message: `Service work is complete. Total payable: ₹${booking.totalAmount}. Please pay the technician directly.`,
@@ -316,6 +330,13 @@ export class BookingService {
   ): Promise<Booking> {
     const booking = this.repo.bookings.get(bookingId);
     if (!booking) throw new Error("Booking not found");
+
+    if (booking.status === "cancelled") {
+      if (booking.cancelledBy === cancelledByUserId && booking.cancellationReason === reason) {
+        return booking;
+      }
+      throw new BookingCancellationConflict("A cancellation is already recorded for this booking.");
+    }
 
     if (booking.status === "completed" || booking.status === "settled") {
       throw new Error("Cannot cancel a completed or settled service booking");

@@ -7,6 +7,7 @@ type Check = { state: "checking" | "ok" | "error"; detail?: string; requestId?: 
 type Checks = { live: Check; ready: Check };
 
 const checking: Check = { state: "checking" };
+const HEALTH_CHECK_TIMEOUT_MS = 8000;
 
 export function AdminHealthDiagnostics({ locale }: { locale: string }) {
   const te = locale === "te-IN";
@@ -19,8 +20,14 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
     setChecks({ live: checking, ready: checking });
 
     const check = async (path: string): Promise<Check> => {
+      const requestController = new AbortController();
+      const abortRequest = () => requestController.abort();
+      const timeout = setTimeout(abortRequest, HEALTH_CHECK_TIMEOUT_MS);
+      controller.signal.addEventListener("abort", abortRequest, { once: true });
       try {
-        const response = await apiRequest<HealthResponse>(path, { signal: controller.signal });
+        const response = await apiRequest<HealthResponse>(path, {
+          signal: requestController.signal,
+        });
         const detail = [response.status, response.mode, response.reason]
           .filter(Boolean)
           .join(" · ");
@@ -31,6 +38,9 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
           state: "error",
           requestId: error instanceof ApiError ? error.requestId : undefined,
         };
+      } finally {
+        clearTimeout(timeout);
+        controller.signal.removeEventListener("abort", abortRequest);
       }
     };
 

@@ -25,10 +25,22 @@ const technicianSchema = z.object({
   skills: z.array(z.string()).min(1),
 });
 
+const discoveryQuerySchema = z.object({
+  category: z.string().trim().min(1).optional(),
+  zone: z.string().trim().min(1).optional(),
+  activeOnly: z.enum(["true", "false"]).optional(),
+});
+
 merchantsRouter.get("/", async (req, res) => {
-  const category = req.query.category as string | undefined;
-  const zone = req.query.zone as string | undefined;
-  const activeOnly = req.query.activeOnly !== "false";
+  const parsed = discoveryQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: { code: "INVALID_INPUT", message: "Invalid merchant discovery filters." },
+      requestId: req.id,
+    });
+  }
+  const { category, zone, activeOnly: activeOnlyFilter } = parsed.data;
+  const activeOnly = activeOnlyFilter !== "false";
 
   const merchants = await defaultMerchantService.listMerchants({ category, zone, activeOnly });
   return res.status(200).json({ merchants, count: merchants.length, requestId: req.id });

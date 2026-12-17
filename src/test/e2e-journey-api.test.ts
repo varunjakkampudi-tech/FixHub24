@@ -80,6 +80,13 @@ describe("E2E User Flow REST API Simulation Suite (test:journey)", () => {
       .send({ technicianId: "tch-001" })
       .expect(200);
 
+    const statusTravel = await request(app)
+      .post(`/api/v1/bookings/${bookingId}/status`)
+      .set("Authorization", `Bearer ${merchToken}`)
+      .send({ status: "on_the_way" })
+      .expect(200);
+    expect(statusTravel.body.booking.status).toBe("on_the_way");
+
     const statusArrived = await request(app)
       .post(`/api/v1/bookings/${bookingId}/status`)
       .set("Authorization", `Bearer ${merchToken}`)

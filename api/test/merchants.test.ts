@@ -24,6 +24,43 @@ describe("Merchants API", () => {
     expect(res.body.merchants.every((m: any) => m.categories.includes("plumbing"))).toBe(true);
   });
 
+  it.each([
+    "category=plumbing&category=electrical",
+    "category=%20",
+    "zone=",
+    "activeOnly=maybe",
+    "activeOnly=true&activeOnly=false",
+  ])("reports a malformed local demo discovery filter (%s)", async (query) => {
+    const result = await request(app).get(`/api/v1/merchants?${query}`).expect(400);
+    expect(result.body.error.code).toBe("INVALID_INPUT");
+  });
+
+  it("combines valid category and zone filters with explicit active-only", async () => {
+    const seed = defaultRepository.merchants.get("mch-001")!;
+    const category = seed.categories[0];
+    const zone = seed.coverageZones[0];
+    const result = await request(app)
+      .get("/api/v1/merchants")
+      .query({ category, zone, activeOnly: "true" })
+      .expect(200);
+    expect(result.body.merchants).toContainEqual(expect.objectContaining({ id: seed.id }));
+    for (const merchant of result.body.merchants) {
+      expect(merchant.categories).toContain(category);
+      expect(merchant.coverageZones).toContain(zone);
+      expect(merchant.isActive).toBe(true);
+    }
+  });
+
+  it("preserves the active-only default and explicit false demo filter", async () => {
+    defaultRepository.merchants.get("mch-001")!.isActive = false;
+    const defaultList = await request(app).get("/api/v1/merchants").expect(200);
+    const fullList = await request(app).get("/api/v1/merchants?activeOnly=false").expect(200);
+    expect(defaultList.body.merchants.map((merchant: { id: string }) => merchant.id))
+      .not.toContain("mch-001");
+    expect(fullList.body.merchants.map((merchant: { id: string }) => merchant.id))
+      .toContain("mch-001");
+  });
+
   it("gets merchant profile and technician roster by ID", async () => {
     const res = await request(app).get("/api/v1/merchants/mch-001").expect(200);
     expect(res.body.merchant.id).toBe("mch-001");
