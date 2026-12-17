@@ -67,7 +67,7 @@ export async function resolveApiSession(): Promise<ApiSession> {
       credentials: "include",
       headers: { accept: "application/json" },
     });
-    if (response.status === 404) return { mode: "demo", roles: [] };
+    if (response.status === 404 && !import.meta.env.PROD) return { mode: "demo", roles: [] };
     if (response.status === 401) return { mode: "unauthenticated", roles: [] };
     if (!response.ok) return { mode: "unavailable", roles: [] };
     const result = (await response.json()) as { authenticated?: unknown; roles?: unknown };

@@ -51,6 +51,37 @@ describe("FixHub24 demo API foundation", () => {
     expect(result.body.status).toBe("not_ready");
   });
 
+  it("blocks application traffic without approval even with healthy dependencies", async () => {
+    const app = createApiApp({ environment: "production", runtimeDependenciesReady: true });
+    await request(app).get("/health/ready").expect(503);
+    await request(app).post("/api/v1/bookings").expect(503);
+    await request(app).get("/health/live").expect(200, { status: "alive", mode: "production" });
+  });
+
+  it("keeps demo prices and interactive docs out of approved production", async () => {
+    const app = createApiApp({
+      environment: "production",
+      productionApproval: true,
+      runtimeDependenciesReady: true,
+    });
+    await request(app).get("/health/ready").expect(200, { status: "ready", mode: "production" });
+    await request(app).post("/api/v1/auth/request-otp").expect(404);
+    for (const path of ["/api/v1/demo/prices/ac", "/docs/", "/openapi.json"]) {
+      await request(app).get(path).expect(404);
+    }
+  });
+
+  it("fails readiness if an approved database probe throws", async () => {
+    const app = createApiApp({
+      environment: "production",
+      productionApproval: true,
+      runtimeDependenciesReady: async () => {
+        throw new Error("database offline");
+      },
+    });
+    await request(app).get("/health/ready").expect(503);
+  });
+
   it("returns only explicitly labeled fictional COD price examples", async () => {
     const app = createApiApp({ environment: "test", allowedOrigins: ["http://localhost:5173"] });
     const result = await request(app).get("/api/v1/demo/prices/electrician").expect(200);

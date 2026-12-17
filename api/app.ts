@@ -135,8 +135,10 @@ export function createApiApp(options: ApiAppOptions = {}) {
     }),
   );
 
+  const production = environment === "production";
+  const mode = production ? "production" : "local-demo";
   app.get("/health/live", (_req, res) =>
-    res.status(200).json({ status: "alive", mode: "local-demo" }),
+    res.status(200).json({ status: "alive", mode }),
   );
   app.get("/health/ready", async (_req, res) => {
     let ready = options.runtimeDependenciesReady === true;
@@ -152,8 +154,17 @@ export function createApiApp(options: ApiAppOptions = {}) {
         .status(503)
         .json({ status: "not_ready", reason: "production_release_gates_unverified" });
     }
-    return res.status(200).json({ status: "ready", mode: "local-demo" });
+    return res.status(200).json({ status: "ready", mode });
   });
+  if (production) {
+    app.use((_req, res, next) => {
+      if (options.productionApproval === true) return next();
+      return res.status(503).json({ status: "not_ready" });
+    });
+    app.use(["/api/v1/demo", "/docs", "/openapi.json"], (_req, res) => {
+      res.sendStatus(404);
+    });
+  }
   app.get("/openapi.json", (_req, res) => res.status(200).json(openApiDocument));
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
@@ -171,13 +182,15 @@ export function createApiApp(options: ApiAppOptions = {}) {
   });
   app.use("/api/v1", apiLimiter);
   app.use(express.json({ limit: "32kb", strict: true }));
-  app.use("/api/v1/auth", authRouter);
-  app.use("/api/v1/merchants", merchantsRouter);
-  app.use("/api/v1/bookings", bookingsRouter);
-  app.use("/api/v1/disputes", disputesRouter);
-  app.use("/api/v1", reviewsRouter);
-  app.use("/api/v1/notifications", notificationsRouter);
-  app.use("/api/v1/webhooks", webhooksRouter);
+  if (!production) {
+    app.use("/api/v1/auth", authRouter);
+    app.use("/api/v1/merchants", merchantsRouter);
+    app.use("/api/v1/bookings", bookingsRouter);
+    app.use("/api/v1/disputes", disputesRouter);
+    app.use("/api/v1", reviewsRouter);
+    app.use("/api/v1/notifications", notificationsRouter);
+    app.use("/api/v1/webhooks", webhooksRouter);
+  }
 
   if (options.databasePool && options.authConfig && options.sendAuthEmail) {
     const auth = createAuthHandlers(
