@@ -1,0 +1,43 @@
+# FixHub24 CodeQL — static analysis for JavaScript/TypeScript (SEC-06).
+# Runs on pushes to develop/main, pull requests, and weekly so new
+# advisories/queries are picked up even without code changes.
+# NOTE: pushing workflow files may require the GitHub web UI because the
+# current integration lacks the workflows permission.
+name: CodeQL
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 3 * * 1" # Weekly, Monday 03:00 UTC
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: fixhub24-codeql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: codeql-javascript-typescript
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialise CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
