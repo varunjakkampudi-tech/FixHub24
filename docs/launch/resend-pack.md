@@ -204,3 +204,12 @@ Ready-at-domain-purchase plan:
 7. Only then enable email OTP in production config; until verification, email features stay off (fail-closed).
 
 Correction: this global Resend account is the personal Gmail account, separate from OraOne/CareerScope logins. Do not overwrite the OraOne saved login; FixHub24 keys/domains live only in the personal-Gmail global account.
+
+## Account map (organised, 2026-12-18 23:18 IST)
+
+- FixHub24 domain: NOT ready/purchased yet. No domain to add in Resend until purchased.
+- Hostinger panel (domains): https://hpanel.hostinger.com/domains — sign in with personal Gmail account.
+- Hostinger virtual email: https://mail.hostinger.com/mailboxes/INBOX — credentials shared by owner today (Secure Vault), for OraOne/CareerScope mailboxes.
+- Resend FixHub24: personal Gmail global account, API key "FixHub24" (Sending access) — value in private secure storage only, never in repo/chat.
+- OraOne Resend and CareerScope Resend: separate logins, do not confuse/overwrite.
+- Login approvals: owner authorised proceeding without waiting for approval; system approval cards/OTP prompts still surface when forced.
