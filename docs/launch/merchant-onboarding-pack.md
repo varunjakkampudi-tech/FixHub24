@@ -1,12 +1,16 @@
 # FixHub24 — Tanuku merchant onboarding pack (D-05/D-06)
 
-Prepared 2026-12-18 for owner-led field outreach in Tanuku. Framework
+Prepared 2026-12-18 for field outreach in Tanuku by a **hired sales
+person** (owner decision 2026-12-18; see field model below). Framework
 facts are decided in the
 [decision delegation record](../governance/decision-delegation-2026-12-18.md)
 (D-06 pricing, D-13 pilot); status lives in the
 [production checklist](../PRODUCTION_CHECKLIST.md) (OPS-01/02/03) and the
-[launch readiness pack](../launch-readiness-pack.md). Merchant terms heads
-below feed counsel through the [legal/GST pack](legal-gst-pack.md).
+[launch readiness pack](../launch-readiness-pack.md). Merchant terms below are a **proprietor draft ready for owner
+self-approval (pending)** — outreach, KYC sighting and price collection
+are not blocked on OPC formation or counsel. Counsel/CA review is still
+recommended before public launch and for GST/invoice wording (see
+[legal/GST pack](legal-gst-pack.md)); it is not a pilot-outreach blocker.
 
 > **Honesty rules.** Zero verified merchants or technicians are claimed
 > today. No merchant, price, rating, review or lead volume in this pack is
@@ -14,6 +18,129 @@ below feed counsel through the [legal/GST pack](legal-gst-pack.md).
 > bookings, income or exclusivity. The repository is public: completed
 > trackers, KYC copies, phone numbers and addresses must **never** be
 > committed here; keep them in a private file only Varun controls.
+
+## Field model — hired sales person (owner decision 2026-12-18)
+
+**Decision:** the owner will hire a sales person to find, register and
+explain FixHub24 to electricians, plumbers and all other trades in
+Tanuku, so that at launch an end user can easily discover a verified
+local provider for the job they need. Field outreach is therefore
+sales-person-led, not owner-led. Hiring and pay are surface-only owner
+actions: **the owner hires and pays the sales person** — no person,
+salary, incentive or employment terms are invented or recorded here,
+and no hire is claimed until the owner records one.
+
+- **Discovery goal.** Enough verified, accepting supply in every launch
+  category (electrical, plumbing, AC service, appliance repair) across
+  Tanuku localities that a customer search returns relevant nearby
+  options instead of an empty category — the D-13 pilot target of
+  10–15 verified merchants and 20+ technicians is the minimum, spread
+  across categories and localities, not concentrated in one trade or
+  one street. Trades outside the four launch categories are found,
+  explained to and recorded on a waitlist with consent; they are not
+  promised a launch listing until the owner expands categories.
+- **Role split.** The sales person finds shops/technicians, explains
+  the pilot using the scripts below, captures KYC sighting outcomes and
+  signed pricing sheets, and submits complete packs the same day. The
+  sales person never approves their own recruits, never collects cash,
+  fees, Aadhaar copies or bank details, never signs for the platform or
+  the merchant, and never promises bookings, income, exclusivity or
+  WhatsApp alerts. Varun approves verification; Varun + Muse run the
+  quality checks below.
+- **Pay guardrail (owner decides amounts).** If any incentive is used,
+  tie it to complete packs that pass verification and reach
+  accepting-jobs, not to raw sign-ups or names collected — per-name pay
+  rewards fake or unusable listings. Amounts and structure are the
+  owner's spend/staffing decision, recorded privately, never here.
+
+### Daily targets (working targets, reset after the first 3 field days)
+
+Targets measure complete, checkable work — a name without consent,
+KYC outcome and prices does not count as onboarded.
+
+| Daily measure | Target |
+| --- | --- |
+| Shop/technician visits (planned route by locality) | 12–15 |
+| Decision-maker conversations (owner/technician present) | 8–10 |
+| Interested (consent to onboard or a dated follow-up) | 3–5 |
+| Complete packs submitted (KYC outcome + signed pricing sheet + technician list) | 2–3 once the pipeline is warm |
+| Follow-ups due that day completed | 100% |
+| Tracker updated and packs handed over privately | Same day, 100% |
+
+Weekly roll-up against the category targets in the tracker below.
+After the first 3 field days, Varun + Muse reset these targets from
+the real conversion rates (approached → interested → complete pack →
+verified → accepting) instead of defending the initial numbers. A day
+that hits visit counts with incomplete packs or script deviations is a
+failed day, not a met target.
+
+### Training script outline (before any solo visits)
+
+1. **Product and honesty (half day).** What FixHub24 is, the pilot
+   shape, 0% pilot commission, cash on completion, quote consent,
+   first-valid-acceptance, accepting-jobs control, in-app/email launch
+   notifications (WhatsApp phase 2), support hours, and the honesty
+   rules above. The sales person must be able to explain, in their own
+   words, why no job volume can be promised.
+2. **Script mastery.** EN and TE outreach scripts below, objection
+   handling, and the Telugu agreement summary — rehearsed in role-play
+   with Varun playing a sceptical shop owner (price dispute, "how many
+   jobs", documents, "I already get phone work") until answers stay
+   inside the decided framework without improvising tax, legal or
+   income claims.
+3. **Capture drills.** Blank pricing sheet completed with a mock
+   merchant (visit fee disclosed, labour-from, warranty stated by the
+   merchant, signature), KYC checklist sighting (record type + date +
+   outcome only; no ID numbers, no Aadhaar copies, no bank details),
+   GSTIN-or-declaration capture, technician list, photo consent, and
+   same-day private handover of the pack. Personal-phone copies are
+   deleted after confirmed handover; nothing goes into this public
+   repository.
+4. **App walkthrough.** Merchant sign-in (email code), services/prices,
+   accepting-jobs toggle, offer acceptance, quote flow and dispute
+   path, so the sales person can demo without inventing features.
+5. **Supervised start and sign-off.** First visits shadowed or
+   spot-checked by Varun; solo field work only after a sign-off check:
+   script accuracy, complete mock pack, privacy rules, escalation
+   path (anything beyond the script — legal, GST, pricing disputes,
+   complaints — goes to Varun the same day, never improvised).
+
+### KYC and pricing capture by the sales person
+
+Per visit, in the flow below: consent recorded; categories, localities/
+radius, hours and technician count qualified; pricing sheet completed
+**with** the merchant and signed/dated by them (never pre-filled or
+suggested amounts; flag pricing that does not fit the product rules
+instead of forcing it); KYC documents sighted per the checklist with
+only type + date + outcome recorded; GSTIN noted privately if the
+merchant is registered, otherwise the non-registration declaration;
+technicians listed with categories and licences sighted where
+required; agreement explained with the Telugu summary, signature
+collected only after owner self-approval of the proprietor draft is
+recorded. The complete pack reaches Varun privately the same day.
+
+### Quality checks — Varun + Muse
+
+- **Separation of duties:** the sales person recruits; Varun approves
+  each merchant in the admin verification queue; Muse audits the data.
+  No merchant is "verified" on the sales person's word alone.
+- **Varun:** confirmation call (or visit) with every merchant before
+  verification — services, prices, radius, hours, accepting-jobs
+  intent read back to the merchant; spot-check a sample of field
+  visits and "declined/maybe" records; own all complaints about field
+  conduct and any pay/incentive decision.
+- **Muse:** daily/weekly tracker review — counts by category and
+  locality against the discovery goal, completeness of packs (KYC
+  outcome, signed prices, technicians, consent), duplicate shops,
+  pricing inconsistencies (e.g. labour-from below visit fee), stale
+  follow-ups, and conversion rates for resetting daily targets. Report
+  counts and gaps only; personal data stays in the private tracker.
+- **Failure handling:** incomplete or inaccurate packs return to the
+  sales person for correction and do not count toward targets;
+  repeated script deviations or any invented promise stops solo field
+  work until retrained; a merchant who says they were promised jobs,
+  income or exclusivity is called by Varun directly and the record is
+  corrected before any listing.
 
 ## Decided framework to state in every conversation
 
@@ -25,9 +152,13 @@ below feed counsel through the [legal/GST pack](legal-gst-pack.md).
   introduced only after pilot unit economics, with notice and a fresh
   agreement — never silently.
 - **Cash on completion.** The customer pays cash after the work; the
-  approved quote is the payable amount. Who physically collects and who
-  issues the tax invoice follows counsel's D-04 answer — say so plainly
-  if asked, do not improvise a tax position.
+  approved quote is the payable amount. Pilot draft position (owner
+  self-approval pending, CA to confirm GST/invoice wording before the
+  first paid job): the merchant/technician collects the cash and gives
+  the customer a receipt/invoice for the service; FixHub24 charges 0%
+  pilot commission and issues no commission invoice during the pilot.
+  If asked beyond that, say the exact invoice wording is being finalised
+  — do not improvise a tax position.
 - Merchants set their own prices. Any visit/inspection fee is shown to
   the customer **before** dispatch. No work beyond the customer-approved
   quote without fresh consent in the app.
@@ -37,6 +168,43 @@ below feed counsel through the [legal/GST pack](legal-gst-pack.md).
   are phase 2. Do not promise WhatsApp job alerts at launch.
 - Support 07:00–21:00 IST all days during pilot; disputes acknowledged
   within 1 business day, resolution target 5 business days.
+
+## Ready-to-use field kit and visit flow
+
+Carry (paper or phone, private copies only): this pack's EN/TE script,
+blank pricing sheets, blank KYC checklist, proprietor-draft agreement +
+Telugu summary (once owner self-approval is recorded), private tracker,
+and a pen. Do not carry other merchants' KYC, prices or phone numbers.
+
+1. **Introduce and consent (2 min).** Use the EN or TE script. Ask
+   permission to note shop details and to contact them again about the
+   pilot; record consent (yes/no, date, channel) in the private tracker.
+   No consent = leave politely, record only "declined" count.
+2. **Qualify (5 min).** Categories, localities/radius, hours, technician
+   count, accepting-jobs willingness. Outside Tanuku + ~8 km or outside
+   the four launch categories = waitlist note, no pilot promise.
+3. **Prices with the merchant (10 min).** Complete the pricing sheet
+   together; read the rules aloud; merchant signs/dates the sheet.
+   Never pre-fill or suggest amounts.
+4. **KYC sighting (5 min).** Sight documents per the checklist below;
+   record only document type + sighted date + outcome. No ID numbers,
+   no Aadhaar copies, no bank details during the pilot.
+5. **Agreement.** Explain the Telugu summary, leave a copy, collect the
+   signed proprietor-draft agreement only after owner self-approval of
+   the draft is recorded. Until then, record "terms explained, signature
+   pending owner-approved draft" — do not collect signatures on an
+   unapproved draft.
+6. **Verify and list.** Enter details in the admin verification queue,
+   record verified/rejected/suspended + note, confirm services/prices
+   and accepting-jobs state with the merchant before pilot invites.
+7. **Follow-up.** One reminder after 3 days and one after 7 days for
+   "maybe" shops, then stop. Log every contact in the private tracker;
+   report counts only (no personal data) as OPS-01/OPS-02 evidence.
+
+Rejection/suspension: record the reason in the queue note, tell the
+merchant plainly, and offer re-verification when the gap is fixed
+(missing licence, wrong locality, incomplete prices). Re-verify on any
+change of owner, shop address, categories or technicians.
 
 ## Outreach script — English
 
@@ -81,6 +249,11 @@ Objection handling (honest answers only):
 - "I already get work by phone." — "Keep that. This is one more channel,
   with the quote approved in writing before work starts, which protects
   you in price disputes."
+- "Who are you / who approves my listing?" — "I am the FixHub24 sales
+  person for Tanuku onboarding; I collect your details and prices. The
+  owner verifies and approves every listing, and will confirm your
+  services and prices with you before the pilot starts. I cannot
+  promise approval or a fixed number of jobs."
 
 ## Outreach script — Telugu (natural, spoken register)
 
@@ -131,9 +304,12 @@ Objection handling — Telugu:
 Aligned to what the admin verification queue actually stores today:
 business name, contact/public phone, service categories, locality,
 coordinates, service radius, services with prices, and technicians.
-Sight documents in person; copy only what counsel approves (D-04), store
-copies privately outside this repository, and record only the
-verification outcome (verified/rejected/suspended + note) in the product.
+Sight documents in person. Decided minimal pilot set (proprietor draft,
+owner self-approval pending): sight-only by default — record document
+type, sighted date and outcome; copy nothing unless the owner records a
+specific reason and the merchant consents, and then store the copy
+privately outside this repository. Record only the verification outcome
+(verified/rejected/suspended + note) in the product.
 
 - [ ] Business/trade name exactly as it should appear to customers, and
       legal name if different.
@@ -148,36 +324,57 @@ verification outcome (verified/rejected/suspended + note) in the product.
       account works).
 - [ ] Service categories offered (electrical / plumbing / AC service /
       appliance repair) and specific services per category.
-- [ ] Identity proof of owner/signatory sighted (type recorded, number
-      **not** written in this repo; copy only if counsel requires it,
-      with consent). Do not collect Aadhaar copies by default — counsel
-      to confirm lawful KYC set and masking.
-- [ ] Address/shop proof sighted (for example trade licence, shops
-      registration, rent agreement or utility bill — counsel/CA to
-      confirm accepted set).
-- [ ] GSTIN if the merchant is GST-registered, or a signed declaration
-      that they are not registered (wording from counsel/CA, D-04).
-- [ ] PAN of business/owner if counsel/CA require it for invoicing or
-      future payouts; otherwise do not collect it yet.
-- [ ] Trade/skill licences where the category requires them (in
-      particular electrical — counsel to confirm what Tanuku/AP requires).
+- [ ] Identity proof of owner/signatory sighted (type + date recorded,
+      number **not** written anywhere in this repo; no copy by default).
+      Do not collect Aadhaar copies; if Aadhaar is the only ID shown,
+      sight it, record "government photo ID sighted", and store nothing.
+- [ ] Address/shop proof sighted — any one of: trade licence, shops
+      registration, rent agreement, or recent utility bill in the shop/
+      owner name. Record type + date only.
+- [ ] GSTIN noted privately if the merchant is GST-registered, or the
+      signed non-registration declaration below.
+- [ ] PAN: do **not** collect during the pilot (0% commission, COD, no
+      payouts). Collect only if a future payout/invoicing need arises,
+      with fresh consent.
+- [ ] Trade/skill licences sighted where the category requires them (in
+      particular electrical); if a licence is claimed but not shown,
+      record "claimed, not sighted" and do not verify that category
+      until sighted or the owner records a written exception.
 - [ ] Bank/UPI details **only when** a payout need exists; launch is COD
       with 0% commission, so do not collect bank details "just in case".
 - [ ] Photos of shop/technicians only with written consent on file;
       generated/illustrative imagery is never presented as the merchant.
-- [ ] Signed merchant agreement (counsel-approved) + Telugu summary
-      explained; copy left with the merchant.
+- [ ] Signed merchant agreement (proprietor draft, owner self-approval
+      pending — collect signatures only after that approval is recorded) + Telugu summary explained; copy left with the merchant.
 - [ ] Admin verification decision recorded in the queue with note;
       merchant sets services/prices and only then enables accepting jobs
       (product requires verified status + location + at least one active
       priced service before accepting jobs).
 
-## Merchant agreement — heads of terms for counsel
+### GST non-registration declaration (draft template)
 
-Not a contract. Counsel converts these heads into the signable agreement
-requested in the [legal/GST pack](legal-gst-pack.md).
+> I, [name], proprietor/owner of [trade name], Tanuku, declare that my
+> business is not registered under GST as on [date]. I will inform
+> FixHub24 if I obtain GST registration, and I am responsible for my own
+> tax compliance for amounts I collect from customers.
+>
+> Signature: __________ Date: __________ Phone (private copy only): ______
 
-1. Parties: platform entity (D-04) and merchant legal name/trade name;
+Keep the signed declaration in the private merchant file, never in this
+repository. CA to confirm wording before the first paid job; collecting
+the declaration is not blocked on that confirmation.
+
+## Merchant agreement — proprietor draft heads of terms
+
+Not yet a contract. These heads are the complete proprietor-draft basis:
+once the owner records self-approval, they convert directly into the
+signable pilot agreement (parties/signature block below) without waiting
+for OPC formation. Counsel review before public launch remains
+recommended; see the [legal/GST pack](legal-gst-pack.md).
+
+1. Parties: [proprietor legal name], trading as FixHub24 by Viswatra
+   (owner self-approval pending; update on entity formation), and
+   merchant legal name/trade name;
    independent-contractor relationship; no partnership, agency or
    employment between platform and merchant/technicians.
 2. Services and territory: categories/services listed, Tanuku pilot
@@ -192,14 +389,15 @@ requested in the [legal/GST pack](legal-gst-pack.md).
    off-app price changes for app bookings; price-list change process and
    notice.
 5. Payment: cash on completion, who collects, invoice/receipt duties and
-   GST wording per D-04, 0% pilot commission, conditions and notice for
+   GST wording per CA confirmation before first paid job, 0% pilot
+   commission, conditions and notice for
    introducing commission or online payments later (fresh agreement).
 6. Performance standards: arrival window honesty, workmanship quality,
    warranty/rework commitment the merchant offers (duration stated by
-   merchant, approved by counsel), safety practices, tools/materials
+   merchant on the pricing sheet), safety practices, tools/materials
    responsibility, cleanliness, customer-property care.
 7. Conduct: identity presentation at the door, no harassment, no
-   soliciting off-platform for the same job (counsel to scope fairly),
+   soliciting off-platform for the same job,
    alcohol/intoxication prohibition, background-check cooperation.
 8. Technicians: merchant is responsible for its technicians' acts,
    training, category competence and removal on platform request for
@@ -211,15 +409,35 @@ requested in the [legal/GST pack](legal-gst-pack.md).
 10. Data protection: what customer data the merchant/technician receives
     (address/phone only after assignment), purpose limitation, no
     retention/marketing use, breach notification to platform, DPDP
-    duties as counsel allocates them.
+    duties allocated in the agreement (platform: booking data security;
+    merchant: use only for the assigned job, delete/return after).
 11. Brand and content: use of FixHub24/Viswatra names, listing accuracy,
     photo consent, no fake reviews/ratings, review-response rules.
 12. Liability and insurance: caps, indemnities, insurance each party
-    carries (counsel/CA to set proportionate pilot requirements),
+    carries (pilot draft: each party bears its own; owner to confirm
+    any insurance requirement before public launch),
     force majeure.
 13. Term and exit: pilot term, termination for convenience/cause,
     effect on in-flight bookings, data return/deletion, survival clauses,
     governing law/jurisdiction, language of agreement and Telugu summary.
+
+### Signature block and Telugu summary (draft)
+
+Platform: [proprietor legal name], trading as FixHub24 by Viswatra.
+Signature: __________ Date: __________
+Merchant: [legal name / trade name]. Signatory name/role: __________
+Signature: __________ Date: __________ Copy left with merchant: [ ]
+
+Telugu summary to explain and leave with the merchant (native review
+D-11 before printing):
+
+> పైలట్‌లో కమిషన్ లేదు. రేట్లు మీవే; విజిట్ ఫీజు ముందే చూపిస్తారు.
+> అదనపు పనికి కస్టమర్ యాప్‌లో ఒప్పుకున్న కోట్ తర్వాతే పని మొదలు.
+> పని పూర్తయిన తర్వాత కస్టమర్ నగదు చెల్లిస్తారు; ఒప్పుకున్న కోటే
+> చెల్లించాల్సిన మొత్తం. ముందుగా యాక్సెప్ట్ చేసిన షాపుకే పని వస్తుంది;
+> బిజీగా ఉన్నప్పుడు రిక్వెస్టులు ఆపుకోవచ్చు. పనుల సంఖ్యకు హామీ లేదు.
+> వివాదం ఉంటే 1 పని దినంలో స్పందిస్తాం, 5 పని దినాల్లో పరిష్కారం
+> లక్ష్యం. పైలట్ తర్వాత కమిషన్ వస్తే ముందుగా చెప్పి కొత్త ఒప్పందంతోనే.
 
 ## Pricing sheet template
 
@@ -260,17 +478,19 @@ listed only under a verified merchant.
 - [ ] Categories they are competent in, years of experience, and who
       vouches for them (merchant owner at minimum; customer/shop
       references where available — record referee consent).
-- [ ] Identity proof sighted by merchant/platform per counsel-approved
-      KYC set; no ID numbers or copies in this repository.
+- [ ] Identity proof sighted (type + date recorded privately; no ID
+      numbers or copies in this repository, no Aadhaar copies).
 - [ ] Category licences/certifications sighted where required (electrical
-      in particular — counsel to confirm).
+      in particular); claimed-but-not-sighted = not verified for that
+      category until sighted.
 - [ ] Tools, transport and service-area practicality for Tanuku + 8 km.
 - [ ] Safety and conduct briefing completed: doorstep identity, quote
       consent rule, no cash beyond approved quote, customer-property
       care, harassment/intoxication prohibitions, dispute process.
-- [ ] Background check only with written consent and only to the extent
-      counsel approves as lawful/proportionate; outcome recorded as
-      pass/fail + date, raw reports kept privately and briefly.
+- [ ] Background check only with written consent, proportionate to
+      in-home work; outcome recorded as pass/fail + date, raw reports
+      kept privately and briefly. No check without consent — record
+      "not consented" and let the owner decide on listing.
 - [ ] Trial/shadow job or merchant-attested competence note before solo
       dispatch, where practical.
 - [ ] Active flag set correctly; removal/deactivation process explained
@@ -282,23 +502,36 @@ Template only — keep the filled tracker in a private file outside this
 public repository. Report progress into the checklist as counts per
 category only, with no personal data.
 
-| #   | Date | Area / locality | Category | Shop trade name (private copy only) | Contact made (visit/call) | Interest (yes/no/maybe) | KYC status | Agreement signed | Prices collected | Technicians listed | Admin verification | Accepting jobs on | Next action + date |
-| --- | ---- | --------------- | -------- | ----------------------------------- | ------------------------- | ----------------------- | ---------- | ---------------- | ---------------- | ------------------ | ------------------ | ----------------- | ------------------ |
-| 1   |      |                 |          |                                     |                           |                         |            |                  |                  |                    |                    |                   |                    |
-| 2   |      |                 |          |                                     |                           |                         |            |                  |                  |                    |                    |                   |                    |
-| 3   |      |                 |          |                                     |                           |                         |            |                  |                  |                    |                    |                   |                    |
+| #   | Date | Area / locality | Category | Shop trade name (private copy only) | Contact made (visit/call) | Recruited by | Interest (yes/no/maybe) | KYC status | Agreement signed | Prices collected | Technicians listed | Admin verification | Accepting jobs on | Next action + date |
+| --- | ---- | --------------- | -------- | ----------------------------------- | ------------------------- | ------------ | ----------------------- | ---------- | ---------------- | ---------------- | ------------------ | ------------------ | ----------------- | ------------------ |
+| 1   |      |                 |          |                                     |                           |              |                         |            |                  |                  |                    |                    |                   |                    |
+| 2   |      |                 |          |                                     |                           |              |                         |            |                  |                  |                    |                    |                   |                    |
+| 3   |      |                 |          |                                     |                           |              |                         |            |                  |                  |                    |                    |                   |                    |
 
-Weekly roll-up to record as OPS-01/02 evidence (counts only): approached,
-interested, KYC complete, agreement signed, verified in admin queue,
-accepting jobs — split by electrical / plumbing / AC service / appliance
-repair, against the D-13 target of 10–15 merchants and 20+ technicians.
+Weekly roll-up to record as OPS-01/02 evidence (counts only), against
+the D-13 target of 10–15 merchants and 20+ technicians:
+
+| Category                                            | Approached | Interested | KYC complete | Agreement signed | Verified in admin queue | Accepting jobs | Technicians listed |
+| --------------------------------------------------- | ---------- | ---------- | ------------ | ---------------- | ----------------------- | -------------- | ------------------ |
+| Electrical                                          |            |            |              |                  |                         |                |                    |
+| Plumbing                                            |            |            |              |                  |                         |                |                    |
+| AC service                                          |            |            |              |                  |                         |                |                    |
+| Appliance repair                                    |            |            |              |                  |                         |                |                    |
+| **Total (target 10–15 merchants, 20+ technicians)** |            |            |              |                  |                         |                |                    |
 
 ## Surface-only Varun actions (exact)
 
-1. Do the Tanuku field outreach personally (or name who does), using the
-   scripts above; record counts in the private tracker.
-2. Collect KYC, signed agreements and real price sheets per merchant;
-   store them privately, never in this repository.
+1. Hire and pay the sales person (owner spend/staffing decision; person
+   and terms recorded privately, never here), train and sign them off
+   per the training outline above, and record self-approval of the
+   proprietor-draft agreement/KYC set (or edit it). Outreach and price
+   collection can start before signature collection; signatures only
+   after self-approval is recorded.
+2. Receive complete packs (KYC outcomes, signed agreements, real price
+   sheets) from the sales person privately the same day; store them
+   privately, never in this repository. Run the Varun + Muse quality
+   checks above — confirmation call with every merchant, spot-checks,
+   tracker audit — and reset daily targets after the first 3 field days.
 3. Approve each merchant through the real admin verification flow once
    staging exists (D-09); confirm services/prices and accepting-jobs
    state with the merchant before pilot invites go out.

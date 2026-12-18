@@ -72,7 +72,7 @@ export function DemoRolePage({ role, page = "overview" }: { role: Role; page?: s
                   </p>
                   <Button asChild variant="outline">
                     <Link to="/communications/preferences">
-                      {locale === "te-IN" ? "SMS / వాట్సాప్ అనుమతులు" : "SMS / WhatsApp consent"}
+                      {locale === "te-IN" ? "SMS / WhatsApp అనుమతులు" : "SMS / WhatsApp consent"}
                     </Link>
                   </Button>
                   <Button onClick={demo.logout}>{d("signout")}</Button>

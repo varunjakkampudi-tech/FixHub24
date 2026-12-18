@@ -30,7 +30,7 @@ function AppBookDetailsDemo({ search }: { search: BookSearch }) {
   const [need, setNeed] = useState(draft.problem.split(":")[0] || needs[0][0]);
   return (
     <AppShell nav={false}>
-      <Top title={`${tr("Book", "బుక్")} ${svc?.names[locale] ?? ""}`} />
+      <Top title={`${tr("Book", "బుకింగ్")} ${svc?.names[locale] ?? ""}`} />
       <section className="app-body">
         <Steps step={1} />
         <div className="app-summary">
@@ -40,7 +40,7 @@ function AppBookDetailsDemo({ search }: { search: BookSearch }) {
           <div className="min-w-0">
             <strong>{svc?.names[locale]}</strong>
             <span className="app-muted">
-              {m?.name ?? tr("Best eligible merchant", "అర్హత గల వ్యాపారి")}
+              {m?.name ?? tr("Best eligible merchant", "అర్హత ఉన్న ఉత్తమ వ్యాపారి")}
             </span>
             <span>
               {money(price.total, locale)} {tr("est.", "అంచనా")}
@@ -127,10 +127,10 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
       <Top title={tr("Address & time", "చిరునామా & సమయం")} />
       <section className="app-body">
         <Steps step={2} />
-        <h2 className="app-h2">{tr("Service address", "సేవ చిరునామా")}</h2>
+        <h2 className="app-h2">{tr("Service address", "సేవా చిరునామా")}</h2>
         {addresses.length === 0 ? (
           <div className="app-empty">
-            <p>{tr("No saved address in this city yet.", "ఈ నగరంలో ఇంకా చిరునామా లేదు.")}</p>
+            <p>{tr("No saved address in this city yet.", "ఈ నగరంలో సేవ్ చేసిన చిరునామా ఇంకా లేదు.")}</p>
             <Button variant="outline" className="mt-3" onClick={addSample}>
               {tr("Use a fictional SAMPLE address", "కల్పిత నమూనా చిరునామా వాడండి")}
             </Button>
@@ -157,11 +157,11 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
               </label>
             ))}
             <Link to="/customer/addresses" className="text-link">
-              {tr("Change or add address", "చిరునామా మార్చండి")}
+              {tr("Change or add address", "చిరునామా మార్చండి లేదా జోడించండి")}
             </Link>
           </div>
         )}
-        <h2 className="app-h2">{tr("Preferred date", "కోరిన తేదీ")}</h2>
+        <h2 className="app-h2">{tr("Preferred date", "అనుకూల తేదీ")}</h2>
         <div className="app-chips" role="radiogroup">
           {days.map((d) => (
             <button
@@ -175,7 +175,7 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
             </button>
           ))}
         </div>
-        <h2 className="app-h2">{tr("Preferred time", "కోరిన సమయం")}</h2>
+        <h2 className="app-h2">{tr("Preferred time", "అనుకూల సమయం")}</h2>
         <div className="app-chips" role="radiogroup">
           {slots.map(([k, en, te]) => (
             <button key={k} role="radio" aria-checked={slot === k} onClick={() => setSlot(k)}>

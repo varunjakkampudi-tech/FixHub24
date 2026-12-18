@@ -264,7 +264,7 @@ export function Header({
       {functionalPreview ? (
         <div className="preview-strip">
           {locale === "te-IN"
-            ? "ప్రారంభానికి సిద్ధం · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు ఇంకా సక్రియంగా లేవు."
+            ? "ప్రారంభానికి సిద్ధం · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు ఇంకా ప్రారంభం కాలేదు."
             : "Preparing to launch · Automated assignment and online payments are not active yet."}
         </div>
       ) : demo ? (
@@ -394,7 +394,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
             {functionalPreview ? (
               <p>
                 {locale === "te-IN"
-                  ? "సేవా ప్రదాతల సందేశాలు ఇంకా సక్రియంగా లేవు"
+                  ? "నిపుణుల కేటాయింపు ఇంకా ప్రారంభం కాలేదు"
                   : "Provider dispatch is not active"}
               </p>
             ) : demo ? (

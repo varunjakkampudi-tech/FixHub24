@@ -31,8 +31,8 @@ const OPTION_TE: Record<string, string> = {
   accepted: "అంగీకరించబడింది",
   sent: "పంపబడింది",
   delivered: "చేరింది",
-  read: "చదివారు",
-  replied: "జవాబిచ్చారు",
+  read: "చదవబడింది",
+  replied: "సమాధానం అందింది",
   failed: "విఫలమైంది",
   suppressed: "నిలిపివేయబడింది",
   created: "సృష్టించబడింది",
@@ -244,7 +244,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
   const [monthly, setMonthly] = useState(c.monthlyCap);
   const [rates, setRates] = useState(c.rates);
   const [text, setText] = useState(
-    locale === "te-IN" ? "డెమో FixHub24 సేవా సమాచారం" : "DEMO FixHub24 service update",
+    locale === "te-IN" ? "డెమో: FixHub24 సేవా వివరాలు" : "DEMO FixHub24 service update",
   );
   const [purpose, setPurpose] = useState("created");
   const [policySms, setPolicySms] = useState(true);
@@ -373,7 +373,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
         </p>
         <p className="text-xs">
           {locale === "te-IN"
-            ? "నిజమైన సేవా రసీదు లేదు; బుకింగ్ అంగీకారం వేరు."
+            ? "వ్యాపారి నుంచి రసీదు లేదు; బుకింగ్ అంగీకారం దీనికి వేరు."
             : "No provider receipt exists; booking acceptance is separate."}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -515,7 +515,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                 <h3>{t("paid")}</h3>
                 <p>
                   {locale === "te-IN"
-                    ? "నిజమైన ఖాతా అనుసంధానం లేదు. వాట్సాప్ శాండ్‌బాక్స్, నిజమైన పంపిణీ రెండూ నిలిపివేయబడ్డాయి."
+                    ? "నిజమైన ఖాతా అనుసంధానం లేదు. WhatsApp శాండ్‌బాక్స్, నిజమైన పంపిణీ రెండూ నిలిపివేయబడ్డాయి."
                     : "No account connected. Both WhatsApp sandbox sends and production sends remain disabled."}
                 </p>
                 <Button asChild variant="outline">
@@ -595,7 +595,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                               smsUsd: "SMS భాగానికి USD",
                               metaUsd: "మెటా నమూనా USD",
                               verifyBaseUsd: "వెరిఫై ఆధార USD",
-                              whatsappUsd: "వాట్సాప్ సేవా USD",
+                              whatsappUsd: "WhatsApp సేవ USD",
                               fx: "USD నుంచి INR అంచనా",
                               taxPercent: "పన్ను శాతం అంచనా",
                             } as Record<string, string>
@@ -630,7 +630,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                     : "—"}{" "}
                   ·{" "}
                   {locale === "te-IN"
-                    ? "విజయవంతమైన ధృవీకరణ + మాధ్యమం అంచనా"
+                    ? "విజయవంతమైన ధృవీకరణ + సందేశ మార్గం అంచనా"
                     : "successful verification + channel hypothesis"}
                 </p>
                 <p>

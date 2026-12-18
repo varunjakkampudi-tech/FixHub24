@@ -87,20 +87,20 @@ function AppBookConfirmDemo({ search }: { search: BookSearch }) {
         </ul>
         <div className="app-price-box">
           <div>
-            <span>{tr("Inspection / visit", "పరిశీలన / సందర్శన")}</span>
+            <span>{tr("Inspection / visit", "తనిఖీ / సందర్శన")}</span>
             <strong>{money(price.visit, locale)}</strong>
           </div>
           <div>
-            <span>{tr("Estimated labour", "అంచనా శ్రమ")}</span>
+            <span>{tr("Estimated labour", "కూలీ అంచనా")}</span>
             <strong>{money(price.labor, locale)}</strong>
           </div>
           <div>
-            <span>{tr("Parts allowance", "భాగాల పరిమితి")}</span>
+            <span>{tr("Parts allowance", "విడిభాగాల కోసం కేటాయింపు")}</span>
             <strong>{money(price.parts, locale)}</strong>
           </div>
           {price.fee > 0 && (
             <div>
-              <span>{tr("Platform fee", "ప్లాట్‌ఫామ్ రుసుము")}</span>
+              <span>{tr("Platform fee", "ప్లాట్‌ఫారం రుసుము")}</span>
               <strong>{money(price.fee, locale)}</strong>
             </div>
           )}
@@ -119,14 +119,14 @@ function AppBookConfirmDemo({ search }: { search: BookSearch }) {
         <p className="app-note">
           {tr(
             "Planned payment: cash on completion. DEMO only; no cash is requested or collected.",
-            "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగరు లేదా వసూలు చేయరు.",
+            "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగబడదు, వసూలు చేయబడదు.",
           )}
         </p>
         <p className="app-note">
           <ShieldCheck aria-hidden="true" />
           {tr(
             "A merchant must accept first. Any final price needs your approval.",
-            "ముందు వ్యాపారి అంగీకరించాలి. తుది ధరకు మీ ఆమోదం అవసరం.",
+            "ముందు వ్యాపారి అంగీకరించాలి. తుది కోట్‌కు మీ ఆమోదం అవసరం.",
           )}
         </p>
         {error && (

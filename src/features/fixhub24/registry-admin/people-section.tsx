@@ -58,7 +58,7 @@ export function PeopleSection({
                 ? {
                     customer: "కస్టమర్",
                     merchant: "వ్యాపారి",
-                    technician: "సాంకేతిక నిపుణుడు",
+                    technician: "నిపుణుడు",
                     operations: "నిర్వహణ",
                     admin: "అడ్మిన్",
                   }[p.role]

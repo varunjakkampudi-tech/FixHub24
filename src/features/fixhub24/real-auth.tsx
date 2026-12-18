@@ -109,7 +109,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
             title={
               stage === "code"
                 ? te
-                  ? "మీ ఇమెయిల్‌ను ధృవీకరించండి"
+                  ? "మీ ఇమెయిల్ చూడండి"
                   : "Check your email"
                 : registering
                   ? te
@@ -122,10 +122,10 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
             desc={
               stage === "code"
                 ? te
-                  ? "మీరు అందుకున్న ఆరు అంకెల కోడ్‌ను నమోదు చేయండి."
+                  ? "మీకు పంపిన ఆరు అంకెల కోడ్‌ను నమోదు చేయండి. ఇది పది నిమిషాల తరువాత గడువు ముగుస్తుంది."
                   : "Enter the six-digit code we sent you. It expires after ten minutes."
                 : te
-                  ? "మీ ఇమెయిల్‌తో సురక్షితంగా కొనసాగండి."
+                  ? "మీ ఇమెయిల్‌తో కొనసాగండి. పాస్‌వర్డ్ అవసరం లేదు."
                   : "Use your email to continue. No password is required."
             }
           />
@@ -246,7 +246,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
             </Link>
             {te ? " మరియు " : " and "}
             <Link className="underline" to="/privacy">
-              {te ? "గోప్యత" : "Privacy information"}
+              {te ? "గోప్యతా విధానం" : "Privacy information"}
             </Link>
             .
           </p>

@@ -42,7 +42,7 @@ function DemoPageInner() {
             <h2>{locale === "te-IN" ? "ప్రాథమిక లాగిన్ పాత్రలు" : "Primary Sign-In Roles"}</h2>
             <p className="text-xs text-muted-foreground mb-4">
               {locale === "te-IN"
-                ? "అన్ని ప్రాంతాల్లో గందరగోళం లేని 3 స్పష్టమైన పాత్రలు: కస్టమర్, వ్యాపారి, మరియు అడ్మిన్ (నేను)."
+                ? "అన్ని ప్రాంతాల్లో గందరగోళం లేని 3 స్పష్టమైన పాత్రలు: కస్టమర్, వ్యాపారి, అడ్మిన్ (నేను)."
                 : "Crystal-clear access for all locations: Customer, Merchant, and Admin (Me)."}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
@@ -59,7 +59,7 @@ function DemoPageInner() {
                   role: "merchant" as const,
                   desc:
                     locale === "te-IN"
-                      ? "జాబ్ ఆఫర్‌లను స్వీకరించండి"
+                      ? "పని ఆఫర్‌లను స్వీకరించండి"
                       : "Accept leads & manage jobs",
                 },
                 {
@@ -126,12 +126,12 @@ function DemoPageInner() {
               </Button>
               <Button asChild variant="outline">
                 <Link to="/communications/conversation">
-                  {locale === "te-IN" ? "డెమో వాట్సాప్ సంభాషణ" : "Demo WhatsApp conversation"}
+                  {locale === "te-IN" ? "డెమో WhatsApp సంభాషణ" : "Demo WhatsApp conversation"}
                 </Link>
               </Button>
               <Button asChild variant="outline">
                 <Link to="/communications/preferences">
-                  {locale === "te-IN" ? "సందేశ అనుమతులు" : "Channel consent"}
+                  {locale === "te-IN" ? "సందేశ మార్గాల అనుమతి" : "Channel consent"}
                 </Link>
               </Button>
             </div>

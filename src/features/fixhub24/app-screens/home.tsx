@@ -43,12 +43,12 @@ function AppWelcomeDemo() {
             <ShieldCheck />
             {tr(
               "Merchants reviewed before going live (planned)",
-              "ప్రారంభానికి ముందు వ్యాపారుల పరిశీలన (ప్రణాళిక)",
+              "ప్రారంభానికి ముందు వ్యాపారుల సమీక్ష (ప్రణాళికలో ఉంది)",
             )}
           </li>
           <li>
             <ClipboardCheck />
-            {tr("Itemised estimate before you book", "బుక్ చేసే ముందు వివరమైన అంచనా")}
+            {tr("Itemised estimate before you book", "బుక్ చేసే ముందు అంశాల వారీగా అంచనా")}
           </li>
           <li>
             <Timer />
@@ -152,7 +152,7 @@ function AppHomeDemo() {
         <p className="app-empty">
           {tr(
             "No verified providers in your location yet.",
-            "మీ ప్రాంతంలో ఇంకా ధృవీకరించిన సేవాదారులు లేరు.",
+            "మీ ప్రాంతంలో ధృవీకరించిన నిపుణులు ఇంకా లేరు.",
           )}
         </p>
       ) : (
@@ -183,9 +183,9 @@ function AppHomeDemo() {
         <ChevronRight aria-hidden="true" />
       </Link>
       <div className="app-section-head">
-        <h2>{tr("Popular near you", "మీ దగ్గర ప్రసిద్ధమైనవి")}</h2>
+        <h2>{tr("Popular near you", "మీ ప్రాంతంలో ప్రసిద్ధమైనవి")}</h2>
         <Link to="/services" className="text-link">
-          {tr("See all", "అన్నీ")}
+          {tr("See all", "అన్నీ చూడండి")}
         </Link>
       </div>
       <div className="app-carousel">

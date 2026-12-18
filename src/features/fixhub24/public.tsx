@@ -76,14 +76,63 @@ export function PublicPage({ page }: { page: string }) {
     "refund-policy",
     "merchant-terms",
   ].includes(page);
-  // Draft scope copy per policy; every legal page stays labelled a draft
-  // until counsel approves final text and entity/GST details exist.
+  // Proprietor draft copy per policy. Every legal page stays labelled
+  // "owner self-approval pending; not reviewed by licensed counsel" until
+  // the owner fills the bracketed placeholders and records self-approval;
+  // no counsel review is claimed anywhere in this copy.
   const legalScope: Record<string, MessageKey> = {
     privacy: "legalScopePrivacy",
     terms: "legalScopeTerms",
     "cancellation-policy": "legalScopeCancellation",
     "refund-policy": "legalScopeRefund",
     "merchant-terms": "legalScopeMerchant",
+  };
+  const legalSections: Record<string, MessageKey[]> = {
+    terms: [
+      "legalTerms1",
+      "legalTerms2",
+      "legalTerms3",
+      "legalTerms4",
+      "legalTerms5",
+      "legalTerms6",
+      "legalTerms7",
+      "legalTerms8",
+    ],
+    privacy: [
+      "legalPrivacy1",
+      "legalPrivacy2",
+      "legalPrivacy3",
+      "legalPrivacy4",
+      "legalPrivacy5",
+      "legalPrivacy6",
+      "legalPrivacy7",
+    ],
+    "cancellation-policy": [
+      "legalCancel1",
+      "legalCancel2",
+      "legalCancel3",
+      "legalCancel4",
+      "legalCancel5",
+      "legalCancel6",
+    ],
+    "refund-policy": [
+      "legalRefund1",
+      "legalRefund2",
+      "legalRefund3",
+      "legalRefund4",
+      "legalRefund5",
+      "legalRefund6",
+    ],
+    "merchant-terms": [
+      "legalMerchant1",
+      "legalMerchant2",
+      "legalMerchant3",
+      "legalMerchant4",
+      "legalMerchant5",
+      "legalMerchant6",
+      "legalMerchant7",
+      "legalMerchant8",
+    ],
   };
   return (
     <PageShell>
@@ -119,6 +168,12 @@ export function PublicPage({ page }: { page: string }) {
                 </Notice>
                 <h2>{t("policyScope")}</h2>
                 <p>{t(legalScope[page] ?? "legalScopeTerms")}</p>
+                {(legalSections[page] ?? []).map((key) => (
+                  <section key={key}>
+                    <h2>{t(`${key}Title` as MessageKey)}</h2>
+                    <p>{t(key)}</p>
+                  </section>
+                ))}
                 <p>{t("legalCashNote")}</p>
                 <p>{t("legalDisputeNote")}</p>
                 <h2>{t("policyReview")}</h2>

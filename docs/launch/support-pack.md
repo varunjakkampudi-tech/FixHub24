@@ -1,35 +1,39 @@
 # FixHub24 — support pack (pilot and launch)
 
-Status: **operating plan only. FixHub24 is pre-launch and not live, and no
-support staff are named yet.** This pack operationalises the support/SLA
-decision of 2026-12-18 (D-10 in
-[../governance/decision-delegation-2026-12-18.md](../governance/decision-delegation-2026-12-18.md))
-for the Tanuku web/PWA + cash-on-completion launch. Publish these targets
-in help copy only once named staff actually cover the hours. No staff
-name, price, refund amount or support address is invented here;
-`[bracketed]` fields are filled by the owner at staffing/launch time.
+Status: **operating plan only. FixHub24 is pre-launch and not live.**
+Support model decided 2026-12-18: **Varun + Muse initially** — no other
+staff are named or invented. Varun (owner) handles every customer-facing
+decision, call and field action and sends/approves every reply; Muse
+drafts replies from the macros below, triages severity, prepares
+escalation briefs and maintains logs/weekly SLA counts. Muse never sends
+to customers/merchants autonomously and has zero refund/goodwill
+authority. This pack operationalises D-10 in
+[../governance/decision-delegation-2026-12-18.md](../governance/decision-delegation-2026-12-18.md)
+for the Tanuku web/PWA + cash-on-completion launch. **Publish these
+targets in help copy only when Varun actually covers the hours**
+("publish only when staffed"). No price, refund amount or support address
+is invented here; `[bracketed]` fields are filled by the owner at launch.
 
 ## 1. Decided support parameters
 
-| Parameter       | Decided value                                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hours           | 07:00–21:00 IST, all days, during pilot and launch                                                                                                                                    |
-| Channels        | In-app support requests + support email (`[support email]` — exists only after domain D-02 and Resend activation D-07). WhatsApp support is **not** offered at launch (phase 2, D-08) |
-| First response  | Within **4 working hours**                                                                                                                                                            |
-| Safety / urgent | Within **1 hour** inside support hours                                                                                                                                                |
-| Disputes        | Acknowledge within **1 business day**; resolution target **5 business days**                                                                                                          |
-| Escalation      | Support → operations lead → owner                                                                                                                                                     |
-| Languages       | English and Telugu. Reply in the language the customer used; if unsure, reply bilingually with Telugu first for Tanuku pilot households                                               |
-| Payment context | Cash on completion only. FixHub24 holds no customer money at launch, so support never promises an online refund                                                                       |
+| Parameter       | Decided value                                                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hours           | 07:00–21:00 IST, all days, during pilot and launch                                                                                                                                                                   |
+| Channels        | In-app support requests + support email (`[support email]` — domain not ready yet; exists only after domain D-02 and Resend domain verification D-07). WhatsApp support is **not** offered at launch (phase 2, D-08) |
+| First response  | Within **4 working hours**                                                                                                                                                                                           |
+| Safety / urgent | Within **1 hour** inside support hours                                                                                                                                                                               |
+| Disputes        | Acknowledge within **1 business day**; resolution target **5 business days**                                                                                                                                         |
+| Escalation      | Muse (draft/triage/log) → Varun (decide, call, send). No other tier initially                                                                                                                                        |
+| Languages       | English and Telugu. Reply in the language the customer used; if unsure, reply bilingually with Telugu first for Tanuku pilot households                                                                              |
+| Payment context | Cash on completion only. FixHub24 holds no customer money at launch, so support never promises an online refund                                                                                                      |
 
-> **Surface-only — Varun (owner) actions:** naming the people who staff
-> every shift and backup (D-10), approving the support email address and
-> any phone number, confirming which days count as business days/holidays
-> for the dispute clock, setting the authority limits in §7 (who may
-> approve a cash-return/adjustment, suspend a merchant, or waive a fee),
+> **Surface-only — Varun (owner) actions:** confirming he can personally
+> cover 07:00–21:00 IST during the pilot (or pausing intake when he
+> cannot), approving the support email address and any phone number once
+> the domain exists, confirming the business-day definition in §2,
 > appointing the native Telugu reviewer for the macros in §6 (D-11), and
-> approving publication of SLA targets in help copy. Until staff are
-> named, this pack is a template, not a promise to customers.
+> approving publication of SLA targets in help copy. Until Varun covers
+> the hours, this pack is a template, not a promise to customers.
 
 ## 2. Clock definitions (so the SLA is measurable)
 
@@ -48,9 +52,10 @@ name, price, refund amount or support address is invented here;
   logged, what happens next, and the 5-business-day resolution target.
   **Resolution** = decision communicated to both parties with the agreed
   remedy recorded, not merely an internal decision.
-- **Business day:** `[owner to confirm — working days and holiday list]`.
-  Support itself runs all days; until the owner confirms, count business
-  days conservatively (never promise a date the rota cannot meet).
+- **Business day (draft, owner self-approval pending):** Monday–Saturday
+  excluding Andhra Pradesh public holidays. Support itself runs all
+  days; if Varun changes this definition, update help copy and macros
+  together. Never promise a date Varun cannot meet.
 - Clocks pause only while waiting for information explicitly requested
   from the customer/merchant, and the pause and reason are written in the
   ticket. Silence from FixHub24 never pauses a clock.
@@ -61,65 +66,51 @@ created/acknowledged/resolved timestamps from the dispute record and
 ticket thread. Report SLA attainment weekly during the pilot with counts,
 not just percentages (see [pilot-pack.md](pilot-pack.md) §7).
 
-## 3. Staffing rota template — 07:00–21:00 IST
+## 3. Coverage model — Varun + Muse (07:00–21:00 IST)
 
-Minimum cover: **one named L1 support person on duty at all times inside
-support hours, one named backup reachable within 30 minutes, and one
-named escalation contact (operations lead or owner)**. If minimum cover
-cannot be met on a day, that is a pilot pause trigger (pilot-pack §8),
-not a silent SLA breach.
+Initial cover is one person: **Varun is on duty for the full support
+window during the pilot; Muse is the drafting/triage/logging layer, not
+a second support agent.** Minimum cover = Varun reachable and able to
+act inside the SLA clocks. If Varun cannot cover a day (travel, illness,
+family), that is a pilot pause trigger (pilot-pack §8): pause new
+invites/bookings intake for that period and update customers honestly —
+never silently breach the SLA or publish targets while unstaffed.
 
-Suggested shift pattern (adjust to real staff; keep handovers inside
-support hours and never leave a gap):
+| Role                    | Who   | Does                                                                                                                                                                           | Never does                                                                                                                    |
+| ----------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Owner / customer-facing | Varun | Approves and sends every reply, all calls and field visits, every refund/goodwill/suspension/fee decision, merchant liaison, final dispute decisions                           | —                                                                                                                             |
+| Draft / triage / log    | Muse  | Classifies severity, drafts EN/TE replies from §6 macros, prepares escalation briefs with booking facts and clock status, maintains ticket/incident logs and weekly SLA counts | Send to customers/merchants, promise amounts/times, approve refunds/goodwill, contact merchants, state legal/policy positions |
 
-| Shift   | Hours (IST) | Primary (L1) | Backup   | Escalation           |
-| ------- | ----------- | ------------ | -------- | -------------------- |
-| Morning | 07:00–11:00 | `[name]`     | `[name]` | `[ops lead / owner]` |
-| Midday  | 11:00–15:00 | `[name]`     | `[name]` | `[ops lead / owner]` |
-| Evening | 15:00–19:00 | `[name]`     | `[name]` | `[ops lead / owner]` |
-| Close   | 19:00–21:00 | `[name]`     | `[name]` | `[ops lead / owner]` |
+Daily rhythm inside support hours:
 
-Weekly rota (fill one per pilot week; keep the filled version in private
-ops records, not this public repo):
-
-| Day       | 07:00–11:00 | 11:00–15:00 | 15:00–19:00 | 19:00–21:00 | Backup | Escalation |
-| --------- | ----------- | ----------- | ----------- | ----------- | ------ | ---------- |
-| Monday    | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-| Tuesday   | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-| Wednesday | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-| Thursday  | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-| Friday    | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-| Saturday  | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-| Sunday    | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`       | `[ ]`  | `[ ]`      |
-
-Rota rules:
-
-- Every shift has at least one Telugu-fluent person on duty or on backup.
-- Handover at each shift change: open safety items first, then disputes
-  nearing ack/resolution deadlines, then ageing unaccepted bookings,
-  then ordinary tickets. Handover is written in the ticket system/log,
-  not only spoken.
-- Breaks are covered by the backup; the queue is never unwatched inside
-  support hours.
-- Absence: backup steps in and informs the operations lead the same day;
-  two simultaneous absences escalate to the owner immediately.
-- No one works the full 07:00–21:00 span as a routine pattern; if the
-  team is too small to staff this sustainably, that is surfaced to the
-  owner as a staffing blocker, not absorbed as silent overtime.
-- Staff use only official channels and accounts. Personal phone numbers
-  and personal email are not given to customers/merchants.
+- **07:00** — Muse prepares the overnight queue summary (new tickets,
+  safety items first, dispute clocks, ageing unaccepted bookings);
+  Varun reviews and acts.
+- **Midday + 18:00** — queue sweeps: first-response clocks, no-accept
+  ageing, merchant nudges Varun approves/sends.
+- **21:00 close** — Muse logs the day (tickets, severities, clocks met/
+  missed, promises made with deadlines); open P0/P1 items carry to next
+  morning explicitly, never dropped.
+- Breaks/unavailable stretches: queue waits inside the SLA clocks;
+  safety guidance (call 112) is in help copy so no one waits on Varun
+  in immediate danger. Personal phone/email are not given to customers;
+  official channels only.
+- Hiring trigger: if ticket volume makes 07:00–21:00 single-person cover
+  unsustainable or SLA clocks start missing, Varun hires/names L1 cover
+  before expanding beyond the pilot — recorded as a staffing decision,
+  not absorbed as silent overtime.
 
 ## 4. Triage severities
 
-| Severity                | Examples                                                                                                       | First response                                                      | Owner of next step                                          |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **P0 — Safety**         | Harm, threat, harassment, unsafe work, dangerous damage, technician refusing to leave, customer feeling unsafe | **1 hour** in support hours; immediate-danger guidance first (§6.5) | L1 immediately, operations lead + owner informed same shift |
-| **P1 — Money/consent**  | Cash demanded beyond approved quote, work done without consent, payment dispute, suspected fraud               | Same shift; dispute ack ≤1 business day                             | Operations lead                                             |
-| **P2 — Booking stuck**  | No acceptance, long delay, no-show, cancellation problem, merchant unreachable                                 | ≤4 working hours                                                    | L1, escalate per §7                                         |
-| **P3 — Account/how-to** | Sign-in code, address/profile help, merchant onboarding questions                                              | ≤4 working hours                                                    | L1                                                          |
+| Severity                | Examples                                                                                                       | First response                                                      | Owner of next step                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------- |
+| **P0 — Safety**         | Harm, threat, harassment, unsafe work, dangerous damage, technician refusing to leave, customer feeling unsafe | **1 hour** in support hours; immediate-danger guidance first (§6.5) | Varun immediately, same shift; Muse drafts/logs |
+| **P1 — Money/consent**  | Cash demanded beyond approved quote, work done without consent, payment dispute, suspected fraud               | Same shift; dispute ack ≤1 business day                             | Varun decides; Muse drafts/logs                 |
+| **P2 — Booking stuck**  | No acceptance, long delay, no-show, cancellation problem, merchant unreachable                                 | ≤4 working hours                                                    | Varun, escalate per §7 (Muse drafts)            |
+| **P3 — Account/how-to** | Sign-in code, address/profile help, merchant onboarding questions                                              | ≤4 working hours                                                    | Varun (Muse drafts)                             |
 
 When in doubt between severities, choose the higher one. Downgrading a
-P0/P1 needs operations-lead agreement recorded in the ticket.
+P0/P1 needs Varun's agreement recorded in the ticket.
 
 ## 5. Ticket hygiene and guardrails
 
@@ -127,12 +118,13 @@ P0/P1 needs operations-lead agreement recorded in the ticket.
   Record: category, severity, language, what was promised, next step and
   its deadline. Close only with a resolution message to the customer.
 - **Never ask for** a sign-in code, password, bank/UPI PIN or full card
-  details. FixHub24 staff will never need them; say so proactively in
+  details. FixHub24 will never need them; say so proactively in
   account-help replies.
 - Never invent a price, arrival time, refund, compensation or policy.
   Quote only the approved quote on the booking, the decided SLA targets,
-  and counsel-approved policy text once it exists (D-04). Until then, do
-  not state legal/policy positions — escalate.
+  and owner-approved policy text once it exists (D-04 proprietor draft,
+  owner self-approval pending). Until then, do not state legal/policy
+  positions — Muse flags, Varun decides.
 - Do not share a customer's address/phone with anyone except the assigned
   merchant/technician for that booking; do not share merchant/technician
   personal details with customers beyond what the app shows.
@@ -203,8 +195,8 @@ TE:
 > వీలైతే, టెక్నీషియన్ ఇచ్చిన బిల్లు లేదా నోట్ ఫోటో పంపండి.
 
 Internal: open/link `booking_dispute` (category `price`), freeze further
-charges on the booking, get merchant's version same day, operations lead
-owns decision. Never tell the customer to "just pay and claim later".
+charges on the booking, get merchant's version same day, Varun
+owns the decision. Never tell the customer to "just pay and claim later".
 
 ### 6.3 No-show (technician did not arrive / customer not available)
 
@@ -277,7 +269,7 @@ TE:
 > చెల్లించే ముందు ఇక్కడ మాకు తెలియజేయండి.
 
 Internal: check `booking_payment` status; if advance/personal-account
-payment was demanded, treat as P1, inform operations lead same shift.
+payment was demanded, treat as P1, flag to Varun same shift.
 
 ### 6.5 Technician behaviour / safety
 
@@ -290,8 +282,8 @@ EN:
 > Hello, we are very sorry this happened. Your safety comes first: if
 > you are in immediate danger, please call 112 now and move to a safe
 > place — do not wait for us. You do not have to allow the technician
-> to continue the work. We have marked this as urgent and a senior team
-> member will contact you within 1 hour during our support hours
+> to continue the work. We have marked this as urgent and the FixHub24
+> owner will contact you within 1 hour during our support hours
 > (7 AM–9 PM IST). Please tell us, when you can: what happened, whether
 > anyone is hurt, and whether the technician is still at your home. We
 > will not send the same technician to your home again while this is
@@ -303,14 +295,14 @@ TE:
 > తక్షణ ప్రమాదంలో ఉంటే, దయచేసి ఇప్పుడే 112కు కాల్ చేసి సురక్షిత
 > ప్రదేశానికి వెళ్లండి — మా కోసం వేచి ఉండకండి. టెక్నీషియన్‌ను పని
 > కొనసాగించనివ్వాల్సిన అవసరం మీకు లేదు. దీన్ని అత్యవసరంగా గుర్తించాం;
-> మా సపోర్ట్ వేళల్లో (ఉదయం 7 – రాత్రి 9, IST) 1 గంటలోపు సీనియర్ బృంద
-> సభ్యుడు మిమ్మల్ని సంప్రదిస్తారు. వీలైనప్పుడు చెప్పండి: ఏం జరిగింది,
+> మా సపోర్ట్ వేళల్లో (ఉదయం 7 – రాత్రి 9, IST) 1 గంటలోపు FixHub24 యజమాని మిమ్మల్ని
+> సంప్రదిస్తారు. వీలైనప్పుడు చెప్పండి: ఏం జరిగింది,
 > ఎవరికైనా గాయమైందా, టెక్నీషియన్ ఇంకా మీ ఇంటి వద్దే ఉన్నారా. ఈ
 > విషయం పరిశీలనలో ఉన్నంత వరకు అదే టెక్నీషియన్‌ను మళ్లీ మీ ఇంటికి
 > పంపం.
 
 Internal: log in private incident log immediately (severity, status),
-inform operations lead + owner same shift, suspend further dispatch to
+flag to Varun same shift, suspend further dispatch to
 that customer from that merchant/technician pending review, preserve
 booking/dispute records, do not mediate a face-to-face confrontation.
 Zero unresolved safety incidents is a pilot go/no-go gate.
@@ -319,7 +311,7 @@ Zero unresolved safety incidents is a pilot go/no-go gate.
 
 Use when: customer or merchant cancels, or asks about cancellation
 charges. Do not invent a cancellation fee; state only what the approved
-quote/policy actually says once counsel-approved policy exists (D-04).
+quote/policy actually says once owner-approved policy exists (D-04).
 
 EN:
 
@@ -376,7 +368,7 @@ TE:
 > జరుగుతుందో స్పష్టంగా చెబుతాం.
 
 Internal: `booking_dispute` with correct category, both parties' evidence,
-operations-lead decision within authority limits (§7); record remedy and
+Varun's decision (§7 authority: owner-only); record remedy and
 proof of completion (rework done / cash returned with customer
 confirmation) before closing.
 
@@ -410,7 +402,7 @@ TE:
 
 Internal: check outbox/delivery status without viewing or relaying codes;
 repeated failures escalate as possible D-07/provider issue; suspected
-account takeover is P1 to operations lead + owner.
+account takeover is P1 to Varun immediately.
 
 ### 6.9 Merchant onboarding
 
@@ -445,39 +437,43 @@ TE:
 
 Internal: route to admin verification queue; KYC documents only through
 the app/admin flow, never over personal email/chat; field outreach and
-final verification decisions are owner/operations-lead work (D-05).
+final verification decisions are Varun's work (D-05).
 
-## 7. Escalation matrix
+## 7. Escalation and authority limits
 
-| Situation                                         | L1 support does                                                                                       | Escalate to operations lead when                                                          | Escalate to owner (Varun) when                                                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Safety / behaviour (P0)                           | Safety macro §6.5, incident log, stop further dispatch from that merchant/technician to that customer | Immediately, same shift                                                                   | Same shift, always                                                                    |
-| Quote/consent violation, overcharge (P1)          | Quote-dispute macro §6.2, open dispute, collect evidence                                              | Immediately; ops lead owns decision                                                       | Pattern across bookings, or remedy beyond ops-lead authority `[limit — owner to set]` |
-| Refund / cash-return dispute                      | Macro §6.7, evidence from both sides                                                                  | Immediately; decision within 5-business-day target                                        | Remedy beyond authority limit, legal threat, or merchant refuses agreed remedy        |
-| Booking delay / no acceptance                     | Macro §6.1, merchant nudges, manual-intervention log                                                  | Dispatch-exhausted, or no accept ageing through a full shift, or category-wide supply gap | Supply gap threatens pilot thresholds or needs new merchant recruitment               |
-| No-show                                           | Macro §6.3, record on booking, verify both sides                                                      | Repeat no-show by same merchant/technician or customer                                    | Suspension/removal decision for a merchant                                            |
-| Cancellation conflict / visit-fee argument        | Macro §6.6, state only approved-quote facts                                                           | Any fee disagreement or late merchant cancellation pattern                                | Policy exception requested (no L1/ops improvisation)                                  |
-| Advance-payment / personal-account demand         | Macro §6.4, warn customer not to pay                                                                  | Same shift (P1)                                                                           | Confirmed fraud pattern; merchant suspension decision                                 |
-| Sign-in code failures                             | Macro §6.8, check delivery status                                                                     | Multiple customers failing, or suspected account takeover                                 | Provider (Resend) outage or security incident                                         |
-| Merchant onboarding / verification                | Macro §6.9, route to admin queue                                                                      | Application stuck, document dispute, category/area gap                                    | Verification standards exception, merchant rejection appeal, field-outreach decisions |
-| Legal / media / regulator contact                 | Acknowledge politely, promise nothing, record verbatim                                                | Immediately                                                                               | Immediately — owner + counsel only (D-04)                                             |
-| Staffing gap / SLA at risk                        | Inform ops lead, cover via backup                                                                     | Same day                                                                                  | Minimum rota cover cannot be met (pilot pause decision)                               |
-| Product outage (dispatch, sign-in, notifications) | Status update to affected customers, manual workaround log                                            | Immediately                                                                               | Outage with no workaround inside support hours (pause decision)                       |
+One escalation step: **Muse → Varun.** Muse prepares every brief;
+Varun decides and acts. Nothing below is delegated to Muse.
 
-Escalation handover must include: ticket/booking ID, severity, customer
-language, facts verified vs claimed, amount/quote figures from the
-booking record, what was already promised, deadline clock status, and the
-exact decision needed. Escalating without this is bouncing, not
-escalating.
+| Situation                                 | Muse drafts / triages / logs                           | Varun decides / does                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Safety / behaviour (P0)                   | §6.5 draft, incident log entry, flag immediately       | Contact customer within 1h in hours, stop dispatch from that merchant/technician to that customer, suspension decision      |
+| Quote/consent violation, overcharge (P1)  | §6.2 draft, dispute record, evidence checklist         | Merchant call, dispute decision, any cash-return/rework remedy                                                              |
+| Refund / cash-return / goodwill           | §6.7 draft, both parties' evidence summary             | **Owner-only:** approve or refuse any refund, cash return, goodwill amount or fee waiver — no exceptions, no Muse authority |
+| Booking delay / no acceptance             | §6.1 draft, dispatch-ageing flag                       | Merchant nudges/calls, cancel/reschedule offer, supply-gap recruitment                                                      |
+| No-show                                   | §6.3 draft, booking record update                      | Verify both sides; repeat-pattern suspension/removal decision                                                               |
+| Cancellation / visit-fee argument         | §6.6 draft with approved-quote facts only              | Any fee decision or policy exception                                                                                        |
+| Advance-payment / personal-account demand | §6.4 draft, P1 flag                                    | Merchant confrontation, fraud-pattern suspension decision                                                                   |
+| Sign-in code failures                     | §6.8 draft, delivery-status check summary              | Provider (Resend) escalation, security-incident decisions                                                                   |
+| Merchant onboarding / verification        | §6.9 draft, admin-queue summary                        | Verification/rejection/appeal decisions, field outreach                                                                     |
+| Legal / media / regulator contact         | Verbatim record, holding-reply draft promising nothing | Owner only (counsel if Varun appoints one)                                                                                  |
+| Varun unavailable / SLA at risk           | Queue + clock-risk summary                             | Pause intake/invites decision (§3)                                                                                          |
+| Product outage                            | Affected-customer update drafts, workaround log        | Pause/rollback decisions                                                                                                    |
 
-Authority limits (owner to fill before pilot; until filled, escalate):
-`[cash-return/adjustment approval limit]`, `[fee-waiver authority]`,
-`[merchant suspension authority]`, `[public statement authority — owner
-only]`.
+Escalation brief from Muse must include: ticket/booking ID, severity,
+customer language, facts verified vs claimed, amount/quote figures from
+the booking record, what was already promised, deadline clock status,
+draft reply, and the exact decision needed from Varun.
+
+**Authority limits (decided):** refunds, cash returns, goodwill,
+fee waivers, merchant suspension/removal, policy exceptions and public
+statements are **Varun-only**. Muse's authority limit is zero — draft
+and recommend only. No other person may approve these until Varun names
+them in writing in this pack.
 
 ## 8. Quality checks
 
-- Operations lead reviews all P0/P1 tickets and a sample of P2/P3 weekly:
+- Varun reviews all P0/P1 tickets and a sample of P2/P3 weekly (Muse
+  prepares the sample and counts):
   correct severity, macro accuracy, Telugu quality, promises kept, clocks
   met. Findings feed macro updates (versioned in this file) and the
   pilot weekly report.
@@ -487,4 +483,4 @@ only]`.
   date — support effort must not silently absorb a fixable product gap.
 - SLA attainment, dispute ageing and safety status are reported with the
   pilot dashboard ([pilot-pack.md](pilot-pack.md) §7.3); a missed safety
-  clock is reported to the owner the same day, with cause.
+  clock is flagged to Varun the same day, with cause.

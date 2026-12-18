@@ -230,16 +230,16 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
         desc={
           page === "requests"
             ? te
-              ? "మీరు ధృవీకరించిన సేవలు, ప్రాంతానికి సరిపడే అభ్యర్థనలు మాత్రమే."
+              ? "మీ ధృవీకరించిన సేవలకు, సేవా ప్రాంతానికి సరిపడే పెండింగ్ ఆఫర్‌లు మాత్రమే ఇక్కడ కనిపిస్తాయి."
               : "Only pending offers for your verified services and service area appear here."
             : te
-              ? "మీకు కేటాయించిన పనుల చిరునామాలు మాత్రమే ఇక్కడ చూపబడతాయి."
+              ? "మీ వ్యాపారి ఖాతాకు కేటాయించిన పనుల పూర్తి సేవా చిరునామాలు మాత్రమే చూపిస్తాం."
               : "Full service addresses are shown only for jobs assigned to your merchant account."
         }
       />
       <div className="flex justify-end">
         <Button variant="outline" onClick={() => void load()} disabled={loading || refreshing}>
-          {refreshing ? (te ? "తాజా సమాచారం…" : "Refreshing…") : te ? "తాజా సమాచారం పొందండి" : "Refresh"}
+          {refreshing ? (te ? "రిఫ్రెష్ అవుతోంది…" : "Refreshing…") : te ? "రిఫ్రెష్ చేయండి" : "Refresh"}
         </Button>
       </div>
       {page === "requests" && lastUpdated && (
@@ -258,10 +258,10 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
       <Notice warning>
         {page === "requests"
           ? te
-            ? "బాహ్య WhatsApp/పుష్ నోటిఫికేషన్లు కాన్ఫిగరేషన్‌పై ఆధారపడతాయి. ఈ పేజీ తెరిచి ఉన్నప్పుడు ఆఫర్లు రిఫ్రెష్ అవుతాయి; బ్రౌజర్ మూసి ఉన్నప్పుడు సందేశం అందుతుందని హామీ లేదు."
+            ? "బాహ్య WhatsApp/పుష్ నోటిఫికేషన్లు ఏర్పాటుపై ఆధారపడతాయి. ఈ పేజీ తెరిచి ఉన్నప్పుడు ఆఫర్లు రిఫ్రెష్ అవుతాయి; బ్రౌజర్ మూసి ఉన్నప్పుడు సందేశం అందుతుందని హామీ లేదు."
             : "External WhatsApp/push notifications depend on configuration. Offers refresh while this page is open; delivery is not guaranteed when the browser is closed."
           : te
-            ? "బాహ్య WhatsApp/పుష్ నోటిఫికేషన్లు కాన్ఫిగరేషన్‌పై ఆధారపడతాయి."
+            ? "బాహ్య WhatsApp/పుష్ నోటిఫికేషన్లు ఏర్పాటుపై ఆధారపడతాయి."
             : "External WhatsApp/push notifications depend on configuration."}
       </Notice>
       {loading ? (
@@ -307,17 +307,17 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{te ? "సందర్శన ఛార్జీ" : "Visit charge"}</dt>
+                    <dt className="text-muted-foreground">{te ? "సందర్శన రుసుము" : "Visit charge"}</dt>
                     <dd>{money(offer.visit_estimate_paise, locale)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{te ? "శ్రమ అంచనా" : "Labour estimate"}</dt>
+                    <dt className="text-muted-foreground">{te ? "కూలీ అంచనా" : "Labour estimate"}</dt>
                     <dd>{money(offer.labor_estimate_paise, locale)}</dd>
                   </div>
                 </dl>
                 <p className="text-xs text-muted-foreground">
                   {te
-                    ? "పని వివరాలు, తుది ధరను కస్టమర్‌తో నిర్ధారించండి. ఈ అభ్యర్థన ఇంకా మీకు కేటాయించబడలేదు."
+                    ? "పని వివరాలు, తుది కోట్‌ను కస్టమర్‌తో నిర్ధారించండి. ఈ అభ్యర్థన ఇంకా మీకు కేటాయించబడలేదు."
                     : "Confirm job details and the final price with the customer. Accepting claims this request for your business."}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">
@@ -369,7 +369,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                 {dateLabel(job.scheduled_at, locale, te ? "సమయం నిర్ధారణ కాలేదు" : "Time not confirmed")}
               </p>
               <p className="text-sm">
-                {te ? "ప్రదర్శించిన అంచనా" : "Displayed estimate"}:{" "}
+                {te ? "చూపించిన అంచనా" : "Displayed estimate"}:{" "}
                 {money(
                   job.visit_price_paise +
                     job.labor_estimate_paise +
@@ -379,10 +379,10 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                 ·{" "}
                 {job.parts_estimate_paise === null
                   ? te
-                    ? "భాగాలు అదనం కావచ్చు"
+                    ? "విడిభాగాలు అదనంగా ఉండవచ్చు"
                     : "parts may be additional"
                   : te
-                    ? "భాగాలు సహా"
+                    ? "విడిభాగాలతో సహా"
                     : "including parts"}
               </p>
               {job.latitude !== null && job.longitude !== null ? (
@@ -392,7 +392,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {te ? "Google Mapsలో దిశలు తెరవండి" : "Open directions in Google Maps"}
+                  {te ? "Google Mapsలో దారి చూడండి" : "Open directions in Google Maps"}
                   <span className="sr-only">
                     {" "}
                     ({te ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})
@@ -406,7 +406,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {te ? "చిరునామాను Google Mapsలో తెరవండి" : "Open address in Google Maps"}
+                    {te ? "చిరునామాను Google Mapsలో చూడండి" : "Open address in Google Maps"}
                     <span className="sr-only">
                       {" "}
                       ({te ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})
@@ -417,7 +417,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
               {job.status === "accepted" && !job.customer_quote_accepted && (
                 <p className="text-sm text-muted-foreground">
                   {te
-                    ? "కస్టమర్ ప్రదర్శించిన ధరను ఆమోదించిన తర్వాత పని ప్రారంభించండి."
+                    ? "కస్టమర్ చూపించిన కోట్‌ను ఆమోదించే వరకు వేచి ఉండి, తరువాత పని ప్రారంభించండి."
                     : "Wait for the customer to approve the displayed price before starting work."}
                 </p>
               )}
@@ -428,14 +428,14 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                       ? "సేవ్ అవుతోంది…"
                       : "Saving…"
                     : te
-                      ? "పని ప్రారంభించు"
+                      ? "పని ప్రారంభించండి"
                       : "Start job"}
                 </Button>
               )}
               {job.status === "in_progress" && (
                 <p className="text-sm text-muted-foreground">
                   {te
-                    ? "పని పూర్తయ్యాక కస్టమర్ పూర్తి చేసినట్లు నిర్ధారిస్తారు."
+                    ? "పని పూర్తయ్యాక కస్టమర్ పూర్తయినట్లు నిర్ధారిస్తారు."
                     : "The customer will confirm completion after the work is finished."}
                 </p>
               )}

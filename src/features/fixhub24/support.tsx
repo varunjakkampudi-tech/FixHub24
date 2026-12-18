@@ -63,7 +63,7 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
                 ? "సహాయ అభ్యర్థనల ఇన్‌బాక్స్"
                 : "Support inbox"
               : te
-                ? "సహాయం మరియు సంప్రదింపు"
+                ? "సహాయం, సంప్రదింపు"
                 : "Help and contact"
           }
         />
@@ -76,7 +76,7 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
             {session.mode === "unauthenticated" ? (
               <Link to="/sign-in">
                 {te
-                  ? "మీ ఖాతాతో సైన్ ఇన్ చేసి సహాయం కోరండి"
+                  ? "సహాయం కోరడానికి మీ ఖాతాతో సైన్ ఇన్ చేయండి"
                   : "Sign in to request help with your account"}
               </Link>
             ) : session.mode === "demo" ? (
@@ -94,10 +94,10 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
             ) : (
               <>
                 {te
-                  ? "ఈ ఖాతాకు ఈ సహాయ వీక్షణ అనుమతి లేదు."
+                  ? "ఈ సహాయ పేజీని చూసే అనుమతి ఈ ఖాతాకు లేదు."
                   : "This account cannot access this support view."}{" "}
                 <Link to={staff ? "/customer/support" : "/admin/support"}>
-                  {te ? "మరొక సహాయ వీక్షణ" : "Open the other support view"}
+                  {te ? "మరొక సహాయ పేజీ తెరవండి" : "Open the other support view"}
                 </Link>
               </>
             )}
@@ -208,7 +208,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
     <div className="space-y-6">
       <Notice warning>
         {te
-          ? "ఇది అత్యవసర సేవ కాదు. పాస్‌వర్డ్‌లు, OTPలు, చెల్లింపు లేదా ప్రభుత్వ గుర్తింపు పత్రాలను పంపవద్దు. సమాధాన సమయం హామీ లేదు."
+          ? "ఇది అత్యవసర సేవ కాదు. పాస్‌వర్డ్‌లు, OTPలు, చెల్లింపు లేదా ప్రభుత్వ గుర్తింపు పత్రాలను పంపవద్దు. సమాధాన సమయానికి హామీ లేదు."
           : "This is not an emergency service. Do not send passwords, one-time codes, payment details or government identity documents. Response times are not guaranteed."}
       </Notice>
       {error && (
@@ -269,7 +269,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             </div>
             <p className="text-sm text-muted-foreground">
               {te
-                ? "మీ అభ్యర్థన మీ ఖాతాకు అనుసంధానమవుతుంది. సమాధానం మరియు స్థితిని కింద చూడండి."
+                ? "మీ అభ్యర్థన మీ ఖాతాకు అనుసంధానమవుతుంది. సమాధానం, స్థితిని కింద చూడండి."
                 : "Your request is linked to your account. Check the requests below for its status and the latest staff reply."}
             </p>
             <Button
@@ -300,7 +300,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
           </h2>
           {staff && (
             <label>
-              {te ? "చూపించు" : "Show"}
+              {te ? "చూపించండి" : "Show"}
               <select
                 className="form-input"
                 value={view}
@@ -316,7 +316,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             </label>
           )}
           <Button variant="outline" disabled={loading} onClick={reload}>
-            {te ? "తాజా చేయండి" : "Refresh requests"}
+            {te ? "రిఫ్రెష్ చేయండి" : "Refresh requests"}
           </Button>
         </div>
         {loading && (
@@ -414,14 +414,14 @@ function TicketCard({
       <p className="whitespace-pre-wrap break-words">{ticket.description}</p>
       {ticket.response_text && (
         <div className="rounded-lg border p-3">
-          <h4 className="font-medium">{te ? "తాజా సిబ్బంది సమాధానం" : "Latest staff reply"}</h4>
+          <h4 className="font-medium">{te ? "సిబ్బంది తాజా సమాధానం" : "Latest staff reply"}</h4>
           <p className="whitespace-pre-wrap break-words">{ticket.response_text}</p>
         </div>
       )}
       {staff && (
         <form className="space-y-3" onSubmit={reply} aria-busy={busy}>
           <label className="form-label" htmlFor={`reply-${ticket.id}`}>
-            {te ? "అభ్యర్థించిన వ్యక్తికి కనిపించే సమాధానం" : "Reply visible to the requester"}
+            {te ? "అభ్యర్థన చేసినవారికి కనిపించే సమాధానం" : "Reply visible to the requester"}
           </label>
           <textarea
             id={`reply-${ticket.id}`}
@@ -461,7 +461,7 @@ function TicketCard({
                 aria-hidden="true"
               />
             )}
-            {te ? "సమాధానం మరియు స్థితిని సేవ్ చేయండి" : "Save reply and status"}
+            {te ? "సమాధానం, స్థితిని సేవ్ చేయండి" : "Save reply and status"}
           </Button>
         </form>
       )}

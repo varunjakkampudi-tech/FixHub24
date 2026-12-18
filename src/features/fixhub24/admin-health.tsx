@@ -108,12 +108,12 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
           disabled={busy}
           onClick={() => setRefresh((value) => value + 1)}
         >
-          {te ? "మళ్లీ తనిఖీ చేయి" : "Refresh checks"}
+          {te ? "మళ్లీ తనిఖీ చేయండి" : "Refresh checks"}
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        {label(te ? "సేవ నడుస్తోందా" : "Process liveness", checks.live)}
-        {label(te ? "అభ్యర్థనలకు సిద్ధమా" : "Request readiness", checks.ready)}
+        {label(te ? "సేవ నడుస్తోంది" : "Process liveness", checks.live)}
+        {label(te ? "అభ్యర్థనలకు సిద్ధం" : "Request readiness", checks.ready)}
       </div>
       <p className="rounded-lg border p-4 text-sm text-muted-foreground">
         {te

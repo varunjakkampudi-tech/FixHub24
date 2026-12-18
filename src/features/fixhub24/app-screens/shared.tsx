@@ -42,14 +42,14 @@ export function TaxDisclosure({ price, locale }: { price: Price; locale: Loc }) 
         <strong>
           {price.rates.taxConfigured
             ? money(price.tax, locale)
-            : tr("Not configured", "కాన్ఫిగర్ చేయలేదు")}
+            : tr("Not configured", "ఏర్పాటు చేయలేదు")}
         </strong>
       </div>
       {!price.rates.taxConfigured && (
         <p className="app-note">
           {tr(
             "Tax is not configured and is excluded from this estimate. Confirm any applicable amount before service.",
-            "పన్ను ఇంకా కాన్ఫిగర్ చేయలేదు; ఈ అంచనాలో చేర్చలేదు. సేవకు ముందు వర్తించే మొత్తాన్ని నిర్ధారించండి.",
+            "పన్ను ఇంకా ఏర్పాటు చేయలేదు; ఈ అంచనాలో చేర్చలేదు. సేవకు ముందు వర్తించే మొత్తాన్ని నిర్ధారించండి.",
           )}
         </p>
       )}
@@ -183,7 +183,7 @@ export function initials(name: string) {
 
 export const needs = [
   ["General service", "సాధారణ సేవ"],
-  ["Repair", "మరమ్మత్తు"],
+  ["Repair", "మరమ్మతు"],
   ["Installation", "ఇన్‌స్టాలేషన్"],
   ["Not sure — inspect first", "ఖచ్చితంగా తెలియదు — ముందు పరిశీలన"],
 ] as const;
@@ -209,7 +209,7 @@ export const flow: { keys: string[]; en: string; te: string }[] = [
   {
     keys: ["matching", "awaiting_response"],
     en: "Request sent — finding a merchant",
-    te: "అభ్యర్థన పంపబడింది — వ్యాపారి కోసం వెతుకుతోంది",
+    te: "అభ్యర్థన పంపబడింది — వ్యాపారి కోసం వెతుకుతున్నాం",
   },
   { keys: ["accepted", "scheduled"], en: "Merchant accepted", te: "వ్యాపారి అంగీకరించారు" },
   { keys: ["travel"], en: "Professional on the way", te: "నిపుణుడు దారిలో ఉన్నారు" },

@@ -36,7 +36,7 @@ function AppProvidersDemo({ id }: { id: string }) {
           <p className="app-empty">
             {tr(
               "No verified providers for this service in",
-              "ఈ సేవకు ధృవీకరించిన సేవాదారులు లేరు:",
+              "ఈ సేవకు ధృవీకరించిన నిపుణులు లేరు:",
             )}{" "}
             {city?.names[locale]}.
           </p>
@@ -72,7 +72,7 @@ function AppProvidersDemo({ id }: { id: string }) {
         <p className="app-sample-tag">
           {tr(
             "Fictional merchants. No ratings are shown because none are verified.",
-            "కల్పిత వ్యాపారులు. ధృవీకరించిన రేటింగ్‌లు లేవు కాబట్టి చూపడం లేదు.",
+            "కల్పిత వ్యాపారులు. ధృవీకరించిన రేటింగ్‌లు లేవు కాబట్టి చూపించడం లేదు.",
           )}
         </p>
       </section>
@@ -90,7 +90,7 @@ function AppProviderDemo({ id }: { id: string }) {
     return (
       <AppShell>
         <Top />
-        <p className="app-empty">{tr("Provider not found.", "సేవాదారు కనబడలేదు.")}</p>
+        <p className="app-empty">{tr("Provider not found.", "వ్యాపారి కనబడలేదు.")}</p>
       </AppShell>
     );
   const cat = m.skills[0] ?? "electrician";

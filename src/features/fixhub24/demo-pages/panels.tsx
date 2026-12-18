@@ -83,12 +83,12 @@ export function PricingPanel() {
             />
             {d("tax")} ·{" "}
             {locale === "te-IN"
-              ? "పన్ను రేటును స్పష్టంగా అమర్చండి"
+              ? "చూపించిన పన్ను రేటును స్పష్టంగా ప్రారంభించండి"
               : "Explicitly enable the displayed tax rate"}
           </label>
           <Notice>
             {locale === "te-IN"
-              ? "కొత్త అంచనాలకు మార్పులు వర్తిస్తాయి. పాత ధర మూల సంచిక, ఆమోదించిన ధర మారవు."
+              ? "మార్పులు కొత్త అంచనాలకు వర్తిస్తాయి. ఉన్న కోట్‌లకు వాటి మూల వెర్షన్, ఆమోదించిన మొత్తాలు అలాగే ఉంటాయి."
               : "Changes apply to new estimates. Existing quotes retain their source version and approved amounts."}
           </Notice>
           <Button disabled={demo.busy || !price || demo.persona?.role !== "admin"} type="submit">

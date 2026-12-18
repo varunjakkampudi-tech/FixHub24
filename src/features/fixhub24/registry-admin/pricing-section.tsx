@@ -99,7 +99,7 @@ export function PricingSection({
           <label className="form-label block" key={k}>
             {k === "fee"
               ? locale === "te-IN"
-                ? "ప్లాట్‌ఫారమ్ రుసుము · డెమో ఊహ"
+                ? "ప్లాట్‌ఫారం రుసుము · డెమో ఊహ"
                 : "Platform fee · demo hypothesis"
               : k === "commissionBps"
                 ? locale === "te-IN"

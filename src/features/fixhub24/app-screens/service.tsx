@@ -29,21 +29,21 @@ function AppServiceDemo({ id }: { id: string }) {
         <p className="app-muted">
           {tr(
             "Inspection, repair and maintenance at your home.",
-            "మీ ఇంటి వద్ద పరిశీలన, మరమ్మత్తు, నిర్వహణ.",
+            "మీ ఇంటి వద్ద తనిఖీ, మరమ్మతు, నిర్వహణ.",
           )}
         </p>
         <div className="app-badges">
           <span>
             <ShieldCheck />
-            {tr("Reviewed merchants (DEMO)", "పరిశీలించిన వ్యాపారులు (DEMO)")}
+            {tr("Reviewed merchants (DEMO)", "సమీక్షించిన వ్యాపారులు (DEMO)")}
           </span>
           <span>
             <IndianRupee />
-            {tr("Itemised estimate", "వివరమైన అంచనా")}
+            {tr("Itemised estimate", "అంశాల వారీగా అంచనా")}
           </span>
           <span>
             <Check />
-            {tr("You approve quotes", "కోట్ మీ ఆమోదంతో")}
+            {tr("You approve quotes", "కోట్‌కు మీ ఆమోదం అవసరం")}
           </span>
         </div>
         <div className="app-tabs" role="tablist">
@@ -52,7 +52,7 @@ function AppServiceDemo({ id }: { id: string }) {
               {k === "overview"
                 ? tr("Overview", "సారాంశం")
                 : k === "included"
-                  ? tr("What’s included", "ఏమి ఉంటుంది")
+                  ? tr("What’s included", "ఏమేమి ఉంటాయి")
                   : "FAQ"}
             </button>
           ))}
@@ -67,13 +67,13 @@ function AppServiceDemo({ id }: { id: string }) {
         )}
         {tab === "included" && (
           <ul className="app-list">
-            <li>✓ {tr("Visit and inspection", "సందర్శన మరియు పరిశీలన")}</li>
-            <li>✓ {tr("Estimated labour", "అంచనా శ్రమ ఖర్చు")}</li>
+            <li>✓ {tr("Visit and inspection", "సందర్శన, తనిఖీ")}</li>
+            <li>✓ {tr("Estimated labour", "కూలీ అంచనా")}</li>
             <li>
               ✕{" "}
               {tr(
                 "Parts beyond the allowance — quoted separately",
-                "పరిమితికి మించిన భాగాలు — వేరుగా కోట్",
+                "కేటాయింపుకు మించిన విడిభాగాలు — వేరుగా కోట్ ఇస్తారు",
               )}
             </li>
           </ul>
@@ -91,15 +91,15 @@ function AppServiceDemo({ id }: { id: string }) {
         )}
         <div className="app-price-box">
           <div>
-            <span>{tr("Illustrative inspection fee", "అంచనా పరిశీలన రుసుము")}</span>
+            <span>{tr("Illustrative inspection fee", "సూచన కోసం తనిఖీ రుసుము")}</span>
             <strong>{money(price.visit, locale)}</strong>
           </div>
           <div>
-            <span>{tr("Estimated labour", "అంచనా శ్రమ")}</span>
+            <span>{tr("Estimated labour", "కూలీ అంచనా")}</span>
             <strong>{money(price.labor, locale)}</strong>
           </div>
           <div>
-            <span>{tr("Parts allowance", "భాగాల పరిమితి")}</span>
+            <span>{tr("Parts allowance", "విడిభాగాల కోసం కేటాయింపు")}</span>
             <strong>{money(price.parts, locale)}</strong>
           </div>
           <TaxDisclosure price={price} locale={locale} />
@@ -110,13 +110,13 @@ function AppServiceDemo({ id }: { id: string }) {
           <p>
             {tr(
               "Planned payment: cash on completion. DEMO only; no cash is requested or collected.",
-              "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగరు లేదా వసూలు చేయరు.",
+              "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగబడదు, వసూలు చేయబడదు.",
             )}
           </p>
           <p>
             {tr(
               "Final quote may vary after inspection and needs your approval.",
-              "పరిశీలన తర్వాత తుది కోట్ మారవచ్చు; మీ ఆమోదం అవసరం.",
+              "తనిఖీ తరువాత తుది కోట్ మారవచ్చు; మీ ఆమోదం అవసరం.",
             )}
           </p>
         </div>

@@ -48,7 +48,7 @@ function AppTrackDemo({ id }: { id: string }) {
               <span className="app-muted">
                 {tech
                   ? tech.name
-                  : tr("Technician not assigned yet", "ఇంకా టెక్నీషియన్ కేటాయించలేదు")}
+                  : tr("Technician not assigned yet", "నిపుణుడిని ఇంకా కేటాయించలేదు")}
               </span>
             </span>
             <Link
@@ -79,7 +79,7 @@ function AppTrackDemo({ id }: { id: string }) {
         {b.status === "awaiting_quote" && (
           <Button asChild className="app-cta">
             <Link to="/customer/bookings/$id/quote" params={{ id: b.id }}>
-              {tr("Review quote", "కోట్ చూడండి")}
+              {tr("Review quote", "కోట్‌ను సమీక్షించండి")}
             </Link>
           </Button>
         )}
@@ -92,12 +92,12 @@ function AppTrackDemo({ id }: { id: string }) {
         )}
         <div className="app-links">
           <Link to="/customer/bookings/$id/cancel" params={{ id: b.id }} className="text-link">
-            {tr("Cancel request", "అభ్యర్థన రద్దు")}
+            {tr("Cancel request", "అభ్యర్థనను రద్దు చేయండి")}
           </Link>
           <Link to="/demo" className="text-link">
             {tr(
               "Advance as merchant/technician (Demo Center)",
-              "వ్యాపారి/టెక్నీషియన్‌గా ముందుకు (డెమో సెంటర్)",
+              "వ్యాపారి/నిపుణుడిగా కొనసాగండి (డెమో సెంటర్)",
             )}
           </Link>
         </div>

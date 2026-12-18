@@ -95,7 +95,7 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                   </label>
                   <p className="text-xs text-muted-foreground mb-2">
                     {locale === "te-IN"
-                      ? "స్పష్టమైన అనుభవం కోసం 3 ప్రాథమిక పాత్రలు మాత్రమే: కస్టమర్, వ్యాపారి, మరియు అడ్మిన్ (నేను)."
+                      ? "స్పష్టమైన అనుభవం కోసం 3 ప్రాథమిక పాత్రలు మాత్రమే: కస్టమర్, వ్యాపారి, అడ్మిన్ (నేను)."
                       : "Only 3 clean roles for crystal clarity: Customer, Merchant, and Admin (Me)."}
                   </p>
                   <div className="grid grid-cols-3 gap-2 mb-3">

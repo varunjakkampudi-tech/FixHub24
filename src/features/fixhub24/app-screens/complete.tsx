@@ -71,7 +71,7 @@ function AppCompleteDemo({ id }: { id: string }) {
             <p className="app-note">
               {tr(
                 "Cash collection is outside this demo. No payment was processed or recorded; this is not proof of payment or a tax invoice.",
-                "నగదు చెల్లింపు ఈ డెమో వెలుపల ఉంటుంది. చెల్లింపు ప్రాసెస్ లేదా రికార్డ్ చేయలేదు; ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు.",
+                "నగదు చెల్లింపు ఈ డెమో వెలుపల ఉంటుంది. చెల్లింపు ప్రాసెస్ చేయలేదు, నమోదు చేయలేదు; ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు.",
               )}
             </p>
             <div className="app-bill-actions">
@@ -88,7 +88,7 @@ function AppCompleteDemo({ id }: { id: string }) {
               <p className="app-small">
                 {tr(
                   "Choose “Save as PDF” in your browser’s print dialog to download a copy.",
-                  "కాపీ డౌన్‌లోడ్ చేయడానికి బ్రౌజర్ ప్రింట్ డైలాగ్‌లో “PDFగా సేవ్ చేయండి” ఎంచుకోండి.",
+                  "కాపీ డౌన్‌లోడ్ చేయడానికి బ్రౌజర్ ప్రింట్ విండోలో “PDFగా సేవ్ చేయండి” ఎంచుకోండి.",
                 )}
               </p>
             </div>
@@ -97,7 +97,7 @@ function AppCompleteDemo({ id }: { id: string }) {
         {sent ? (
           <p className="app-note justify-center" role="status">
             <Check />
-            {tr("Thanks! Review saved in this demo only.", "ధన్యవాదాలు! సమీక్ష ఈ డెమోలో మాత్రమే.")}
+            {tr("Thanks! Review saved in this demo only.", "ధన్యవాదాలు! సమీక్ష ఈ డెమోలోనే సేవ్ అయింది.")}
           </p>
         ) : (
           <form
@@ -121,7 +121,7 @@ function AppCompleteDemo({ id }: { id: string }) {
                     aria-checked={stars === n}
                     aria-label={tr(
                       `${n} ${n === 1 ? "star" : "stars"}`,
-                      `${n} ${n === 1 ? "స్టార్" : "స్టార్లు"}`,
+                      `${n} ${n === 1 ? "స్టార్" : "స్టార్‌లు"}`,
                     )}
                     onClick={() => setStars(n)}
                   >
@@ -152,7 +152,7 @@ function AppCompleteDemo({ id }: { id: string }) {
           )}
           {b && (
             <Link to="/app/service/$id" params={{ id: b.category }} className="text-link">
-              {tr("Book again", "మళ్లీ బుక్")}
+              {tr("Book again", "మళ్లీ బుక్ చేయండి")}
             </Link>
           )}
         </div>

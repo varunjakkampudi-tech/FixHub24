@@ -188,7 +188,7 @@ export function WhatsAppPreferencesGate({ role = "customer" }: { role?: "custome
     return (
       <PageShell role={role} functionalPreview>
         <main id="main" className="wrap">
-          <PageTop title={locale === "te-IN" ? "సందేశాల అభిరుచులు" : "Messaging preferences"} />
+          <PageTop title={locale === "te-IN" ? "సందేశ ఎంపికలు" : "Messaging preferences"} />
           <Notice warning>
             {mode === "unauthenticated" ? (
               <Link to="/sign-in">
@@ -461,7 +461,7 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
           )}
           <p className="text-sm text-muted-foreground">
             {te
-              ? "సందేశం ఆలస్యమైనా లేదా అందకపోయినా, బుకింగ్ స్థితి FixHub24 ఖాతాలోనే ప్రామాణికం."
+              ? "సందేశాలు ఆలస్యం కావచ్చు లేదా అందకపోవచ్చు. బుకింగ్ స్థితికి మీ FixHub24 ఖాతానే తుది ఆధారం."
               : "Messages may be delayed or unavailable. Your FixHub24 account remains the source of truth for booking status."}
           </p>
           {message && (
