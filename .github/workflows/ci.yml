@@ -113,6 +113,11 @@ jobs:
       - name: Production Vite Build
         run: npm run build
 
+      # NodeNext API compile: typecheck uses Bundler resolution, so only
+      # this catches ESM/extension errors that break dist-api at runtime.
+      - name: Production API Build (NodeNext)
+        run: npm run build:api
+
       - name: Dependency Vulnerability Audit
         run: npm audit --audit-level=high
 
