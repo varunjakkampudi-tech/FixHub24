@@ -130,11 +130,13 @@ describe("private support request routes", () => {
   it("requires a session, CSRF and staff permission before accessing private support", async () => {
     const f = fixture();
     await request(f.app).get("/api/v1/support/requests").expect(401);
-    await request(f.app)
+    // The fixture session is valid, so a missing CSRF header is 403.
+    const csrfFailed = await request(f.app)
       .post("/api/v1/support/requests")
       .set("Cookie", "fixhub24_session=x; fixhub24_csrf=x")
       .send(f.body)
-      .expect(401);
+      .expect(403);
+    expect(csrfFailed.body.error.code).toBe("CSRF_FAILED");
     await f.auth("get", "/api/v1/support/inbox").expect(403);
     await f
       .auth("post", `/api/v1/support/requests/${randomUUID()}/response`)

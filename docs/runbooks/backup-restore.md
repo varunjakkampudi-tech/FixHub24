@@ -66,6 +66,33 @@ user, and alert on failure (see
 5. Record the drill/incident: backup timestamp, restore duration, data
    loss window, operator.
 
+## Drill record (evidence, not intention)
+
+A drill counts only when this table has a completed row backed by the
+command output/timing from that run. Writing or reviewing this runbook is
+**not** a drill. Current status: **no restore drill has been run** — there
+is no staging host or production database yet (checklist DAT-02,
+DEP-03/DEP-04). The first drill is due on staging before launch, then
+monthly.
+
+| Date (IST) | Environment | Backup file + age | Restore duration | Verification (health + row counts + smoke) | Operator | Result |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | NOT RUN YET |
+
+Drill procedure checklist (staging, synthetic data only):
+
+1. Take a backup with the command above; record file name, size, sha256.
+2. Restore into a fresh staging database (not over the only copy).
+3. Start the app against it; `GET /health/ready` must be 200.
+4. Compare row counts (identity_subject, bookings, support requests)
+   against the source at backup time; run synthetic sign-in + booking
+   smoke checks.
+5. Record duration end-to-end (that is the restore-time estimate; do not
+   quote a recovery-time objective until a drill measures it) and the
+   data-loss window implied by the backup age.
+6. Delete the drill copy of the backup when finished; it contains
+   personal data if it came from production.
+
 ## Disaster notes
 
 - If the VPS is lost, rebuild from this repository plus the latest

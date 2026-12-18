@@ -41,3 +41,53 @@ describe("EN/TE locale parity", () => {
     }
   });
 });
+
+describe("production wording guardrails (phase 6B)", () => {
+  // Keys rendered on production (non-demo) surfaces must not carry
+  // demo/sample/preview wording; demo surfaces keep their own labels.
+  const productionKeys = [
+    "areasDesc",
+    "contactDesc",
+    "cookieHelp",
+    "onboardDesc",
+    "faq1A",
+    "faq4A",
+    "legalDraft",
+    "legalDesc",
+    "legalEntityPending",
+    "legalScopeTerms",
+    "legalScopePrivacy",
+    "legalScopeCancellation",
+    "legalScopeRefund",
+    "legalScopeMerchant",
+    "legalCashNote",
+    "legalDisputeNote",
+    "pricingHowDesc",
+    "bookingServiceRecordLocalDemo",
+    "bookingNotIncludedInThisLocalDemoRecord",
+  ] as const;
+
+  it("production copy has no demo/sample/preview wording in EN or TE", () => {
+    for (const key of productionKeys) {
+      const [en, te] = messages[key];
+      expect(en, key).not.toMatch(/\b(demo|demonstration|sample|preview|prototype)\b/i);
+      expect(te, key).not.toMatch(/నమూనా|డెమో|ప్రివ్యూ/);
+    }
+  });
+
+  it("canonical terms: FixHub24, cash on completion, verified provider", () => {
+    expect(messages.cashOnCompletion[0]).toBe("Cash on completion");
+    expect(messages.bookingCashOnCompletion[0]).toBe("Cash on completion");
+    expect(messages.diffVerified[0]).toBe("Verified local providers");
+    expect(messages.verificationCenter[0]).toBe("Verification centre");
+    for (const [en] of Object.values(messages)) {
+      expect(en).not.toMatch(/cash on delivery|\(COD\)/i);
+    }
+  });
+
+  it("Telugu copy keeps the FixHub24 brand name intact", () => {
+    for (const [key, [, te]] of Object.entries(messages)) {
+      expect(te, key).not.toContain("ఫిక్స్ హబ్");
+    }
+  });
+});

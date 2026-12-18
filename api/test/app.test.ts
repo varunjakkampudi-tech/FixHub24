@@ -3,7 +3,7 @@ import { PassThrough } from "node:stream";
 
 import pino from "pino";
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createApiApp } from "../app";
 
@@ -204,7 +204,8 @@ describe("FixHub24 API foundation (single PostgreSQL stack)", () => {
         message: "Synthetic private support note",
       })
       .expect(404);
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    // Wait for the log line itself, not an arbitrary sleep.
+    await vi.waitFor(() => expect(lines.join("")).toContain("requestId"));
     const output = lines.join("");
     expect(output).toContain("requestId");
     expect(output).not.toContain("private@example.test");

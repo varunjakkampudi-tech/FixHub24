@@ -42,11 +42,18 @@ flowchart LR
    docker compose logs -f app
    ```
 
-4. Migrations: the API applies `api/migrations/` on startup today. Treat
-   migration as a deliberate step — take a backup first (see
-   [backup and restore](backup-restore.md)), deploy, then verify schema
-   and logs before opening traffic. A separate migration job is the
-   target state.
+4. Migrations: run them as a deliberate step before opening traffic.
+   Take a backup first (see [backup and restore](backup-restore.md)),
+   then run the compiled migration job against the target database:
+
+   ```bash
+   docker compose run --rm app node dist-api/migrate.js
+   ```
+
+   Migrations are checksum-verified and idempotent; a second run must
+   report no pending migrations. The API also checks/applies migrations
+   on startup as a safety net, but the explicit job is the release gate.
+   Verify schema and logs before opening traffic.
 5. Verify locally on the host:
 
    ```bash
@@ -54,8 +61,11 @@ flowchart LR
    curl -fsS http://127.0.0.1:8080/ >/dev/null
    ```
 
-   Check `/health/ready` behaviour before relying on it; readiness wiring
-   was a known audit gap and must be verified in the deployed build.
+   `/health/ready` must return 200 only when the database pool, auth
+   configuration and email sender are configured and the database answers
+   `SELECT 1`; in production an unconfigured deployment is never ready.
+   Record the staging `/health/ready` response in the release log — until
+   a staging host exists this remains unverified (checklist DEP-03).
 6. Put Caddy/Nginx in front with automatic TLS, proxying the web origin
    to `127.0.0.1:8080` and the API path to `127.0.0.1:4000`. Keep both
    container ports bound to localhost only, as in `docker-compose.yml`.
@@ -75,9 +85,15 @@ flowchart LR
 
 ## Known platform gaps
 
-- API runs via `tsx` and web via `vite preview` (no compiled start
-  scripts yet). Replace with a compiled API + dedicated static server
+- API runs compiled (`node dist-api/server.js`, built by
+  `npm run build:api`); web still runs via `vite preview`. Replace with a
+  dedicated SSR/static server and prune devDependencies from the image
   before public launch; tracked in the production checklist.
+- Real-PostgreSQL verification runs in CI (`integration-postgres` job:
+  migrations, dispatch offers, concurrent first-accept race, idempotent
+  replay against a throwaway `postgres:16-alpine` service). It has not
+  run against staging; do not claim staging verification until DEP-03
+  evidence exists.
 - No staging environment exists yet; creating one is the first deployment
   milestone, before any production host.
 - Pushing `.github/workflows/` changes may require the GitHub web UI

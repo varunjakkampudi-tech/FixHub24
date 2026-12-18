@@ -227,7 +227,7 @@ export const messages = {
   availability: ["Availability", "లభ్యత"],
   earnings: ["Payment records", "చెల్లింపు రికార్డులు"],
   overview: ["Overview", "అవలోకనం"],
-  verificationCenter: ["Verification center", "ధృవీకరణ కేంద్రం"],
+  verificationCenter: ["Verification centre", "ధృవీకరణ కేంద్రం"],
   business: ["Business details", "వ్యాపార వివరాలు"],
   merchantTitle: ["Your business. Your neighbourhood.", "మీ వ్యాపారం. మీ ప్రాంతం."],
   merchantDesc: [
@@ -256,8 +256,8 @@ export const messages = {
   pending: ["Pending review", "సమీక్ష కోసం వేచి ఉంది"],
   onboard: ["Register your business", "మీ వ్యాపారాన్ని నమోదు చేయండి"],
   onboardDesc: [
-    "Basic registration is free. This preview does not submit an application or create an account.",
-    "ప్రాథమిక నమోదు ఉచితం. ఈ ప్రివ్యూ దరఖాస్తును పంపదు, ఖాతాను సృష్టించదు.",
+    "Basic registration is free. Submit your business details for review; approval is not guaranteed and no job is assigned by applying.",
+    "ప్రాథమిక నమోదు ఉచితం. సమీక్ష కోసం మీ వ్యాపార వివరాలు పంపండి; ఆమోదానికి హామీ లేదు, దరఖాస్తు వల్ల పని కేటాయించబడదు.",
   ],
   businessName: ["Business name", "వ్యాపారం పేరు"],
   owner: ["Owner / representative", "యజమాని / ప్రతినిధి"],
@@ -327,7 +327,7 @@ export const messages = {
     "This workspace has no connected production data. Sample records are for layout review only.",
     "ఈ కార్యస్థలంలో నిజమైన డేటా అనుసంధానం లేదు. నమూనాలు డిజైన్ సమీక్షకే.",
   ],
-  email: ["Email address", "ఈమెయిల్ చిరునామా"],
+  email: ["Email address", "ఇమెయిల్ చిరునామా"],
   phone: ["Phone number", "ఫోన్ నంబర్"],
   authTitle: ["Welcome to FixHub24", "FixHub24 కు స్వాగతం"],
   authDesc: [
@@ -345,8 +345,8 @@ export const messages = {
   faq: ["Frequently asked questions", "తరచుగా అడిగే ప్రశ్నలు"],
   faq1: ["How are service prices decided?", "సేవల ధరలు ఎలా నిర్ణయిస్తారు?"],
   faq1A: [
-    "This preview may show illustrative category estimates, not fixed prices or local market quotes. The provider confirms scope, inspection charges and materials; you approve the final quote before work.",
-    "ఈ ప్రివ్యూలో సేవా వర్గానికి సూచనాత్మక అంచనాలు కనిపించవచ్చు; అవి ఖరారు చేసిన ధరలు లేదా స్థానిక మార్కెట్ కోట్లు కావు. నిపుణుడు పని పరిధి, తనిఖీ రుసుము, సామగ్రి ధరలను నిర్ధారిస్తారు; పని ముందు మీరు తుది కోట్‌ను ఆమోదిస్తారు.",
+    "FixHub24 does not publish fixed prices before launch. Any estimate shown is indicative, not a fixed price or local market quote. The provider confirms scope, inspection charges and materials; you approve the final quote before work begins.",
+    "ప్రారంభానికి ముందు FixHub24 ఖరారు చేసిన ధరలను ప్రచురించదు. చూపే అంచనా సూచన కోసం మాత్రమే; అది ఖరారు చేసిన ధర లేదా స్థానిక మార్కెట్ కోట్ కాదు. నిపుణుడు పని పరిధి, తనిఖీ రుసుము, సామగ్రి ధరలను నిర్ధారిస్తారు; పని మొదలయ్యే ముందు మీరు తుది కోట్‌ను ఆమోదిస్తారు.",
   ],
   faq2: ["Is a booking confirmed immediately?", "బుకింగ్ వెంటనే నిర్ధారణ అవుతుందా?"],
   faq2A: [
@@ -360,12 +360,12 @@ export const messages = {
   ],
   faq4: ["How do businesses join?", "వ్యాపారాలు ఎలా చేరాలి?"],
   faq4A: [
-    "Basic merchant registration is free. Business information and verification are reviewed before eligibility. The current onboarding is a demonstration.",
-    "ప్రాథమిక వ్యాపారి నమోదు ఉచితం. అర్హతకు ముందు వివరాలు, ధృవీకరణ సమీక్షిస్తారు. ప్రస్తుతం నమోదు నమూనా మాత్రమే.",
+    "Basic merchant registration is free. Business information and verification are reviewed before a merchant can accept work; applying does not guarantee approval or assign any job.",
+    "ప్రాథమిక వ్యాపారి నమోదు ఉచితం. పని స్వీకరించే ముందు వ్యాపార వివరాలు, ధృవీకరణ సమీక్షిస్తారు; దరఖాస్తు వల్ల ఆమోదానికి హామీ లేదు, పని కేటాయించబడదు.",
   ],
   contactDesc: [
-    "For this preview, use the help centre. Public support contact details have not been approved yet.",
-    "ఈ ప్రివ్యూలో సహాయ కేంద్రం ఉపయోగించండి. ప్రజల కోసం సంప్రదింపు వివరాలు ఇంకా ఆమోదించలేదు.",
+    "Use the help centre for support requests. Public support contact details have not been approved yet.",
+    "సహాయ అభ్యర్థనల కోసం సహాయ కేంద్రాన్ని ఉపయోగించండి. ప్రజల కోసం సంప్రదింపు వివరాలు ఇంకా ఆమోదించలేదు.",
   ],
   message: ["Your message", "మీ సందేశం"],
   sendDemo: ["Save demo message", "నమూనా సందేశం భద్రపరచండి"],
@@ -436,8 +436,8 @@ export const messages = {
     "Viswatra యొక్క FixHub24 గృహాలను, స్థానిక సేవా వ్యాపారాలను అనుసంధానించేందుకు రూపొందుతోంది. ఆంధ్రప్రదేశ్‌లోని తణుకుతో ప్రారంభం.",
   ],
   areasDesc: [
-    "Tanuku is the initial planned service area. Coverage is subject to business verification and provider availability; this preview does not confirm active coverage.",
-    "తణుకు మొదటి ప్రణాళిక ప్రాంతం. ధృవీకరణ, నిపుణుల లభ్యతపై సేవ ఆధారపడుతుంది. ఈ ప్రివ్యూ సేవా లభ్యతను నిర్ధారించదు.",
+    "Tanuku is the initial planned service area. Coverage depends on business verification and provider availability; active coverage is confirmed only after verified providers are onboarded.",
+    "తణుకు మొదటి ప్రణాళిక ప్రాంతం. ధృవీకరణ, నిపుణుల లభ్యతపై సేవ ఆధారపడుతుంది; ధృవీకరించిన నిపుణులు చేరిన తరువాతే సేవా లభ్యత నిర్ధారణ అవుతుంది.",
   ],
   accessDesc: [
     "Touch-friendly controls, keyboard navigation, readable English and Telugu, and reduced-motion support are part of our design. Real-device and assistive-technology review is still required.",
@@ -488,8 +488,8 @@ export const messages = {
   termsMerchant: ["Merchant terms", "వ్యాపారి నిబంధనలు"],
   refund: ["Refund information", "రీఫండ్ సమాచారం"],
   cookieHelp: [
-    "Only language preference is stored locally. Optional analytics are not connected in this preview.",
-    "భాష ప్రాధాన్యత మాత్రమే స్థానికంగా నిల్వ అవుతుంది. ఈ ప్రివ్యూలో విశ్లేషణ అనుసంధానం లేదు.",
+    "Only essential preferences, such as language, are stored on this device. Optional analytics are not connected yet.",
+    "భాష వంటి అవసరమైన ప్రాధాన్యతలు మాత్రమే ఈ పరికరంలో నిల్వ అవుతాయి. ఐచ్ఛిక విశ్లేషణ ఇంకా అనుసంధానించలేదు.",
   ],
   scheduleSaved: ["Preferred window updated in preview", "ప్రివ్యూలో అనుకూల సమయం మార్చబడింది"],
   noEarnings: ["No live payment records", "నిజమైన చెల్లింపు రికార్డులు లేవు"],
@@ -532,13 +532,41 @@ export const messages = {
     "The legal entity name, registered address, GST details and grievance contact for FixHub24 have not been approved yet, so this draft cannot be relied on as a binding policy.",
     "FixHub24 చట్టపరమైన సంస్థ పేరు, నమోదిత చిరునామా, GST వివరాలు, ఫిర్యాదుల సంప్రదింపు ఇంకా ఆమోదించలేదు; కాబట్టి ఈ ముసాయిదా చట్టబద్ధ విధానం కాదు.",
   ],
+  legalScopeTerms: [
+    "The final terms will cover who FixHub24 contracts with, how a request becomes a confirmed booking, quote approval, cash on completion, cancellations, disputes and liability. None of that is binding until counsel approves the text and the legal entity details are published.",
+    "తుది నిబంధనల్లో ఒప్పంద పక్షాలు, అభ్యర్థన నిర్ధారిత బుకింగ్‌గా మారే విధానం, ధర ఆమోదం, పూర్తయ్యాక నగదు చెల్లింపు, రద్దులు, వివాదాలు, బాధ్యత ఉంటాయి. న్యాయవాది ఆమోదించి సంస్థ వివరాలు ప్రచురించే వరకు ఇవి చట్టబద్ధం కావు.",
+  ],
+  legalScopePrivacy: [
+    "The final privacy policy will cover what account, address, location and booking data is collected, why, how long it is kept, who it is shared with, and how to request access, correction or deletion. Retention periods are not approved yet.",
+    "తుది గోప్యతా విధానంలో ఖాతా, చిరునామా, స్థానం, బుకింగ్ డేటా సేకరణ, కారణం, నిల్వ కాలం, పంచుకునే వారు, డేటా చూడడం, సవరణ, తొలగింపు అభ్యర్థన విధానం ఉంటాయి. నిల్వ కాలాలు ఇంకా ఆమోదించలేదు.",
+  ],
+  legalScopeCancellation: [
+    "The final cancellation policy will cover when a customer or provider may cancel or reschedule, any charge that could apply, and no-show handling. No cancellation charge is approved or charged at present.",
+    "తుది రద్దు విధానంలో కస్టమర్ లేదా నిపుణుడు రద్దు లేదా సమయం మార్చగల సందర్భాలు, వర్తించే రుసుము, రాకపోవడం విషయంలో విధానం ఉంటాయి. ప్రస్తుతం రద్దు రుసుము ఆమోదించలేదు, వసూలు చేయడం లేదు.",
+  ],
+  legalScopeRefund: [
+    "At launch, payment is cash on completion paid directly to the provider; FixHub24 does not collect online payment. The final refund policy will cover how a cash payment dispute is reviewed. No refund is promised by this draft.",
+    "ప్రారంభంలో సేవ పూర్తయ్యాక నిపుణుడికి నేరుగా నగదు చెల్లింపు; FixHub24 ఆన్‌లైన్ చెల్లింపు తీసుకోదు. నగదు చెల్లింపు వివాద సమీక్ష విధానం తుది రీఫండ్ విధానంలో ఉంటుంది. ఈ ముసాయిదా రీఫండ్ హామీ ఇవ్వదు.",
+  ],
+  legalScopeMerchant: [
+    "The final merchant terms will cover verification, eligibility to accept work, pricing and quote duties, cash collection, taxes and invoices, suspension and exit. Applying does not guarantee approval, and no commission or fee is approved in this draft.",
+    "తుది వ్యాపారి నిబంధనల్లో ధృవీకరణ, పని స్వీకరణ అర్హత, ధర, కోట్ బాధ్యతలు, నగదు వసూలు, పన్నులు, బిల్లులు, నిలిపివేత, నిష్క్రమణ ఉంటాయి. దరఖాస్తు వల్ల ఆమోదానికి హామీ లేదు; ఈ ముసాయిదాలో కమీషన్ లేదా రుసుము ఆమోదించలేదు.",
+  ],
+  legalCashNote: [
+    "Cash on completion only: you approve the final quote before work begins and pay the provider in cash after the service is complete. A FixHub24 service record is not a tax invoice or payment receipt.",
+    "పూర్తయ్యాక నగదు చెల్లింపు మాత్రమే: పని మొదలయ్యే ముందు తుది ధరను ఆమోదించి, సేవ పూర్తయ్యాక నిపుణుడికి నగదు చెల్లిస్తారు. FixHub24 సేవా రికార్డు పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు.",
+  ],
+  legalDisputeNote: [
+    "Disputes are raised from the booking and reviewed by support. This draft does not set response times, compensation or a final dispute outcome; those rules need counsel and owner approval before launch.",
+    "బుకింగ్ నుంచి వివాదం నమోదు చేస్తే సహాయ బృందం సమీక్షిస్తుంది. ఈ ముసాయిదా స్పందన సమయాలు, పరిహారం లేదా తుది నిర్ణయ నియమాలను నిర్ణయించదు; వాటికి ప్రారంభానికి ముందు న్యాయ, యజమాని ఆమోదం అవసరం.",
+  ],
   pricingHowTitle: ["How pricing will work", "ధరలు ఎలా నిర్ణయిస్తారు"],
   pricingHowDesc: [
-    "FixHub24 does not publish fixed prices before launch. The provider confirms the inspection charge, materials and work scope, and you approve the final quote before work begins. Payment is cash after service completion; online payments are not active.",
+    "FixHub24 does not publish fixed prices before launch. The provider confirms the inspection charge, materials and work scope, and you approve the final quote before work begins. Payment is cash on completion, paid to the provider after the service is complete; online payments are not active.",
     "ప్రారంభానికి ముందు FixHub24 ఖరారు చేసిన ధరలను ప్రచురించదు. నిపుణుడు తనిఖీ రుసుము, సామగ్రి, పని వివరాలను నిర్ధారిస్తారు; పని మొదలయ్యే ముందు మీరు తుది ధరను ఆమోదిస్తారు. సేవ పూర్తయ్యాక నగదు చెల్లింపు; ఆన్‌లైన్ చెల్లింపులు ఇంకా లేవు.",
   ],
   quoteBeforeWork: ["Quote approved before work begins", "పని మొదలయ్యే ముందు ధర ఆమోదం"],
-  cashOnCompletion: ["Cash after service completion", "సేవ పూర్తయ్యాక నగదు చెల్లింపు"],
+  cashOnCompletion: ["Cash on completion", "సేవ పూర్తయ్యాక నగదు చెల్లింపు"],
   pageNotFoundTitle: ["Page not found", "పేజీ కనుగొనలేదు"],
   pageNotFoundDesc: [
     "The page you are looking for does not exist or has been moved.",
@@ -559,7 +587,7 @@ export const messages = {
     "FixHub24 is preparing a trusted local service marketplace — in Telugu and English, with clear pricing and your approval before any work begins.",
     "FixHub24 నమ్మకమైన స్థానిక సేవా మార్కెట్‌ను సిద్ధం చేస్తోంది — తెలుగు, ఇంగ్లీష్‌లో, స్పష్టమైన ధరలతో, పని మొదలయ్యే ముందు మీ ఆమోదంతో.",
   ],
-  diffVerified: ["Verified local merchants", "ధృవీకరించిన స్థానిక వ్యాపారులు"],
+  diffVerified: ["Verified local providers", "ధృవీకరించిన స్థానిక వ్యాపారులు"],
   diffVerifiedDesc: [
     "Businesses are reviewed before they can accept work. Bookings open only after verified providers are onboarded in Tanuku.",
     "పని స్వీకరించే ముందు వ్యాపారాలను సమీక్షిస్తారు. తణుకులో ధృవీకరించిన నిపుణులు చేరిన తరువాతే బుకింగ్‌లు తెరుచుకుంటాయి.",
@@ -630,10 +658,10 @@ export const messages = {
   estimateLabel: ["Displayed estimate", "ప్రదర్శించిన అంచనా"],
   directionsLabel: ["Open directions in Google Maps", "Google Mapsలో దిశలు తెరవండి"],
   timeNotConfirmed: ["Time not confirmed", "సమయం నిర్ధారణ కాలేదు"],
-  notificationsInbox: ["Notifications inbox", "నోటిఫికేషన్ల ఇన్‌బాక్స్"],
+  notificationsInbox: ["Notifications inbox", "నోటిఫికేషన్‌ల ఇన్‌బాక్స్"],
   noNotificationsReal: [
     "No notifications yet. Booking and account updates will appear here.",
-    "ఇంకా నోటిఫికేషన్లు లేవు. బుకింగ్, ఖాతా వివరాలు ఇక్కడ కనిపిస్తాయి.",
+    "ఇంకా నోటిఫికేషన్‌లు లేవు. బుకింగ్, ఖాతా వివరాలు ఇక్కడ కనిపిస్తాయి.",
   ],
   markAsRead: ["Mark as read", "చదివినట్లు నమోదు చేయండి"],
   notificationPrefsTitle: ["Notification preferences", "నోటిఫికేషన్ ప్రాధాన్యతలు"],
@@ -802,7 +830,7 @@ export const messages = {
   markAllAsRead: ["Mark all as read", "అన్నీ చదివినట్లు నమోదు చేయండి"],
   allNotificationsRead: [
     "All notifications marked as read.",
-    "అన్ని నోటిఫికేషన్లు చదివినట్లు నమోదయ్యాయి.",
+    "అన్ని నోటిఫికేషన్‌లు చదివినట్లు నమోదయ్యాయి.",
   ],
   adminSettingsDesc: [
     "Your notification preferences and display language for this account.",
@@ -821,10 +849,7 @@ export const messages = {
   bookingStatusUpdate: ["Status update", "స్థితి నవీకరణ"],
   bookingLoadingBookingDetails: ["Loading booking details…", "బుకింగ్ వివరాలు లోడ్ అవుతున్నాయి"],
   bookingLoadingYourBookings: ["Loading your bookings…", "బుకింగ్‌లు లోడ్ అవుతున్నాయి"],
-  bookingServiceRecordLocalDemo: [
-    "FIXHUB24 — SERVICE RECORD · LOCAL DEMO",
-    "ఫిక్స్ హబ్ — సేవా రికార్డు · స్థానిక డెమో",
-  ],
+  bookingServiceRecordLocalDemo: ["FIXHUB24 — SERVICE RECORD", "FixHub24 — సేవా రికార్డు"],
   bookingThisIsNotATaxInvoiceOr: [
     "This is not a tax invoice or payment receipt.",
     "ఇది పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు.",
@@ -845,8 +870,8 @@ export const messages = {
   bookingNotRecorded: ["Not recorded", "నమోదు చేయలేదు"],
   bookingTax: ["Tax", "పన్ను"],
   bookingNotIncludedInThisLocalDemoRecord: [
-    "Not included in this local demo record",
-    "ఈ స్థానిక డెమో రికార్డులో చేర్చలేదు",
+    "Not included in this service record",
+    "ఈ సేవా రికార్డులో చేర్చలేదు",
   ],
   bookingCashCollectionStatusIsNotVerifiedThis: [
     "Cash collection status is not verified. This is not proof of payment or a tax invoice.",
@@ -1026,7 +1051,7 @@ export const messages = {
   ],
   bookingMyBookings: ["My bookings", "నా బుకింగ్‌లు"],
   bookingRefreshingStatus: ["Refreshing status…", "తాజా స్థితి…"],
-  bookingRefreshStatus: ["Refresh status", "స్థితిని తాజా చేయి"],
+  bookingRefreshStatus: ["Refresh status", "స్థితిని తాజా చేయండి"],
   bookingYourRequestIsSavedNotificationsToEligible: [
     "Your request is saved. Notifications to eligible providers may be delayed or unavailable; no provider is assigned until one accepts. Check this page for current status.",
     "మీ అభ్యర్థన సేవ్ అయింది. అర్హత గల ప్రదాతలకు సందేశాలు ఆలస్యంగా చేరవచ్చు లేదా చేరకపోవచ్చు; ఒకరు అంగీకరించే వరకు ఎవరూ కేటాయించబడరు. ప్రస్తుత స్థితి కోసం ఈ పేజీని చూడండి.",
@@ -1054,7 +1079,7 @@ export const messages = {
     "ప్రదర్శించిన నగదు ధరను నేను ఆమోదిస్తున్నాను.",
   ],
   bookingSaving: ["Saving…", "సేవ్ అవుతోంది…"],
-  bookingApprovePrice: ["Approve price", "ధరను ఆమోదించు"],
+  bookingApprovePrice: ["Approve price", "ధరను ఆమోదించండి"],
   bookingYouApprovedTheDisplayedCashPriceIf: [
     "You approved the displayed cash price. If a parts price is not shown above, your approval is still required before that work begins.",
     "మీరు ప్రదర్శించిన నగదు ధరను ఆమోదించారు. భాగాల ధర ఇక్కడ లేకపోతే, ఆ పని ముందు మీ అనుమతి అవసరం.",
@@ -1064,7 +1089,7 @@ export const messages = {
     "I confirm that the service work is complete.",
     "పని పూర్తయిందని నేను నిర్ధారిస్తున్నాను.",
   ],
-  bookingConfirmCompletion: ["Confirm completion", "పూర్తి నిర్ధారించు"],
+  bookingConfirmCompletion: ["Confirm completion", "పూర్తి నిర్ధారించండి"],
   bookingThisConfirmsServiceCompletionOnlyItDoes: [
     "This confirms service completion only. It does not verify payment or create a tax invoice.",
     "ఇది పని పూర్తి నిర్ధారణ మాత్రమే; చెల్లింపు లేదా పన్ను బిల్లు ధృవీకరణ కాదు.",
@@ -1072,7 +1097,7 @@ export const messages = {
   bookingRateYourExperience: ["Rate your experience", "మీ అనుభవాన్ని రేట్ చేయండి"],
   bookingRating15: ["Rating (1–5)", "రేటింగ్ (1–5)"],
   bookingCommentOptional: ["Comment (optional)", "వ్యాఖ్య (ఐచ్ఛికం)"],
-  bookingSubmitRating: ["Submit rating", "సమీక్ష పంపు"],
+  bookingSubmitRating: ["Submit rating", "సమీక్ష పంపండి"],
   bookingYourReviewIsStoredPrivatelyPublicDisplay: [
     "Your review is stored privately; public display and moderation are not yet available.",
     "ఈ సమీక్ష ప్రస్తుతం మీ ఖాతాలో మాత్రమే కనిపిస్తుంది.",
@@ -1091,7 +1116,7 @@ export const messages = {
     "Download service record (.txt)",
     "సేవా రికార్డు డౌన్‌లోడ్ చేయండి (.txt)",
   ],
-  bookingPrintSaveAsPDF: ["Print / save as PDF", "ప్రింట్ / PDFగా సేవ్ చేయి"],
+  bookingPrintSaveAsPDF: ["Print / save as PDF", "ప్రింట్ / PDFగా సేవ్ చేయండి"],
   bookingChooseSaveAsPDFInYourBrowser: [
     "Choose “Save as PDF” in your browser’s print dialog to download a copy.",
     "బ్రౌజర్ ప్రింట్ డైలాగ్‌లో PDFగా సేవ్ చేయండి ఎంచుకోండి.",

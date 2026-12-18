@@ -1,8 +1,7 @@
 # FixHub24 — multi-stage image: web build + API runtime in one container.
-# Pre-launch platform baseline (2026-12-17). The API currently runs via tsx
-# and the web build via vite preview because package.json has no compiled
-# API/static-server start script yet; replacing those with a compiled API
-# and a dedicated static server is tracked in docs/PRODUCTION_CHECKLIST.md.
+# The API runs compiled (dist-api, via npm run build:api); the web build is
+# served by vite preview until a dedicated SSR/static server is adopted —
+# tracked in docs/PRODUCTION_CHECKLIST.md.
 # No secrets are baked into this image; all configuration is runtime env.
 
 # ---- Dependencies -------------------------------------------------------
@@ -16,7 +15,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN npm run build && npm run build:api
 
 # ---- Runtime ------------------------------------------------------------
 FROM node:22-alpine AS runtime
@@ -26,12 +25,12 @@ ENV NODE_ENV=production \
     WEB_PORT=8080
 WORKDIR /app
 
-# Full node_modules are retained because tsx/vite (devDependencies) are the
-# current API/web runners. Prune only after compiled start scripts exist.
+# Full node_modules are retained because vite preview (devDependency) is the
+# current web runner. Prune after a dedicated web server exists.
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json package-lock.json ./
 COPY --from=build /app/dist ./dist
-COPY api ./api
+COPY --from=build /app/dist-api ./dist-api
 COPY public ./public
 
 RUN addgroup -S fixhub24 && adduser -S fixhub24 -G fixhub24 \
@@ -46,4 +45,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 # API in the background, web preview in the foreground. Put a TLS reverse
 # proxy (Caddy/Nginx) in front on the host; never expose this directly as
 # the public production endpoint without it. See docs/runbooks/deployment.md.
-CMD ["sh", "-c", "node --import tsx api/server.ts & exec npx vite preview --host 0.0.0.0 --port ${WEB_PORT}"]
+CMD ["sh", "-c", "node dist-api/server.js & exec npx vite preview --host 0.0.0.0 --port ${WEB_PORT}"]

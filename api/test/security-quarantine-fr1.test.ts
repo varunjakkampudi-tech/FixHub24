@@ -86,7 +86,9 @@ describe("FR-1 security quarantine (demo stack deleted)", () => {
         serviceCategories: ["electrician"],
         locality: "Tanuku",
       });
-    expect(result.status).toBe(401);
+    // Valid session, missing CSRF header: 403 CSRF_FAILED (not a logout).
+    expect(result.status).toBe(403);
+    expect(result.body.error.code).toBe("CSRF_FAILED");
   });
 
   it("fake payment/webhook demo endpoints do not exist", async () => {

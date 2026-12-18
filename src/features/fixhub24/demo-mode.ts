@@ -18,4 +18,11 @@ export function isDemoModeEnabled(env: DemoModeEnv): boolean {
   return (env.PROD !== true || env.MODE === "fixture") && env.VITE_FIXHUB24_DEMO_MODE === "true";
 }
 
-export const DEMO_MODE_ENABLED = isDemoModeEnabled(import.meta.env);
+// Written as a direct expression over individual import.meta.env fields (not
+// a call to isDemoModeEnabled with the env object) so Vite replaces each
+// field with a build-time constant and the bundler folds this to `false` in
+// production, dropping demo-only code from the shipped bundle entirely
+// instead of merely not rendering it. Keep in sync with isDemoModeEnabled.
+export const DEMO_MODE_ENABLED =
+  (import.meta.env.PROD !== true || import.meta.env.MODE === "fixture") &&
+  import.meta.env.VITE_FIXHUB24_DEMO_MODE === "true";

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import cors from "cors";
 import express, { type ErrorRequestHandler, type RequestHandler } from "express";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
@@ -45,12 +45,26 @@ export type ApiAppOptions = {
   /** Express trust-proxy setting; never enable blindly behind no proxy. */
   trustProxy?: boolean | number | string;
   offerTtlMinutes?: number;
+  /**
+   * Bearer token gating GET /metrics. Unset (default) disables the endpoint
+   * entirely (404); it is never served unauthenticated.
+   */
+  metricsToken?: string;
 };
+
+const uuidPattern = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 
 function requestLogger(logger: Logger): RequestHandler {
   return pinoHttp({
     logger,
-    genReqId: () => crypto.randomUUID(),
+    // Honour an inbound correlation id only in strict UUID form (proxy-set);
+    // anything else is replaced so log/response ids stay safe to echo.
+    genReqId: (req: { headers: Record<string, string | string[] | undefined> }) => {
+      const inbound = req.headers["x-request-id"];
+      return typeof inbound === "string" && uuidPattern.test(inbound)
+        ? inbound.toLowerCase()
+        : crypto.randomUUID();
+    },
     customAttributeKeys: { reqId: "requestId" },
     serializers: {
       req(req: { method: string; id: unknown }) {
@@ -130,7 +144,71 @@ export function createApiApp(options: ApiAppOptions = {}) {
     res.setHeader("x-request-id", String(req.id));
     next();
   });
-  app.use(helmet());
+
+  // Process-local request counters for the token-gated /metrics endpoint.
+  // Honest limits: counts reset on restart and cover this process only;
+  // they are a readiness signal, not a metrics platform.
+  const metricsStartedAt = Date.now();
+  const requestCounts = { total: 0, "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 };
+  app.use((req, res, next) => {
+    if (req.path !== "/metrics") {
+      res.on("finish", () => {
+        requestCounts.total += 1;
+        const bucket = `${Math.floor(res.statusCode / 100)}xx` as keyof typeof requestCounts;
+        if (bucket in requestCounts) requestCounts[bucket] += 1;
+      });
+    }
+    next();
+  });
+
+  // Error-envelope guarantee: every JSON error body leaves with the
+  // { error: { code, message }, requestId } shape the OpenAPI ApiError
+  // schema and the web client require, whichever handler produced it.
+  app.use((req, res, next) => {
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      if (
+        body !== null &&
+        typeof body === "object" &&
+        !Array.isArray(body) &&
+        "error" in body &&
+        (body as { error?: unknown }).error !== null &&
+        typeof (body as { error?: unknown }).error === "object" &&
+        !("requestId" in body)
+      ) {
+        return originalJson({ ...(body as Record<string, unknown>), requestId: req.id });
+      }
+      return originalJson(body);
+    }) as typeof res.json;
+    next();
+  });
+
+  app.use(
+    helmet({
+      // HSTS only in production: pinning a dev/preview host to HTTPS would
+      // outlive the deployment that set it.
+      hsts: production ? { maxAge: 15_552_000, includeSubDomains: true } : false,
+      referrerPolicy: { policy: "no-referrer" },
+      frameguard: { action: "deny" },
+      crossOriginResourcePolicy: { policy: "same-site" },
+    }),
+  );
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    );
+    next();
+  });
+  // API and health responses carry session/private data or live status:
+  // never store them in browser or shared caches, and serve them under a
+  // deny-all CSP (they are JSON, never documents). Swagger UI keeps the
+  // helmet defaults it needs to load its own assets.
+  app.use(["/api/v1", "/health", "/metrics"], (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    next();
+  });
   app.use(
     cors({
       origin(origin, callback) {
@@ -138,7 +216,10 @@ export function createApiApp(options: ApiAppOptions = {}) {
         return callback(null, false);
       },
       credentials: true,
+      methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["content-type", "x-csrf-token", "x-request-id"],
       exposedHeaders: ["x-request-id"],
+      maxAge: 600,
       optionsSuccessStatus: 204,
     }),
   );
@@ -188,6 +269,26 @@ export function createApiApp(options: ApiAppOptions = {}) {
     return res
       .status(ready ? 200 : 503)
       .json({ status: ready ? "ready" : "not_ready", mode: environment, dependencies });
+  });
+
+  app.get("/metrics", (req, res) => {
+    const expected = options.metricsToken;
+    if (!expected)
+      return res.status(404).json({
+        error: { code: "NOT_FOUND", message: "The requested API resource was not found." },
+      });
+    const presented = /^Bearer (.+)$/.exec(req.get("authorization") ?? "")?.[1] ?? "";
+    const digest = (value: string) => createHash("sha256").update(value).digest();
+    if (!timingSafeEqual(digest(presented), digest(expected)))
+      return res.status(401).json({
+        error: { code: "AUTH_REQUIRED", message: "Sign in to continue." },
+      });
+    return res.status(200).json({
+      mode: environment,
+      uptimeSeconds: Math.floor((Date.now() - metricsStartedAt) / 1000),
+      requests: { ...requestCounts },
+      scope: "process-local counters; reset on restart",
+    });
   });
 
   const docsEnabled = options.docsEnabled ?? !production;
@@ -283,6 +384,14 @@ export function createApiApp(options: ApiAppOptions = {}) {
         limit: 5,
         standardHeaders: "draft-8",
         legacyHeaders: false,
+        handler(req, res) {
+          res.status(429).json({
+            error: {
+              code: "RATE_LIMITED",
+              message: "Too many verification attempts. Please try again later.",
+            },
+          });
+        },
       });
       app.get(
         "/api/v1/account/whatsapp",
@@ -719,22 +828,24 @@ export function createApiApp(options: ApiAppOptions = {}) {
     }
   }
 
-  app.use((_req, res) => {
+  app.use((req, res) => {
     res.status(404).json({
       error: { code: "NOT_FOUND", message: "The requested API resource was not found." },
-      requestId: res.getHeader("x-request-id") ?? null,
+      requestId: req.id,
     });
   });
 
   const errorHandler: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     const candidate = error as { status?: unknown; type?: unknown; name?: unknown };
-    if (candidate.type === "entity.too.large" || candidate.status === 413) {
+    // Only body-parser's own error types map to client errors; any other
+    // thrown error is a generic 500 so internals never leak in the body.
+    if (candidate.type === "entity.too.large") {
       return res.status(413).json({
         error: { code: "PAYLOAD_TOO_LARGE", message: "Request body exceeds the allowed size." },
         requestId: req.id,
       });
     }
-    if (candidate.type === "entity.parse.failed" || candidate.status === 400) {
+    if (candidate.type === "entity.parse.failed") {
       return res.status(400).json({
         error: { code: "INVALID_JSON", message: "Request body must contain valid JSON." },
         requestId: req.id,

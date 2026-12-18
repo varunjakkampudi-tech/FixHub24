@@ -1,4 +1,17 @@
-export const openApiDocument = {
+// Generatable OpenAPI 3.1 contract for the Express API in api/app.ts.
+//
+// The literal below carries paths, summaries and component schemas. Four
+// mechanical rules are applied by buildOpenApiDocument() at the bottom so
+// they cannot drift per-operation: (1) a unique camelCase operationId from
+// the operationIds table, (2) security requirements derived from the
+// session/CSRF behaviour in api/auth.ts, (3) every error response
+// referencing components/schemas/ApiError, and (4) typed request/response
+// schemas from the typedOperations table. Every operation's success body is
+// schema-typed except POST /api/v1/auth/logout, whose 204 response has no
+// body by design (api/auth.ts). The contract tests in
+// api/test/openapi-contract.test.ts verify the exported document against
+// the route registrations in api/app.ts.
+const baseDocument = {
   openapi: "3.1.0",
   info: {
     title: "FixHub24 API",
@@ -10,7 +23,7 @@ export const openApiDocument = {
   paths: {
     "/api/v1/support/requests": {
       get: {
-        summary: "List the customer's or merchant's own private support requests",
+        summary: "List the customer's, merchant's or technician's own private support requests",
         description:
           "Newest first; up to 25 per page. Pass nextCursor as cursor to continue. Responses are not cached.",
         parameters: [{ name: "cursor", in: "query", schema: { type: "string", maxLength: 180 } }],
@@ -53,7 +66,7 @@ export const openApiDocument = {
           "201": { description: "Request recorded." },
           "200": { description: "Identical retry; same request returned." },
           "400": { description: "Invalid fields or retry key." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or account unavailable." },
           "404": { description: "Booking not available to this account." },
           "409": { description: "Retry key belongs to different input." },
@@ -100,11 +113,29 @@ export const openApiDocument = {
         responses: {
           "200": { description: "Reply and status saved." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Support/admin role required." },
           "409": {
             description: "Version changed or request unavailable; refresh before replying.",
           },
+        },
+      },
+    },
+    "/openapi.json": {
+      get: {
+        summary: "This OpenAPI document",
+        description:
+          "Served only when API docs are enabled (non-production by default, or FIXHUB24_ENABLE_API_DOCS=true); otherwise 404. The Swagger UI HTML mount at /docs is not a JSON API operation and is not documented here.",
+        responses: {
+          "200": {
+            description: "OpenAPI 3.1 document.",
+            content: {
+              "application/json": {
+                schema: { type: "object", additionalProperties: true },
+              },
+            },
+          },
+          "404": { description: "API docs are disabled." },
         },
       },
     },
@@ -201,6 +232,18 @@ export const openApiDocument = {
         },
       },
     },
+    "/metrics": {
+      get: {
+        summary: "Process-local request counters (token-gated, opt-in)",
+        description:
+          "404 unless FIXHUB24_METRICS_TOKEN is configured; then requires that token as a Bearer credential. Counters cover this process only and reset on restart; /metrics requests are excluded.",
+        responses: {
+          "200": { description: "Uptime and request counts by status class." },
+          "401": { description: "Missing or wrong metrics token." },
+          "404": { description: "Metrics endpoint not enabled." },
+        },
+      },
+    },
     "/api/v1/auth/code": {
       post: {
         summary: "Request an email sign-in code",
@@ -255,6 +298,7 @@ export const openApiDocument = {
           },
           "400": { description: "Invalid input." },
           "401": { description: "Invalid or expired code." },
+          "403": { description: "This account cannot sign in." },
           "429": { description: "Rate limit reached." },
         },
       },
@@ -262,7 +306,8 @@ export const openApiDocument = {
     "/api/v1/auth/me": {
       get: {
         summary: "Read the authenticated session",
-        description: "Requires session and matching X-CSRF-Token cookie/header values.",
+        description:
+          "Requires the session and CSRF cookies. Safe methods do not need the X-CSRF-Token header; unsafe methods must echo the CSRF cookie value in that header.",
         responses: {
           "200": { description: "Session subject and roles." },
           "401": { description: "Authentication required." },
@@ -272,9 +317,10 @@ export const openApiDocument = {
     "/api/v1/auth/logout": {
       post: {
         summary: "Revoke the authenticated session",
-        description: "Requires session and matching X-CSRF-Token cookie/header values.",
+        description:
+          "Requires the session and CSRF cookies plus the X-CSRF-Token header echoing the CSRF cookie (unsafe method).",
         responses: {
-          "204": { description: "Session revoked." },
+          "204": { description: "Session revoked. No response body." },
           "401": { description: "Authentication required." },
         },
       },
@@ -282,7 +328,22 @@ export const openApiDocument = {
     "/api/v1/services": {
       get: {
         summary: "List active services",
-        responses: { "200": { description: "Public service catalog." } },
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0, maximum: 100000, default: 0 },
+          },
+        ],
+        responses: {
+          "200": { description: "Public service catalog page." },
+          "400": { description: "Invalid pagination parameters." },
+        },
       },
     },
     "/api/v1/customer/addresses": {
@@ -427,6 +488,10 @@ export const openApiDocument = {
         },
         responses: {
           "202": { description: "Verification was requested." },
+          "200": {
+            description:
+              "The same number is already verified with active consent; no code was sent.",
+          },
           "400": { description: "Invalid contact or missing explicit consent." },
           "401": { description: "Authentication required." },
           "403": { description: "Active customer or merchant account required." },
@@ -517,8 +582,11 @@ export const openApiDocument = {
         },
         responses: {
           "201": { description: "Booking and eligible offers created." },
+          "200": { description: "Identical idempotent retry; original booking returned." },
           "400": { description: "Invalid input or missing idempotency key." },
           "401": { description: "Authentication required." },
+          "403": { description: "Customer role required." },
+          "404": { description: "Address or service not available to this customer." },
           "409": { description: "No eligible provider or idempotency conflict." },
         },
       },
@@ -776,7 +844,7 @@ export const openApiDocument = {
         responses: {
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "409": { description: "State conflict." },
           "429": { description: "Rate limited." },
@@ -786,7 +854,7 @@ export const openApiDocument = {
         summary: "Read the caller's latest merchant application",
         responses: {
           "200": { description: "OK." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -796,7 +864,7 @@ export const openApiDocument = {
         summary: "Withdraw a pending merchant application",
         responses: {
           "200": { description: "OK." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "409": { description: "State conflict." },
         },
@@ -808,7 +876,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -819,7 +887,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -832,7 +900,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -844,7 +912,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -857,7 +925,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -870,7 +938,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -880,7 +948,7 @@ export const openApiDocument = {
         summary: "Read own merchant profile and priced services",
         responses: {
           "200": { description: "OK." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -890,7 +958,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -903,7 +971,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -915,7 +983,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -924,7 +992,7 @@ export const openApiDocument = {
         responses: {
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -937,7 +1005,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -949,7 +1017,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -962,7 +1030,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -975,7 +1043,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -989,7 +1057,7 @@ export const openApiDocument = {
           "200": { description: "OK." },
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1002,7 +1070,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1014,7 +1082,7 @@ export const openApiDocument = {
         responses: {
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1028,7 +1096,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -1039,7 +1107,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1052,7 +1120,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1065,7 +1133,7 @@ export const openApiDocument = {
         responses: {
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1078,7 +1146,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1091,7 +1159,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1103,7 +1171,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1116,7 +1184,7 @@ export const openApiDocument = {
         responses: {
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1130,7 +1198,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -1141,7 +1209,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -1152,7 +1220,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1165,7 +1233,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -1176,7 +1244,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1189,7 +1257,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1200,7 +1268,7 @@ export const openApiDocument = {
         summary: "Read own customer profile (display name, locale)",
         responses: {
           "200": { description: "OK." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1226,9 +1294,44 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
+        },
+      },
+    },
+    "/api/v1/profile": {
+      get: {
+        summary: "Read own profile for any authenticated role (display name, locale)",
+        responses: {
+          "200": { description: "OK." },
+          "401": { description: "Authentication required." },
+          "404": { description: "Profile not found." },
+        },
+      },
+      patch: {
+        summary: "Update own display name and/or locale (en-IN|te-IN) for any authenticated role",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                minProperties: 1,
+                properties: {
+                  displayName: { type: ["string", "null"], minLength: 1, maxLength: 80 },
+                  locale: { type: "string", enum: ["en-IN", "te-IN"] },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Invalid input." },
+          "401": { description: "Authentication required." },
+          "404": { description: "Profile not found." },
         },
       },
     },
@@ -1261,7 +1364,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1274,7 +1377,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1295,7 +1398,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
         },
       },
     },
@@ -1308,7 +1411,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "404": { description: "Not found or not owned by the caller." },
         },
       },
@@ -1318,7 +1421,7 @@ export const openApiDocument = {
         summary: "Read own email/WhatsApp notification preferences and WhatsApp consent state",
         responses: {
           "200": { description: "OK." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "404": { description: "Not found or not owned by the caller." },
         },
       },
@@ -1343,7 +1446,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "409": { description: "State conflict." },
         },
       },
@@ -1353,7 +1456,7 @@ export const openApiDocument = {
         summary: "Own merchant analytics: offers, jobs by status, COD totals, rating, last 30 days",
         responses: {
           "200": { description: "OK." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
         },
@@ -1378,7 +1481,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1417,7 +1520,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -1441,7 +1544,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
         },
       },
@@ -1455,7 +1558,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1490,7 +1593,7 @@ export const openApiDocument = {
         responses: {
           "201": { description: "Created." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1506,7 +1609,7 @@ export const openApiDocument = {
         responses: {
           "200": { description: "OK." },
           "400": { description: "Invalid input." },
-          "401": { description: "Authentication/CSRF required." },
+          "401": { description: "Authentication required." },
           "403": { description: "Role or eligibility required." },
           "404": { description: "Not found or not owned by the caller." },
           "409": { description: "State conflict." },
@@ -1515,6 +1618,35 @@ export const openApiDocument = {
     },
   },
   components: {
+    securitySchemes: {
+      sessionCookie: {
+        type: "apiKey",
+        in: "cookie",
+        name: "__Host-fixhub24_session",
+        description:
+          "HttpOnly session cookie set by POST /api/v1/auth/verify (SameSite=Lax, Path=/, 14-day Max-Age; Secure in production). Production uses the __Host- prefixed name shown here; non-production uses fixhub24_session. Both this cookie and csrfCookie must be presented on every authenticated request.",
+      },
+      csrfCookie: {
+        type: "apiKey",
+        in: "cookie",
+        name: "__Host-fixhub24_csrf",
+        description:
+          "CSRF cookie set alongside the session cookie (not HttpOnly, SameSite=Lax, Path=/, 14-day Max-Age; Secure in production). Production uses the __Host- prefixed name shown here; non-production uses fixhub24_csrf. Required on every authenticated request, including safe methods.",
+      },
+      csrfHeader: {
+        type: "apiKey",
+        in: "header",
+        name: "X-CSRF-Token",
+        description:
+          "Must echo the csrfCookie value on unsafe methods (anything other than GET/HEAD). Missing or mismatched values return 403 CSRF_FAILED without clearing the session. Not required on GET/HEAD.",
+      },
+      metricsBearer: {
+        type: "http",
+        scheme: "bearer",
+        description:
+          "Operator metrics token (FIXHUB24_METRICS_TOKEN) for GET /metrics only. When the token is not configured the endpoint returns 404.",
+      },
+    },
     schemas: {
       SupportRequestInput: {
         type: "object",
@@ -1576,10 +1708,36 @@ export const openApiDocument = {
       },
       ApiError: {
         type: "object",
+        additionalProperties: false,
         required: ["error", "requestId"],
+        description:
+          "Every JSON error body. The requestId is added by the error-envelope middleware in api/app.ts when a handler did not set it. issues is present only on some validation failures (marketplace handlers).",
         properties: {
-          error: { type: "object", required: ["code", "message"] },
+          error: {
+            type: "object",
+            additionalProperties: false,
+            required: ["code", "message"],
+            properties: {
+              code: { type: "string", minLength: 1 },
+              message: { type: "string", minLength: 1 },
+            },
+          },
           requestId: { type: "string", format: "uuid" },
+          issues: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["path", "code"],
+              properties: {
+                path: {
+                  type: "array",
+                  items: { type: ["string", "integer"] },
+                },
+                code: { type: "string" },
+              },
+            },
+          },
         },
       },
       AuthenticatedSession: {
@@ -1590,10 +1748,7 @@ export const openApiDocument = {
           subjectId: { type: "string", format: "uuid" },
           roles: {
             type: "array",
-            items: {
-              type: "string",
-              enum: ["customer", "merchant", "technician", "support", "admin"],
-            },
+            items: { $ref: "#/components/schemas/Role" },
           },
         },
       },
@@ -1622,7 +1777,14 @@ export const openApiDocument = {
           latitude: { type: ["number", "null"], minimum: -90, maximum: 90 },
           longitude: { type: ["number", "null"], minimum: -180, maximum: 180 },
           created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
         },
+      },
+      CustomerAddressItemResponse: {
+        type: "object",
+        additionalProperties: false,
+        required: ["item"],
+        properties: { item: { $ref: "#/components/schemas/CustomerAddress" } },
       },
       CustomerBookingInput: {
         type: "object",
@@ -1635,6 +1797,2223 @@ export const openApiDocument = {
           note: { type: "string", maxLength: 2000 },
         },
       },
+      Role: { type: "string", enum: ["customer", "merchant", "technician", "support", "admin"] },
+      ServiceCategory: { type: "string", enum: ["electrician", "plumbing", "ac", "appliance"] },
+      BookingStatus: {
+        type: "string",
+        enum: [
+          "requested",
+          "offered",
+          "accepted",
+          "scheduled",
+          "in_progress",
+          "completed",
+          "cancelled",
+          "disputed",
+        ],
+      },
+      Pagination: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          limit: { type: "integer", minimum: 1, maximum: 100 },
+          offset: { type: "integer", minimum: 0, maximum: 100000 },
+          total: { type: "integer", minimum: 0 },
+        },
+        required: ["limit", "offset", "total"],
+      },
+      AuthCodeRequest: {
+        type: "object",
+        additionalProperties: false,
+        properties: { email: { type: "string", format: "email", maxLength: 254 } },
+        required: ["email"],
+      },
+      AuthVerifyRequest: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          email: { type: "string", format: "email", maxLength: 254 },
+          code: { type: "string", pattern: "^[0-9]{6}$" },
+        },
+        required: ["email", "code"],
+      },
+      AuthCodeAccepted: {
+        type: "object",
+        additionalProperties: false,
+        properties: { message: { type: "string" } },
+        required: ["message"],
+      },
+      AuthSessionCreated: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          authenticated: { const: true },
+          roles: { type: "array", items: { $ref: "#/components/schemas/Role" } },
+        },
+        required: ["authenticated", "roles"],
+      },
+      AccountDeletionAccepted: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          requestId: { type: "string", format: "uuid" },
+          status: { type: "string", enum: ["requested", "under_review"] },
+          message: { type: "string" },
+        },
+        required: ["requestId", "status", "message"],
+      },
+      ProfileInput: {
+        type: "object",
+        additionalProperties: false,
+        minProperties: 1,
+        properties: {
+          displayName: { type: ["string", "null"], minLength: 1, maxLength: 80 },
+          locale: { type: "string", enum: ["en-IN", "te-IN"] },
+        },
+      },
+      CustomerProfile: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          email: { type: "string", format: "email" },
+          displayName: { type: ["string", "null"] },
+          locale: { type: "string", enum: ["en-IN", "te-IN"] },
+          status: { type: "string", enum: ["active", "suspended", "deletion_pending", "deleted"] },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+        required: ["id", "email", "displayName", "locale", "status", "createdAt", "updatedAt"],
+      },
+      ProfileResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { profile: { $ref: "#/components/schemas/CustomerProfile" } },
+        required: ["profile"],
+      },
+      Service: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          slug: { type: "string" },
+          name: { type: "string" },
+          category: { $ref: "#/components/schemas/ServiceCategory" },
+          description: { type: "string" },
+        },
+        required: ["id", "slug", "name", "category", "description"],
+      },
+      ServicePage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/Service" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      PricingPreview: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          available: { type: "boolean" },
+          currency: { const: "INR" },
+          paymentMethod: { const: "cash_on_completion" },
+          minTotalPaise: { type: ["integer", "null"] },
+          maxTotalPaise: { type: ["integer", "null"] },
+          partsIncluded: { const: false },
+        },
+        required: [
+          "available",
+          "currency",
+          "paymentMethod",
+          "minTotalPaise",
+          "maxTotalPaise",
+          "partsIncluded",
+        ],
+      },
+      CustomerAddressPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/CustomerAddress" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      AddressPatchInput: {
+        type: "object",
+        additionalProperties: false,
+        minProperties: 1,
+        description:
+          "latitude/longitude must be sent together and both null clears them (handler refinement; not expressible as plain JSON Schema).",
+        properties: {
+          label: { type: "string", minLength: 1, maxLength: 40 },
+          address: { type: "string", minLength: 5, maxLength: 500 },
+          locality: { type: "string", minLength: 2, maxLength: 120 },
+          latitude: { type: ["number", "null"], minimum: -90, maximum: 90 },
+          longitude: { type: ["number", "null"], minimum: -180, maximum: 180 },
+        },
+      },
+      AddressDeletedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          item: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              deleted: { const: true },
+              referencedByBooking: { type: "boolean" },
+            },
+            required: ["id", "deleted", "referencedByBooking"],
+          },
+        },
+        required: ["item"],
+      },
+      BookingCreatedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              serviceId: { type: "string", format: "uuid" },
+              serviceName: { type: "string" },
+              status: { const: "offered" },
+              paymentMethod: { const: "cash_on_completion" },
+              currency: { const: "INR" },
+              estimate: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  visitPaise: { type: "integer", minimum: 0, maximum: 100000000 },
+                  laborFromPaise: { type: "integer", minimum: 0, maximum: 100000000 },
+                  totalFromPaise: { type: "integer" },
+                },
+                required: ["visitPaise", "laborFromPaise", "totalFromPaise"],
+              },
+              eligibleProviderCandidates: { type: "integer", minimum: 1 },
+              notificationStatus: { const: "not_dispatched" },
+              notice: { type: "string" },
+              createdAt: { type: "string", format: "date-time" },
+            },
+            required: [
+              "id",
+              "serviceId",
+              "serviceName",
+              "status",
+              "paymentMethod",
+              "currency",
+              "estimate",
+              "eligibleProviderCandidates",
+              "notificationStatus",
+              "notice",
+              "createdAt",
+            ],
+          },
+        },
+        required: ["booking"],
+      },
+      CustomerBookingSummary: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          status: { $ref: "#/components/schemas/BookingStatus" },
+          scheduled_at: { type: ["string", "null"], format: "date-time" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          parts_estimate_paise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          currency: { const: "INR" },
+          payment_method: { const: "cash_on_completion" },
+          created_at: { type: "string", format: "date-time" },
+          service_name: { type: "string" },
+          address_label: { type: "string" },
+          locality: { type: "string" },
+          business_name: { type: ["string", "null"] },
+          customer_rating: { type: ["integer", "null"], minimum: 1, maximum: 5 },
+          customer_review: { type: ["string", "null"] },
+          technician_id: { type: ["string", "null"], format: "uuid" },
+          cancelled_at: { type: ["string", "null"], format: "date-time" },
+          cancellation_reason: { type: "string" },
+          completed_at: { type: ["string", "null"], format: "date-time" },
+        },
+        required: [
+          "id",
+          "status",
+          "scheduled_at",
+          "visit_price_paise",
+          "labor_estimate_paise",
+          "parts_estimate_paise",
+          "currency",
+          "payment_method",
+          "created_at",
+          "service_name",
+          "address_label",
+          "locality",
+          "business_name",
+          "customer_rating",
+          "customer_review",
+          "technician_id",
+          "cancelled_at",
+          "cancellation_reason",
+          "completed_at",
+        ],
+      },
+      CustomerBookingPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/CustomerBookingSummary" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      CustomerBookingDetail: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          status: { $ref: "#/components/schemas/BookingStatus" },
+          scheduled_at: { type: ["string", "null"], format: "date-time" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          parts_estimate_paise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          currency: { const: "INR" },
+          payment_method: { const: "cash_on_completion" },
+          created_at: { type: "string", format: "date-time" },
+          service_name: { type: "string" },
+          address_label: { type: "string" },
+          locality: { type: "string" },
+          business_name: { type: ["string", "null"] },
+          customer_rating: { type: ["integer", "null"], minimum: 1, maximum: 5 },
+          customer_review: { type: ["string", "null"] },
+          technician_id: { type: ["string", "null"], format: "uuid" },
+          cancelled_at: { type: ["string", "null"], format: "date-time" },
+          cancellation_reason: { type: "string" },
+          completed_at: { type: ["string", "null"], format: "date-time" },
+          customer_note: { type: "string" },
+          address_text: { type: "string" },
+          latitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          longitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          customer_quote_accepted_at: { type: ["string", "null"], format: "date-time" },
+          reschedule_count: { type: "integer", minimum: 0, maximum: 20 },
+          no_show_reported_at: { type: ["string", "null"], format: "date-time" },
+          quote_version: { type: "string", pattern: "^[A-Za-z0-9_-]{43}$" },
+          customer_quote_accepted: { type: "boolean" },
+        },
+        required: [
+          "id",
+          "status",
+          "scheduled_at",
+          "visit_price_paise",
+          "labor_estimate_paise",
+          "parts_estimate_paise",
+          "currency",
+          "payment_method",
+          "created_at",
+          "service_name",
+          "address_label",
+          "locality",
+          "business_name",
+          "customer_rating",
+          "customer_review",
+          "technician_id",
+          "cancelled_at",
+          "cancellation_reason",
+          "completed_at",
+          "customer_note",
+          "address_text",
+          "latitude",
+          "longitude",
+          "customer_quote_accepted_at",
+          "reschedule_count",
+          "no_show_reported_at",
+          "quote_version",
+          "customer_quote_accepted",
+        ],
+      },
+      CustomerBookingDetailResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { booking: { $ref: "#/components/schemas/CustomerBookingDetail" } },
+        required: ["booking"],
+      },
+      QuoteApprovalResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          quote: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              bookingId: { type: "string", format: "uuid" },
+              visitPricePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+              laborEstimatePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+              partsEstimatePaise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+              currency: { const: "INR" },
+              paymentMethod: { const: "cash_on_completion" },
+              accepted: { const: true },
+            },
+            required: [
+              "bookingId",
+              "visitPricePaise",
+              "laborEstimatePaise",
+              "partsEstimatePaise",
+              "currency",
+              "paymentMethod",
+              "accepted",
+            ],
+          },
+        },
+        required: ["quote"],
+      },
+      BookingCompletedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              status: { const: "completed" },
+              reviewAllowed: { const: true },
+            },
+            required: ["id", "status", "reviewAllowed"],
+          },
+        },
+        required: ["booking"],
+      },
+      ReviewCreatedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          review: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              rating: { type: "integer", minimum: 1, maximum: 5 },
+              comment: { type: "string" },
+            },
+            required: ["id", "rating", "comment"],
+          },
+        },
+        required: ["review"],
+      },
+      BookingCancelInput: {
+        type: "object",
+        additionalProperties: false,
+        properties: { reason: { type: "string", maxLength: 500, default: "" } },
+        required: [],
+      },
+      BookingCancelledResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: { id: { type: "string", format: "uuid" }, status: { const: "cancelled" } },
+            required: ["id", "status"],
+          },
+        },
+        required: ["booking"],
+      },
+      MerchantBookingCancelledResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              status: { type: "string", enum: ["offered", "cancelled"] },
+              redispatchedOffers: { type: "integer", minimum: 0 },
+            },
+            required: ["id", "status", "redispatchedOffers"],
+          },
+        },
+        required: ["booking"],
+      },
+      RescheduleInput: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          scheduledAt: {
+            type: "string",
+            format: "date-time",
+            description:
+              "At least ten minutes from now and within ninety days (handler refinement).",
+          },
+        },
+        required: ["scheduledAt"],
+      },
+      BookingRescheduledResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              scheduledAt: { type: "string", format: "date-time" },
+            },
+            required: ["id", "scheduledAt"],
+          },
+        },
+        required: ["booking"],
+      },
+      NoShowResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: { id: { type: "string", format: "uuid" }, noShowReported: { const: true } },
+            required: ["id", "noShowReported"],
+          },
+        },
+        required: ["booking"],
+      },
+      QuoteInput: {
+        type: "object",
+        additionalProperties: false,
+        description: "visit + labor + parts must not exceed 200000000 paise (handler refinement).",
+        required: ["visitPricePaise", "laborEstimatePaise"],
+        properties: {
+          visitPricePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+          laborEstimatePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+          partsEstimatePaise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          note: { type: "string", maxLength: 1000, default: "" },
+        },
+      },
+      QuoteCreatedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          quote: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              bookingId: { type: "string", format: "uuid" },
+              visitPricePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+              laborEstimatePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+              partsEstimatePaise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+              currency: { const: "INR" },
+              paymentMethod: { const: "cash_on_completion" },
+              customerApprovalRequired: { const: true },
+            },
+            required: [
+              "id",
+              "bookingId",
+              "visitPricePaise",
+              "laborEstimatePaise",
+              "partsEstimatePaise",
+              "currency",
+              "paymentMethod",
+              "customerApprovalRequired",
+            ],
+          },
+        },
+        required: ["quote"],
+      },
+      CodConfirmationInput: {
+        type: "object",
+        additionalProperties: false,
+        properties: { amountPaidPaise: { type: "integer", minimum: 0, maximum: 200000000 } },
+        required: ["amountPaidPaise"],
+      },
+      CustomerCodResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          payment: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              bookingId: { type: "string", format: "uuid" },
+              method: { const: "cash" },
+              amountPaidPaise: { type: "integer", minimum: 0, maximum: 200000000 },
+              quotedTotalPaise: { type: "integer" },
+              status: { type: "string", enum: ["customer_confirmed", "confirmed", "disputed"] },
+            },
+            required: ["bookingId", "method", "amountPaidPaise", "quotedTotalPaise", "status"],
+          },
+        },
+        required: ["payment"],
+      },
+      MerchantCodResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          payment: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              bookingId: { type: "string", format: "uuid" },
+              method: { const: "cash" },
+              status: { const: "confirmed" },
+            },
+            required: ["bookingId", "method", "status"],
+          },
+        },
+        required: ["payment"],
+      },
+      Invoice: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          invoice_number: { type: "string", pattern: "^INV-[0-9]{4}-[0-9]{6,}$" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          parts_estimate_paise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          total_paise: { type: "integer", minimum: 0, maximum: 200000000 },
+          currency: { const: "INR" },
+          tax_status: { const: "not_configured" },
+          issued_at: { type: "string", format: "date-time" },
+          booking_id: { type: "string", format: "uuid" },
+          service_name: { type: "string" },
+          business_name: { type: ["string", "null"] },
+          amount_paid_paise: { type: ["integer", "null"] },
+          payment_status: {
+            type: ["string", "null"],
+            enum: ["customer_confirmed", "confirmed", "disputed", null],
+          },
+        },
+        required: [
+          "invoice_number",
+          "visit_price_paise",
+          "labor_estimate_paise",
+          "parts_estimate_paise",
+          "total_paise",
+          "currency",
+          "tax_status",
+          "issued_at",
+          "booking_id",
+          "service_name",
+          "business_name",
+          "amount_paid_paise",
+          "payment_status",
+        ],
+      },
+      InvoiceResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { invoice: { $ref: "#/components/schemas/Invoice" } },
+        required: ["invoice"],
+      },
+      AssignTechnicianInput: {
+        type: "object",
+        additionalProperties: false,
+        properties: { technicianId: { type: "string", format: "uuid" } },
+        required: ["technicianId"],
+      },
+      AssignTechnicianResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              technician: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  id: { type: "string", format: "uuid" },
+                  display_name: { type: "string" },
+                },
+                required: ["id", "display_name"],
+              },
+            },
+            required: ["id", "technician"],
+          },
+        },
+        required: ["booking"],
+      },
+      MerchantOffer: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          offer_id: { type: "string", format: "uuid" },
+          booking_id: { type: "string", format: "uuid" },
+          service_name: { type: "string" },
+          category: { $ref: "#/components/schemas/ServiceCategory" },
+          scheduled_at: { type: ["string", "null"], format: "date-time" },
+          locality: { type: "string" },
+          visit_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          expires_at: { type: ["string", "null"], format: "date-time" },
+        },
+        required: [
+          "offer_id",
+          "booking_id",
+          "service_name",
+          "category",
+          "scheduled_at",
+          "locality",
+          "visit_estimate_paise",
+          "labor_estimate_paise",
+          "expires_at",
+        ],
+      },
+      MerchantOfferPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/MerchantOffer" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      OfferResponseResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          offer: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              bookingId: { type: "string", format: "uuid" },
+              status: { type: "string", enum: ["accepted", "declined"] },
+            },
+            required: ["id", "status"],
+          },
+        },
+        required: ["offer"],
+      },
+      MerchantJob: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          status: { $ref: "#/components/schemas/BookingStatus" },
+          scheduled_at: { type: ["string", "null"], format: "date-time" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          parts_estimate_paise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          currency: { const: "INR" },
+          payment_method: { const: "cash_on_completion" },
+          created_at: { type: "string", format: "date-time" },
+          customer_quote_accepted_at: { type: ["string", "null"], format: "date-time" },
+          technician_id: { type: ["string", "null"], format: "uuid" },
+          service_name: { type: "string" },
+          address_label: { type: "string" },
+          address_text: { type: "string" },
+          locality: { type: "string" },
+          latitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          longitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          customer_quote_accepted: { type: "boolean" },
+        },
+        required: [
+          "id",
+          "status",
+          "scheduled_at",
+          "visit_price_paise",
+          "labor_estimate_paise",
+          "parts_estimate_paise",
+          "currency",
+          "payment_method",
+          "created_at",
+          "customer_quote_accepted_at",
+          "technician_id",
+          "service_name",
+          "address_label",
+          "address_text",
+          "locality",
+          "latitude",
+          "longitude",
+          "customer_quote_accepted",
+        ],
+      },
+      MerchantJobPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/MerchantJob" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      JobStartedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          job: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              status: { const: "in_progress" },
+            },
+            required: ["id", "status"],
+          },
+        },
+        required: ["job"],
+      },
+      TechnicianJobAcceptedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          job: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              technicianAccepted: { const: true },
+              status: { const: "accepted" },
+            },
+            required: ["id", "technicianAccepted", "status"],
+          },
+        },
+        required: ["job"],
+      },
+      JobCompletedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          job: {
+            type: "object",
+            additionalProperties: false,
+            properties: { id: { type: "string", format: "uuid" }, status: { const: "completed" } },
+            required: ["id", "status"],
+          },
+        },
+        required: ["job"],
+      },
+      MerchantApplicationInput: {
+        type: "object",
+        additionalProperties: false,
+        description: "latitude/longitude must be provided together (handler refinement).",
+        required: ["businessName", "serviceCategories", "locality"],
+        properties: {
+          businessName: { type: "string", minLength: 2, maxLength: 120 },
+          contactPhone: { type: "string", pattern: "^\\+[1-9][0-9]{7,14}$" },
+          serviceCategories: {
+            type: "array",
+            minItems: 1,
+            maxItems: 4,
+            items: { $ref: "#/components/schemas/ServiceCategory" },
+          },
+          locality: { type: "string", minLength: 2, maxLength: 120 },
+          latitude: { type: "number", minimum: -90, maximum: 90 },
+          longitude: { type: "number", minimum: -180, maximum: 180 },
+          serviceRadiusKm: { type: "number", minimum: 0.5, maximum: 100, default: 5 },
+        },
+      },
+      MerchantApplication: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          subject_id: { type: "string", format: "uuid" },
+          business_name: { type: "string" },
+          contact_phone: { type: ["string", "null"], pattern: "^\\+[1-9][0-9]{7,14}$" },
+          service_categories: {
+            type: "array",
+            items: { $ref: "#/components/schemas/ServiceCategory" },
+          },
+          locality: { type: "string" },
+          latitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          longitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          service_radius_km: {
+            type: "string",
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          status: { type: "string", enum: ["pending", "approved", "rejected", "withdrawn"] },
+          review_note: { type: "string" },
+          reviewed_by: { type: ["string", "null"], format: "uuid" },
+          reviewed_at: { type: ["string", "null"], format: "date-time" },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+        },
+        required: [
+          "id",
+          "subject_id",
+          "business_name",
+          "contact_phone",
+          "service_categories",
+          "locality",
+          "latitude",
+          "longitude",
+          "service_radius_km",
+          "status",
+          "review_note",
+          "reviewed_by",
+          "reviewed_at",
+          "created_at",
+          "updated_at",
+        ],
+      },
+      MerchantApplicationResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { application: { $ref: "#/components/schemas/MerchantApplication" } },
+        required: ["application"],
+      },
+      MerchantApplicationNullableResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          application: {
+            anyOf: [{ $ref: "#/components/schemas/MerchantApplication" }, { type: "null" }],
+          },
+        },
+        required: ["application"],
+      },
+      MerchantApplicationPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/MerchantApplication" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      MerchantApplicationStatusResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          application: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              status: { type: "string", enum: ["pending", "approved", "rejected", "withdrawn"] },
+            },
+            required: ["id", "status"],
+          },
+        },
+        required: ["application"],
+      },
+      ApplicationDecisionInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["decision"],
+        description:
+          "note is required (min 5 chars after trim) when decision is reject (handler refinement).",
+        properties: {
+          decision: { type: "string", enum: ["approve", "reject"] },
+          note: { type: "string", maxLength: 2000, default: "" },
+        },
+      },
+      MerchantProfile: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          business_name: { type: "string" },
+          public_phone: { type: ["string", "null"] },
+          verification_status: {
+            type: "string",
+            enum: ["pending", "verified", "rejected", "suspended"],
+          },
+          accepting_jobs: { type: "boolean" },
+          service_radius_km: {
+            type: "string",
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          latitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          longitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+        },
+        required: [
+          "id",
+          "business_name",
+          "public_phone",
+          "verification_status",
+          "accepting_jobs",
+          "service_radius_km",
+          "latitude",
+          "longitude",
+          "updated_at",
+        ],
+      },
+      MerchantPricedService: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          service_id: { type: "string", format: "uuid" },
+          slug: { type: "string" },
+          name: { type: "string" },
+          category: { $ref: "#/components/schemas/ServiceCategory" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_from_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          active: { type: "boolean" },
+        },
+        required: [
+          "service_id",
+          "slug",
+          "name",
+          "category",
+          "visit_price_paise",
+          "labor_from_paise",
+          "active",
+        ],
+      },
+      MerchantProfileResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          profile: { $ref: "#/components/schemas/MerchantProfile" },
+          services: {
+            type: "array",
+            items: { $ref: "#/components/schemas/MerchantPricedService" },
+          },
+        },
+        required: ["profile", "services"],
+      },
+      MerchantProfileUpdatedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { profile: { $ref: "#/components/schemas/MerchantProfile" } },
+        required: ["profile"],
+      },
+      MerchantProfileUpdateInput: {
+        type: "object",
+        additionalProperties: false,
+        minProperties: 1,
+        description: "latitude/longitude must be updated together (handler refinement).",
+        properties: {
+          businessName: { type: "string", minLength: 2, maxLength: 120 },
+          publicPhone: { type: ["string", "null"], pattern: "^\\+[1-9][0-9]{7,14}$" },
+          acceptingJobs: { type: "boolean" },
+          serviceRadiusKm: { type: "number", minimum: 0.5, maximum: 100 },
+          latitude: { type: ["number", "null"], minimum: -90, maximum: 90 },
+          longitude: { type: ["number", "null"], minimum: -180, maximum: 180 },
+        },
+      },
+      MerchantServiceInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["serviceId", "visitPricePaise", "laborFromPaise"],
+        description: "laborFromPaise must be at least visitPricePaise (handler refinement).",
+        properties: {
+          serviceId: { type: "string", format: "uuid" },
+          visitPricePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+          laborFromPaise: { type: "integer", minimum: 0, maximum: 100000000 },
+          active: { type: "boolean", default: true },
+        },
+      },
+      MerchantServicePricing: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          merchant_id: { type: "string", format: "uuid" },
+          service_id: { type: "string", format: "uuid" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_from_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          active: { type: "boolean" },
+        },
+        required: ["merchant_id", "service_id", "visit_price_paise", "labor_from_paise", "active"],
+      },
+      MerchantServiceResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { service: { $ref: "#/components/schemas/MerchantServicePricing" } },
+        required: ["service"],
+      },
+      DisputeCategory: {
+        type: "string",
+        enum: ["service_quality", "price", "no_show", "damage", "behaviour", "other"],
+      },
+      DisputeStatus: { type: "string", enum: ["open", "in_review", "resolved", "rejected"] },
+      DisputeInput: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          category: { $ref: "#/components/schemas/DisputeCategory" },
+          description: { type: "string", minLength: 10, maxLength: 2000 },
+        },
+        required: ["category", "description"],
+      },
+      DisputeCreatedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          dispute: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              status: { const: "open" },
+              created_at: { type: "string", format: "date-time" },
+            },
+            required: ["id", "status", "created_at"],
+          },
+        },
+        required: ["dispute"],
+      },
+      DisputeListItem: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          booking_id: { type: "string", format: "uuid" },
+          raised_by_role: { type: "string", enum: ["customer", "merchant"] },
+          category: { $ref: "#/components/schemas/DisputeCategory" },
+          description: { type: "string" },
+          status: { $ref: "#/components/schemas/DisputeStatus" },
+          resolution: { type: "string" },
+          resolved_at: { type: ["string", "null"], format: "date-time" },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+        },
+        required: [
+          "id",
+          "booking_id",
+          "raised_by_role",
+          "category",
+          "description",
+          "status",
+          "resolution",
+          "resolved_at",
+          "created_at",
+          "updated_at",
+        ],
+      },
+      DisputePage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/DisputeListItem" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      AdminDisputeListItem: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          booking_id: { type: "string", format: "uuid" },
+          raised_by_role: { type: "string", enum: ["customer", "merchant"] },
+          category: { $ref: "#/components/schemas/DisputeCategory" },
+          description: { type: "string" },
+          status: { $ref: "#/components/schemas/DisputeStatus" },
+          resolution: { type: "string" },
+          resolved_at: { type: ["string", "null"], format: "date-time" },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+          raised_by: { type: "string", format: "uuid" },
+          previous_booking_status: { $ref: "#/components/schemas/BookingStatus" },
+          resolved_by: { type: ["string", "null"], format: "uuid" },
+        },
+        required: [
+          "id",
+          "booking_id",
+          "raised_by_role",
+          "category",
+          "description",
+          "status",
+          "resolution",
+          "resolved_at",
+          "created_at",
+          "updated_at",
+          "raised_by",
+          "previous_booking_status",
+          "resolved_by",
+        ],
+      },
+      AdminDisputePage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/AdminDisputeListItem" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      DisputeResolutionInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["decision"],
+        description:
+          "resolution (min 5 chars after trim) is required unless decision is in_review (handler refinement).",
+        properties: {
+          decision: { type: "string", enum: ["resolved", "rejected", "in_review"] },
+          resolution: { type: "string", maxLength: 2000, default: "" },
+          bookingStatus: { type: "string", enum: ["completed", "cancelled", "disputed"] },
+        },
+      },
+      DisputeResolutionResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          dispute: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              status: { type: "string", enum: ["resolved", "rejected", "in_review"] },
+            },
+            required: ["id", "status"],
+          },
+        },
+        required: ["dispute"],
+      },
+      SupportTicketResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { ticket: { $ref: "#/components/schemas/SupportTicket" } },
+        required: ["ticket"],
+      },
+      ConfirmInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["confirm"],
+        properties: { confirm: { const: true } },
+      },
+      QuoteApprovalInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["confirm", "quoteVersion"],
+        properties: {
+          confirm: { const: true },
+          quoteVersion: { type: "string", pattern: "^[A-Za-z0-9_-]{43}$" },
+        },
+      },
+      ReviewInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["rating"],
+        properties: {
+          rating: { type: "integer", minimum: 1, maximum: 5 },
+          comment: { type: "string", maxLength: 1000 },
+        },
+      },
+      OfferDecisionInput: {
+        type: "object",
+        additionalProperties: false,
+        required: ["decision"],
+        properties: { decision: { type: "string", enum: ["accept", "decline"] } },
+      },
+      OpenApiDocument: {
+        type: "object",
+        additionalProperties: true,
+        description:
+          "This OpenAPI 3.1 document itself; only the top-level members are typed, the rest is the document content.",
+        properties: {
+          openapi: { const: "3.1.0" },
+          info: { type: "object", additionalProperties: true },
+          paths: { type: "object", additionalProperties: true },
+          components: { type: "object", additionalProperties: true },
+        },
+        required: ["openapi", "info", "paths", "components"],
+      },
+      WhatsAppContactState: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Masked contact state from api/whatsapp-contact.ts getContact; the full number is never returned.",
+        properties: {
+          phone: { type: "string", pattern: "^•••• [0-9]{4}$" },
+          verified: { type: "boolean" },
+          consented: { type: "boolean" },
+          verificationPending: { type: "boolean" },
+          consentedAt: { type: "string", format: "date-time" },
+          consentPolicyVersion: { type: "string", minLength: 1, maxLength: 64 },
+        },
+        required: [
+          "phone",
+          "verified",
+          "consented",
+          "verificationPending",
+          "consentedAt",
+          "consentPolicyVersion",
+        ],
+      },
+      WhatsAppContactResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          contact: {
+            anyOf: [{ $ref: "#/components/schemas/WhatsAppContactState" }, { type: "null" }],
+          },
+        },
+        required: ["contact"],
+      },
+      WhatsAppVerifiedContactResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          contact: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              phone: { type: "string", pattern: "^•••• [0-9]{4}$" },
+              verified: { const: true },
+              consented: { const: true },
+            },
+            required: ["phone", "verified", "consented"],
+          },
+        },
+        required: ["contact"],
+      },
+      WhatsAppVerificationAcceptedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          contact: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              phone: { type: "string", pattern: "^•••• [0-9]{4}$" },
+              verified: { const: false },
+              consented: { const: true },
+            },
+            required: ["phone", "verified", "consented"],
+          },
+          message: { type: "string" },
+        },
+        required: ["contact", "message"],
+      },
+      WhatsAppConsentRevokedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { consented: { const: false } },
+        required: ["consented"],
+      },
+      MerchantVerificationResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          merchant: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              verificationStatus: {
+                type: "string",
+                enum: ["verified", "suspended", "rejected"],
+              },
+            },
+            required: ["id", "verificationStatus"],
+          },
+        },
+        required: ["merchant"],
+      },
+      RoleGrantResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          subjectId: { type: "string", format: "uuid" },
+          role: { $ref: "#/components/schemas/Role" },
+          granted: { const: true },
+        },
+        required: ["subjectId", "role", "granted"],
+      },
+      RoleRevokeResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          subjectId: { type: "string", format: "uuid" },
+          role: { $ref: "#/components/schemas/Role" },
+          granted: { const: false },
+        },
+        required: ["subjectId", "role", "granted"],
+      },
+      AuditLogEntry: {
+        type: "object",
+        additionalProperties: false,
+        description: "audit_log row as selected by adminListAuditLog in api/onboarding.ts.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          actor_id: { type: ["string", "null"], format: "uuid" },
+          actor_role: {
+            type: "string",
+            enum: ["customer", "merchant", "technician", "support", "admin", "system"],
+          },
+          action: { type: "string", minLength: 3, maxLength: 80 },
+          entity_type: { type: "string", minLength: 3, maxLength: 60 },
+          entity_id: { type: "string", format: "uuid" },
+          metadata: { type: "object", additionalProperties: true },
+          created_at: { type: "string", format: "date-time" },
+        },
+        required: [
+          "id",
+          "actor_id",
+          "actor_role",
+          "action",
+          "entity_type",
+          "entity_id",
+          "metadata",
+          "created_at",
+        ],
+      },
+      AuditLogPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/AuditLogEntry" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      TechnicianProfile: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "technicianFields selection in api/onboarding.ts (invited_email_normalized and phone_e164 are aliased).",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          merchant_id: { type: "string", format: "uuid" },
+          subject_id: { type: ["string", "null"], format: "uuid" },
+          invited_email: { type: ["string", "null"], format: "email", maxLength: 254 },
+          display_name: { type: "string", minLength: 2, maxLength: 80 },
+          phone: { type: ["string", "null"], pattern: "^\\+[1-9][0-9]{7,14}$" },
+          service_categories: {
+            type: "array",
+            items: { $ref: "#/components/schemas/ServiceCategory" },
+          },
+          active: { type: "boolean" },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+        },
+        required: [
+          "id",
+          "merchant_id",
+          "subject_id",
+          "invited_email",
+          "display_name",
+          "phone",
+          "service_categories",
+          "active",
+          "created_at",
+          "updated_at",
+        ],
+      },
+      TechnicianPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/TechnicianProfile" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      TechnicianResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { technician: { $ref: "#/components/schemas/TechnicianProfile" } },
+        required: ["technician"],
+      },
+      TechnicianJob: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Row selected by technicianListJobs in api/lifecycle.ts; only accepted, scheduled, in-progress, completed or disputed assignments are listed.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          status: {
+            type: "string",
+            enum: ["accepted", "scheduled", "in_progress", "completed", "disputed"],
+          },
+          scheduled_at: { type: ["string", "null"], format: "date-time" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          parts_estimate_paise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          currency: { const: "INR" },
+          payment_method: { const: "cash_on_completion" },
+          created_at: { type: "string", format: "date-time" },
+          service_name: { type: "string" },
+          address_label: { type: "string" },
+          address_text: { type: "string" },
+          locality: { type: "string" },
+          latitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          longitude: {
+            type: ["string", "null"],
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          business_name: { type: "string" },
+        },
+        required: [
+          "id",
+          "status",
+          "scheduled_at",
+          "visit_price_paise",
+          "labor_estimate_paise",
+          "parts_estimate_paise",
+          "currency",
+          "payment_method",
+          "created_at",
+          "service_name",
+          "address_label",
+          "address_text",
+          "locality",
+          "latitude",
+          "longitude",
+          "business_name",
+        ],
+      },
+      TechnicianJobPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/TechnicianJob" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      UserNotification: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "user_notification row as selected by listNotifications in api/notifications.ts.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          event_type: { type: "string", minLength: 3, maxLength: 80 },
+          title: { type: "string", minLength: 1, maxLength: 160 },
+          body: { type: "string", maxLength: 1000 },
+          booking_id: { type: ["string", "null"], format: "uuid" },
+          read_at: { type: ["string", "null"], format: "date-time" },
+          created_at: { type: "string", format: "date-time" },
+        },
+        required: ["id", "event_type", "title", "body", "booking_id", "read_at", "created_at"],
+      },
+      NotificationPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/UserNotification" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+          unreadCount: { type: "integer", minimum: 0 },
+        },
+        required: ["items", "pagination", "unreadCount"],
+      },
+      NotificationReadResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          notification: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              read_at: { type: "string", format: "date-time" },
+            },
+            required: ["id", "read_at"],
+          },
+        },
+        required: ["notification"],
+      },
+      NotificationPreferences: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "preferenceResponse in api/notifications.ts; whatsappEnabled is the stored toggle gated by active verified consent.",
+        properties: {
+          emailEnabled: { type: "boolean" },
+          whatsappEnabled: { type: "boolean" },
+          whatsappVerified: { type: "boolean" },
+          whatsappConsentActive: { type: "boolean" },
+        },
+        required: ["emailEnabled", "whatsappEnabled", "whatsappVerified", "whatsappConsentActive"],
+      },
+      NotificationPreferencesResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          preferences: { $ref: "#/components/schemas/NotificationPreferences" },
+        },
+        required: ["preferences"],
+      },
+      MerchantAnalyticsResponse: {
+        type: "object",
+        additionalProperties: false,
+        description: "Aggregate counts and COD totals from getAnalytics in api/merchant.ts.",
+        properties: {
+          analytics: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              offers: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  total: { type: "integer", minimum: 0 },
+                  pending: { type: "integer", minimum: 0 },
+                  accepted: { type: "integer", minimum: 0 },
+                  declined: { type: "integer", minimum: 0 },
+                  expired: { type: "integer", minimum: 0 },
+                },
+                required: ["total", "pending", "accepted", "declined", "expired"],
+              },
+              jobs: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  accepted: { type: "integer", minimum: 0 },
+                  scheduled: { type: "integer", minimum: 0 },
+                  inProgress: { type: "integer", minimum: 0 },
+                  completed: { type: "integer", minimum: 0 },
+                  cancelled: { type: "integer", minimum: 0 },
+                  disputed: { type: "integer", minimum: 0 },
+                },
+                required: [
+                  "accepted",
+                  "scheduled",
+                  "inProgress",
+                  "completed",
+                  "cancelled",
+                  "disputed",
+                ],
+              },
+              cod: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  confirmedPaise: { type: "integer", minimum: 0 },
+                  awaitingConfirmationPaise: { type: "integer", minimum: 0 },
+                  currency: { const: "INR" },
+                },
+                required: ["confirmedPaise", "awaitingConfirmationPaise", "currency"],
+              },
+              rating: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  average: { type: ["number", "null"], minimum: 1, maximum: 5 },
+                  count: { type: "integer", minimum: 0 },
+                },
+                required: ["average", "count"],
+              },
+              last30Days: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  bookings: { type: "integer", minimum: 0 },
+                  completed: { type: "integer", minimum: 0 },
+                  codConfirmedPaise: { type: "integer", minimum: 0 },
+                },
+                required: ["bookings", "completed", "codConfirmedPaise"],
+              },
+            },
+            required: ["offers", "jobs", "cod", "rating", "last30Days"],
+          },
+        },
+        required: ["analytics"],
+      },
+      MerchantAvailabilityResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          availability: {
+            type: "object",
+            additionalProperties: false,
+            description:
+              "accepting and acceptingJobs always carry the same value (setAvailability in api/merchant.ts).",
+            properties: {
+              accepting: { type: "boolean" },
+              acceptingJobs: { type: "boolean" },
+            },
+            required: ["accepting", "acceptingJobs"],
+          },
+        },
+        required: ["availability"],
+      },
+      AdminBooking: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Row selected by listBookings in api/admin.ts; address text and customer notes are deliberately excluded.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          status: { $ref: "#/components/schemas/BookingStatus" },
+          customer_id: { type: "string", format: "uuid" },
+          merchant_id: { type: ["string", "null"], format: "uuid" },
+          technician_id: { type: ["string", "null"], format: "uuid" },
+          service_name: { type: "string" },
+          service_category: { $ref: "#/components/schemas/ServiceCategory" },
+          locality: { type: "string" },
+          scheduled_at: { type: ["string", "null"], format: "date-time" },
+          visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+          parts_estimate_paise: { type: ["integer", "null"], minimum: 0, maximum: 100000000 },
+          currency: { const: "INR" },
+          payment_method: { const: "cash_on_completion" },
+          completed_at: { type: ["string", "null"], format: "date-time" },
+          cancelled_at: { type: ["string", "null"], format: "date-time" },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+        },
+        required: [
+          "id",
+          "status",
+          "customer_id",
+          "merchant_id",
+          "technician_id",
+          "service_name",
+          "service_category",
+          "locality",
+          "scheduled_at",
+          "visit_price_paise",
+          "labor_estimate_paise",
+          "parts_estimate_paise",
+          "currency",
+          "payment_method",
+          "completed_at",
+          "cancelled_at",
+          "created_at",
+          "updated_at",
+        ],
+      },
+      AdminBookingPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/AdminBooking" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      AdminMerchant: {
+        type: "object",
+        additionalProperties: false,
+        description: "Row selected by listMerchants in api/admin.ts (subject_id aliased as id).",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          business_name: { type: "string" },
+          public_phone: { type: ["string", "null"] },
+          verification_status: {
+            type: "string",
+            enum: ["pending", "verified", "rejected", "suspended"],
+          },
+          accepting_jobs: { type: "boolean" },
+          service_radius_km: {
+            type: "string",
+            description: "PostgreSQL numeric column, returned by the pg driver as a string.",
+          },
+          created_at: { type: "string", format: "date-time" },
+          updated_at: { type: "string", format: "date-time" },
+          active_services: { type: "integer", minimum: 0 },
+          active_technicians: { type: "integer", minimum: 0 },
+          completed_jobs: { type: "integer", minimum: 0 },
+        },
+        required: [
+          "id",
+          "business_name",
+          "public_phone",
+          "verification_status",
+          "accepting_jobs",
+          "service_radius_km",
+          "created_at",
+          "updated_at",
+          "active_services",
+          "active_technicians",
+          "completed_jobs",
+        ],
+      },
+      AdminMerchantPage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/AdminMerchant" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      MetricsResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          mode: { type: "string", enum: ["development", "test", "production"] },
+          uptimeSeconds: { type: "integer", minimum: 0 },
+          requests: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              total: { type: "integer" },
+              "2xx": { type: "integer" },
+              "3xx": { type: "integer" },
+              "4xx": { type: "integer" },
+              "5xx": { type: "integer" },
+            },
+            required: ["total", "2xx", "3xx", "4xx", "5xx"],
+          },
+          scope: { const: "process-local counters; reset on restart" },
+        },
+        required: ["mode", "uptimeSeconds", "requests", "scope"],
+      },
     },
   },
 } as const;
+
+type JsonObject = { [key: string]: unknown };
+
+/**
+ * Typed request/response schemas, keyed by "METHOD /path" with component
+ * schema names. Every field was read from the handler code (zod inputs and
+ * response bodies in api/auth.ts, customer.ts, marketplace.ts, merchant.ts,
+ * onboarding.ts, lifecycle.ts, support.ts, whatsapp-contact.ts,
+ * notifications.ts, admin.ts) and the column definitions in
+ * api/migrations/. Together with the inline schemas in the literal (health
+ * checks, support pages) this types every success body except the 204
+ * logout response, which has no body. `request` replaces/adds a required
+ * JSON request body; `responses` adds JSON content to the listed documented
+ * statuses. buildOpenApiDocument() throws if a key or status here does not
+ * match a documented operation, so the table cannot silently drift.
+ */
+const typedOperations: Record<string, { request?: string; responses?: Record<string, string> }> = {
+  "POST /api/v1/auth/code": {
+    request: "AuthCodeRequest",
+    responses: { "202": "AuthCodeAccepted" },
+  },
+  "POST /api/v1/auth/verify": {
+    request: "AuthVerifyRequest",
+    responses: { "200": "AuthSessionCreated" },
+  },
+  "GET /api/v1/auth/me": { responses: { "200": "AuthenticatedSession" } },
+  "POST /api/v1/customer/account-deletion": {
+    request: "ConfirmInput",
+    responses: { "202": "AccountDeletionAccepted" },
+  },
+  "GET /api/v1/profile": { responses: { "200": "ProfileResponse" } },
+  "PATCH /api/v1/profile": {
+    request: "ProfileInput",
+    responses: { "200": "ProfileResponse" },
+  },
+  "GET /api/v1/customer/profile": { responses: { "200": "ProfileResponse" } },
+  "PATCH /api/v1/customer/profile": {
+    request: "ProfileInput",
+    responses: { "200": "ProfileResponse" },
+  },
+  "GET /api/v1/services": { responses: { "200": "ServicePage" } },
+  "GET /api/v1/customer/pricing-preview": {
+    responses: { "200": "PricingPreview" },
+  },
+  "GET /api/v1/customer/addresses": {
+    responses: { "200": "CustomerAddressPage" },
+  },
+  "POST /api/v1/customer/addresses": {
+    responses: { "201": "CustomerAddressItemResponse" },
+  },
+  "PATCH /api/v1/customer/addresses/{id}": {
+    request: "AddressPatchInput",
+    responses: { "200": "CustomerAddressItemResponse" },
+  },
+  "DELETE /api/v1/customer/addresses/{id}": {
+    responses: { "200": "AddressDeletedResponse" },
+  },
+  "GET /api/v1/customer/bookings": {
+    responses: { "200": "CustomerBookingPage" },
+  },
+  "POST /api/v1/customer/bookings": {
+    responses: { "201": "BookingCreatedResponse", "200": "BookingCreatedResponse" },
+  },
+  "GET /api/v1/customer/bookings/{id}": {
+    responses: { "200": "CustomerBookingDetailResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/quote-approval": {
+    request: "QuoteApprovalInput",
+    responses: { "200": "QuoteApprovalResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/complete": {
+    request: "ConfirmInput",
+    responses: { "200": "BookingCompletedResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/review": {
+    request: "ReviewInput",
+    responses: { "201": "ReviewCreatedResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/cancel": {
+    request: "BookingCancelInput",
+    responses: { "200": "BookingCancelledResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/reschedule": {
+    request: "RescheduleInput",
+    responses: { "200": "BookingRescheduledResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/no-show": {
+    responses: { "200": "NoShowResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/cod-confirmation": {
+    request: "CodConfirmationInput",
+    responses: { "200": "CustomerCodResponse", "201": "CustomerCodResponse" },
+  },
+  "GET /api/v1/customer/bookings/{id}/invoice": {
+    responses: { "200": "InvoiceResponse" },
+  },
+  "POST /api/v1/customer/bookings/{id}/disputes": {
+    request: "DisputeInput",
+    responses: { "201": "DisputeCreatedResponse" },
+  },
+  "GET /api/v1/customer/disputes": { responses: { "200": "DisputePage" } },
+  "GET /api/v1/merchant/offers": { responses: { "200": "MerchantOfferPage" } },
+  "POST /api/v1/merchant/offers/{id}/response": {
+    request: "OfferDecisionInput",
+    responses: { "200": "OfferResponseResponse" },
+  },
+  "GET /api/v1/merchant/jobs": { responses: { "200": "MerchantJobPage" } },
+  "POST /api/v1/merchant/jobs/{id}/start": {
+    responses: { "200": "JobStartedResponse" },
+  },
+  "POST /api/v1/merchant/jobs/{id}/cancel": {
+    request: "BookingCancelInput",
+    responses: { "200": "MerchantBookingCancelledResponse" },
+  },
+  "POST /api/v1/merchant/jobs/{id}/no-show": {
+    responses: { "200": "NoShowResponse" },
+  },
+  "POST /api/v1/merchant/jobs/{id}/quote": {
+    request: "QuoteInput",
+    responses: { "201": "QuoteCreatedResponse" },
+  },
+  "POST /api/v1/merchant/jobs/{id}/cod-confirmation": {
+    request: "CodConfirmationInput",
+    responses: { "200": "MerchantCodResponse" },
+  },
+  "GET /api/v1/merchant/jobs/{id}/invoice": {
+    responses: { "200": "InvoiceResponse" },
+  },
+  "POST /api/v1/merchant/jobs/{id}/assign-technician": {
+    request: "AssignTechnicianInput",
+    responses: { "200": "AssignTechnicianResponse" },
+  },
+  "POST /api/v1/merchant/jobs/{id}/disputes": {
+    request: "DisputeInput",
+    responses: { "201": "DisputeCreatedResponse" },
+  },
+  "GET /api/v1/merchant/disputes": { responses: { "200": "DisputePage" } },
+  "POST /api/v1/merchant-application": {
+    request: "MerchantApplicationInput",
+    responses: { "201": "MerchantApplicationResponse" },
+  },
+  "GET /api/v1/merchant-application": {
+    responses: { "200": "MerchantApplicationNullableResponse" },
+  },
+  "POST /api/v1/merchant-application/withdraw": {
+    responses: { "200": "MerchantApplicationStatusResponse" },
+  },
+  "GET /api/v1/admin/merchant-applications": {
+    responses: { "200": "MerchantApplicationPage" },
+  },
+  "POST /api/v1/admin/merchant-applications/{id}/decision": {
+    request: "ApplicationDecisionInput",
+    responses: { "200": "MerchantApplicationStatusResponse" },
+  },
+  "GET /api/v1/merchant/profile": {
+    responses: { "200": "MerchantProfileResponse" },
+  },
+  "PATCH /api/v1/merchant/profile": {
+    request: "MerchantProfileUpdateInput",
+    responses: { "200": "MerchantProfileUpdatedResponse" },
+  },
+  "PUT /api/v1/merchant/services": {
+    request: "MerchantServiceInput",
+    responses: { "200": "MerchantServiceResponse" },
+  },
+  "GET /api/v1/admin/disputes": { responses: { "200": "AdminDisputePage" } },
+  "POST /api/v1/admin/disputes/{id}/resolution": {
+    request: "DisputeResolutionInput",
+    responses: { "200": "DisputeResolutionResponse" },
+  },
+  "GET /api/v1/admin/bookings/{id}/invoice": {
+    responses: { "200": "InvoiceResponse" },
+  },
+  "POST /api/v1/technician/jobs/{id}/start": {
+    responses: { "200": "JobStartedResponse" },
+  },
+  "POST /api/v1/technician/jobs/{id}/accept": {
+    responses: { "200": "TechnicianJobAcceptedResponse" },
+  },
+  "POST /api/v1/technician/jobs/{id}/quote": {
+    request: "QuoteInput",
+    responses: { "201": "QuoteCreatedResponse" },
+  },
+  "POST /api/v1/technician/jobs/{id}/complete": {
+    responses: { "200": "JobCompletedResponse" },
+  },
+  "POST /api/v1/support/requests": {
+    responses: { "201": "SupportTicketResponse", "200": "SupportTicketResponse" },
+  },
+  "POST /api/v1/support/requests/{id}/response": {
+    responses: { "200": "SupportTicketResponse" },
+  },
+  "GET /metrics": { responses: { "200": "MetricsResponse" } },
+  "GET /openapi.json": { responses: { "200": "OpenApiDocument" } },
+  "GET /api/v1/account/whatsapp": { responses: { "200": "WhatsAppContactResponse" } },
+  "POST /api/v1/account/whatsapp/verification": {
+    responses: {
+      "202": "WhatsAppVerificationAcceptedResponse",
+      "200": "WhatsAppVerifiedContactResponse",
+    },
+  },
+  "POST /api/v1/account/whatsapp/verify": {
+    responses: { "200": "WhatsAppVerifiedContactResponse" },
+  },
+  "POST /api/v1/account/whatsapp/consent/revoke": {
+    responses: { "200": "WhatsAppConsentRevokedResponse" },
+  },
+  "POST /api/v1/admin/merchants/{id}/verification": {
+    responses: { "200": "MerchantVerificationResponse" },
+  },
+  "POST /api/v1/admin/roles/grant": { responses: { "200": "RoleGrantResponse" } },
+  "POST /api/v1/admin/roles/revoke": { responses: { "200": "RoleRevokeResponse" } },
+  "GET /api/v1/admin/audit-log": { responses: { "200": "AuditLogPage" } },
+  "GET /api/v1/merchant/technicians": { responses: { "200": "TechnicianPage" } },
+  "POST /api/v1/merchant/technicians": { responses: { "201": "TechnicianResponse" } },
+  "PATCH /api/v1/merchant/technicians/{id}": { responses: { "200": "TechnicianResponse" } },
+  "GET /api/v1/technician/jobs": { responses: { "200": "TechnicianJobPage" } },
+  "GET /api/v1/notifications": { responses: { "200": "NotificationPage" } },
+  "POST /api/v1/notifications/{id}/read": {
+    responses: { "200": "NotificationReadResponse" },
+  },
+  "GET /api/v1/notification-preferences": {
+    responses: { "200": "NotificationPreferencesResponse" },
+  },
+  "PUT /api/v1/notification-preferences": {
+    responses: { "200": "NotificationPreferencesResponse" },
+  },
+  "GET /api/v1/merchant/analytics": { responses: { "200": "MerchantAnalyticsResponse" } },
+  "PATCH /api/v1/merchant/availability": {
+    responses: { "200": "MerchantAvailabilityResponse" },
+  },
+  "GET /api/v1/admin/bookings": { responses: { "200": "AdminBookingPage" } },
+  "GET /api/v1/admin/merchants": { responses: { "200": "AdminMerchantPage" } },
+};
+
+/**
+ * Unique camelCase operationId for every documented operation, keyed by
+ * "METHOD /path". Names follow the handler's action and resource so client
+ * generators produce stable, readable method names. The contract tests
+ * require an id on every operation, camelCase shape, and uniqueness;
+ * buildOpenApiDocument() throws on a key that matches no operation.
+ */
+const operationIds: Record<string, string> = {
+  "GET /api/v1/support/requests": "listSupportRequests",
+  "POST /api/v1/support/requests": "createSupportRequest",
+  "GET /api/v1/support/inbox": "listSupportInbox",
+  "POST /api/v1/support/requests/{id}/response": "respondToSupportRequest",
+  "GET /openapi.json": "getOpenApiDocument",
+  "GET /health/live": "getHealthLive",
+  "GET /health/ready": "getHealthReady",
+  "GET /metrics": "getMetrics",
+  "POST /api/v1/auth/code": "requestAuthCode",
+  "POST /api/v1/auth/verify": "verifyAuthCode",
+  "GET /api/v1/auth/me": "getCurrentSession",
+  "POST /api/v1/auth/logout": "logout",
+  "GET /api/v1/services": "listServices",
+  "GET /api/v1/customer/addresses": "listCustomerAddresses",
+  "POST /api/v1/customer/addresses": "createCustomerAddress",
+  "GET /api/v1/customer/pricing-preview": "getPricingPreview",
+  "POST /api/v1/customer/account-deletion": "requestAccountDeletion",
+  "GET /api/v1/account/whatsapp": "getWhatsAppContact",
+  "POST /api/v1/account/whatsapp/verification": "requestWhatsAppVerification",
+  "POST /api/v1/account/whatsapp/verify": "verifyWhatsAppContact",
+  "POST /api/v1/account/whatsapp/consent/revoke": "revokeWhatsAppConsent",
+  "GET /api/v1/customer/bookings": "listCustomerBookings",
+  "POST /api/v1/customer/bookings": "createCustomerBooking",
+  "GET /api/v1/customer/bookings/{id}": "getCustomerBooking",
+  "POST /api/v1/customer/bookings/{id}/complete": "completeCustomerBooking",
+  "POST /api/v1/customer/bookings/{id}/quote-approval": "approveBookingQuote",
+  "POST /api/v1/customer/bookings/{id}/review": "createBookingReview",
+  "GET /api/v1/merchant/offers": "listMerchantOffers",
+  "POST /api/v1/merchant/offers/{id}/response": "respondToMerchantOffer",
+  "GET /api/v1/merchant/jobs": "listMerchantJobs",
+  "POST /api/v1/merchant/jobs/{id}/start": "startMerchantJob",
+  "GET /api/v1/merchant-application": "getMerchantApplication",
+  "POST /api/v1/merchant-application": "submitMerchantApplication",
+  "POST /api/v1/merchant-application/withdraw": "withdrawMerchantApplication",
+  "GET /api/v1/admin/merchant-applications": "listAdminMerchantApplications",
+  "POST /api/v1/admin/merchant-applications/{id}/decision": "decideMerchantApplication",
+  "POST /api/v1/admin/merchants/{id}/verification": "setMerchantVerification",
+  "POST /api/v1/admin/roles/grant": "grantRole",
+  "POST /api/v1/admin/roles/revoke": "revokeRole",
+  "GET /api/v1/admin/audit-log": "listAuditLog",
+  "GET /api/v1/merchant/profile": "getMerchantProfile",
+  "PATCH /api/v1/merchant/profile": "updateMerchantProfile",
+  "PUT /api/v1/merchant/services": "upsertMerchantService",
+  "GET /api/v1/merchant/technicians": "listMerchantTechnicians",
+  "POST /api/v1/merchant/technicians": "createMerchantTechnician",
+  "PATCH /api/v1/merchant/technicians/{id}": "updateMerchantTechnician",
+  "POST /api/v1/customer/bookings/{id}/cancel": "cancelCustomerBooking",
+  "POST /api/v1/customer/bookings/{id}/reschedule": "rescheduleCustomerBooking",
+  "POST /api/v1/customer/bookings/{id}/no-show": "reportCustomerBookingNoShow",
+  "POST /api/v1/customer/bookings/{id}/cod-confirmation": "confirmCustomerCod",
+  "GET /api/v1/customer/bookings/{id}/invoice": "getCustomerBookingInvoice",
+  "POST /api/v1/customer/bookings/{id}/disputes": "createCustomerDispute",
+  "GET /api/v1/customer/disputes": "listCustomerDisputes",
+  "POST /api/v1/merchant/jobs/{id}/cancel": "cancelMerchantJob",
+  "POST /api/v1/merchant/jobs/{id}/no-show": "reportMerchantJobNoShow",
+  "POST /api/v1/merchant/jobs/{id}/quote": "submitMerchantQuote",
+  "POST /api/v1/merchant/jobs/{id}/cod-confirmation": "confirmMerchantCod",
+  "GET /api/v1/merchant/jobs/{id}/invoice": "getMerchantJobInvoice",
+  "POST /api/v1/merchant/jobs/{id}/assign-technician": "assignTechnicianToJob",
+  "POST /api/v1/merchant/jobs/{id}/disputes": "createMerchantDispute",
+  "GET /api/v1/merchant/disputes": "listMerchantDisputes",
+  "GET /api/v1/technician/jobs": "listTechnicianJobs",
+  "POST /api/v1/technician/jobs/{id}/start": "startTechnicianJob",
+  "GET /api/v1/admin/disputes": "listAdminDisputes",
+  "POST /api/v1/admin/disputes/{id}/resolution": "resolveAdminDispute",
+  "GET /api/v1/admin/bookings/{id}/invoice": "getAdminBookingInvoice",
+  "GET /api/v1/customer/profile": "getCustomerProfile",
+  "PATCH /api/v1/customer/profile": "updateCustomerProfile",
+  "GET /api/v1/profile": "getProfile",
+  "PATCH /api/v1/profile": "updateProfile",
+  "PATCH /api/v1/customer/addresses/{id}": "updateCustomerAddress",
+  "DELETE /api/v1/customer/addresses/{id}": "deleteCustomerAddress",
+  "GET /api/v1/notifications": "listNotifications",
+  "POST /api/v1/notifications/{id}/read": "markNotificationRead",
+  "GET /api/v1/notification-preferences": "getNotificationPreferences",
+  "PUT /api/v1/notification-preferences": "updateNotificationPreferences",
+  "GET /api/v1/merchant/analytics": "getMerchantAnalytics",
+  "PATCH /api/v1/merchant/availability": "updateMerchantAvailability",
+  "GET /api/v1/admin/bookings": "listAdminBookings",
+  "GET /api/v1/admin/merchants": "listAdminMerchants",
+  "POST /api/v1/technician/jobs/{id}/accept": "acceptTechnicianJob",
+  "POST /api/v1/technician/jobs/{id}/quote": "submitTechnicianQuote",
+  "POST /api/v1/technician/jobs/{id}/complete": "completeTechnicianJob",
+};
+
+/**
+ * Operations registered in api/app.ts without auth.requireSession.
+ * Everything else requires the session + CSRF cookies, and unsafe methods
+ * additionally require the X-CSRF-Token header (api/auth.ts requireSession).
+ * GET /metrics is gated by its own bearer token instead.
+ */
+const publicOperations = new Set([
+  "GET /openapi.json",
+  "GET /health/live",
+  "GET /health/ready",
+  "POST /api/v1/auth/code",
+  "POST /api/v1/auth/verify",
+  "GET /api/v1/services",
+]);
+
+const httpMethods = ["get", "post", "put", "patch", "delete"] as const;
+const safeMethods = new Set(["get", "head"]);
+
+function schemaRef(name: string): JsonObject {
+  return { $ref: `#/components/schemas/${name}` };
+}
+
+function jsonContent(schema: JsonObject): JsonObject {
+  return { "application/json": { schema } };
+}
+
+function buildOpenApiDocument(): JsonObject {
+  // Deep-clone the readonly literal so normalization never mutates it.
+  const document = JSON.parse(JSON.stringify(baseDocument)) as JsonObject;
+  const paths = document.paths as Record<string, Record<string, JsonObject>>;
+  const seenOperations = new Set<string>();
+
+  for (const [path, pathItem] of Object.entries(paths)) {
+    for (const method of httpMethods) {
+      const operation = pathItem[method];
+      if (!operation) continue;
+      const key = `${method.toUpperCase()} ${path}`;
+      seenOperations.add(key);
+
+      // Unique camelCase operationId for client generators.
+      const operationId = operationIds[key];
+      if (!operationId) throw new Error(`Missing operationId for ${key} in api/openapi.ts`);
+      operation.operationId = operationId;
+
+      // Every {param} in the path must be declared; all :id route params in
+      // api/app.ts are UUIDs validated by their handlers.
+      const parameters = (operation.parameters ?? []) as JsonObject[];
+      for (const match of path.matchAll(/\{([^}]+)\}/g)) {
+        if (!parameters.some((parameter) => parameter.name === match[1])) {
+          parameters.push({
+            name: match[1],
+            in: "path",
+            required: true,
+            schema: { type: "string", format: "uuid" },
+          });
+        }
+      }
+      if (parameters.length) operation.parameters = parameters;
+
+      // Security, mirroring requireSession in api/auth.ts.
+      if (key === "GET /metrics") {
+        operation.security = [{ metricsBearer: [] }];
+      } else if (publicOperations.has(key)) {
+        operation.security = [];
+      } else {
+        const requirement: JsonObject = { sessionCookie: [], csrfCookie: [] };
+        if (!safeMethods.has(method)) requirement.csrfHeader = [];
+        operation.security = [requirement];
+      }
+
+      // Typed request/response schemas.
+      const typed = typedOperations[key];
+      if (typed?.request) {
+        operation.requestBody = {
+          required: true,
+          content: jsonContent(schemaRef(typed.request)),
+        };
+      }
+      const responses = operation.responses as Record<string, JsonObject>;
+      for (const [status, schemaName] of Object.entries(typed?.responses ?? {})) {
+        const response = responses[status];
+        if (!response)
+          throw new Error(`typedOperations documents ${key} ${status}, which is not a response`);
+        response.content = jsonContent(schemaRef(schemaName));
+      }
+
+      // Every error response references ApiError. The single exception is
+      // GET /health/ready 503, whose body is the readiness object, not an
+      // error envelope (verified in api/app.ts). A default response covers
+      // the global 400/413/429/500 envelope from api/app.ts middleware.
+      for (const [status, response] of Object.entries(responses)) {
+        if (Number(status) >= 400 && !(key === "GET /health/ready" && status === "503")) {
+          response.content = jsonContent(schemaRef("ApiError"));
+        }
+      }
+      responses.default = {
+        description:
+          "Unexpected error (invalid JSON, payload too large, rate limit, or internal error) in the standard error envelope.",
+        content: jsonContent(schemaRef("ApiError")),
+      };
+    }
+  }
+  // Stale table keys would silently stop applying; fail loudly instead.
+  for (const key of [...Object.keys(operationIds), ...Object.keys(typedOperations)]) {
+    if (!seenOperations.has(key))
+      throw new Error(`api/openapi.ts tables document ${key}, which is not an operation`);
+  }
+  return document;
+}
+
+export const openApiDocument = buildOpenApiDocument();

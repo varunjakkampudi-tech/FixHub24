@@ -8,7 +8,7 @@ import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
 import { offerBookingToEligibleMerchants } from "./dispatch.js";
 import { writeInboxNotification } from "./notifications.js";
-import { paginated, parsePagination } from "./pagination.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
 import { bookingQuoteHash } from "./quote.js";
 
 const cancelInput = z.object({ reason: z.string().trim().max(500).default("") }).strict();
@@ -725,7 +725,16 @@ export function createLifecycleHandlers(
          ORDER BY d.created_at DESC, d.id DESC LIMIT $2 OFFSET $3`,
         [actor.subjectId, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        `SELECT count(*)::int AS total FROM booking_dispute d
+         JOIN service_booking b ON b.id = d.booking_id
+         WHERE b.customer_id = $1 OR b.merchant_id = $1`,
+        [actor.subjectId],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -749,7 +758,14 @@ export function createLifecycleHandlers(
          ORDER BY d.created_at DESC, d.id DESC LIMIT $2 OFFSET $3`,
         [status.data ?? null, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM booking_dispute WHERE ($1::text IS NULL OR status = $1)",
+        [status.data ?? null],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -894,11 +910,20 @@ export function createLifecycleHandlers(
          JOIN customer_address a ON a.id = b.address_id AND a.customer_id = b.customer_id
          JOIN merchant_profile m ON m.subject_id = b.merchant_id
          WHERE b.status IN ('accepted', 'scheduled', 'in_progress', 'completed', 'disputed')
-         ORDER BY b.scheduled_at ASC NULLS LAST, b.created_at DESC
+         ORDER BY b.scheduled_at ASC NULLS LAST, b.created_at DESC, b.id DESC
          LIMIT $2 OFFSET $3`,
         [actor.subjectId, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        `SELECT count(*)::int AS total FROM service_booking b
+         JOIN technician_profile t ON t.id = b.technician_id AND t.subject_id = $1 AND t.active = true
+         WHERE b.status IN ('accepted', 'scheduled', 'in_progress', 'completed', 'disputed')`,
+        [actor.subjectId],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }

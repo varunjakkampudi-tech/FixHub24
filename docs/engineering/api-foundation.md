@@ -1,5 +1,20 @@
 # Local API foundation
 
+> **Correction banner (2026-12-18, phase 7 batch B): historical slice,
+> not current status.** This document describes the first local API
+> increment as it was. Since then the API gained merchant
+> self-onboarding, technician workspaces, support/disputes, lifecycle
+> actions and the error catalogue in
+> [api-error-catalogue.md](api-error-catalogue.md); the
+> `GET /api/v1/demo/prices/{category}` endpoint described below no
+> longer exists, and readiness is no longer blocked by code alone
+> (it reflects configured dependencies; launch gates live in the
+> [production checklist](../PRODUCTION_CHECKLIST.md)). Statements
+> below such as "LOCAL DEMONSTRATION ONLY", "merchant self-onboarding
+> … remain unimplemented" and the "Explicitly not implemented" list
+> are preserved as dated history and must not be quoted as current
+> capability or current blockers.
+
 **Status: LOCAL DEMONSTRATION ONLY — NOT A PRODUCTION API.** The service is a first implementation increment, not an approved Phase 03 exit, production deployment, security certification, or live marketplace backend.
 
 ## Run and inspect

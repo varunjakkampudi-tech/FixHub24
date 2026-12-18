@@ -110,7 +110,7 @@ export function communicationsSeed(): CommState {
         body:
           language === "en-IN"
             ? "DEMO FixHub24: your service request has an update. Review it in FixHub24."
-            : "డెమో ఫిక్స్ హబ్: మీ సేవా అభ్యర్థనలో మార్పు ఉంది. ఫిక్స్ హబ్‌లో చూడండి.",
+            : "డెమో FixHub24: మీ సేవా అభ్యర్థనలో మార్పు ఉంది. FixHub24లో చూడండి.",
         approved: true,
         archived: false,
       })),

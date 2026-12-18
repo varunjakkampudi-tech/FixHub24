@@ -11,13 +11,21 @@ import {
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import manropeLatinUrl from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import { FixHub24Provider, useFixHub24 } from "../features/fixhub24/context";
-import { DemoProvider } from "../features/fixhub24/demo-provider";
 import { DEMO_MODE_ENABLED } from "../features/fixhub24/demo-mode";
 import { CookieConsentBanner } from "../features/fixhub24/cookie-consent";
 import { registerServiceWorker } from "../features/fixhub24/pwa";
-import { useEffect } from "react";
-import { Toaster } from "@/components/ui/sonner";
+import { Suspense, lazy, useEffect } from "react";
+
+// Toasts are never needed for first paint; load sonner after hydration so it
+// stays out of the entry bundle every public page downloads.
+const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
+// Demo provider is local-demo only; a static import would put the whole demo
+// graph (models, zod, sonner) into the root route's preload list.
+const DemoProvider = lazy(() =>
+  import("../features/fixhub24/demo-provider").then((m) => ({ default: m.DemoProvider })),
+);
 
 function NotFoundComponent() {
   const { t } = useFixHub24();
@@ -107,6 +115,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      // Primary UI font (latin subset): start the download with the HTML
+      // instead of after the stylesheet is parsed.
+      {
+        rel: "preload",
+        href: manropeLatinUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
@@ -130,15 +147,21 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         <FixHub24Provider>
           {DEMO_MODE_ENABLED ? (
-            <DemoProvider>
-              {children}
-              <Toaster />
-              <CookieConsentBanner />
-            </DemoProvider>
+            <Suspense fallback={null}>
+              <DemoProvider>
+                {children}
+                <Suspense fallback={null}>
+                  <Toaster />
+                </Suspense>
+                <CookieConsentBanner />
+              </DemoProvider>
+            </Suspense>
           ) : (
             <>
               {children}
-              <Toaster />
+              <Suspense fallback={null}>
+                <Toaster />
+              </Suspense>
               <CookieConsentBanner />
             </>
           )}

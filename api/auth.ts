@@ -324,8 +324,9 @@ export function createAuthHandlers(
     );
     const csrfHeader = request.get("x-csrf-token");
     const safeMethod = request.method === "GET" || request.method === "HEAD";
-    if (!token || !csrfCookie || (!safeMethod && (!csrfHeader || csrfCookie !== csrfHeader))) {
-      clearAuthCookies(response, config.production);
+    if (!token || !csrfCookie) {
+      // No cookies presented: nothing to clear. Clearing here would let a
+      // cross-site request that simply omits cookies log the user out.
       return response
         .status(401)
         .json({ error: { code: "AUTH_REQUIRED", message: "Sign in to continue." } });
@@ -351,6 +352,21 @@ export function createAuthHandlers(
         return response
           .status(401)
           .json({ error: { code: "AUTH_REQUIRED", message: "Sign in to continue." } });
+      }
+      // Session is valid; a missing/mismatched CSRF header on an unsafe
+      // method is a 403, not a logout — the session cookies stay intact so
+      // a client bug or cross-site attempt cannot destroy the session.
+      if (!safeMethod) {
+        const presented = Buffer.from(csrfHeader ?? "", "utf8");
+        const expected = Buffer.from(csrfCookie, "utf8");
+        if (presented.length !== expected.length || !timingSafeEqual(presented, expected)) {
+          return response.status(403).json({
+            error: {
+              code: "CSRF_FAILED",
+              message: "The request could not be verified. Refresh and try again.",
+            },
+          });
+        }
       }
       response.locals.auth = { subjectId: result.rows[0].subject_id, roles: result.rows[0].roles };
       next();

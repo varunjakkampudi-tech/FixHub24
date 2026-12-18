@@ -173,7 +173,7 @@ export function MerchantApplicationForm() {
                   autoComplete="tel"
                   pattern="\+[1-9][0-9]{7,14}"
                   maxLength={16}
-                  placeholder="+919876543210"
+                  placeholder="+91 XXXXX XXXXX"
                   value={contactPhone}
                   onChange={(event) => setContactPhone(event.target.value)}
                 />
@@ -330,7 +330,7 @@ export function MerchantProfileForm() {
           inputMode="tel"
           pattern="\+[1-9][0-9]{7,14}"
           maxLength={16}
-          placeholder="+919876543210"
+          placeholder="+91 XXXXX XXXXX"
           value={publicPhone}
           onChange={(event) => setPublicPhone(event.target.value)}
         />
@@ -783,7 +783,7 @@ export function MerchantTeam() {
             inputMode="tel"
             pattern="\+[1-9][0-9]{7,14}"
             maxLength={16}
-            placeholder="+919876543210"
+            placeholder="+91 XXXXX XXXXX"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
           />

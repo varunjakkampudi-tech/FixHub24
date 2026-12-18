@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Suspense, lazy, useState, type ReactNode } from "react";
 import {
   Home,
   Menu,
@@ -33,10 +33,39 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
-import { DemoControls } from "./demo-controls";
 import { useOptionalDemo } from "./demo-context";
-import { CityPicker } from "./location-ui";
-import { enabledServices } from "./location-model";
+
+// Demo-only surfaces are lazy-loaded so production visitors never download
+// the demo controls, location picker, or the zod-backed location model.
+const DemoControls = lazy(() =>
+  import("./demo-controls").then((m) => ({ default: m.DemoControls })),
+);
+const CityPicker = lazy(() => import("./location-ui").then((m) => ({ default: m.CityPicker })));
+const DemoCategoryGrid = lazy(async () => {
+  const { enabledServices } = await import("./location-model");
+  return {
+    default: function DemoCategoryGridInner() {
+      const { locale, draft } = useFixHub24();
+      const demo = useOptionalDemo();
+      if (!demo) return null;
+      return (
+        <div className="category-grid">
+          {enabledServices(demo.state, draft.cityId ?? "tanuku").map((c) => (
+            <Link
+              to="/services/$category"
+              params={{ category: c.id }}
+              className="category-link"
+              key={c.id}
+            >
+              <CategoryIcon id={c.id} />
+              <span>{c.names[locale]}</span>
+            </Link>
+          ))}
+        </div>
+      );
+    },
+  };
+});
 export const icons = [
   Zap,
   Droplets,
@@ -231,7 +260,9 @@ export function Header({
       ) : demo ? (
         <>
           <div className="preview-strip">{t("preview")}</div>
-          <DemoControls />
+          <Suspense fallback={null}>
+            <DemoControls />
+          </Suspense>
         </>
       ) : (
         <div className="preview-strip">{t("preLaunchStrip")}</div>
@@ -282,7 +313,9 @@ export function Header({
           title={t("changeLocation")}
           description={t("areasDesc")}
         >
-          <CityPicker onSelected={() => setLocation(false)} />
+          <Suspense fallback={null}>
+            <CityPicker onSelected={() => setLocation(false)} />
+          </Suspense>
         </Modal>
       )}
     </>
@@ -472,29 +505,12 @@ export function CategoryIcon({ id }: { id: string }) {
   );
 }
 export function CategoryGrid() {
-  const { locale, draft } = useFixHub24();
+  const { locale } = useFixHub24();
   const demo = useOptionalDemo();
-  if (!demo) {
-    // Production: static service catalogue only; no fictional providers.
-    return (
-      <div className="category-grid">
-        {categories.map((c) => (
-          <Link
-            to="/services/$category"
-            params={{ category: c.id }}
-            className="category-link"
-            key={c.id}
-          >
-            <CategoryIcon id={c.id} />
-            <span>{locale === "te-IN" ? c.te : c.en}</span>
-          </Link>
-        ))}
-      </div>
-    );
-  }
-  return (
+  // Production: static service catalogue only; no fictional providers.
+  const staticGrid = (
     <div className="category-grid">
-      {enabledServices(demo.state, draft.cityId ?? "tanuku").map((c) => (
+      {categories.map((c) => (
         <Link
           to="/services/$category"
           params={{ category: c.id }}
@@ -502,11 +518,13 @@ export function CategoryGrid() {
           key={c.id}
         >
           <CategoryIcon id={c.id} />
-          <span>{c.names[locale]}</span>
+          <span>{locale === "te-IN" ? c.te : c.en}</span>
         </Link>
       ))}
     </div>
   );
+  if (!demo) return staticGrid;
+  return <Suspense fallback={staticGrid}>{<DemoCategoryGrid />}</Suspense>;
 }
 export function SearchBox({
   onSearch,

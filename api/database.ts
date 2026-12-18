@@ -32,7 +32,7 @@ export function databaseConfigFromEnvironment(environment: DatabaseEnvironment):
     // Plaintext database traffic is only acceptable over loopback (for
     // example PostgreSQL on the same VPS); never across a network.
     const hostname = new URL(environment.DATABASE_URL).hostname;
-    if (!["localhost", "127.0.0.1", "::1"].includes(hostname))
+    if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname))
       throw new Error(
         "DATABASE_SSL_MODE=disable is only allowed in production for a loopback database host",
       );

@@ -244,7 +244,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
   const [monthly, setMonthly] = useState(c.monthlyCap);
   const [rates, setRates] = useState(c.rates);
   const [text, setText] = useState(
-    locale === "te-IN" ? "డెమో ఫిక్స్ హబ్ సేవా సమాచారం" : "DEMO FixHub24 service update",
+    locale === "te-IN" ? "డెమో FixHub24 సేవా సమాచారం" : "DEMO FixHub24 service update",
   );
   const [purpose, setPurpose] = useState("created");
   const [policySms, setPolicySms] = useState(true);
@@ -346,7 +346,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
         <div className="border-l-4 border-primary bg-muted p-4">
           <p>
             {locale === "te-IN"
-              ? "డెమో ఫిక్స్ హబ్: సేవా అభ్యర్థనలో మార్పు ఉంది. పూర్తి వివరాలు యాప్‌లో చూడండి."
+              ? "డెమో FixHub24: సేవా అభ్యర్థనలో మార్పు ఉంది. పూర్తి వివరాలు యాప్‌లో చూడండి."
               : "DEMO FixHub24: your service request has an update. Review the details in FixHub24."}
           </p>
           <p className="mt-2 text-sm">

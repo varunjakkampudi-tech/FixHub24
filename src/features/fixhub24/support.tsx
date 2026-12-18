@@ -316,7 +316,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             </label>
           )}
           <Button variant="outline" disabled={loading} onClick={reload}>
-            {te ? "తాజా చేయి" : "Refresh requests"}
+            {te ? "తాజా చేయండి" : "Refresh requests"}
           </Button>
         </div>
         {loading && (

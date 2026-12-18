@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { DemoAuth } from "./demo-pages";
-import { RealAuth } from "./real-auth";
-import { useState, useSyncExternalStore } from "react";
+import { Suspense, lazy, useState, useSyncExternalStore } from "react";
+
+// Auth screens are only needed on auth routes; keep them (and the whole demo
+// pages module) out of the bundle public pages like pricing/help download.
+const DemoAuth = lazy(() => import("./demo-pages").then((m) => ({ default: m.DemoAuth })));
+const RealAuth = lazy(() => import("./real-auth").then((m) => ({ default: m.RealAuth })));
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { NotAvailablePage } from "./not-available";
 import { readCookieConsent, saveCookieConsent, subscribeCookieConsent } from "./cookie-consent";
@@ -73,6 +76,15 @@ export function PublicPage({ page }: { page: string }) {
     "refund-policy",
     "merchant-terms",
   ].includes(page);
+  // Draft scope copy per policy; every legal page stays labelled a draft
+  // until counsel approves final text and entity/GST details exist.
+  const legalScope: Record<string, MessageKey> = {
+    privacy: "legalScopePrivacy",
+    terms: "legalScopeTerms",
+    "cancellation-policy": "legalScopeCancellation",
+    "refund-policy": "legalScopeRefund",
+    "merchant-terms": "legalScopeMerchant",
+  };
   return (
     <PageShell>
       <main id="main">
@@ -106,9 +118,9 @@ export function PublicPage({ page }: { page: string }) {
                   {t("legalDraft")} — {t("legalDesc")} {t("legalEntityPending")}
                 </Notice>
                 <h2>{t("policyScope")}</h2>
-                <p>{t("security")}</p>
-                <p>{t("quoteNote")}</p>
-                <p>{t("availabilityNote")}</p>
+                <p>{t(legalScope[page] ?? "legalScopeTerms")}</p>
+                <p>{t("legalCashNote")}</p>
+                <p>{t("legalDisputeNote")}</p>
                 <h2>{t("policyReview")}</h2>
                 <p>{t("legalDesc")}</p>
                 <Link className="text-link" to="/help">
@@ -259,8 +271,17 @@ export function PublicPage({ page }: { page: string }) {
 }
 export function AuthPage({ mode = "sign-in" }: { mode?: string }) {
   const { t } = useFixHub24();
-  if (mode === "sign-in" || mode.includes("register")) return <RealAuth mode={mode} />;
+  if (mode === "sign-in" || mode.includes("register"))
+    return (
+      <Suspense fallback={null}>
+        <RealAuth mode={mode} />
+      </Suspense>
+    );
   // Password/OTP recovery screens have no real API flow yet.
   if (!DEMO_MODE_ENABLED) return <NotAvailablePage title={t("signin")} />;
-  return <DemoAuth mode={mode} />;
+  return (
+    <Suspense fallback={null}>
+      <DemoAuth mode={mode} />
+    </Suspense>
+  );
 }

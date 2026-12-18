@@ -7,7 +7,7 @@ import { actorOf, authRequired, conflict, invalidInput, notFound } from "./actor
 import { writeBookingCustomerNotification } from "./notifications.js";
 import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
-import { paginated, parsePagination } from "./pagination.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
 import { bookingQuoteHash } from "./quote.js";
 
 function subjectId(response: Response): string | undefined {
@@ -45,7 +45,19 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY o.offered_at ASC, o.id ASC LIMIT $2 OFFSET $3`,
         [merchantId, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        `SELECT count(*)::int AS total FROM merchant_profile m
+         JOIN booking_offer o ON o.merchant_id = m.subject_id
+         JOIN service_booking b ON b.id = o.booking_id
+         WHERE m.subject_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
+           AND o.status = 'pending' AND (o.expires_at IS NULL OR o.expires_at > clock_timestamp())
+           AND b.merchant_id IS NULL AND b.status = 'offered'`,
+        [merchantId],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -353,7 +365,16 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
           ),
         };
       });
-      const page = paginated(result.rows, pagination);
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        `SELECT count(*)::int AS total FROM service_booking b
+         JOIN merchant_profile m ON m.subject_id = b.merchant_id
+         WHERE b.merchant_id = $1 AND m.verification_status = 'verified'`,
+        [merchantId],
+      );
+      const page = paginated(result.rows, pagination, total);
       const pageItems = items.map((item) => {
         const { total_count: _totalCount, ...rest } = item as typeof item & {
           total_count?: unknown;

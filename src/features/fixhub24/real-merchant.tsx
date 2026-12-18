@@ -344,7 +344,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                         ? "సేవ్ అవుతోంది…"
                         : "Saving…"
                       : te
-                        ? "అంగీకరించు"
+                        ? "అంగీకరించండి"
                         : "Accept offer"}
                   </Button>
                   <Button
@@ -352,7 +352,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     disabled={pendingOffer !== null}
                     onClick={() => void respond(offer.offer_id, "decline")}
                   >
-                    {te ? "తిరస్కరించు" : "Decline"}
+                    {te ? "తిరస్కరించండి" : "Decline"}
                   </Button>
                 </div>
               </article>

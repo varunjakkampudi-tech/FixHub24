@@ -44,7 +44,7 @@ function offerApp(state: OfferState = {}) {
         rows: state.offerRows ?? [
           {
             status: "pending",
-            expires_at: new Date(Date.now() + 60_000),
+            expires_at: new Date(Date.now() + 3_600_000),
             is_expired: false,
             visit_price_paise: 40000,
             labor_price_paise: 45000,

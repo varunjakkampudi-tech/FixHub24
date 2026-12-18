@@ -26,7 +26,7 @@ export const demoCopy = {
     "డెమో అంచనాలు · ఇవి తణుకు మార్కెట్ ధరలు కావు. తుది పని ధరలకు వినియోగదారు మళ్లీ ఆమోదం ఇవ్వాలి.",
   ],
   visit: ["Illustrative inspection / visit", "నమూనా తనిఖీ / సందర్శన రుసుము"],
-  labor: ["Indicative labor", "అంచనా పని రుసుము"],
+  labor: ["Indicative labour", "అంచనా పని రుసుము"],
   parts: ["Illustrative parts allowance", "నమూనా విడిభాగాల అంచనా"],
   fee: ["Demo platform fee", "డెమో వేదిక రుసుము"],
   discount: ["Demo discount (platform funded)", "డెమో తగ్గింపు (వేదిక భరిస్తుంది)"],

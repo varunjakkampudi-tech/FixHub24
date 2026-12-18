@@ -66,7 +66,7 @@ export const commCopy = {
   status: ["DEMO delivery state", "డెమో పంపిణీ స్థితి"],
   retry: ["Retry failed DEMO send", "విఫలమైన డెమో పంపిణీ మళ్లీ ప్రయత్నించండి"],
   window: ["Open DEMO 24-hour reply window", "డెమో 24 గంటల జవాబు గడువు తెరవండి"],
-  review: ["Review offer in FixHub24", "ఫిక్స్ హబ్‌లో అభ్యర్థన చూడండి"],
+  review: ["Review offer in FixHub24", "FixHub24లో అభ్యర్థన చూడండి"],
   accept: ["Accept via DEMO reply", "డెమో జవాబుతో అంగీకరించండి"],
   invalid: ["Simulate forged / stale reply", "నకిలీ / పాత జవాబు చూపండి"],
   reply: [

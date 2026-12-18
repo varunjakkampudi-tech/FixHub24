@@ -1,8 +1,8 @@
 # FixHub24
 
 **Local home services for Tanuku — in English and Telugu.**
-A Viswatra product: discover a service, book it, get matched to a verified
-local merchant, approve the quote, and pay cash on completion.
+A Viswatra product: discover a service, request it, get matched to a
+verified local provider, approve the quote, and pay cash on completion.
 
 [![CI](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml/badge.svg)](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml)
 [![Licence: Proprietary](https://img.shields.io/badge/licence-proprietary-red.svg)](LICENSE)
@@ -26,9 +26,9 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. ~66% overall** (100% = all roadmap phases
+> **Pre-launch. Not live. ~78% overall** (100% = all roadmap phases
 > complete + production-ready EN/TE wording + code cleanup done +
-> deployment-ready; engineering/deployment alone is ~87% — see the
+> deployment-ready; engineering/deployment alone is ~95% — see the
 > production checklist for the dated breakdown).
 >
 > FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
@@ -68,6 +68,20 @@ Regenerate with `node scripts/capture-screenshots.mjs`.
 | ------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
 | ![Booking mobile, demo](docs/images/booking-mobile.png) | ![Merchant workspace, demo](docs/images/merchant-desktop.png) | ![Admin workspace, demo](docs/images/admin-desktop.png) |
 
+## Recorded quality evidence (phases 5–7, 2026-12-18)
+
+Local/mock evidence only — none of this is staging, provider or field
+proof, and the real-PostgreSQL CI suite has not yet run in CI/staging.
+
+| Check                        | Recorded result                                                                                         | Caveat                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Vitest coverage              | 83.00% lines (thresholds 82/80/70/70)                                                                   | 85% pending post-theme component coverage                      |
+| Playwright                   | 182/182 (chromium + mobile + demo fixture)                                                              | Authenticated journeys use a mock API                          |
+| Axe accessibility            | 28 public + 41 authenticated routes                                                                     | Manual keyboard/screen-reader/zoom review pending              |
+| Lighthouse (desktop, 4 URLs) | Performance 99, accessibility 98–100, best-practices 100, SEO 91–92                                     | Local run, error-level budgets                                 |
+| API errors                   | Catalogue of 62 codes; 83/83 operations documented                                                      | See [error catalogue](docs/engineering/api-error-catalogue.md) |
+| Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch | Drills NOT RUN — no staging host yet                           |
+
 ## What FixHub24 does
 
 | Capability                   | Description                                                            | Launch scope        |
@@ -77,20 +91,20 @@ Regenerate with `node scripts/capture-screenshots.mjs`.
 | Atomic dispatch              | Offer broadcast with first-valid-acceptance wins; no double assignment | Web/PWA             |
 | Quote consent                | Itemised on-site quote approved by the customer before work proceeds   | Web/PWA             |
 | Cash on completion           | Pay in cash when the job is done; no online payment at launch          | Web/PWA             |
-| Reviews                      | Customer rating and review after completion                            | Web/PWA             |
+| Reviews                      | Private customer rating after completion (public display not yet live) | Web/PWA             |
 | Support & disputes           | Private support requests with staff replies and dispute handling       | Web/PWA             |
 | Merchant verification        | Onboarding and verification before a merchant can accept jobs          | Web/PWA             |
-| WhatsApp updates             | Booking notifications after provider/template approval                 | Blocked on provider |
+| WhatsApp updates             | Booking notifications after provider/template approval and consent     | Blocked on provider |
 | Native apps, online payments | Android/iOS apps and online payment/escrow                             | Post-launch         |
 
 ## Roles
 
-| Role       | Who                                | Core workspace                                                      |
-| ---------- | ---------------------------------- | ------------------------------------------------------------------- |
-| Customer   | Tanuku households booking services | Discovery, booking, tracking, quote approval, COD, reviews, support |
-| Merchant   | Verified local service business    | Offers, jobs, technicians, services, coverage, earnings             |
-| Technician | Merchant's field staff             | Assigned jobs, status progression, on-site quote, completion        |
-| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, configuration    |
+| Role       | Who                                | Core workspace                                                                     |
+| ---------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
+| Customer   | Tanuku households booking services | Discovery, booking, tracking, quote approval, cash on completion, reviews, support |
+| Merchant   | Verified local service business    | Offers, jobs, technicians, services, coverage, payment records                     |
+| Technician | Merchant's field staff             | Assigned jobs, status progression, on-site quote, completion                       |
+| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, configuration                   |
 
 ## Architecture
 
@@ -150,6 +164,40 @@ flowchart TD
 Roles are never self-assigned at sign-in; merchant, technician and admin
 roles are granted through verification/administration only.
 
+## Merchant onboarding and verification flow
+
+```mermaid
+flowchart TD
+  A["Merchant applies with business details"] --> B["Admin reviews application"]
+  B --> C{"Approved?"}
+  C -->|"No, with reason"| D["Merchant informed; no job eligibility"]
+  C -->|"Yes"| E["Merchant configures services, pricing, coverage"]
+  E --> F{"Verified, accepting, priced service in radius?"}
+  F -->|"No"| G["Not eligible for offers"]
+  F -->|"Yes"| H["Eligible for dispatch offers"]
+  H --> I["Suspension or withdrawal removes eligibility"]
+```
+
+Applying never guarantees approval or assigns a job. Only verified,
+accepting merchants with an active priced service inside their coverage
+radius receive offers; verified Tanuku supply itself is still an
+external launch blocker.
+
+## Support and dispute flow
+
+```mermaid
+flowchart TD
+  A["Customer, merchant or technician raises support request or dispute"] --> B["Request recorded against the account and booking"]
+  B --> C["Support reviews the booking record"]
+  C --> D{"Decision recorded?"}
+  D -->|"No"| E["Booking stays marked disputed"]
+  D -->|"Yes"| F["Decision saved and visible to the parties"]
+```
+
+Support routes record private requests and staff replies; they do not
+promise response times. Dispute compensation and final-outcome rules
+still need counsel and owner approval — see the draft policies.
+
 ## Tech stack
 
 | Layer      | Technology                                                         |
@@ -157,7 +205,7 @@ roles are granted through verification/administration only.
 | Web        | React 19, TanStack Router, Vite, Tailwind CSS, Radix UI primitives |
 | API        | Node.js 22+, Express 5, TypeScript, Zod validation, Pino logging   |
 | Database   | PostgreSQL (migrations in `api/migrations/`)                       |
-| Auth       | Email one-time codes, server-side roles, signed sessions           |
+| Auth       | Email one-time codes, server-side roles, HttpOnly cookie sessions  |
 | Email      | Resend adapter (activation blocked on domain verification)         |
 | WhatsApp   | Twilio adapter, disabled by default (blocked on approval)          |
 | Tests      | Vitest, Playwright, documentation validator                        |
@@ -187,6 +235,9 @@ npm run lint
 npm test               # app + API Vitest suites
 npm run test:docs      # documentation validator regressions
 node scripts/validate-documentation.mjs
+npm run test:coverage  # Vitest with coverage thresholds
+npm run test:secret-scan
+npm run test:playwright # builds web + demo fixture, then Playwright
 npm run build          # production web build
 ```
 
@@ -223,6 +274,8 @@ blockers — see the [production checklist](docs/PRODUCTION_CHECKLIST.md).
 ## Documentation
 
 - [Production checklist](docs/PRODUCTION_CHECKLIST.md) — honest launch status
+- [Wording standard and Telugu native-review list](docs/quality/wording-and-telugu-review.md)
+- [API error catalogue and OpenAPI audit](docs/engineering/api-error-catalogue.md)
 - [Owner production decision, 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md)
 - [Documentation index](docs/README.md) — product, architecture, journeys, governance
 - [Master roadmap V4.1](docs/roadmap/master-roadmap.md) — governing planning history

@@ -19,10 +19,10 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   const te = locale === "te-IN";
   const registering = mode.includes("register");
 
-  async function requestEmailCode() {
+  async function requestEmailCode(emailAddress: string = email) {
     const result = await apiRequest<{ message: string }>("/api/v1/auth/code", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email: emailAddress }),
     });
     setMessage(result.message);
   }
@@ -33,14 +33,21 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
     setBusy(true);
     setError("");
     setMessage("");
+    // Read the DOM values too: a fast user (or autofill) can fill the form
+    // before hydration attaches onChange, leaving React state empty.
+    const formData = new FormData(event.currentTarget);
+    const submittedEmail = String(formData.get("email") ?? email).trim() || email;
+    const submittedCode = String(formData.get("code") ?? code).replace(/\D/g, "") || code;
+    if (submittedEmail !== email) setEmail(submittedEmail);
+    if (submittedCode !== code) setCode(submittedCode);
     try {
       if (stage === "email") {
-        await requestEmailCode();
+        await requestEmailCode(submittedEmail);
         setStage("code");
       } else {
         const session = await apiRequest<{ roles?: string[] }>("/api/v1/auth/verify", {
           method: "POST",
-          body: JSON.stringify({ email, code }),
+          body: JSON.stringify({ email: submittedEmail, code: submittedCode }),
         });
         if (session.roles?.includes("admin")) await navigate({ to: "/admin" });
         else if (session.roles?.includes("merchant")) await navigate({ to: "/merchant/requests" });
@@ -118,6 +125,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                 </label>
                 <input
                   id="fixhub24-email"
+                  name="email"
                   className="form-input"
                   type="email"
                   autoComplete="email"
@@ -139,6 +147,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   </label>
                   <input
                     id="fixhub24-code"
+                    name="code"
                     className="form-input"
                     autoFocus
                     inputMode="numeric"

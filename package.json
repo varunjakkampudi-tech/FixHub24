@@ -33,6 +33,8 @@
     "build:api": "tsc -p tsconfig.api.json && node -e \"require('node:fs').cpSync('api/migrations','dist-api/migrations',{recursive:true})\"",
     "start:api": "node dist-api/server.js",
     "migrate:api": "node dist-api/migrate.js",
+    "bootstrap:admin": "node dist-api/bootstrap-admin.js",
+    "retention:run": "node dist-api/run-retention.js",
     "lint:eslint": "eslint src api scripts e2e eslint.config.mjs",
     "test:coverage": "vitest run --coverage",
     "test:secret-scan": "node scripts/secret-scan.mjs",

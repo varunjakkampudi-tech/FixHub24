@@ -9,27 +9,47 @@ import {
   Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import technicianImage from "@/assets/fixhub24-technician.jpg";
+import technicianImage640 from "@/assets/fixhub24-technician-640.webp";
+import technicianImage960 from "@/assets/fixhub24-technician-960.webp";
+import technicianImage1024 from "@/assets/fixhub24-technician-1024.webp";
+import technicianImage1280 from "@/assets/fixhub24-technician-1280.webp";
+import { useEffect, useState } from "react";
 import { useFixHub24 } from "./context";
 import { useOptionalDemo } from "./demo-context";
-import { lt } from "./location-copy";
 import { PageShell, SearchBox, CategoryGrid, Steps, Trust, Brand, CategoryIcon } from "./shared";
 export function HomePage() {
   const { t, locale, draft } = useFixHub24();
   const demo = useOptionalDemo();
   const city = demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"));
   const navigate = useNavigate();
+  // Demo-only launch copy is loaded on demand so production visitors do not
+  // download the location copy module.
+  const [demoLaunchCopy, setDemoLaunchCopy] = useState<string | null>(null);
+  const launch = city?.launch;
+  useEffect(() => {
+    if (!demo) return;
+    let cancelled = false;
+    void import("./location-copy").then((m) => {
+      if (!cancelled) setDemoLaunchCopy(m.lt(launch === "planned" ? "planned" : "future", locale));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [demo, launch, locale]);
   return (
     <PageShell>
       <main id="main">
         <section className="hero">
           <img
             className="hero-photo"
-            src={technicianImage}
+            src={technicianImage960}
+            srcSet={`${technicianImage640} 640w, ${technicianImage960} 960w, ${technicianImage1024} 1024w, ${technicianImage1280} 1280w`}
+            sizes="(max-width: 640px) 54vw, 74vw"
             alt="A local service technician with tools in an Andhra Pradesh neighbourhood"
             width={1536}
             height={1024}
             fetchPriority="high"
+            decoding="async"
           />
           <div className="wrap hero-inner">
             <div className="hero-copy">
@@ -43,9 +63,7 @@ export function HomePage() {
                 {t("hero2")} <em>{city?.names[locale] ?? t("hero3")}</em>
               </h1>
               <p className="hero-description">
-                {demo
-                  ? lt(city?.launch === "planned" ? "planned" : "future", locale)
-                  : t("preLaunchStrip")}
+                {demo ? (demoLaunchCopy ?? t("preLaunchStrip")) : t("preLaunchStrip")}
               </p>
               <SearchBox onSearch={(q) => navigate({ to: "/search", search: { q } })} />
               <div className="hero-booking">

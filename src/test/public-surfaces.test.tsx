@@ -87,12 +87,13 @@ describe("public surfaces render production content", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 
-  it("faq and auth pages render", () => {
+  it("faq and auth pages render", async () => {
     const { unmount } = wrap(<FAQ />);
     expect(screen.getAllByRole("button").length).toBeGreaterThan(0);
     unmount();
     wrap(<AuthPage mode="sign-in" />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    // Auth screens are lazy-loaded for bundle splitting; wait for the chunk.
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 });
 

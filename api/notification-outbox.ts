@@ -49,7 +49,10 @@ export function createNotificationOutboxDispatcher(
   pool: Pick<Pool, "connect">,
   encryptionKey: Buffer,
   send: TransactionalWhatsAppSender,
+  // Injectable so retry-delay tests are deterministic; production uses Math.random.
+  options: { random?: () => number } = {},
 ) {
+  const random = options.random ?? Math.random;
   if (encryptionKey.length !== 32) throw new Error("WhatsApp contact encryption key is invalid");
   let running = false;
 
@@ -308,7 +311,7 @@ export function createNotificationOutboxDispatcher(
       30 * 60_000,
       5_000 * 2 ** Math.max(0, event.attempt_count - 1),
     );
-    const jitteredDelay = Math.floor(exponentialDelay * (0.75 + Math.random() * 0.5));
+    const jitteredDelay = Math.floor(exponentialDelay * (0.75 + random() * 0.5));
     await updateClaim(event, {
       status: terminal ? "failed" : "pending",
       errorCode,

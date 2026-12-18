@@ -19,7 +19,48 @@ export type RuntimeConfig = {
   trustProxy: boolean | number | string;
   offerTtlMinutes: number;
   dispatchIntervalMs: number;
+  /** Bearer token for GET /metrics; undefined disables the endpoint. */
+  metricsToken?: string;
+  /** Approved-policy gate for the retention/erasure executor; default off. */
+  retentionPolicyApproved: boolean;
+  /** Version identifier of the approved retention policy, when approved. */
+  retentionPolicyVersion?: string;
 };
+
+/**
+ * Gate for destructive retention/erasure execution. The executor
+ * (api/retention.ts) refuses to delete or anonymise anything unless an
+ * approved policy is declared here with its version; dry-run counting is
+ * the only mode available before approval. Approval itself is an external
+ * legal/owner decision — this flag records it, it does not create it.
+ */
+export type RetentionPolicyGate = {
+  policyApproved: boolean;
+  policyVersion?: string;
+};
+
+export function retentionPolicyGateFromEnvironment(
+  environment: NodeJS.ProcessEnv,
+): RetentionPolicyGate {
+  const approved = parseBoolean(
+    "FIXHUB24_RETENTION_POLICY_APPROVED",
+    environment.FIXHUB24_RETENTION_POLICY_APPROVED,
+    false,
+  );
+  const version = environment.FIXHUB24_RETENTION_POLICY_VERSION?.trim() || undefined;
+  if (
+    version !== undefined &&
+    (version.length > 64 || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(version))
+  )
+    throw new Error(
+      "FIXHUB24_RETENTION_POLICY_VERSION must be 1-64 characters of letters, digits, dot, underscore, or hyphen",
+    );
+  if (approved && !version)
+    throw new Error(
+      "FIXHUB24_RETENTION_POLICY_VERSION is required when FIXHUB24_RETENTION_POLICY_APPROVED=true; name the approved policy version",
+    );
+  return { policyApproved: approved, policyVersion: version };
+}
 
 /** Variables that only ever configured the deleted in-memory demo stack. */
 export const legacyDemoVariables = [
@@ -47,8 +88,14 @@ const originSchema = z
   .string()
   .url()
   .refine((value) => {
-    const parsed = new URL(value);
-    return (parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.origin === value;
+    try {
+      const parsed = new URL(value);
+      return (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.origin === value
+      );
+    } catch {
+      return false;
+    }
   }, "Expected an origin without a path, query, or fragment");
 
 export function parseWebOrigins(raw: string | undefined): string[] {
@@ -170,6 +217,7 @@ export function runtimeConfigFromEnvironment(
       ["WHATSAPP_CONTACT_ENCRYPTION_KEY", environment.WHATSAPP_CONTACT_ENCRYPTION_KEY],
       ["RESEND_API_KEY", environment.RESEND_API_KEY],
       ["TWILIO_API_KEY_SECRET", environment.TWILIO_API_KEY_SECRET],
+      ["FIXHUB24_METRICS_TOKEN", environment.FIXHUB24_METRICS_TOKEN],
     ];
     const seen = new Map<string, string>();
     for (const [name, value] of secrets) {
@@ -183,6 +231,22 @@ export function runtimeConfigFromEnvironment(
     }
     if (environment.WHATSAPP_CONTACT_HMAC_SECRET)
       assertStrongSecret("WHATSAPP_CONTACT_HMAC_SECRET", environment.WHATSAPP_CONTACT_HMAC_SECRET);
+
+    // The first-admin bootstrap gate is a one-off CLI concern
+    // (api/bootstrap-admin.ts, docs/runbooks/first-admin-bootstrap.md). It
+    // must never ride along in the API's own production environment: if it
+    // is still enabled here, the operator forgot to remove it after use.
+    if (environment.FIXHUB24_BOOTSTRAP_ADMIN_ENABLED === "true")
+      throw new Error(
+        "FIXHUB24_BOOTSTRAP_ADMIN_ENABLED must not be set in the production API environment; run the bootstrap CLI with one-off environment values and remove them afterwards",
+      );
+    if (
+      environment.FIXHUB24_BOOTSTRAP_ADMIN_SECRET !== undefined &&
+      environment.FIXHUB24_BOOTSTRAP_ADMIN_SECRET !== ""
+    )
+      throw new Error(
+        "FIXHUB24_BOOTSTRAP_ADMIN_SECRET must not be set in the production API environment; it belongs only to the one-off bootstrap CLI invocation",
+      );
   }
 
   const offerTtl = z.coerce
@@ -194,6 +258,12 @@ export function runtimeConfigFromEnvironment(
   if (!offerTtl.success)
     throw new Error("FIXHUB24_OFFER_TTL_MINUTES must be an integer between 1 and 1440");
 
+  // Metrics are opt-in and token-gated in every environment; a short token
+  // is a configuration error, not a silently weak gate.
+  const metricsToken = environment.FIXHUB24_METRICS_TOKEN?.trim() || undefined;
+  if (metricsToken !== undefined && Buffer.byteLength(metricsToken, "utf8") < 32)
+    throw new Error("FIXHUB24_METRICS_TOKEN must contain at least 32 bytes when set");
+
   const dispatchInterval = z.coerce
     .number()
     .int()
@@ -202,6 +272,8 @@ export function runtimeConfigFromEnvironment(
     .safeParse(environment.FIXHUB24_DISPATCH_INTERVAL_MS ?? "60000");
   if (!dispatchInterval.success)
     throw new Error("FIXHUB24_DISPATCH_INTERVAL_MS must be an integer between 0 and 3600000");
+
+  const retentionGate = retentionPolicyGateFromEnvironment(environment);
 
   return {
     environment: resolved,
@@ -216,5 +288,8 @@ export function runtimeConfigFromEnvironment(
     trustProxy: parseTrustProxy(environment.FIXHUB24_TRUST_PROXY, production),
     offerTtlMinutes: offerTtl.data,
     dispatchIntervalMs: dispatchInterval.data,
+    metricsToken,
+    retentionPolicyApproved: retentionGate.policyApproved,
+    retentionPolicyVersion: retentionGate.policyVersion,
   };
 }

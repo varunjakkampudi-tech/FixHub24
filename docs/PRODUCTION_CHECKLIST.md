@@ -3,34 +3,54 @@
 Single honest launch-status register for the Tanuku web/PWA +
 cash-on-completion launch approved in the
 [owner production decision of 2026-12-17](governance/owner-production-decision-2026-12-17.md).
-Last reconciled: **2026-12-18** after phase 4 on `develop`
-(monolith splits: demo-pages/app-screens/real-booking to barrels +
-modules, registry-admin 1435→813 + modules, styles.css 2142→12-line
-entry + 6 partials; 14 root matrices consolidated under
-`docs/matrices/`; 128 booking EN/TE strings extracted to locale keys
-with parity; 14 unused UI components + 8 unused dependencies removed;
-axe 14→28 public routes; visual-regression baselines 5 routes x
-desktop/mobile; coverage 63.16%→68.89% lines with 380 Vitest tests;
-Playwright 99 passed + 1 flaky locale-booking test hardened and
-passing standalone). Honest overall estimate: **~66%**
+Last reconciled: **2026-12-18** after phase 10A on `develop`
+(non-UI only, no visual/theme change — owner theme selection still
+pending). Phase 6A: CSRF failure no longer clears sessions
+(403 CSRF_FAILED), error envelope with requestId guaranteed,
+no-store/CSP/Permissions-Policy headers, opt-in token-gated
+/metrics, backup/rollback drill checklists honestly NOT RUN YET,
+npm audit blocked locally (CI gate unchanged). Phase 6C: coverage
+75.35%→81.10% lines (554 passed, 3 skipped), thresholds
+80/78/68/67, flaky-test hardening, IPv6 loopback SSL guard fixed. Phase 5 evidence stands: coverage
+68.89%→75.35% lines, 441 Vitest tests + 3 skipped real-PostgreSQL
+integration tests, thresholds 72/70/63/59; Lighthouse desktop
+performance 99 on all 4 URLs, accessibility 98–100, best-practices
+100, SEO 91–92, error-level budgets; Playwright 182/182 including
+axe on 28 public + 41 authenticated routes; demo graph dead-code
+eliminated from the production bundle; compiled API in Docker;
+real-PostgreSQL CI integration suite written and CI-wired, not yet
+run in CI/staging (no local PostgreSQL). Phase 6B: full EN copy audit
+of all 631 locale keys + demo/location/communications copy and root
+docs; demo/sample/preview wording removed from production surfaces
+(service-areas, contact, cookies, partners, FAQ, legal pages, real
+service-record download); per-policy legal draft scope copy with
+entity/GST placeholders consistent and still unapproved; canonical
+terms fixed (FixHub24, Tanuku, cash on completion, verified
+provider) with regression tests; Telugu parity verified
+structurally and questionable strings listed for native review in
+[quality/wording-and-telugu-review.md](quality/wording-and-telugu-review.md)
+— native review itself NOT done; README merchant-verification and
+support/dispute flowcharts added. Phase 7 (non-UI): api/server.ts boot extracted to testable api/boot.ts (29 tests), 68 branch tests, coverage 81.10%→83.00% lines (85% pending post-theme component coverage), API error catalogue (62 codes, 83/83 ops documented after profile fix), alert thresholds + 5 incident playbooks + staging drill script (NOT RUN), wording/TE review priorities refined. Phase 8C (docs only): checklist rows reconciled against the phase 5–7 evidence above, stale phase-5 test/coverage figures in ENG-01/ENG-04 corrected, README status aligned to this register, CHANGELOG completed for phases 6A/6C/7, and a phase-8 section prepared below — Phase 8 (non-UI): generatable OpenAPI contract (securitySchemes, ApiError $ref on 380 error responses, 90 schemas, 59/83 typed success bodies, contract tests vs routes), data-integrity audit fixing pagination-total fabrication on 14 list endpoints + migration 012 indexes, docs reconciliation. Phase 9 (non-UI): OpenAPI typed success bodies 82/83 (sole exception bodiless 204 logout), operationIds 83/83, 117 schemas; first-admin bootstrap CLI (env-gated, one-time, audited, no default credentials); retention/erasure executor gated default OFF behind approved-policy flag with no invented periods; coverage 83.47% lines, 714 passed/3 skipped; npm audit still blocked locally (403 policy_denied, no verdict). Phase 10A (docs only): full row-by-row audit of this register — stale evidence corrected (DSP-02 in-process dispatch maintenance, DAT-01 documented migration job, ENG-01/ENG-04 phase-9 figures, REP-01 status), I18N-01 closed PASS on structural parity evidence (quality remains I18N-02), asset provenance/labelling audit completed (BRD-03 remainder is owner rights confirmation), and the owner launch decision list published as [launch-readiness-pack.md](launch-readiness-pack.md) (D-01–D-14). No status was upgraded without evidence; every remaining PARTIAL/BLOCKED row names its exact external or staging dependency. Phase 10B/C: coverage 83.47%→83.95% lines (728 passed/3 skipped; 85% blocked on post-theme UI component coverage), flake hardening, dependency pinning review (lockfile integrity restoration owed), phase/gate evidence map published (nothing at STAGING/LIVE, gates G0–G5 none passed, Phase 01 exit open). Internal non-UI work is now genuinely exhausted except remote/staging verification. Coordinator-reconciled estimate **~78%**.
 where 100% = ALL roadmap phases complete + all EN/TE wording
 production-ready + code cleanup done + deployment-ready. Breakdown:
-engineering/deployment readiness ~87% (real-PostgreSQL/staging
-verification + external rows remain); roadmap phases/gates ~52%
-(Phase 00 closed, Phase 01 still open on field/legal evidence, phases
-mapped with evidence levels below); wording/i18n ~70% (key parity +
-booking extraction, native Telugu review + legal copy
-pending); code cleanup ~85% (monoliths split, dead code/deps removed,
-coverage toward 70%); repo standard ~80% (matrices consolidated,
-visual baselines; protection/workflow-history are remote owner steps).
+engineering/deployment readiness ~95% (real-PostgreSQL CI run +
+staging verification + external rows remain); roadmap phases/gates
+~57% (Phase 00 closed, Phase 01 still open on field/legal evidence —
+documents alone cannot close it); wording/i18n ~78% (EN audit +
+canonical terms + legal draft consistency done; native Telugu
+review and counsel-approved legal copy pending); code cleanup ~95%
+(monoliths split to barrels, demo DCE, boot extraction, coverage 83.47%); repo
+standard ~88% (README diagrams complete, CONTRIBUTING/SECURITY
+accuracy checked; protection/workflow history are remote owner
+steps).
 External blockers are listed separately below and are
 not hidden inside the percentage.
 
 Status values: **PASS** (evidence exists), **PARTIAL** (real but
 incomplete), **BLOCKED** (named external dependency), **NOT STARTED**.
-No overall percentage is claimed: launch requires every launch-scope row
-PASS, or an explicit owner waiver recorded here. Native apps and online
-payments are post-launch and listed only for traceability.
+The header percentage is a planning estimate only: launch requires
+every launch-scope row PASS, or an explicit owner waiver recorded here. Native apps and online
+payments are post-launch and listed only for traceability. The detailed 183-check register at [../PRODUCTION_READINESS_CHECKLIST.md](../PRODUCTION_READINESS_CHECKLIST.md) and the roadmap crosswalk are preserved planning detail dated 2026-12-17; where they disagree with this file, this file is current. Every external item below is sequenced with its exact next action in the [launch readiness pack](launch-readiness-pack.md).
 
 ## Governance and scope
 
@@ -45,41 +65,41 @@ payments are post-launch and listed only for traceability.
 
 ## Brand and repository
 
-| ID     | Requirement                                                                     | Status      | Evidence                                                                                        | Owner / dependency                  |
-| ------ | ------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------- |
-| BRD-01 | Permanent logo, colours, typography, domain, tagline                            | BLOCKED     | Identity explicitly OPEN in [AGENTS.md](../AGENTS.md)                                           | Owner brand approval                |
-| BRD-02 | Current identity kept, no invented logo                                         | PASS        | Decision record; existing assets only                                                           | Contributors                        |
-| BRD-03 | Image provenance / SAMPLE labelling honest                                      | PARTIAL     | README labels hero illustrative; full asset audit pending                                       | Repo workstream                     |
-| REP-01 | Premium README (hero, badges, tables, flowcharts)                               | PASS        | [README.md](../README.md)                                                                       | Repo workstream                     |
-| REP-02 | LICENSE/NOTICE/CODE_OF_CONDUCT/CHANGELOG/CODEOWNERS/templates                   | PASS        | Root files, `.github/` templates                                                                | Repo workstream                     |
-| REP-03 | CONTRIBUTING/SECURITY accurate (code exists, private reporting)                 | PASS        | [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md)                            | Repo workstream                     |
-| REP-04 | Stale 100%/PASS matrix claims corrected                                         | PASS        | Dated banners on matrices pointing here                                                         | Repo workstream                     |
-| REP-05 | Root matrix clutter consolidated under `docs/`                                  | PASS        | 14 matrices/registers moved to `docs/matrices/` 2026-12-18, inbound links updated, docs validator green | Repo workstream                     |
-| REP-06 | CI named `ci.yml`, concurrency, npm cache, Postgres job, Dependabot npm+actions | PARTIAL     | `.github/workflows/ci.yml` prepared locally; push may need GitHub web UI (workflows permission) | Owner push / integration permission |
+| ID     | Requirement                                                                     | Status  | Evidence                                                                                                                                                                                                                                                                                                | Owner / dependency                  |
+| ------ | ------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| BRD-01 | Permanent logo, colours, typography, domain, tagline                            | BLOCKED | Identity explicitly OPEN in [AGENTS.md](../AGENTS.md)                                                                                                                                                                                                                                                   | Owner brand approval                |
+| BRD-02 | Current identity kept, no invented logo                                         | PASS    | Decision record; existing assets only                                                                                                                                                                                                                                                                   | Contributors                        |
+| BRD-03 | Image provenance / SAMPLE labelling honest                                      | PARTIAL | Full audit done phase 10A: [quality/asset-provenance-audit.md](quality/asset-provenance-audit.md) inventories every tracked image/font, labelling honest everywhere (illustrative/sample/demo); sole remainder is owner rights confirmation or replacement for the five source JPGs (launch pack D-03)                                                                                                                                                                                              | Repo workstream                     |
+| REP-01 | Premium README (hero, badges, tables, flowcharts)                               | PASS    | [README.md](../README.md): badges, illustrative hero, 6 labelled demo screenshots, architecture/booking-dispatch/auth/merchant-verification/support-dispute flowcharts, recorded phase 5–7 quality-evidence table with caveats (phase 8C); status ~78% aligned with this register                       | Repo workstream                     |
+| REP-02 | LICENSE/NOTICE/CODE_OF_CONDUCT/CHANGELOG/CODEOWNERS/templates                   | PASS    | Root files, `.github/` templates                                                                                                                                                                                                                                                                        | Repo workstream                     |
+| REP-03 | CONTRIBUTING/SECURITY accurate (code exists, private reporting)                 | PASS    | [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md); wording/locale rules re-verified phase 6B; check commands (coverage, secret-scan, Playwright, Lighthouse) and API error-catalogue rule added phase 8C; SECURITY notes private-reporting enablement is unverified in-repo (SEC-05) | Repo workstream                     |
+| REP-04 | Stale 100%/PASS matrix claims corrected                                         | PASS    | Dated banners on matrices pointing here                                                                                                                                                                                                                                                                 | Repo workstream                     |
+| REP-05 | Root matrix clutter consolidated under `docs/`                                  | PASS    | 14 matrices/registers moved to `docs/matrices/` 2026-12-18, inbound links updated, docs validator green                                                                                                                                                                                                 | Repo workstream                     |
+| REP-06 | CI named `ci.yml`, concurrency, npm cache, Postgres job, Dependabot npm+actions | PARTIAL | `.github/workflows/ci.yml` (docs/lint/ESLint/secret-scan/typecheck/coverage+SBOM/Playwright/Lighthouse budgets/npm audit/PostgreSQL integration job) and `.github/dependabot.yml` (npm + github-actions, weekly) prepared locally; remaining is owner push (workflow files may need GitHub web UI), first green CI run and branch protection (launch pack D-12)                                                                                                                                                                                                         | Owner push / integration permission |
 
 ## Product roles and journeys
 
-| ID     | Requirement                                                                            | Status  | Evidence                                                                                                                 | Owner / dependency |
-| ------ | -------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| PRD-01 | Customer: discovery, booking, tracking, COD, review, support (real stack)              | PARTIAL | Real booking/support/profile/addresses/notifications wired (phase 2); authenticated browser E2E on real DB still pending | Product workstream |
-| PRD-02 | Merchant: onboarding/KYC, services, pricing, availability, team                        | PARTIAL | Real application, profile, services/pricing, availability, team, analytics wired; admin verification queue live          | Product workstream |
-| PRD-03 | Technician: assignment, job workspace, quote, completion                               | PARTIAL | Real jobs workspace: accept/start/quote/complete APIs + UI (phase 2); photos/arrival tracking not in launch scope        | Product workstream |
-| PRD-04 | Admin: operations, verification, disputes, audit log                                   | PARTIAL | Verification queue, roles, audit log, bookings/merchants, disputes wired; fabricated telemetry deleted in phase 1        | Product workstream |
-| PRD-05 | Demo removed from production build; fail-closed auth/API                               | PASS    | Demo opt-in local-only, production fail-closed; gating tests + Playwright shell checks                                   | Product workstream |
-| PRD-06 | Single real stack; in-memory backend quarantined/removed                               | PASS    | In-memory stack deleted (3665151); draft schema archived 2026-12-17; PostgreSQL only                                     | Product workstream |
-| PRD-07 | Lifecycle: cancel/reschedule/no-show, quote consent, invoice/COD confirmation, dispute | PARTIAL | Implemented + unit-tested; real-DB verification pending CI/staging                                                       | Product workstream |
-| PRD-08 | PWA manifest, installability, offline decision, SEO                                    | PARTIAL | Not verified at audit                                                                                                    | Product workstream |
+| ID     | Requirement                                                                            | Status  | Evidence                                                                                                                                                                                             | Owner / dependency |
+| ------ | -------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| PRD-01 | Customer: discovery, booking, tracking, COD, review, support (real stack)              | PARTIAL | Real booking/support/profile/addresses/notifications wired (phase 2); authenticated browser E2E on real DB still pending                                                                             | Product workstream |
+| PRD-02 | Merchant: onboarding/KYC, services, pricing, availability, team                        | PARTIAL | Real application, profile, services/pricing, availability, team, analytics wired; admin verification queue live                                                                                      | Product workstream |
+| PRD-03 | Technician: assignment, job workspace, quote, completion                               | PARTIAL | Real jobs workspace: accept/start/quote/complete APIs + UI (phase 2); photos/arrival tracking not in launch scope                                                                                    | Product workstream |
+| PRD-04 | Admin: operations, verification, disputes, audit log                                   | PARTIAL | Verification queue, roles, audit log, bookings/merchants, disputes wired; fabricated telemetry deleted in phase 1                                                                                    | Product workstream |
+| PRD-05 | Demo removed from production build; fail-closed auth/API                               | PASS    | Demo opt-in local-only, production fail-closed; gating tests + Playwright shell checks; phase 6B removed demo wording from production copy incl. real service record, guarded by locale-parity tests | Product workstream |
+| PRD-06 | Single real stack; in-memory backend quarantined/removed                               | PASS    | In-memory stack deleted (3665151); draft schema archived 2026-12-17; PostgreSQL only                                                                                                                 | Product workstream |
+| PRD-07 | Lifecycle: cancel/reschedule/no-show, quote consent, invoice/COD confirmation, dispute | PARTIAL | Implemented + unit-tested; real-DB verification pending CI/staging                                                                                                                                   | Product workstream |
+| PRD-08 | PWA manifest, installability, offline decision, SEO                                    | PARTIAL | Manifest + icons + service worker + offline page in `public/`, registered in root route; Lighthouse SEO 91–92 (phase 5); real-device installability/offline verification pending                     | Product workstream |
 
 ## Dispatch and data
 
-| ID     | Requirement                                                 | Status      | Evidence                                                                                                            | Owner / dependency              |
-| ------ | ----------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| DSP-01 | Atomic first-valid-acceptance dispatch on real PostgreSQL   | PARTIAL     | Local tests exist; many use mocked DB clients                                                                       | Product workstream + real-DB CI |
-| DSP-02 | Offer expiry and re-dispatch                                | PARTIAL     | Dispatch maintenance pass implemented + unit-tested; needs scheduled run in deployment                              | Platform workstream             |
-| DSP-03 | Pagination, audit log, notifications inbox/preferences      | PARTIAL     | Implemented (migration 011, inbox mirroring, preference-aware WhatsApp suppression); live provider delivery blocked | Product workstream              |
-| DAT-01 | PostgreSQL migrations as a separate, repeatable job         | PARTIAL     | `api/migrations/` exists; production migration job not evidenced                                                    | Platform workstream             |
-| DAT-02 | Backups taken and restore drilled                           | NOT STARTED | [Backup/restore runbook](runbooks/backup-restore.md) written; no drill evidence                                     | Owner hosting + platform        |
-| DAT-03 | Data retention, deletion and privacy-rights procedures live | BLOCKED     | Needs approved privacy policy                                                                                       | Legal (LEG-01)                  |
+| ID     | Requirement                                                 | Status      | Evidence                                                                                                                                                                                                                   | Owner / dependency              |
+| ------ | ----------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| DSP-01 | Atomic first-valid-acceptance dispatch on real PostgreSQL   | PARTIAL     | Local tests exist; many use mocked DB clients                                                                                                                                                                              | Product workstream + real-DB CI |
+| DSP-02 | Offer expiry and re-dispatch                                | PARTIAL     | Dispatch maintenance pass implemented + unit-tested and scheduled in-process: `api/boot.ts` runs `expireOffersAndRedispatch` on `FIXHUB24_DISPATCH_INTERVAL_MS` (default 60000, 0 = external scheduler); remaining is real-DB/staging proof (DEP-03)                                                                                                                                     | Platform workstream             |
+| DSP-03 | Pagination, audit log, notifications inbox/preferences      | PARTIAL     | Implemented (migration 011, inbox mirroring, preference-aware WhatsApp suppression); live provider delivery blocked                                                                                                        | Product workstream              |
+| DAT-01 | PostgreSQL migrations as a separate, repeatable job         | PARTIAL     | `api/migrations/` + compiled `dist-api/migrate.js` job (`npm run migrate:api`); deployment runbook runs it as a separate step (`docker compose run --rm app node dist-api/migrate.js`) before app start; remaining is executing it against staging/production (DEP-03/04)                                                                                                                                                           | Platform workstream             |
+| DAT-02 | Backups taken and restore drilled                           | NOT STARTED | [Backup/restore runbook](runbooks/backup-restore.md) + drill-record template written; no drill run, no backups exist yet; disposable-PostgreSQL backup/restore proof script exists but is not a production backup or drill | Owner hosting + platform        |
+| DAT-03 | Data retention, deletion and privacy-rights procedures live | BLOCKED     | Needs approved privacy policy                                                                                                                                                                                              | Legal (LEG-01)                  |
 
 ## Channels
 
@@ -91,52 +111,52 @@ payments are post-launch and listed only for traceability.
 
 ## Internationalisation and accessibility
 
-| ID      | Requirement                                                      | Status  | Evidence                                                                         | Owner / dependency     |
-| ------- | ---------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------- | ---------------------- |
-| I18N-01 | English/Telugu key completeness                                  | PARTIAL | Key-parity test covers EN/TE; new phase-2 strings await native review (I18N-02)  | Product workstream     |
-| I18N-02 | Native Telugu review of money/consent/safety copy                | BLOCKED | No native review evidence                                                        | Native Telugu reviewer |
-| A11Y-01 | WCAG 2.1 AA: keyboard, focus, contrast, screen reader, 200% zoom | PARTIAL | Axe automated checks on key routes; manual keyboard/SR/zoom review still pending | Product workstream     |
+| ID      | Requirement                                                      | Status  | Evidence                                                                                                                                                                                       | Owner / dependency     |
+| ------- | ---------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| I18N-01 | English/Telugu key completeness                                  | PASS    | Structural completeness test-enforced: `src/test/locale-parity.test.ts` requires non-empty EN+TE for every core/demo/location/communications key and bilingual categories; EN audit + canonical terms done phase 6B. Translation quality is a separate row (I18N-02, BLOCKED) | Product workstream     |
+| I18N-02 | Native Telugu review of money/consent/safety copy                | BLOCKED | No native review evidence; prioritised hand-off list in [wording-and-telugu-review.md](quality/wording-and-telugu-review.md)                                                                   | Native Telugu reviewer |
+| A11Y-01 | WCAG 2.1 AA: keyboard, focus, contrast, screen reader, 200% zoom | PARTIAL | Axe automated checks on 28 public + 41 authenticated routes (phase 5, Playwright 182/182), Lighthouse accessibility 98–100; manual keyboard/focus/screen-reader/200% zoom review still pending | Product workstream     |
 
 ## Security and privacy
 
-| ID     | Requirement                                                                            | Status  | Evidence                                                             | Owner / dependency           |
-| ------ | -------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- | ---------------------------- |
-| SEC-01 | No secrets in repo; secret rotation where exposure occurred                            | PARTIAL | Rotation recorded as blocker in [blocker.txt](../blocker.txt)        | Owner                        |
-| SEC-02 | Auth hardening: real OTP delivery, no plaintext OTP, session security                  | PARTIAL | In-memory path had plaintext OTP / no delivery at audit              | Product workstream           |
-| SEC-03 | Authorisation: ownership checks on every real endpoint (no IDOR)                       | PARTIAL | IDOR holes in in-memory stack at audit                               | Product workstream           |
-| SEC-04 | Config validation, Swagger gating, trust proxy, health/readiness correct in production | PARTIAL | Readiness could never pass as wired at audit                         | Product/platform workstreams |
-| SEC-05 | Private vulnerability reporting enabled and verified                                   | PARTIAL | [SECURITY.md](../SECURITY.md) points to it; enablement unverified    | Owner GitHub settings        |
-| SEC-06 | Dependency/secret scanning and SBOM in CI                                              | PARTIAL | Secret-scan script + SBOM artifact + npm audit in CI; CodeQL pending | Repo workstream              |
+| ID     | Requirement                                                                            | Status  | Evidence                                                                                                                                                                                                                                                                         | Owner / dependency           |
+| ------ | -------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| SEC-01 | No secrets in repo; secret rotation where exposure occurred                            | PARTIAL | Rotation recorded as blocker in [blocker.txt](../blocker.txt)                                                                                                                                                                                                                    | Owner                        |
+| SEC-02 | Auth hardening: real OTP delivery, no plaintext OTP, session security                  | PARTIAL | Email-code auth: HMAC-hashed codes/sessions/CSRF, __Host- cookies in production, CSRF failure = 403 without session destruction, rate-limited code/verify; real Resend delivery + staging verification pending                                                                   | Product workstream           |
+| SEC-03 | Authorisation: ownership checks on every real endpoint (no IDOR)                       | PARTIAL | In-memory stack with IDOR holes deleted (PRD-06); ownership/role checks unit-tested on real handlers, missing-or-not-owned returns undifferentiated 404 per [error catalogue](engineering/api-error-catalogue.md); exhaustive per-endpoint audit + real-DB/staging proof pending | Product workstream           |
+| SEC-04 | Config validation, Swagger gating, trust proxy, health/readiness correct in production | PARTIAL | Fail-closed production config, Swagger gated, trust-proxy validated, honest live/ready, no-store + deny-all CSP on API JSON, exact-origin CORS, token-gated /metrics; staging verification pending                                                                               | Product/platform workstreams |
+| SEC-05 | Private vulnerability reporting enabled and verified                                   | PARTIAL | [SECURITY.md](../SECURITY.md) points to it; enablement unverified                                                                                                                                                                                                                | Owner GitHub settings        |
+| SEC-06 | Dependency/secret scanning and SBOM in CI                                              | PARTIAL | Secret-scan script + SBOM artifact + `npm audit --audit-level=high` in CI; local audit endpoint policy-blocked 2026-12-18 (403), non-breaking runtime patches applied, rest reported; CodeQL workflow not yet added (internal; lands with the workflow-file push, launch pack D-12)                                                                             | Repo workstream              |
 
 ## Legal and field operations
 
-| ID     | Requirement                                                                                             | Status      | Evidence                                         | Owner / dependency    |
-| ------ | ------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ | --------------------- |
-| LEG-01 | Legal entity, GST/e-commerce registration, counsel-approved terms/privacy/cancellation/dispute policies | BLOCKED     | No entity details recorded; none may be invented | Owner + legal counsel |
-| OPS-01 | Verified Tanuku merchants and technicians onboarded                                                     | BLOCKED     | Zero verified supply claimed                     | Owner field outreach  |
-| OPS-02 | Confirmed pricing, coverage areas and service catalogue                                                 | BLOCKED     | No confirmed pricing recorded                    | Owner + merchants     |
-| OPS-03 | Pilot with real bookings and feedback                                                                   | NOT STARTED | Depends on OPS-01/02 and staging                 | Owner                 |
+| ID     | Requirement                                                                                             | Status      | Evidence                                                                                                                                                                                                        | Owner / dependency    |
+| ------ | ------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| LEG-01 | Legal entity, GST/e-commerce registration, counsel-approved terms/privacy/cancellation/dispute policies | BLOCKED     | No entity details recorded; none may be invented. Phase 6B: all five legal routes share the draft banner + entity/GST placeholder wording, per-policy draft scope copy, no invented fee/charge/refund/retention | Owner + legal counsel |
+| OPS-01 | Verified Tanuku merchants and technicians onboarded                                                     | BLOCKED     | Zero verified supply claimed                                                                                                                                                                                    | Owner field outreach  |
+| OPS-02 | Confirmed pricing, coverage areas and service catalogue                                                 | BLOCKED     | No confirmed pricing recorded                                                                                                                                                                                   | Owner + merchants     |
+| OPS-03 | Pilot with real bookings and feedback                                                                   | NOT STARTED | Depends on OPS-01/02 and staging                                                                                                                                                                                | Owner                 |
 
 ## Engineering quality
 
-| ID     | Requirement                                                       | Status  | Evidence                                                                                                                   | Owner / dependency  |
-| ------ | ----------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| ENG-01 | Typecheck, lint, unit/integration tests green                     | PASS    | Phase 3: typecheck/lint/ESLint (0 warnings) PASS, Vitest 352 tests                                                         | Contributors        |
-| ENG-02 | Authenticated end-to-end tests on the real stack                  | PARTIAL | Mock-API authenticated journeys (7) + axe on 28 public routes pass locally (chromium, 2026-12-18); real-stack/real-DB E2E still unverified                                                                 | Product workstream  |
-| ENG-03 | Real-PostgreSQL integration/concurrency tests in CI               | PARTIAL | Postgres service job prepared in `ci.yml`; not yet pushed/run                                                              | Owner push (REP-06) |
-| ENG-04 | Coverage, ESLint/Prettier gates, axe/Lighthouse/visual regression | PARTIAL | ESLint 0 warnings, coverage 68.89% lines / 66.24% statements / 55.16% functions / 54.63% branches measured 2026-12-18 (380 tests, thresholds raised to 65/62/50/50), axe 28 public routes, Lighthouse measured locally 2026-12-18 on 4 URLs: accessibility 98-100, best-practices 100, SEO 91-92 (error budgets pass), performance 68-84 vs 85 warn budget (assert exit 0, performance warnings open), visual-regression baselines for 5 routes x desktop/mobile; 70% line coverage pending | Repo workstream     |
-| ENG-05 | Documentation validator green                                     | PASS    | Audit PASS; re-run `npm run test:docs` after docs changes                                                                  | Repo workstream     |
+| ID     | Requirement                                                       | Status  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Owner / dependency  |
+| ------ | ----------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| ENG-01 | Typecheck, lint, unit/integration tests green                     | PASS    | Phase 9 recorded: typecheck/lint/ESLint (0 warnings)/Prettier/secret-scan PASS; Vitest 714 passed + 3 skipped (real-PostgreSQL suite still CI-only/skipped locally, ENG-03)                                                                                                                                                                                                                                                                                                                                                           | Contributors        |
+| ENG-02 | Authenticated end-to-end tests on the real stack                  | PARTIAL | Playwright 182/182 clean 2026-12-18 (chromium + mobile + demo-fixture): mock-API authenticated journeys, axe 28 public + 41 authenticated routes, visual baselines, locale-booking flake fixed deterministically; real-stack/real-DB E2E still unverified                                                                                                                                                                                                                                                                                                                               | Product workstream  |
+| ENG-03 | Real-PostgreSQL integration/concurrency tests in CI               | PARTIAL | Real-PostgreSQL suite (`api/test/postgres-integration.test.ts`: migrations idempotent, dispatch offers + outbox, concurrent first-accept race exactly one winner, idempotent replay) wired into CI `integration-postgres` job with REQUIRE_POSTGRES_INTEGRATION=1 guard; skipped locally (no local PostgreSQL), not yet run in CI/staging — do not claim verified                                                                                                                                                                                                                       | Owner push (REP-06) |
+| ENG-04 | Coverage, ESLint/Prettier gates, axe/Lighthouse/visual regression | PARTIAL | ESLint 0 warnings, Prettier clean, coverage 83.47% lines (phase 9; phase 7 detail 83.00% lines / 81.52% statements / 71.30% functions / 71.14% branches, thresholds 82/80/70/70; 85% lines pending post-theme component coverage), axe 28 public + 41 authenticated routes (disabled-button contrast 3.28:1 excluded per WCAG inactive-component exemption; theme pass to decide), Lighthouse desktop 2026-12-18: performance 99/99/99/99, accessibility 100/98/100/98, best-practices 100, SEO 92/92/91/91 — budgets error-level (perf ≥85, a11y/BP/SEO ≥90), visual-regression baselines 5 routes x desktop/mobile | Repo workstream     |
+| ENG-05 | Documentation validator green                                     | PASS    | Audit PASS; re-run `npm run test:docs` after docs changes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Repo workstream     |
 
 ## Deployment and reliability
 
-| ID     | Requirement                                                                     | Status      | Evidence                                                         | Owner / dependency            |
-| ------ | ------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------- | ----------------------------- |
-| DEP-01 | Dockerfile + compose (app + PostgreSQL), env placeholders                       | PASS        | `Dockerfile`, `docker-compose.yml`, `.dockerignore` in repo root | Platform workstream           |
-| DEP-02 | Runbooks: deployment, backup/restore, monitoring/incident, rollback/kill-switch | PASS        | [docs/runbooks/](runbooks/deployment.md)                         | Platform workstream           |
-| DEP-03 | Staging environment deployed and smoke-tested                                   | BLOCKED     | No staging host/domain/TLS yet                                   | Owner hosting/domain decision |
-| DEP-04 | Production hosting, domain, TLS, production secrets                             | BLOCKED     | None provisioned; self-hosted/Hostinger VPS direction approved   | Owner                         |
-| DEP-05 | Monitoring, alerting and on-call response live                                  | NOT STARTED | Runbook written; nothing deployed                                | Owner + platform              |
-| DEP-06 | Rollback and kill-switch drilled                                                | NOT STARTED | Runbook written; no drill evidence                               | Platform, after DEP-03        |
+| ID     | Requirement                                                                     | Status      | Evidence                                                                                                                                                                                                            | Owner / dependency            |
+| ------ | ------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| DEP-01 | Dockerfile + compose (app + PostgreSQL), env placeholders                       | PASS        | `Dockerfile`, `docker-compose.yml`, `.dockerignore` in repo root                                                                                                                                                    | Platform workstream           |
+| DEP-02 | Runbooks: deployment, backup/restore, monitoring/incident, rollback/kill-switch | PASS        | [docs/runbooks/](runbooks/deployment.md): deployment, backup/restore + rollback drill-record templates (NOT RUN), monitoring with alert thresholds + 5 incident playbooks + staging drill script (NOT RUN, phase 7) | Platform workstream           |
+| DEP-03 | Staging environment deployed and smoke-tested                                   | BLOCKED     | No staging host/domain/TLS yet                                                                                                                                                                                      | Owner hosting/domain decision |
+| DEP-04 | Production hosting, domain, TLS, production secrets                             | BLOCKED     | None provisioned; self-hosted/Hostinger VPS direction approved                                                                                                                                                      | Owner                         |
+| DEP-05 | Monitoring, alerting and on-call response live                                  | NOT STARTED | Runbook with alert thresholds + 5 playbooks, structured logs/request IDs, error envelope with requestId and token-gated /metrics in code; nothing deployed, no alerting live                                        | Owner + platform              |
+| DEP-06 | Rollback and kill-switch drilled                                                | NOT STARTED | Runbook + drill-record template written; no drill run (no staging host)                                                                                                                                             | Platform, after DEP-03        |
 
 ## Launch
 
@@ -158,37 +178,85 @@ is superseded by direct implementation in this repo; Phase 16 (native
 apps) and online payments are post-launch; the single coordinated
 public launch (Phase 19) applies to the Tanuku web/PWA + COD scope.
 
-| Phase | Subject | Status | Evidence level | Remaining / blocker |
-| ----- | ------- | ------ | -------------- | ------------------- |
-| 00 | Product foundation & governance | PASS | SPECIFIED + owner record | Closed as planning |
-| 01 | Market, commercial, legal & technical feasibility | PARTIAL | SPECIFIED | Zero customer/merchant interviews claimed; field evidence, legal/GST, pricing/supply are external (LEG-01, OPS-01/02). Exit cannot pass on documents alone |
-| 02 | Complete product requirements | PARTIAL | SPECIFIED | Spec v1.3 + matrices exist; independent coverage review pending |
-| 03 | System architecture & integration contracts | PARTIAL | CODED | Single PostgreSQL stack + OpenAPI implemented; staging contract verification pending (DEP-03) |
-| 04 | Journeys, state machines & notification flows | PARTIAL | UNIT-TESTED | Lifecycle/dispatch state machines tested with mocked DB; real-DB proof in CI pending push (ENG-03) |
-| 05 | Branding & design system | BLOCKED | CODED (current identity) | Permanent logo/colours/domain/tagline await owner approval (BRD-01) |
-| 06 | UI/UX screen specifications | PARTIAL | BROWSER-TESTED | Real role workspaces wired; remaining not-available surfaces tracked in PRD rows |
-| 07 | Lovable UI implementation | SUPERSEDED | — | Replaced by direct implementation per owner decision |
-| 08 | Frontend portability & mobile compatibility | PARTIAL | BROWSER-TESTED | Responsive PWA; real-device matrix pending |
-| 09 | Engineering baseline & CI/CD | PARTIAL | CODED | CI prepared locally; workflow push + branch protection are remote owner steps (REP-06) |
-| 10 | Backend, identity, authorization & privacy | PARTIAL | UNIT-TESTED | Email-code auth, RBAC, audit log; live email provider blocked (CHN-01), privacy policy blocked (LEG-01) |
-| 11 | Merchant marketplace, catalog & search | PARTIAL | UNIT-TESTED | Onboarding/KYC/services/pricing coded; verified supply blocked (OPS-01) |
-| 12 | Smart dispatch & atomic first acceptance | PARTIAL | UNIT-TESTED | Row-lock first-accept + expiry/re-dispatch coded; real-PostgreSQL concurrency proof pending CI/staging |
-| 13 | Booking & service lifecycle | PARTIAL | UNIT-TESTED | Cancel/reschedule/quote/COD/dispute coded; authenticated real-DB E2E pending |
-| 14 | WhatsApp, push & real-time | BLOCKED | CODED (flags off) | Provider verification/templates/budget external (CHN-02) |
-| 15 | Customer, merchant & admin web integration | PARTIAL | BROWSER-TESTED | Role workspaces wired to APIs; disputes/settings completion in phase 3 |
-| 16 | Android & iOS applications | POST-LAUNCH | NOT STARTED | Deferred by owner decision (LCH-03) |
-| 17 | Security, reliability, performance & operations | PARTIAL | CODED | Secret-scan/SBOM/axe/Lighthouse gates added; staging, monitoring, restore drill pending (DEP-03/05, DAT-02) |
-| 18 | Private pilot, QA & store approvals | NOT STARTED | — | Depends on staging + verified supply (OPS-03); store approvals post-launch |
-| 19 | Coordinated public production launch | BLOCKED | — | Owner GO after every launch row PASS (GOV-05, LCH-01) |
+| Phase | Subject                                           | Status      | Evidence level                       | Remaining / blocker                                                                                                                                                                                                                                                        |
+| ----- | ------------------------------------------------- | ----------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 00    | Product foundation & governance                   | PASS        | SPECIFIED + owner record             | Closed as planning                                                                                                                                                                                                                                                         |
+| 01    | Market, commercial, legal & technical feasibility | PARTIAL     | SPECIFIED                            | Zero customer/merchant interviews claimed; field evidence, legal/GST, pricing/supply are external (LEG-01, OPS-01/02). Exit cannot pass on documents alone                                                                                                                 |
+| 02    | Complete product requirements                     | PARTIAL     | SPECIFIED                            | Spec v1.3 + matrices exist; canonical wording terms recorded phase 6B; independent coverage review pending                                                                                                                                                                 |
+| 03    | System architecture & integration contracts       | PARTIAL     | CODED                                | Single PostgreSQL stack + OpenAPI implemented; API error catalogue (62 codes, 83/83 operations documented, phase 7); staging contract verification pending (DEP-03)                                                                                                        |
+| 04    | Journeys, state machines & notification flows     | PARTIAL     | UNIT-TESTED                          | Lifecycle/dispatch state machines tested with mocked DB; real-DB proof in CI pending push (ENG-03)                                                                                                                                                                         |
+| 05    | Branding & design system                          | BLOCKED     | CODED (current identity)             | Permanent logo/colours/domain/tagline await owner approval (BRD-01)                                                                                                                                                                                                        |
+| 06    | UI/UX screen specifications                       | PARTIAL     | BROWSER-TESTED                       | Real role workspaces wired; EN production copy audited phase 6B (no visual change, theme selection pending); remaining not-available surfaces tracked in PRD rows                                                                                                          |
+| 07    | Lovable UI implementation                         | SUPERSEDED  | —                                    | Replaced by direct implementation per owner decision                                                                                                                                                                                                                       |
+| 08    | Frontend portability & mobile compatibility       | PARTIAL     | BROWSER-TESTED                       | Responsive PWA (manifest/service worker/offline page), Playwright chromium + mobile 182/182, Lighthouse performance 99; real-device installability matrix pending                                                                                                          |
+| 09    | Engineering baseline & CI/CD                      | PARTIAL     | CODED                                | CI prepared locally; workflow push + branch protection are remote owner steps (REP-06)                                                                                                                                                                                     |
+| 10    | Backend, identity, authorization & privacy        | PARTIAL     | UNIT-TESTED                          | Email-code auth, RBAC, audit log; phase 6A hardening (CSRF 403 without session destruction, error envelope + requestId, security headers, token-gated /metrics), testable boot extraction (phase 7); live email provider blocked (CHN-01), privacy policy blocked (LEG-01) |
+| 11    | Merchant marketplace, catalogue & search          | PARTIAL     | UNIT-TESTED                          | Onboarding/KYC/services/pricing coded; verified supply blocked (OPS-01)                                                                                                                                                                                                    |
+| 12    | Smart dispatch & atomic first acceptance          | PARTIAL     | UNIT-TESTED                          | Row-lock first-accept + expiry/re-dispatch coded; real-PostgreSQL concurrency suite written and CI-wired, proof pending CI/staging run (ENG-03)                                                                                                                            |
+| 13    | Booking & service lifecycle                       | PARTIAL     | UNIT-TESTED                          | Cancel/reschedule/quote/COD/dispute coded; authenticated real-DB E2E pending                                                                                                                                                                                               |
+| 14    | WhatsApp, push & real-time                        | BLOCKED     | CODED (flags off)                    | Provider verification/templates/budget external (CHN-02)                                                                                                                                                                                                                   |
+| 15    | Customer, merchant & admin web integration        | PARTIAL     | BROWSER-TESTED                       | Role workspaces wired to APIs incl. disputes/settings; mock-API authenticated journeys + axe on 41 authenticated routes; real-DB browser proof pending (ENG-02/03)                                                                                                         |
+| 16    | Android & iOS applications                        | POST-LAUNCH | NOT STARTED                          | Deferred by owner decision (LCH-03)                                                                                                                                                                                                                                        |
+| 17    | Security, reliability, performance & operations   | PARTIAL     | UNIT-TESTED + BROWSER-TESTED (local) | Secret-scan/SBOM/axe (28+41 routes)/Lighthouse error-level gates green locally (perf 99), coverage 83.47% lines, security hardening + runbooks/playbooks documented; staging, live monitoring, restore/rollback drills pending (DEP-03/05/06, DAT-02)                      |
+| 18    | Private pilot, QA & store approvals               | NOT STARTED | —                                    | Depends on staging + verified supply (OPS-03); store approvals post-launch                                                                                                                                                                                                 |
+| 19    | Coordinated public production launch              | BLOCKED     | —                                    | Owner GO after every launch row PASS (GOV-05, LCH-01)                                                                                                                                                                                                                      |
 
 Gates G0–G5 remain governed by the
 [master roadmap](roadmap/master-roadmap.md); no gate is marked passed
 here without the evidence its exit criteria require.
 
+## Phase 8 checklist (prepared 2026-12-18)
+
+Final overall %: **~76%** (coordinator-reconciled 2026-12-18 from all
+phase-8 workstreams; was ~74%). Breakdown: engineering/deployment ~94%,
+roadmap phases/gates ~56%, wording/i18n ~78%, code cleanup ~94%, repo
+standard ~87%. External blockers above are unchanged by phase 8, and
+Phase 01 exit remains honestly open (zero interviews claimed).
+
+| Item                                                                                                               | Status  | Evidence / remaining                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8C docs/repo reconciliation (this section)                                                                         | PASS    | Checklist rows reconciled to phase 5–7 evidence; stale README % and ENG-01/ENG-04 figures corrected; CHANGELOG phases 6A/6C/7 added; CONTRIBUTING/SECURITY accuracy updated. Docs-only, no UI/theme change |
+| 8A OpenAPI generatable contract                                                                                    | PASS    | securitySchemes verified vs auth code, ApiError $ref on 380 error responses, 90 component schemas, 59/83 typed success + 29 typed request bodies, 9 contract tests (spec == routes); 20 ops still untyped success bodies, documented honestly |
+| 8B data integrity + backend performance                                                                            | PASS    | Pagination-total fabrication fixed on 14 list endpoints, unreadCount + ordering tiebreakers fixed, migration 012 indexes, 21-row audit in engineering/data-integrity-audit.md; retention/erasure + first-admin bootstrap gaps documented, staging EXPLAIN owed |
+| Owner theme selection / UI redesign                                                                                | BLOCKED | Theme options awaiting owner selection; no screen building until selected                                                                                                                                  |
+| External launch blockers (legal/GST, supply/pricing, providers, hosting, support, native Telugu review, launch GO) | BLOCKED | Unchanged — see GOV/LEG/OPS/CHN/DEP/I18N rows above                                                                                                                                                        |
+
+## Phase 9 checklist (2026-12-18)
+
+Final overall %: **~78%** (was ~76%). Breakdown: engineering/deployment
+~95%, roadmap phases/gates ~57%, wording/i18n ~78%, code cleanup ~95%,
+repo standard ~88%. External blockers unchanged; Phase 01 exit honestly
+open (zero interviews claimed).
+
+| Item | Status | Evidence / remaining |
+| ---- | ------ | -------------------- |
+| 9A OpenAPI completion | PASS | Typed success 82/83 (204 logout bodiless exception), operationIds 83/83 unique, 117 schemas, 12 contract tests |
+| 9B first-admin bootstrap | PASS | CLI-only, env-gated, one-time, audited, no defaults; runbook docs/runbooks/first-admin-bootstrap.md; staging rehearsal owed |
+| 9B retention/erasure executor | PARTIAL | Code + dry-run + legal-hold migration 013 done; execute gated OFF until approved policy version + periods (external) |
+| 9C coverage/audit/roadmap | PASS | 83.47% lines, 714 passed/3 skipped; npm audit 403 policy_denied locally, CI gate authoritative; evidence doc docs/quality/phase-9-roadmap-evidence.md |
+| Owner theme selection / UI redesign | BLOCKED | 8 theme options awaiting owner selection |
+| External launch blockers | BLOCKED | Legal/GST, supply/pricing, providers, hosting, support, Telugu review, launch GO |
+
+## Phase 10A checklist (2026-12-18)
+
+Docs-only audit; overall % unchanged at **~78%** (no external blocker
+moved, and honest evidence correction is not progress toward launch).
+Breakdown unchanged from phase 9.
+
+| Item | Status | Evidence / remaining |
+| ---- | ------ | -------------------- |
+| 10A row-by-row audit of this register | PASS | Every internal row now DONE with evidence or honestly PARTIAL/BLOCKED naming the exact dependency; stale DSP-02/DAT-01/ENG-01/ENG-04/REP-01/REP-06/SEC-06 evidence corrected; register hierarchy vs the 183-check root register stated in the header |
+| 10A I18N-01 closure | PASS | Structural EN/TE completeness is test-enforced (locale-parity); translation quality stays BLOCKED as I18N-02 |
+| 10A asset provenance audit (BRD-03 internal part) | PASS | [quality/asset-provenance-audit.md](quality/asset-provenance-audit.md); remainder external: owner rights confirmation for five source JPGs (D-03) |
+| 10A launch readiness pack | PASS | [launch-readiness-pack.md](launch-readiness-pack.md): owner decisions D-01–D-14 (theme, brand, image rights, legal/GST, supply, pricing, Resend, WhatsApp, hosting/staging/drills, support, Telugu review, repo remote steps, pilot, final GO), each with exact next action, owner, unblocks and evidence to record, plus critical-path sequence |
+| Owner theme selection / UI redesign | BLOCKED | 8 theme options awaiting owner selection (D-01); no visual change made |
+| External launch blockers | BLOCKED | Unchanged — see D-02–D-14 in the launch pack |
+
 ## How to update this file
 
 Change a status only with evidence: link the commit, test run, provider
 record or owner decision that proves it. BLOCKED rows must keep naming
-the exact external dependency. Do not add percentages. Historical claims
+the exact external dependency. Do not add percentages to rows; the header estimate is the only
+percentage and must be re-derived from row evidence. Historical claims
 stay in the matrices under their correction banners; this file is the
 current truth.

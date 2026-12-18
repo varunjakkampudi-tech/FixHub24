@@ -6,7 +6,7 @@ import { z } from "zod";
 import { actorOf, authRequired, conflict, invalidInput, notFound } from "./actor.js";
 import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
-import { paginated, parsePagination } from "./pagination.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
 
 const categories = ["electrician", "plumbing", "ac", "appliance"] as const;
 const phoneSchema = z.string().regex(/^\+[1-9]\d{7,14}$/);
@@ -234,7 +234,14 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
         [status.data ?? null, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM merchant_application WHERE ($1::text IS NULL OR status = $1)",
+        [status.data ?? null],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -482,7 +489,15 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY created_at DESC, id DESC LIMIT $3 OFFSET $4`,
         [entityType.data ?? null, entityId.data ?? null, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        `SELECT count(*)::int AS total FROM audit_log
+         WHERE ($1::text IS NULL OR entity_type = $1) AND ($2::uuid IS NULL OR entity_id = $2)`,
+        [entityType.data ?? null, entityId.data ?? null],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -725,7 +740,14 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
         [actor.subjectId, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM technician_profile WHERE merchant_id = $1",
+        [actor.subjectId],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }

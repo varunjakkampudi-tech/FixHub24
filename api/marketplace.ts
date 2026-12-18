@@ -6,7 +6,7 @@ import { z } from "zod";
 import { writeAuditLog } from "./audit.js";
 import { writeBookingCustomerNotification, writeInboxNotification } from "./notifications.js";
 import { inTransaction } from "./database.js";
-import { paginated, parsePagination } from "./pagination.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
 import { bookingQuoteHash } from "./quote.js";
 
 const addressInput = z
@@ -127,10 +127,17 @@ export function createMarketplaceHandlers(
     try {
       const result = await client.query(
         `SELECT id, slug, name, category, description, count(*) OVER() AS total_count
-         FROM service_catalog WHERE active = true ORDER BY category, name LIMIT $1 OFFSET $2`,
+         FROM service_catalog WHERE active = true ORDER BY category, name, slug LIMIT $1 OFFSET $2`,
         [pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM service_catalog WHERE active = true",
+        [],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -153,7 +160,14 @@ export function createMarketplaceHandlers(
          ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
         [customerId, pagination.limit, pagination.offset],
       );
-      const page = paginated(result.rows, pagination);
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM customer_address WHERE customer_id = $1 AND deleted_at IS NULL",
+        [customerId],
+      );
+      const page = paginated(result.rows, pagination, total);
       return response.status(200).json({
         items: page.items.map((row) => addressResponse(row as AddressRecord)),
         pagination: page.pagination,
@@ -533,7 +547,14 @@ export function createMarketplaceHandlers(
          WHERE b.customer_id = $1 ORDER BY b.created_at DESC, b.id DESC LIMIT $2 OFFSET $3`,
         [customerId, pagination.limit, pagination.offset],
       );
-      return response.status(200).json(paginated(result.rows, pagination));
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM service_booking WHERE customer_id = $1",
+        [customerId],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }

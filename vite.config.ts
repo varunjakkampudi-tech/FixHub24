@@ -15,6 +15,47 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  build: {
+    // Matches tsconfig target; avoids transpiling to older syntax than the
+    // browsers this PWA supports, keeping the entry bundle smaller.
+    target: "es2022",
+    // All supported browsers implement modulepreload natively; skip the
+    // polyfill injected into the entry chunk.
+    modulePreload: {
+      polyfill: false,
+      // The demo-vendor chunk is only reached through dynamic imports in
+      // demo mode; never modulepreload it on public pages.
+      resolveDependencies: (_filename, deps) => deps.filter((dep) => !dep.includes("demo-vendor")),
+    },
+    // Never inline assets as base64 into JS: small image thumbnails would
+    // otherwise bloat the entry bundle and block parsing; separate files
+    // are cacheable and load in parallel.
+    assetsInlineLimit: 0,
+    reportCompressedSize: false,
+    rollupOptions: {
+      output: {
+        // Demo-only modules (and their zod dependency) are shared
+        // by many lazy route chunks, so the bundler would otherwise hoist
+        // them into the entry chunk every public page downloads. Pin them
+        // to their own chunk, loaded only when a demo/auth surface needs it.
+        codeSplitting: {
+          groups: [
+            {
+              name: "demo-vendor",
+              // Note: sonner is deliberately excluded — the lazy Toaster
+              // loads it on every page, and grouping it here would drag the
+              // whole demo chunk along with it.
+              test: /node_modules\/zod\/|src\/features\/fixhub24\/(demo-model|demo-copy|demo-provider|demo-controls|demo-price|demo-hydration|communications-model|communications-copy|location-model|location-copy|location-ui)\./,
+              priority: 10,
+              // Only the matched modules: their shared dependencies (react,
+              // radix, lucide, locales) must stay in the entry/shared chunks.
+              includeDependenciesRecursively: false,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     include: ["src/test/**/*.test.{ts,tsx}", "api/test/**/*.test.ts"],
@@ -27,8 +68,9 @@ export default defineConfig({
       reporter: ["text", "json-summary"],
       include: ["src/features/**/*.{ts,tsx}", "api/**/*.ts"],
       exclude: ["src/test/**", "api/test/**", "**/*.d.ts"],
-      // Thresholds set from measured phase-2 baseline; raise as coverage grows.
-      thresholds: { lines: 65, functions: 50, branches: 50, statements: 62 }, // measured 2026-12-18 phase 4: lines 68.25+, statements 65.62, functions 54.23, branches 53.62 (pre role-surface tests)
+      // Thresholds trail measured coverage by ~1pt so unrelated churn does
+      // not flake CI; raise them as coverage grows.
+      thresholds: { lines: 83, functions: 70, branches: 70, statements: 81 }, // measured 2026-12-18 phase 10B: lines 83.95, statements 82.45, functions 71.92, branches 71.96 (85% lines needs post-theme UI component coverage; remaining non-UI lines are defensive throws/defaults)
     },
   },
 });

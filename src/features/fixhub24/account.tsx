@@ -418,7 +418,7 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
                   type="tel"
                   inputMode="tel"
                   autoComplete="tel"
-                  placeholder="+919876543210"
+                  placeholder="+91 XXXXX XXXXX"
                   pattern="\+[1-9][0-9]{7,14}"
                   maxLength={16}
                   required

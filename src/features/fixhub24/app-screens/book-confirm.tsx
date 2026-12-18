@@ -118,8 +118,8 @@ function AppBookConfirmDemo({ search }: { search: BookSearch }) {
         </div>
         <p className="app-note">
           {tr(
-            "Planned payment: cash after service completion (COD). DEMO only; no cash is requested or collected.",
-            "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు (COD). DEMO మాత్రమే; నగదు అడగరు లేదా వసూలు చేయరు.",
+            "Planned payment: cash on completion. DEMO only; no cash is requested or collected.",
+            "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగరు లేదా వసూలు చేయరు.",
           )}
         </p>
         <p className="app-note">

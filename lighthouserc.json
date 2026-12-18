@@ -9,13 +9,13 @@
           }
         ],
         "categories:best-practices": [
-          "warn",
+          "error",
           {
             "minScore": 0.9
           }
         ],
         "categories:performance": [
-          "warn",
+          "error",
           {
             "minScore": 0.85
           }
@@ -34,14 +34,15 @@
         "preset": "desktop",
         "chromeFlags": "--no-sandbox --disable-gpu"
       },
-      "startServerCommand": "npm run build && npx vite preview --port 4173 --host 127.0.0.1",
+      "startServerCommand": "npm run build && npx vite preview --port 4173 --host 127.0.0.1 --bypass-lock",
       "startServerReadyPattern": "Local:",
       "url": [
         "http://127.0.0.1:4173/",
         "http://127.0.0.1:4173/services",
         "http://127.0.0.1:4173/pricing",
         "http://127.0.0.1:4173/help"
-      ]
+      ],
+      "startServerReadyTimeout": 180000
     },
     "upload": {
       "target": "temporary-public-storage"

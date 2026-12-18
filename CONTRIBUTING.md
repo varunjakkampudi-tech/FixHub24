@@ -27,6 +27,14 @@ participation grants no licence or ownership rights.
   owner's personal name in UI, placeholders, examples or copy.
 - Brand identity (logo, colours, typography, domain, tagline) is still
   open: keep the current identity, do not add a permanent logo.
+- Wording: follow the canonical terms in
+  [docs/quality/wording-and-telugu-review.md](docs/quality/wording-and-telugu-review.md)
+  (FixHub24, Tanuku, cash on completion, verified provider). Every
+  user-facing string needs English and Telugu text; structural parity
+  is tested, but native Telugu review is a separate launch gate — do
+  not claim it. Demonstration/sample/preview wording belongs only on
+  demo-fixture surfaces, never on production pages or records. Legal
+  pages stay labelled drafts until counsel approves final text.
 - Do not add external integrations, paid services or production
   infrastructure without explicit owner authorization.
 
@@ -34,11 +42,21 @@ participation grants no licence or ownership rights.
 
 - Keep changes scoped. Run the checks that cover your change and describe
   any checks not run:
-  - `npm run typecheck` and `npm run lint`
-  - `npm test` (app + API Vitest suites)
+  - `npm run typecheck`, `npm run lint`, `npm run lint:eslint` and
+    `npm run format:check`
+  - `npm test` (app + API Vitest suites); `npm run test:coverage` for
+    coverage-sensitive changes (thresholds trail measured coverage;
+    never lower them to make a change pass)
+  - `npm run test:secret-scan` before committing configuration or docs
+  - `npm run test:playwright` for browser/journey changes and
+    `npm run test:lighthouse` for performance-sensitive web changes
+    (local results are not staging or launch evidence)
   - `npm run test:docs` (documentation validator regressions) and
     `node scripts/validate-documentation.mjs` for documentation changes
   - `npm run build` for web changes
+- New or changed API errors must be documented in the OpenAPI spec and
+  [docs/engineering/api-error-catalogue.md](docs/engineering/api-error-catalogue.md)
+  in the same change; clients branch on `error.code`, never message text.
 - Production code must use the single PostgreSQL-backed stack. Demo
   personas, in-memory repositories and fake adapters must not ship in a
   production build; auth/API failure must fail closed.

@@ -436,7 +436,12 @@ export function AdminAuditLog() {
         <EmptyState messageKey="noAuditRecords" />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border">
+          <div
+            className="overflow-x-auto rounded-xl border"
+            tabIndex={0}
+            role="region"
+            aria-label={t("audit")}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-b">
@@ -517,7 +522,12 @@ export function AdminBookings({ exceptionsOnly = false }: { exceptionsOnly?: boo
         <EmptyState messageKey="noAdminBookings" />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border">
+          <div
+            className="overflow-x-auto rounded-xl border"
+            tabIndex={0}
+            role="region"
+            aria-label={t("bookingsDispatchTitle")}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-b">

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { actorOf, authRequired, conflict, invalidInput, notFound } from "./actor.js";
 import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
-import { paginated, parsePagination } from "./pagination.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
 
 export type InboxNotification = {
   subjectId: string;
@@ -113,11 +113,28 @@ export function createNotificationHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY created_at DESC, id DESC LIMIT $3 OFFSET $4`,
         [actor.subjectId, unreadOnly.data === "true", pagination.limit, pagination.offset],
       );
-      const page = paginated(result.rows, pagination);
-      const unreadCount =
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        `SELECT count(*)::int AS total FROM user_notification
+         WHERE subject_id = $1 AND ($2::boolean = false OR read_at IS NULL)`,
+        [actor.subjectId, unreadOnly.data === "true"],
+      );
+      const page = paginated(result.rows, pagination, total);
+      // The unread subquery rides on page rows; an empty page (offset beyond
+      // the end, or unreadOnly with only read items) must not report 0 unread.
+      let unreadCount =
         result.rows.length > 0
           ? Number((result.rows[0] as { unread_count: number }).unread_count)
           : 0;
+      if (result.rows.length === 0) {
+        const unread = await client.query<{ unread_count: number }>(
+          "SELECT count(*)::int AS unread_count FROM user_notification WHERE subject_id = $1 AND read_at IS NULL",
+          [actor.subjectId],
+        );
+        unreadCount = Number(unread.rows[0]?.unread_count ?? 0);
+      }
       return response.status(200).json({ ...page, unreadCount });
     } finally {
       client.release();

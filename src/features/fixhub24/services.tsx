@@ -1,15 +1,22 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { servicePhoto } from "./service-photos";
+import { servicePhoto, servicePhotoThumb } from "./service-photos";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { PageShell, PageTop, SearchBox, CategoryIcon, Empty, Notice } from "./shared";
-import { useState } from "react";
-import { ServicePrice } from "./demo-price";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { useOptionalDemo } from "./demo-context";
 import { categories } from "./locales";
-import { CityPicker, SampleProviders } from "./location-ui";
-import { enabledServices } from "./location-model";
+import type { enabledServices } from "./location-model";
+
+// Demo-only price/provider/location surfaces load on demand so the public
+// services page does not download them (or the zod-backed location model).
+const ServicePrice = lazy(() => import("./demo-price").then((m) => ({ default: m.ServicePrice })));
+const CityPicker = lazy(() => import("./location-ui").then((m) => ({ default: m.CityPicker })));
+const SampleProviders = lazy(() =>
+  import("./location-ui").then((m) => ({ default: m.SampleProviders })),
+);
+type DemoService = ReturnType<typeof enabledServices>[number];
 export function ServicesPage({
   category,
   service,
@@ -24,14 +31,29 @@ export function ServicesPage({
   const [search, setSearch] = useState(query);
   const demo = useOptionalDemo();
   // Production uses the static service catalogue; demo rates/providers and
-  // the city registry exist only in explicit local demo mode.
-  const available = demo
-    ? enabledServices(demo.state, draft.cityId ?? "tanuku")
-    : categories.map((c) => ({
-        id: c.id,
-        names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
-        description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
-      }));
+  // the city registry exist only in explicit local demo mode. The demo
+  // catalogue loads on demand; until then the static catalogue is shown.
+  const [demoServices, setDemoServices] = useState<DemoService[] | null>(null);
+  const demoState = demo?.state;
+  const cityId = draft.cityId ?? "tanuku";
+  useEffect(() => {
+    if (!demoState) return;
+    let cancelled = false;
+    void import("./location-model").then((m) => {
+      if (!cancelled) setDemoServices(m.enabledServices(demoState, cityId));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [demoState, cityId]);
+  const available =
+    demo && demoServices
+      ? demoServices
+      : categories.map((c) => ({
+          id: c.id,
+          names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
+          description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
+        }));
   const selected = available.find(
     (c) => c.id === (category === "appliances" ? "appliance" : category),
   );
@@ -47,7 +69,13 @@ export function ServicesPage({
     <PageShell>
       <main id="main" className="wrap pb-10">
         <PageTop title={title} desc={selected ? selected.description[locale] : t("discoverDesc")} />
-        {demo ? <CityPicker /> : <Notice>{t("preLaunchStrip")}</Notice>}
+        {demo ? (
+          <Suspense fallback={null}>
+            <CityPicker />
+          </Suspense>
+        ) : (
+          <Notice>{t("preLaunchStrip")}</Notice>
+        )}
         {!selected && (
           <div className="mb-8">
             <SearchBox initial={query} onSearch={setSearch} />
@@ -71,13 +99,20 @@ export function ServicesPage({
         ) : !selected ? (
           <ul className="svc-rows">
             {list.map((c) => {
-              const photo = servicePhoto(c.id);
+              const photo = servicePhotoThumb(c.id);
               return (
                 <li key={c.id}>
                   <Link to="/services/$category" params={{ category: c.id }} className="svc-row">
                     <span className="svc-thumb">
                       {photo ? (
-                        <img src={photo} alt="" loading="lazy" width={944} height={704} />
+                        <img
+                          src={photo}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          width={176}
+                          height={132}
+                        />
                       ) : (
                         <CategoryIcon id={c.id} />
                       )}
@@ -100,7 +135,14 @@ export function ServicesPage({
               <article className="service-card" key={c.id}>
                 {servicePhoto(c.id) ? (
                   <figure className="svc-hero">
-                    <img src={servicePhoto(c.id)} alt="" width={944} height={704} />
+                    <img
+                      src={servicePhoto(c.id)}
+                      alt=""
+                      width={944}
+                      height={704}
+                      fetchPriority="high"
+                      decoding="async"
+                    />
                     <figcaption>{t("photosIllustrative")}</figcaption>
                   </figure>
                 ) : (
@@ -109,10 +151,10 @@ export function ServicesPage({
                 <h2>{c.names[locale]}</h2>
                 <p>{c.description[locale]}</p>
                 {demo ? (
-                  <>
+                  <Suspense fallback={null}>
                     <ServicePrice category={c.id} compact={!selected} />
                     <SampleProviders serviceId={c.id} />
-                  </>
+                  </Suspense>
                 ) : (
                   <Notice>{t("pricingHowDesc")}</Notice>
                 )}

@@ -52,8 +52,8 @@ describe("demo pricing", () => {
     expect(messages.quoteNote[1]).toContain("అంచనా మాత్రమే");
     expect(messages.quoteNote[1]).toContain("ఖరారు చేసిన కోట్ కాదు");
     expect(messages.quoteNote[1]).toContain("చెల్లింపు తీసుకోబడదు");
-    expect(messages.faq1A[0]).toContain("illustrative category estimates");
-    expect(messages.faq1A[1]).toContain("సూచనాత్మక అంచనాలు");
+    expect(messages.faq1A[0]).toContain("estimate shown is indicative, not a fixed price");
+    expect(messages.faq1A[1]).toContain("అంచనా సూచన కోసం మాత్రమే");
   });
 
   it("has five reproducible examples with separate customer and merchant totals", () => {

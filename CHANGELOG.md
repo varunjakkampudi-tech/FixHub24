@@ -9,6 +9,79 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Changed (phase 9 non-UI, 2026-12-18)
+
+- OpenAPI contract completed: typed success bodies 82/83 (sole exception
+  bodiless 204 logout), operationIds 83/83, 117 component schemas.
+- First-admin bootstrap CLI: env-gated, one-time, audited, no default
+  credentials; production boot refuses if left armed.
+- Retention/erasure executor with legal-hold migration 013, gated default
+  OFF behind approved-policy flag; no invented retention periods.
+- Coverage 83.47% lines (714 passed, 3 skipped). Overall ~78%.
+  External blockers unchanged; no visual/theme change.
+
+### Changed (phase 7 non-UI + phase 8C docs, 2026-12-18)
+
+- API boot extracted to a testable module (29 tests) and 68 branch tests
+  added; coverage 81.10% → 83.00% lines (thresholds 82/80/70/70; 85%
+  pending post-theme component coverage).
+- API error catalogue published (`docs/engineering/api-error-catalogue.md`):
+  62 codes, 83/83 operations documented; monitoring runbook gained alert
+  thresholds, 5 incident playbooks and a staging drill script (NOT RUN).
+- Phase 8C: production checklist reconciled against phase 5–7 evidence,
+  README status aligned to ~74%, stale test/coverage figures corrected,
+  phase-8 checklist section prepared with the final overall % left as a
+  coordinator placeholder. External blockers unchanged; Phase 01 exit
+  remains open (zero interviews). No visual/theme change.
+
+### Changed (phase 6C coverage, 2026-12-18)
+
+- Behaviour tests for the lowest-covered logic modules; coverage
+  75.35% → 81.10% lines (554 passed, 3 skipped), thresholds raised to
+  80/78/68/67. Flaky-test hardening (timer/storage cleanup, deterministic
+  clocks) and an IPv6 loopback SSL-guard fix.
+
+### Changed (phase 6B wording/docs, 2026-12-18)
+
+- Full English production copy audit (631 locale keys plus
+  demo/location/communications copy and root docs): canonical terms
+  fixed — FixHub24, Tanuku, cash on completion (no "(COD)" in user
+  copy), verified provider in customer copy, centre/labour spelling.
+- Demo/sample/preview wording removed from production surfaces
+  (service areas, contact, cookies, partners, FAQ, legal pages and
+  the real service-record download, previously labelled "LOCAL
+  DEMO"); demo-fixture surfaces keep their labels. Regression tests
+  guard production keys against demo wording.
+- Legal pages: per-policy draft scope copy for terms, privacy,
+  cancellation, refund and merchant terms; entity/GST placeholders
+  consistent, still unapproved, pages stay labelled drafts.
+- Telugu: structural EN/TE parity verified; brand name restored to
+  FixHub24 where the 24 was dropped; formal imperatives and spelling
+  unified. Native review NOT done — prioritised hand-off list in
+  `docs/quality/wording-and-telugu-review.md`.
+- README: status reconciled to ~70%, merchant verification and
+  support/dispute flowcharts added, private-review and payment-record
+  wording corrected. CONTRIBUTING/SECURITY accuracy re-verified.
+  No visual/theme change (owner theme selection pending).
+
+### Changed (phase 6A security hardening, 2026-12-18)
+
+- CSRF failure on a valid session is 403 `CSRF_FAILED` and no longer
+  clears session cookies; every JSON error body carries `requestId`;
+  no-store/CSP/Permissions-Policy and related headers on API JSON;
+  exact-origin CORS; opt-in token-gated `/metrics`. Backup/rollback
+  drill-record templates added with honest NOT RUN status. `npm audit`
+  was policy-blocked locally; the CI audit gate is unchanged.
+
+### Changed (phase 5, 2026-12-18)
+
+- Coverage raised to 75.35% lines (441 tests + 3 skipped
+  real-PostgreSQL integration tests); authenticated axe coverage on
+  41 routes; demo graph dead-code eliminated from the production
+  bundle; Lighthouse desktop performance 99 on all 4 URLs with
+  error-level budgets; compiled API in Docker; real-PostgreSQL CI
+  integration suite added (not yet run in CI/staging).
+
 ### Changed (phase 4, 2026-12-18)
 
 - Split demo-pages, app-screens and real-booking monoliths into module

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { actorOf, authRequired, invalidInput } from "./actor.js";
 import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
-import { paginated, parsePagination } from "./pagination.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
 
 const bookingStatus = z
   .enum([
@@ -44,6 +44,13 @@ export function createAdminHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY b.created_at DESC, b.id DESC LIMIT $2 OFFSET $3`,
         [status.data ?? null, pagination.limit, pagination.offset],
       );
+      const total = await pageTotal(
+        client,
+        rows.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM service_booking WHERE ($1::text IS NULL OR status = $1)",
+        [status.data ?? null],
+      );
       await writeAuditLog(client, {
         actorId: actor.subjectId,
         actorRole: "admin",
@@ -52,9 +59,9 @@ export function createAdminHandlers(pool: Pick<Pool, "connect">) {
         entityId: actor.subjectId,
         metadata: { status: status.data ?? null, limit: pagination.limit },
       });
-      return rows.rows;
+      return paginated(rows.rows, pagination, total);
     });
-    return response.status(200).json(paginated(result, pagination));
+    return response.status(200).json(result);
   }
 
   async function listMerchants(request: Request, response: Response) {
@@ -79,6 +86,13 @@ export function createAdminHandlers(pool: Pick<Pool, "connect">) {
          ORDER BY m.created_at DESC, m.subject_id DESC LIMIT $2 OFFSET $3`,
         [verification.data ?? null, pagination.limit, pagination.offset],
       );
+      const total = await pageTotal(
+        client,
+        rows.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM merchant_profile WHERE ($1::text IS NULL OR verification_status = $1)",
+        [verification.data ?? null],
+      );
       await writeAuditLog(client, {
         actorId: actor.subjectId,
         actorRole: "admin",
@@ -87,9 +101,9 @@ export function createAdminHandlers(pool: Pick<Pool, "connect">) {
         entityId: actor.subjectId,
         metadata: { verificationStatus: verification.data ?? null, limit: pagination.limit },
       });
-      return rows.rows;
+      return paginated(rows.rows, pagination, total);
     });
-    return response.status(200).json(paginated(result, pagination));
+    return response.status(200).json(result);
   }
 
   return { listBookings, listMerchants };

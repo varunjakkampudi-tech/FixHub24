@@ -21,6 +21,7 @@ describe("address handler coordinate response contract", () => {
         locality: "Tanuku",
         latitude,
         longitude,
+        total_count: 1,
       };
       const query = vi.fn(async () => ({ rows: [row] }));
       const release = vi.fn();
