@@ -25,7 +25,13 @@ if (process.env.CI && process.env.REQUIRE_POSTGRES_INTEGRATION === "1" && !enabl
 }
 
 const secret = "integration-hmac-secret-that-is-long-enough-32";
-const serviceId = "10000000-0000-4000-8000-000000000001"; // seeded electrician-general
+// Isolation: CI runs this suite twice against the same throwaway database
+// (once directly, once via `npm run test:api`), and seeded merchants are not
+// cleaned up between runs. Using the shared seeded service made the second
+// run's dispatch offer the booking to the first run's merchants too
+// (created=4, expected 2). A per-run unique service makes eligibility
+// deterministic regardless of leftover rows or parallel suites.
+const serviceId = randomUUID();
 
 function digest(purpose: string, value: string): Buffer {
   return createHmac("sha256", secret).update(`${purpose}\0${value}`).digest();
@@ -80,6 +86,11 @@ describe.skipIf(!enabled)("real PostgreSQL integration", () => {
       DATABASE_POOL_MAX: "10",
     })!;
     await applyMigrations(pool);
+    await pool.query(
+      `INSERT INTO service_catalog (id, slug, name, category, description)
+       VALUES ($1, $2, 'Integration test service', 'electrician', 'Per-run isolated service.')`,
+      [serviceId, `integration-${serviceId}`],
+    );
     await seedSubject(customerId, "customer");
     await seedMerchant(merchantA, "Integration Merchant A");
     await seedMerchant(merchantB, "Integration Merchant B");
@@ -122,6 +133,9 @@ describe.skipIf(!enabled)("real PostgreSQL integration", () => {
       [bookingId],
     );
     expect(offers.rows).toHaveLength(2);
+    expect(new Set(offers.rows.map((row) => row.merchant_id))).toEqual(
+      new Set([merchantA, merchantB]),
+    );
     expect(offers.rows.every((row) => row.status === "pending")).toBe(true);
     const outbox = await pool.query<{ count: string }>(
       `SELECT count(*)::text AS count FROM transactional_outbox
