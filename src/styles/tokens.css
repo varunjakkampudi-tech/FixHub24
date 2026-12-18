@@ -10,7 +10,9 @@
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: #c2410c;
+  /* AA: #9a3412 is >=6.0:1 on mint/muted/accent/secondary and 7.31:1
+     under white text; #c2410c was 4.41-4.43:1 on mint/muted (axe CI). */
+  --primary: #9a3412;
   --primary-foreground: #ffffff;
   --secondary: #ece9e2;
   --secondary-foreground: #1a1d21;
@@ -22,7 +24,7 @@
   --destructive-foreground: #ffffff;
   --border: #ddd9d0;
   --input: #a8a294;
-  --ring: #c2410c;
+  --ring: #9a3412;
   --orange: #ff5a1f;
   --orange-soft: #fdeee7;
   --orange-ink: #9a2e05;

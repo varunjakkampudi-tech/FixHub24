@@ -166,6 +166,10 @@ tbody tr:hover { background: var(--muted); }
   border: 1px solid var(--foreground); border-radius: 8px;
   padding: 1rem; height: fit-content; position: sticky; top: 110px; box-shadow: none;
 }
+/* Rail is charcoal in this theme: heading must not inherit the
+   light-theme --muted-foreground (#4f5761 = 2.31:1 on charcoal, axe CI).
+   --footer-muted #c9cdd3 is 10.6:1 on #1a1d21. */
+.workspace-rail h2 { color: var(--footer-muted); }
 .workspace-rail nav { display: grid; gap: 0.25rem; }
 .workspace-rail nav a {
   display: flex; gap: 0.7rem; align-items: center; min-height: 44px;
