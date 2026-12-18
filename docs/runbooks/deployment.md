@@ -22,7 +22,9 @@ flowchart LR
 - VPS with Docker Engine + Compose plugin, a non-root deploy user, SSH keys.
 - Domain DNS pointing at the VPS (owner decision; brand/domain still open).
 - `.env` on the host created from `.env.example`, filled with unique
-  per-environment secrets, file mode `600`, never committed.
+  per-environment secrets, file mode `600`, never committed. Key
+  classification (required / feature-gated / removed) and the exact
+  missing provider keys: [environment-variables.md](../engineering/environment-variables.md).
 - `FIXHUB24_WEB_ORIGINS` set to the exact public origin, never `*`.
 - WhatsApp flags left `false` until provider/template/consent/budget
   approval is recorded.
