@@ -189,3 +189,16 @@ that fail-closed behaviour is intentional.
 5. Run/approve the live-send test plan with owner-controlled inboxes and
    record dated results as CHN-01/SEC-02 evidence. No agent can verify a
    domain, accept provider terms, or spend on the account for you.
+
+## Global account decision (2026-12-18 23:07 IST)
+
+One global Resend account under the owner's Gmail serves all projects, including FixHub24. No separate FixHub24 Resend account. Domain not yet purchased — no domain invented, no spend.
+
+Ready-at-domain-purchase plan:
+1. Purchase `fixhub24.in` (fallback `fixhub24.com`, then `getfixhub24.in`) after spend ceiling approval.
+2. In the global Resend account, add sending domain `mail.<domain>`; copy exact SPF/DKIM/DMARC records Resend generates into DNS (templates in this pack; values come from Resend, never invented).
+3. Wait for Resend domain verification (all records green).
+4. Create a FixHub24-only API key (sending access, restricted to this domain) via Secure Vault flow; store as `RESEND_API_KEY` in production env only — never commit, never print.
+5. Set `RESEND_FROM_EMAIL` to the verified sender (e.g. `no-reply@mail.<domain>` pattern finalised at verification) and enable the sign-in-code template — the one live template at launch.
+6. Run the 7-step live-send test in this pack (sign-in code to owner inbox, check SPF/DKIM/DMARC pass, bounce handling, rate limits).
+7. Only then enable email OTP in production config; until verification, email features stay off (fail-closed).
