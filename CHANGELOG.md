@@ -9,6 +9,30 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Changed (Workshop Precision theme applied, 2026-12-18)
+
+- Owner selected Muse Theme 2 "Workshop Precision" on 2026-12-18,
+  closing launch-pack decision D-01 and the UI-redesign gate; the
+  other presented theme options stay unbuilt. Applied to all
+  screens (public, auth, customer, merchant, technician, admin,
+  demo): off-white/charcoal/safety-orange tokens, Swiss grid, 1px
+  rules, radius 4/8, monospace price labels, charcoal workspace
+  rail, flat header/footer/bottom-nav, disabled-button contrast
+  fixed. Verified: screenshots refreshed (6, demo-labelled), visual
+  baselines regenerated (10), Playwright 142 passed exit 0 incl.
+  axe 28 public + 41 authenticated routes, Lighthouse performance
+  98–100 / accessibility 96–100 / best-practices 100 / SEO 91–92,
+  coverage 87.52% lines (751 passed, 3 skipped; thresholds raised
+  to 86/84/76/74).
+- Production checklist, launch readiness pack and README status
+  reconciled: overall ~78% → ~80% (roadmap phases/gates ~57% → ~60%
+  for Phase 05 BLOCKED → PARTIAL; engineering, wording, cleanup and
+  repo shares unchanged). Selected palette is theme-only — permanent
+  logo, tagline and domain remain owner-open (D-02), and all external
+  blockers (legal/GST, merchants/pricing, Resend/WhatsApp,
+  hosting/domain/secrets/staging, support, Telugu review, pilot,
+  final GO) are unchanged.
+
 ### Changed (phase 9 non-UI, 2026-12-18)
 
 - OpenAPI contract completed: typed success bodies 82/83 (sole exception

@@ -70,7 +70,7 @@ export default defineConfig({
       exclude: ["src/test/**", "api/test/**", "**/*.d.ts"],
       // Thresholds trail measured coverage by ~1pt so unrelated churn does
       // not flake CI; raise them as coverage grows.
-      thresholds: { lines: 83, functions: 70, branches: 70, statements: 81 }, // measured 2026-12-18 phase 10B: lines 83.95, statements 82.45, functions 71.92, branches 71.96 (85% lines needs post-theme UI component coverage; remaining non-UI lines are defensive throws/defaults)
+      thresholds: { lines: 86, functions: 76, branches: 74, statements: 84 }, // measured 2026-12-18 Workshop Precision: lines 87.52, statements 85.95, functions 77.74, branches 75.17
     },
   },
 });

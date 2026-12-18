@@ -1,52 +1,49 @@
 @custom-variant dark (&:is(.dark *));
+/* Workshop Precision (Varun-selected 2026-12-18): off-white paper,
+   charcoal ink/nav, safety orange action, steel secondary, 1px lines.
+   Flat only — no gradients, glass or neon. Radius 4/8 only. */
 :root {
   --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.255 0.044 235);
-  --card: oklch(1 0 0);
+  --background: #f7f6f3;
+  --foreground: #1a1d21;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: var(--background);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.49 0.096 181);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.953 0.025 174);
-  --secondary-foreground: oklch(0.38 0.075 182);
-  --muted: oklch(0.973 0.007 220);
-  --muted-foreground: oklch(0.49 0.028 230);
-  --accent: oklch(0.95 0.025 174);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.53 0.2 28);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.915 0.011 225);
-  --input: var(--border);
-  --ring: oklch(0.49 0.096 181);
-  --orange: oklch(0.73 0.17 53);
-  --orange-soft: oklch(0.976 0.023 70);
-  --orange-ink: oklch(0.47 0.11 49);
-  --mint: oklch(0.964 0.027 177);
-  --sky: oklch(0.96 0.024 237);
-  --rose: oklch(0.96 0.028 15);
-  --lilac: oklch(0.959 0.023 300);
-  --footer: oklch(0.255 0.044 235);
-  --footer-text: oklch(0.97 0.008 220);
-  --footer-muted: oklch(0.8 0.022 225);
-  --overlay: oklch(0.2 0.025 230 / 0.5);
-  --shadow-soft: 0 5px 20px oklch(0.25 0.04 230 / 0.045);
-  --hero-fade: linear-gradient(
-    90deg,
-    var(--background) 0%,
-    oklch(1 0 0 / 0.93) 28%,
-    oklch(1 0 0 / 0.25) 58%,
-    transparent 75%
-  );
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--secondary);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --primary: #c2410c;
+  --primary-foreground: #ffffff;
+  --secondary: #ece9e2;
+  --secondary-foreground: #1a1d21;
+  --muted: #efede8;
+  --muted-foreground: #4f5761;
+  --accent: #f6e8df;
+  --accent-foreground: #1a1d21;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #ddd9d0;
+  --input: #a8a294;
+  --ring: #c2410c;
+  --orange: #ff5a1f;
+  --orange-soft: #fdeee7;
+  --orange-ink: #9a2e05;
+  --mint: #e7efe7;
+  --sky: #e8ecef;
+  --rose: #f6e8e4;
+  --lilac: #ece9e2;
+  --footer: #1a1d21;
+  --footer-text: #f7f6f3;
+  --footer-muted: #c9cdd3;
+  --overlay: rgb(26 29 33 / 0.55);
+  --shadow-soft: none;
+  --hero-fade: linear-gradient(90deg, var(--background) 0%, rgb(247 246 243 / 0.92) 30%, rgb(247 246 243 / 0.25) 60%, transparent 78%);
+  --sidebar: #1a1d21;
+  --sidebar-foreground: #f7f6f3;
+  --sidebar-primary: var(--orange);
+  --sidebar-primary-foreground: #1a1d21;
+  --sidebar-accent: #262a30;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #343a42;
+  --sidebar-ring: var(--orange);
   --chart-1: var(--primary);
   --chart-2: var(--orange);
   --chart-3: var(--foreground);
@@ -55,6 +52,7 @@
 }
 @theme inline {
   --font-sans: "Manrope Variable", "Noto Sans Telugu Variable", "Noto Sans Devanagari Variable", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -88,7 +86,7 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  --radius-xl: 0.5rem;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

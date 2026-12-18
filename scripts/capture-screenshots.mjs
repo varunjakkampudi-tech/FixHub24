@@ -27,10 +27,22 @@ const shots = [
   { name: "admin-desktop", path: "/admin", device: { viewport: { width: 1440, height: 900 } } },
 ];
 
-const server = spawn("npx", ["vite", "dev", "--port", String(PORT), "--host", "127.0.0.1"], {
-  env: { ...process.env, VITE_FIXHUB24_DEMO_MODE: "true" },
-  stdio: "pipe",
-});
+const server = spawn(
+  process.execPath,
+  [
+    "node_modules/vite/bin/vite.js",
+    "dev",
+    "--port",
+    String(PORT),
+    "--host",
+    "127.0.0.1",
+    "--strictPort",
+  ],
+  { env: { ...process.env, VITE_FIXHUB24_DEMO_MODE: "true" }, stdio: "pipe" },
+);
+let serverLog = "";
+server.stdout.on("data", (d) => (serverLog += d));
+server.stderr.on("data", (d) => (serverLog += d));
 
 async function waitForServer() {
   for (let i = 0; i < 60; i += 1) {
@@ -42,7 +54,7 @@ async function waitForServer() {
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  throw new Error("Dev server did not start");
+  throw new Error("Dev server did not start: " + serverLog);
 }
 
 try {
@@ -60,7 +72,9 @@ try {
     await context.close();
   }
   await browser.close();
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
 } finally {
   server.kill("SIGKILL");
-  process.exit(0);
 }

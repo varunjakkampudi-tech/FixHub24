@@ -1,9 +1,12 @@
 # FixHub24 — launch readiness pack (owner decision list)
 
-Prepared 2026-12-18 (phase 10A, docs only). This is the complete list of
-decisions and external actions that stand between the current pre-launch
-state (~78% on the [production checklist](PRODUCTION_CHECKLIST.md)
-definition) and a public Tanuku web/PWA + cash-on-completion launch.
+Prepared 2026-12-18 (phase 10A, docs only); updated 2026-12-18 for the
+D-01 theme selection below. This is the complete list of decisions and
+external actions that stand between the current pre-launch state (~80%
+on the [production checklist](PRODUCTION_CHECKLIST.md) definition;
+was ~78% before D-01 closed) and a public Tanuku web/PWA +
+cash-on-completion launch. D-01 is closed; D-02–D-14 remain open and
+unchanged.
 Nothing here can be closed by code or documentation alone; each item
 names the exact next action, who must do it, what it unblocks, and the
 evidence to record when it is done.
@@ -25,25 +28,31 @@ Rules that apply to every item:
 
 ## Decision list
 
-### D-01 — Theme selection (UI redesign gate)
+### D-01 — Theme selection (UI redesign gate) — CLOSED 2026-12-18
 
-- **Next action:** owner picks one of the 8 presented theme options
-  (4 + 4), or rejects all 8 and asks for a new set. No screen building
-  happens before this pick.
-- **Owner:** owner alone.
+- **Decision:** owner selected **Muse Theme 2 "Workshop Precision"**
+  on 2026-12-18. The other presented options stay unbuilt.
+- **Status:** selection closed; theme applied to all screens and
+  verified 2026-12-18 — screenshots refreshed, visual baselines
+  regenerated, Playwright 142 passed exit 0 incl. axe, Lighthouse
+  performance 98–100, coverage 87.52% lines (ENG-04, A11Y-01).
+- **Scope limit:** the selected palette is theme-only. It does not
+  settle permanent brand identity: logo, tagline and domain remain
+  owner-open under D-02.
 - **Unblocks:** UI redesign of all screens under the chosen theme,
   component coverage toward 85% lines (ENG-04), refreshed visual
-  baselines, the disabled-button contrast decision (A11Y-01), roadmap
-  Phase 05/06 visual closure.
-- **Evidence to record:** the chosen option identifier + date in the
-  production checklist phase section; rejected options stay unbuilt.
+  baselines, the disabled-button contrast re-check (A11Y-01), roadmap
+  Phase 05/06 visual progress (Phase 05 BLOCKED → PARTIAL; neither
+  phase closes until verification + D-02).
 
 ### D-02 — Permanent brand identity
 
 - **Next action:** owner approves (or explicitly waives for launch)
-  each of: permanent logo, colours, typography, production domain,
-  tagline. Current identity stays in use until then; no permanent logo
-  may be invented by contributors.
+  each of: permanent logo, production domain, tagline, and permanent
+  brand colours/typography. The Workshop Precision palette selected
+  under D-01 (2026-12-18) is theme-only and does not close this item.
+  Current identity stays in use until then; no permanent logo may be
+  invented by contributors.
 - **Owner:** owner (design help optional, approval is the owner's).
 - **Unblocks:** BRD-01; absolute URLs in `public/sitemap.xml` and
   `public/robots.txt` (both currently relative with a replace-before-
@@ -237,9 +246,10 @@ Rules that apply to every item:
 
 ## Suggested sequence
 
-Tracks that can run in parallel now (no dependencies): D-01 theme,
-D-02 brand/domain, D-03 image rights, D-04 legal/GST, D-11 Telugu
-review, D-12 repo remote steps, D-05/D-06 field outreach.
+Tracks that can run in parallel now (no dependencies): D-02
+brand/domain, D-03 image rights, D-04 legal/GST, D-11 Telugu review,
+D-12 repo remote steps, D-05/D-06 field outreach. (D-01 theme closed
+2026-12-18.)
 
 Critical path to launch:
 
@@ -247,8 +257,10 @@ Critical path to launch:
    sign-in → drills + monitoring (inside D-09).
 2. D-04 legal policies → legal copy final + retention executor enabled.
 3. D-05 + D-06 supply/pricing → D-13 pilot → fixes.
-4. D-01 theme → UI redesign → visual/a11y/coverage re-verification
-   (must land before pilot if the pilot should test the launch UI).
+4. D-01 theme (selected 2026-12-18) → UI redesign application →
+   screenshot/axe-contrast/coverage/visual-baseline verification
+   (pending; must land before pilot if the pilot should test the
+   launch UI).
 5. D-10 support + D-11 Telugu sign-off + D-08 WhatsApp decision →
    D-14 final GO.
 

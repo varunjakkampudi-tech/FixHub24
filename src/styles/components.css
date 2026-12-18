@@ -492,7 +492,7 @@ aside.summary-panel {
       90deg,
       var(--background) 0%,
       var(--background) 39%,
-      oklch(1 0 0 / 0.2) 59%,
+      rgb(247 246 243 / 0.2) 59%,
       transparent 82%
     );
   }

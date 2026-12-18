@@ -14,8 +14,10 @@ verified local provider, approve the quote, and pay cash on completion.
 > Image: existing repository asset (`src/assets/fixhub24-technician.jpg`),
 > shown as an **illustrative SAMPLE** only. It does not depict a real
 > FixHub24 merchant or technician, and its provenance is not yet fully
-> documented. Brand identity (logo, colours, typography, domain, tagline)
-> is still open — this README deliberately uses no invented permanent logo.
+> documented. The UI theme is Muse Theme 2 "Workshop Precision",
+> selected by the owner on 2026-12-18 (palette is theme-only);
+> permanent brand identity (logo, tagline, domain) is still open —
+> this README deliberately uses no invented permanent logo.
 
 ## Repository standard
 
@@ -26,10 +28,16 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. ~78% overall** (100% = all roadmap phases
+> **Pre-launch. Not live. ~80% overall** (100% = all roadmap phases
 > complete + production-ready EN/TE wording + code cleanup done +
 > deployment-ready; engineering/deployment alone is ~95% — see the
-> production checklist for the dated breakdown).
+> production checklist for the dated breakdown). Theme: Muse Theme 2
+> "Workshop Precision", owner-selected and applied to all screens
+> 2026-12-18 (off-white/charcoal/safety orange, Swiss grid, monospace
+> price labels); screenshots, axe, coverage, visual baselines and
+> Lighthouse re-verified below. The
+> palette is theme-only — permanent logo, tagline and domain remain
+> owner-open.
 >
 > FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
 > on completion, per the
@@ -58,6 +66,7 @@ a real database.
 
 Captured from the local demo build with fictional data (labelled DEMO MODE
 in-frame); they do not show real merchants, prices or bookings.
+**Workshop Precision theme, refreshed 2026-12-18.**
 Regenerate with `node scripts/capture-screenshots.mjs`.
 
 | Home (desktop)                                      | Home (mobile)                                     | Services                                            |
@@ -68,19 +77,20 @@ Regenerate with `node scripts/capture-screenshots.mjs`.
 | ------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
 | ![Booking mobile, demo](docs/images/booking-mobile.png) | ![Merchant workspace, demo](docs/images/merchant-desktop.png) | ![Admin workspace, demo](docs/images/admin-desktop.png) |
 
-## Recorded quality evidence (phases 5–7, 2026-12-18)
+## Recorded quality evidence (Workshop Precision, 2026-12-18)
 
 Local/mock evidence only — none of this is staging, provider or field
 proof, and the real-PostgreSQL CI suite has not yet run in CI/staging.
+Figures below are the post-theme re-verification run.
 
-| Check                        | Recorded result                                                                                         | Caveat                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Vitest coverage              | 83.00% lines (thresholds 82/80/70/70)                                                                   | 85% pending post-theme component coverage                      |
-| Playwright                   | 182/182 (chromium + mobile + demo fixture)                                                              | Authenticated journeys use a mock API                          |
-| Axe accessibility            | 28 public + 41 authenticated routes                                                                     | Manual keyboard/screen-reader/zoom review pending              |
-| Lighthouse (desktop, 4 URLs) | Performance 99, accessibility 98–100, best-practices 100, SEO 91–92                                     | Local run, error-level budgets                                 |
-| API errors                   | Catalogue of 62 codes; 83/83 operations documented                                                      | See [error catalogue](docs/engineering/api-error-catalogue.md) |
-| Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch | Drills NOT RUN — no staging host yet                           |
+| Check                        | Recorded result                                                                                                       | Caveat                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Vitest coverage              | 87.52% lines / 85.95% statements / 77.74% functions / 75.17% branches (thresholds 86/84/76/74); 751 passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
+| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)             | Authenticated journeys use a mock API                          |
+| Axe accessibility            | 28 public + 41 authenticated routes                                                                                   | Manual keyboard/screen-reader/zoom review pending              |
+| Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                               | Local run, error-level budgets (perf ≥85)                      |
+| API errors                   | Catalogue of 62 codes; 83/83 operations documented                                                                    | See [error catalogue](docs/engineering/api-error-catalogue.md) |
+| Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch               | Drills NOT RUN — no staging host yet                           |
 
 ## What FixHub24 does
 
