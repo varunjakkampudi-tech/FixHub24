@@ -107,17 +107,25 @@ function Workspace({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={t("menu")}
+            aria-label={t(collapsed ? "expandNavigation" : "collapseNavigation")}
+            aria-expanded={!collapsed}
             onClick={() => setCollapsed(!collapsed)}
             className="mb-4"
           >
             {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
           <h2>{t(role as MessageKey)}</h2>
-          <nav>
+          <nav aria-label={t("primaryNav")}>
             {list.map(([to, key, Icon]) => (
-              <Link to={to} key={to} title={t(key)} className={path === to ? "active" : ""}>
-                <Icon />
+              <Link
+                to={to}
+                key={to}
+                title={t(key)}
+                aria-label={t(key)}
+                aria-current={path === to ? "page" : undefined}
+                className={path === to ? "active" : ""}
+              >
+                <Icon aria-hidden="true" />
                 <span>{t(key)}</span>
               </Link>
             ))}
@@ -175,7 +183,9 @@ function gateBlocked(
         <main id="main" className="wrap">
           <PageTop title={t(titleKey)} />
           <Notice warning>
-            <Link to="/sign-in">{t("signin")}</Link>
+            <Link className="inline-flex min-h-11 items-center underline" to="/sign-in">
+              {t("signin")}
+            </Link>
           </Notice>
         </main>
       </PageShell>

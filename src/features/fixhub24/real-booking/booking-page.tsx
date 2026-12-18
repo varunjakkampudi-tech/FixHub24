@@ -298,7 +298,7 @@ export function RealBookingPage() {
           desc={t("bookingOnlyVerifiedProvidersAcceptingWorkInYour")}
         />
         {error && (
-          <div role="alert" className="mb-5">
+          <div className="mb-5">
             <Notice error>{error}</Notice>
           </div>
         )}

@@ -37,15 +37,9 @@ export const messages = {
   ],
   find: ["Find a service", "సేవను కనుగొనండి"],
   workTitle: ["A little help. Three simple steps.", "మూడు సులభమైన దశల్లో సేవలు."],
-  workDesc: [
-    "From that first search to a job well done.",
-    "సేవను వెతకడం నుంచి పని పూర్తయ్యే వరకు.",
-  ],
+  workDesc: ["From that first search to a job well done.", "సేవను వెతకడం నుంచి పని పూర్తయ్యే వరకు."],
   step1: ["Search & choose", "వెతకండి, ఎంచుకోండి"],
-  step1Desc: [
-    "Explore services and choose what your home needs.",
-    "మీ ఇంటికి కావాల్సిన సేవను ఎంచుకోండి.",
-  ],
+  step1Desc: ["Explore services and choose what your home needs.", "మీ ఇంటికి కావాల్సిన సేవను ఎంచుకోండి."],
   step2: ["Tell us the details", "వివరాలు తెలియజేయండి"],
   step2Desc: [
     "Share the problem, your area and a preferred time.",
@@ -102,10 +96,7 @@ export const messages = {
     "© 2026 FixHub24 by Viswatra. Brand identity under review.",
     "© 2026 FixHub24 by Viswatra. బ్రాండ్ గుర్తింపు సమీక్షలో ఉంది.",
   ],
-  made: [
-    "Made for neighbourhoods. Starting with Tanuku.",
-    "స్థానిక అవసరాల కోసం. తణుకుతో ప్రారంభం.",
-  ],
+  made: ["Made for neighbourhoods. Starting with Tanuku.", "స్థానిక అవసరాల కోసం. తణుకుతో ప్రారంభం."],
   discover: ["Find the right help for your home", "మీ ఇంటికి సరైన సేవను కనుగొనండి"],
   discoverDesc: [
     "Explore household services. Final scope and pricing are confirmed before work starts.",
@@ -172,10 +163,7 @@ export const messages = {
     "ఏ నిపుణుడికీ పంపబడలేదు. నమూనా బుకింగ్ దశలను చూడండి లేదా సేవలకు తిరిగి వెళ్లండి.",
   ],
   viewBooking: ["View demo booking", "నమూనా బుకింగ్ చూడండి"],
-  required: [
-    "Please complete this field to continue.",
-    "కొనసాగించడానికి ఈ వివరాన్ని నమోదు చేయండి.",
-  ],
+  required: ["Please complete this field to continue.", "కొనసాగించడానికి ఈ వివరాన్ని నమోదు చేయండి."],
   consentRequired: [
     "Please acknowledge the preview before continuing.",
     "కొనసాగించడానికి ప్రివ్యూ విషయాన్ని అంగీకరించండి.",
@@ -289,10 +277,7 @@ export const messages = {
   finish: ["Complete demo work", "నమూనా పని ముగించండి"],
   checklist: ["Work checklist", "పని తనిఖీ జాబితా"],
   check1: ["Confirm scope with the customer", "కస్టమర్‌తో పని వివరాలు నిర్ధారించండి"],
-  check2: [
-    "Review safety and isolate power if needed",
-    "భద్రత పరిశీలించి అవసరమైతే విద్యుత్ నిలిపివేయండి",
-  ],
+  check2: ["Review safety and isolate power if needed", "భద్రత పరిశీలించి అవసరమైతే విద్యుత్ నిలిపివేయండి"],
   check3: ["Get approval before additional work", "అదనపు పనికి ముందు ఆమోదం పొందండి"],
   check4: ["Leave the work area clean", "పని ప్రదేశాన్ని శుభ్రంగా ఉంచండి"],
   directions: ["Directions handoff", "దిశల మార్గదర్శకం"],
@@ -524,10 +509,7 @@ export const messages = {
   cookieAccept: ["Allow optional analytics", "ఐచ్ఛిక విశ్లేషణను అనుమతించండి"],
   cookieEssentialOnly: ["Essential only", "అవసరమైనవి మాత్రమే"],
   cookieSave: ["Save cookie preferences", "కుకీ ప్రాధాన్యతలు భద్రపరచండి"],
-  cookieSaved: [
-    "Cookie preferences saved on this device.",
-    "కుకీ ప్రాధాన్యతలు ఈ పరికరంలో భద్రపరచబడ్డాయి.",
-  ],
+  cookieSaved: ["Cookie preferences saved on this device.", "కుకీ ప్రాధాన్యతలు ఈ పరికరంలో భద్రపరచబడ్డాయి."],
   legalEntityPending: [
     "The legal entity name, registered address, GST details and grievance contact for FixHub24 have not been approved yet, so this draft cannot be relied on as a binding policy.",
     "FixHub24 చట్టపరమైన సంస్థ పేరు, నమోదిత చిరునామా, GST వివరాలు, ఫిర్యాదుల సంప్రదింపు ఇంకా ఆమోదించలేదు; కాబట్టి ఈ ముసాయిదా చట్టబద్ధ విధానం కాదు.",
@@ -641,6 +623,21 @@ export const messages = {
   previousPage: ["Previous", "మునుపటి"],
   nextPage: ["Next", "తరువాత"],
   totalRecords: ["total records", "మొత్తం రికార్డులు"],
+  primaryNav: ["Primary navigation", "ప్రధాన నావిగేషన్"],
+  breadcrumbLabel: ["Breadcrumb", "బ్రెడ్‌క్రంబ్"],
+  paginationLabel: ["Pagination", "పేజీల నావిగేషన్"],
+  opensInNewTab: ["opens in a new tab", "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది"],
+  collapseNavigation: ["Collapse navigation", "నావిగేషన్‌ను కుదించండి"],
+  expandNavigation: ["Expand navigation", "నావిగేషన్‌ను విస్తరించండి"],
+  searchServicesLabel: ["Search services", "సేవలను వెతకండి"],
+  invalidEmail: [
+    "Enter a valid email address, for example name@example.com.",
+    "సరైన ఇమెయిల్ చిరునామా నమోదు చేయండి, ఉదాహరణకు name@example.com.",
+  ],
+  invalidCode: [
+    "Enter the six-digit code from your email.",
+    "మీ ఇమెయిల్‌లో వచ్చిన ఆరు అంకెల కోడ్‌ను నమోదు చేయండి.",
+  ],
   emptyList: ["Nothing to show yet.", "ఇంకా చూపించడానికి ఏదీ లేదు."],
   acceptJob: ["Accept job", "పనిని అంగీకరించండి"],
   startJob: ["Start job", "పని ప్రారంభించండి"],
@@ -685,10 +682,7 @@ export const messages = {
   saveAddress: ["Save address", "చిరునామా భద్రపరచండి"],
   addressSaved: ["Address saved.", "చిరునామా భద్రపరచబడింది."],
   addressDeleted: ["Address deleted.", "చిరునామా తొలగించబడింది."],
-  noAddressesReal: [
-    "No saved addresses yet. Add one below.",
-    "భద్రపరచిన చిరునామాలు లేవు. కింద జోడించండి.",
-  ],
+  noAddressesReal: ["No saved addresses yet. Add one below.", "భద్రపరచిన చిరునామాలు లేవు. కింద జోడించండి."],
   latitudeField: ["Latitude (optional)", "అక్షాంశం (ఐచ్ఛికం)"],
   longitudeField: ["Longitude (optional)", "రేఖాంశం (ఐచ్ఛికం)"],
   applyTitle: ["Apply to become a merchant", "వ్యాపారిగా చేరడానికి దరఖాస్తు చేయండి"],
@@ -696,10 +690,7 @@ export const messages = {
     "Submit your business details for review. Approval is not guaranteed and no job is assigned by applying.",
     "సమీక్ష కోసం మీ వ్యాపార వివరాలు పంపండి. ఆమోదానికి హామీ లేదు; దరఖాస్తు వల్ల పని కేటాయించబడదు.",
   ],
-  contactPhone: [
-    "Contact phone (with country code, optional)",
-    "సంప్రదింపు ఫోన్ (దేశ కోడ్‌తో, ఐచ్ఛికం)",
-  ],
+  contactPhone: ["Contact phone (with country code, optional)", "సంప్రదింపు ఫోన్ (దేశ కోడ్‌తో, ఐచ్ఛికం)"],
   serviceCategoriesField: ["Service categories", "సేవా వర్గాలు"],
   serviceRadiusField: ["Service radius (km)", "సేవా వ్యాసార్థం (కి.మీ)"],
   submitApplication: ["Submit application", "దరఖాస్తు పంపండి"],
@@ -726,10 +717,7 @@ export const messages = {
   activeService: ["Active for new jobs", "కొత్త పనులకు క్రియాశీలం"],
   saveService: ["Save service pricing", "సేవా ధర భద్రపరచండి"],
   serviceSaved: ["Service pricing saved.", "సేవా ధర భద్రపరచబడింది."],
-  noCatalogServices: [
-    "No services are available in the catalogue yet.",
-    "జాబితాలో ఇంకా సేవలు లేవు.",
-  ],
+  noCatalogServices: ["No services are available in the catalogue yet.", "జాబితాలో ఇంకా సేవలు లేవు."],
   yourServices: ["Your priced services", "మీ ధర గల సేవలు"],
   addTechnician: ["Add technician", "నిపుణుడిని జోడించండి"],
   technicianName: ["Technician name", "నిపుణుడి పేరు"],
@@ -752,10 +740,7 @@ export const messages = {
   rejectLabel: ["Reject", "తిరస్కరించండి"],
   rejectionReason: ["Reason (required to reject)", "కారణం (తిరస్కరణకు అవసరం)"],
   decisionSaved: ["Decision saved.", "నిర్ణయం భద్రపరచబడింది."],
-  noApplications: [
-    "No merchant applications in this list.",
-    "ఈ జాబితాలో వ్యాపారి దరఖాస్తులు లేవు.",
-  ],
+  noApplications: ["No merchant applications in this list.", "ఈ జాబితాలో వ్యాపారి దరఖాస్తులు లేవు."],
   merchantsListTitle: ["Merchants", "వ్యాపారులు"],
   suspendMerchant: ["Suspend", "నిలిపివేయండి"],
   reinstateMerchant: ["Reinstate as verified", "ధృవీకరించినట్లు పునరుద్ధరించండి"],
@@ -828,10 +813,7 @@ export const messages = {
   disputeBookingRef: ["Booking reference", "బుకింగ్ సూచన"],
   disputeResolutionLabel: ["Support decision", "సహాయ బృందం నిర్ణయం"],
   markAllAsRead: ["Mark all as read", "అన్నీ చదివినట్లు నమోదు చేయండి"],
-  allNotificationsRead: [
-    "All notifications marked as read.",
-    "అన్ని నోటిఫికేషన్‌లు చదివినట్లు నమోదయ్యాయి.",
-  ],
+  allNotificationsRead: ["All notifications marked as read.", "అన్ని నోటిఫికేషన్‌లు చదివినట్లు నమోదయ్యాయి."],
   adminSettingsDesc: [
     "Your notification preferences and display language for this account.",
     "ఈ ఖాతా కోసం మీ నోటిఫికేషన్ ప్రాధాన్యతలు, ప్రదర్శన భాష.",
@@ -976,10 +958,7 @@ export const messages = {
   bookingAddressSaved: ["Address saved", "చిరునామా సేవ్ అయింది"],
   bookingSaveAddressAndLocation: ["Save address and location", "చిరునామా, స్థానాన్ని సేవ్ చేయండి"],
   bookingIndicativePriceInYourArea: ["Indicative price in your area", "మీ ప్రాంతంలో సూచనాత్మక ధర"],
-  bookingCheckingCurrentProviderPrices: [
-    "Checking current provider prices…",
-    "ధరలను తనిఖీ చేస్తున్నాం…",
-  ],
+  bookingCheckingCurrentProviderPrices: ["Checking current provider prices…", "ధరలను తనిఖీ చేస్తున్నాం…"],
   bookingChooseAServiceAndSaveAService: [
     "Choose a service and save a service address to see in-area prices.",
     "ప్రాంతపు ధరలను చూడటానికి సేవను ఎంచుకుని, చిరునామాను సేవ్ చేయండి.",
@@ -1021,10 +1000,7 @@ export const messages = {
   bookingServiceTerms: ["Service terms", "సేవా నిబంధనలు"],
   bookingPrivacy: ["Privacy", "గోప్యత"],
   bookingCouldNotLoadBookings: ["Could not load bookings.", "బుకింగ్‌లను లోడ్ చేయలేకపోయాం."],
-  bookingWeCouldNotRefreshThisBooking: [
-    "We could not refresh this booking.",
-    "స్థితిని తాజా చేయలేకపోయాం.",
-  ],
+  bookingWeCouldNotRefreshThisBooking: ["We could not refresh this booking.", "స్థితిని తాజా చేయలేకపోయాం."],
   bookingCompletionConfirmedYouCanNowRateThe: [
     "Completion confirmed. You can now rate the service.",
     "సేవ పూర్తయినట్లు నిర్ధారించబడింది. ఇప్పుడు మీ సమీక్షను ఇవ్వవచ్చు.",
@@ -1056,10 +1032,7 @@ export const messages = {
     "Your request is saved. Notifications to eligible providers may be delayed or unavailable; no provider is assigned until one accepts. Check this page for current status.",
     "మీ అభ్యర్థన సేవ్ అయింది. అర్హత గల ప్రదాతలకు సందేశాలు ఆలస్యంగా చేరవచ్చు లేదా చేరకపోవచ్చు; ఒకరు అంగీకరించే వరకు ఎవరూ కేటాయించబడరు. ప్రస్తుత స్థితి కోసం ఈ పేజీని చూడండి.",
   ],
-  bookingQuotedAfterInspectionIfNeeded: [
-    "Quoted after inspection if needed",
-    "అవసరమైతే తనిఖీ తర్వాత కోట్",
-  ],
+  bookingQuotedAfterInspectionIfNeeded: ["Quoted after inspection if needed", "అవసరమైతే తనిఖీ తర్వాత కోట్"],
   bookingDisplayedEstimate: ["Displayed estimate", "ప్రదర్శించిన మొత్తం అంచనా"],
   bookingPartsMayBeAdditional: ["· parts may be additional", "· భాగాలు అదనం కావచ్చు"],
   bookingIndicativeEstimateOnlyAcceptTheFinalProvider: [
@@ -1112,10 +1085,7 @@ export const messages = {
     "This is a FixHub24 service record only—not a tax invoice or payment receipt. Cash payment status is not recorded. Any separately quoted parts are not included.",
     "ఇది FixHub24 సేవా రికార్డు మాత్రమే; పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు. నగదు చెల్లింపు స్థితి నమోదు చేయలేదు. భాగాల ధర వేరుగా ఉంటే ఇందులో లేదు.",
   ],
-  bookingDownloadServiceRecordTxt: [
-    "Download service record (.txt)",
-    "సేవా రికార్డు డౌన్‌లోడ్ చేయండి (.txt)",
-  ],
+  bookingDownloadServiceRecordTxt: ["Download service record (.txt)", "సేవా రికార్డు డౌన్‌లోడ్ చేయండి (.txt)"],
   bookingPrintSaveAsPDF: ["Print / save as PDF", "ప్రింట్ / PDFగా సేవ్ చేయండి"],
   bookingChooseSaveAsPDFInYourBrowser: [
     "Choose “Save as PDF” in your browser’s print dialog to download a copy.",
@@ -1138,6 +1108,7 @@ export const categories = [
     te: "ఎలక్ట్రీషియన్",
     desc: "Wiring, switches & electrical repairs",
     teDesc: "వైరింగ్, స్విచ్‌లు, విద్యుత్ మరమ్మతులు",
+    keywords: "electric wiring switch fan light inverter mcb fuse power socket",
   },
   {
     id: "plumbing",
@@ -1145,6 +1116,7 @@ export const categories = [
     te: "ప్లంబింగ్",
     desc: "Leaks, taps & pipe repairs",
     teDesc: "లీకులు, కుళాయిలు, పైపు మరమ్మతులు",
+    keywords: "plumber leak tap pipe drain blockage bathroom sink toilet flush water motor",
   },
   {
     id: "ac",
@@ -1152,6 +1124,7 @@ export const categories = [
     te: "ఏసీ సేవలు",
     desc: "AC servicing, cooling & maintenance",
     teDesc: "ఏసీ సర్వీస్, కూలింగ్, నిర్వహణ",
+    keywords: "air conditioner airconditioner cooling gas refill split window service repair",
   },
   {
     id: "appliances",
@@ -1159,6 +1132,7 @@ export const categories = [
     te: "గృహోపకరణాలు",
     desc: "Washing machines & household appliances",
     teDesc: "వాషింగ్ మెషిన్, గృహోపకరణాల మరమ్మతులు",
+    keywords: "fridge refrigerator washing machine microwave geyser water heater tv repair",
   },
   {
     id: "painting",
@@ -1166,6 +1140,7 @@ export const categories = [
     te: "పెయింటింగ్",
     desc: "Interior touch-ups & fresh coats",
     teDesc: "ఇంటి లోపల రంగులు, మరమ్మతులు",
+    keywords: "painter paint wall colour color whitewash texture",
   },
   {
     id: "cleaning",
@@ -1173,6 +1148,7 @@ export const categories = [
     te: "శుభ్రత",
     desc: "Home cleaning & deep cleaning",
     teDesc: "ఇంటి శుభ్రత, పూర్తి శుభ్రత",
+    keywords: "clean deep cleaning bathroom kitchen sofa carpet housekeeping maid",
   },
   {
     id: "carpentry",
@@ -1180,6 +1156,7 @@ export const categories = [
     te: "వడ్రంగి",
     desc: "Furniture, doors & woodwork",
     teDesc: "ఫర్నిచర్, తలుపులు, చెక్క పనులు",
+    keywords: "carpenter furniture door wood wardrobe bed table repair",
   },
   {
     id: "pest-control",
@@ -1187,6 +1164,7 @@ export const categories = [
     te: "కీటక నియంత్రణ",
     desc: "Inspection & pest treatment",
     teDesc: "కీటకాల తనిఖీ, నివారణ",
+    keywords: "pest cockroach termite mosquito ants insects fumigation",
   },
   {
     id: "security",
@@ -1194,6 +1172,7 @@ export const categories = [
     te: "సీసీటీవీ భద్రత",
     desc: "Cameras, installation & maintenance",
     teDesc: "కెమెరా ఏర్పాటు, నిర్వహణ",
+    keywords: "cctv camera security alarm surveillance installation",
   },
   {
     id: "more",
@@ -1201,5 +1180,6 @@ export const categories = [
     te: "మరిన్ని సేవలు",
     desc: "Explore other home service needs",
     teDesc: "ఇతర ఇంటి సేవలను చూడండి",
+    keywords: "other handyman general help",
   },
 ];

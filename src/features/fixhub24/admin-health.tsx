@@ -95,9 +95,7 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
     <section className="space-y-5" aria-busy={busy}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">
-            {te ? "API ఆరోగ్య తనిఖీలు" : "API health checks"}
-          </h2>
+          <h2 className="text-xl font-semibold">{te ? "API ఆరోగ్య తనిఖీలు" : "API health checks"}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {te
               ? "ఇవి చదవడానికి మాత్రమే చేసే తనిఖీలు."
@@ -124,6 +122,7 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
       </p>
       <a className="text-link underline" href="/docs" target="_blank" rel="noreferrer">
         {te ? "API డాక్యుమెంటేషన్ తెరవండి" : "Open API documentation"}
+        <span className="sr-only"> ({te ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})</span>
       </a>
     </section>
   );

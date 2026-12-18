@@ -94,10 +94,13 @@ export function TrackingSection({
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Live Job Tracking & Telemetry Board</h2>
+          <h2 className="text-2xl font-bold tracking-tight">
+            {locale === "te-IN" ? "ప్రత్యక్ష పని ట్రాకింగ్ బోర్డు" : "Live Job Tracking & Telemetry Board"}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            End-to-end operational visibility into customer requests, dispatched offers, active
-            travel, and fulfillment.
+            {locale === "te-IN"
+              ? "కస్టమర్ అభ్యర్థనలు, పంపిన ఆఫర్లు, ప్రయాణం, పని పూర్తి వివరాలు ఒకే చోట."
+              : "End-to-end operational visibility into customer requests, dispatched offers, active travel, and fulfillment."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -109,7 +112,11 @@ export function TrackingSection({
                 variant={trackingFilter === st ? "default" : "outline"}
                 onClick={() => setTrackingFilter(st)}
               >
-                {st === "all" ? "All Jobs" : statusLabel(st, locale)}
+                {st === "all"
+                  ? locale === "te-IN"
+                    ? "అన్ని పనులు"
+                    : "All Jobs"
+                  : statusLabel(st, locale)}
               </Button>
             ),
           )}

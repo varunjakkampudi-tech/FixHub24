@@ -32,10 +32,7 @@ function AppCompleteDemo({ id }: { id: string }) {
             : tr("Not completed yet", "ఇంకా పూర్తి కాలేదు")}
         </h1>
         <p className="app-muted">
-          {tr(
-            "Thank you for trying FixHub24 (DEMO).",
-            "FixHub24 (DEMO) ఉపయోగించినందుకు ధన్యవాదాలు.",
-          )}
+          {tr("Thank you for trying FixHub24 (DEMO).", "FixHub24 (DEMO) ఉపయోగించినందుకు ధన్యవాదాలు.")}
         </p>
         {final && (
           <p className="app-price-line">
@@ -110,16 +107,22 @@ function AppCompleteDemo({ id }: { id: string }) {
             }}
           >
             <fieldset>
-              <legend className="app-h2">
-                {tr("Rate your experience", "మీ అనుభవాన్ని రేట్ చేయండి")}
-              </legend>
-              <div className="app-stars">
+              <legend className="app-h2">{tr("Rate your experience", "మీ అనుభవాన్ని రేట్ చేయండి")}</legend>
+              <div
+                className="app-stars"
+                role="radiogroup"
+                aria-label={tr("Star rating", "స్టార్ రేటింగ్")}
+              >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
                     type="button"
                     key={n}
-                    aria-label={`${n}`}
-                    aria-pressed={stars >= n}
+                    role="radio"
+                    aria-checked={stars === n}
+                    aria-label={tr(
+                      `${n} ${n === 1 ? "star" : "stars"}`,
+                      `${n} ${n === 1 ? "స్టార్" : "స్టార్లు"}`,
+                    )}
                     onClick={() => setStars(n)}
                   >
                     <Star className={stars >= n ? "on" : ""} />

@@ -189,11 +189,7 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                   />
                 </div>
               )}
-              {error && (
-                <div role="alert">
-                  <Notice error>{error}</Notice>
-                </div>
-              )}
+              {error && <Notice error>{error}</Notice>}
               {stage === 2 ? (
                 <Notice>
                   {d("recoveryNotice")} · {d("ok")}

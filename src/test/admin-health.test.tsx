@@ -127,7 +127,8 @@ describe("admin API health diagnostics", () => {
     const { unmount } = render(<AdminHealthDiagnostics locale="en-IN" />);
     expect(signals).toHaveLength(2);
     expect(signals.every((signal) => !signal.aborted)).toBe(true);
-    expect(vi.getTimerCount()).toBe(before + 2);
+    // Two health-check deadlines plus the API client's per-request timeouts.
+    expect(vi.getTimerCount()).toBe(before + 4);
 
     await act(async () => unmount());
     expect(signals.every((signal) => signal.aborted)).toBe(true);

@@ -12,8 +12,10 @@ Playwright 142 passed exit 0 incl. axe 28 public + 41 authenticated
 routes, disabled-button contrast fixed, Lighthouse performance
 98–100 / accessibility 96–100, coverage 87.52% lines (751 passed,
 3 skipped).
-The selected palette is theme-only: permanent brand logo, tagline and
-domain remain owner-open (D-02). Phase 6A: CSRF failure no longer clears sessions
+Brand identity was then decided 2026-12-18 under decision delegation
+(FixHub24 by Viswatra, Workshop Precision palette/typography permanent,
+typographic wordmark, tagline decided — BRD-01); only the domain
+purchase remains, as a spend blocker (D-02). Phase 6A: CSRF failure no longer clears sessions
 (403 CSRF_FAILED), error envelope with requestId guaranteed,
 no-store/CSP/Permissions-Policy headers, opt-in token-gated
 /metrics, backup/rollback drill checklists honestly NOT RUN YET,
@@ -44,14 +46,14 @@ D-02/D-06/D-08/D-10/D-13 — see decision record; surface-only
 external blockers below remain).
 where 100% = ALL roadmap phases complete + all EN/TE wording
 production-ready + code cleanup done + deployment-ready. Breakdown:
-engineering/deployment readiness ~95% (theme verified locally;
-real-PostgreSQL CI run + staging verification + external rows
-remain); roadmap phases/gates ~60% (was ~57%: Phase 05 BLOCKED →
-PARTIAL, UI-redesign gate closed and theme applied/verified, but
-Phase 05/06 cannot close until brand logo/tagline/domain are
-decided; Phase 00
-closed, Phase 01 still open on field/legal evidence — documents alone
-cannot close it); wording/i18n ~78% (unchanged; EN audit + canonical
+engineering/deployment readiness ~96% (theme verified locally,
+real-PostgreSQL suite green in CI; staging verification + external
+rows remain); roadmap phases/gates ~62% (Phase 05 BLOCKED → PARTIAL,
+UI-redesign gate closed, theme and brand identity decided/applied;
+Phase 05/06 still cannot close until the domain is purchased and
+staging/field evidence exists; Phase 00 closed, Phase 01 still open
+on field/legal evidence — documents alone cannot close it);
+wording/i18n ~80% (EN audit + canonical
 terms + legal draft consistency done; native Telugu review and
 counsel-approved legal copy pending); code cleanup ~96% (monoliths
 split, demo DCE, boot extraction, coverage 87.52% lines); repo
@@ -201,7 +203,7 @@ public launch (Phase 19) applies to the Tanuku web/PWA + COD scope.
 | 05    | Branding & design system                          | PARTIAL     | CODED (theme selected 2026-12-18)    | Muse Theme 2 "Workshop Precision" selected (D-01 closed), applied to all screens and verified 2026-12-18; brand decided 2026-12-18 (D-02: FixHub24 by Viswatra, palette/typography permanent, typographic wordmark, tagline decided — BRD-01); domain purchase remains an owner spend blocker                                                                    |
 | 06    | UI/UX screen specifications                       | PARTIAL     | BROWSER-TESTED                       | Real role workspaces wired; EN production copy audited phase 6B; Workshop Precision applied to all screens 2026-12-18, screenshot/axe/visual/Lighthouse verification passed; remaining not-available surfaces tracked in PRD rows                                          |
 | 07    | Lovable UI implementation                         | SUPERSEDED  | —                                    | Replaced by direct implementation per owner decision                                                                                                                                                                                                                       |
-| 08    | Frontend portability & mobile compatibility       | PARTIAL     | BROWSER-TESTED                       | Responsive PWA (manifest/service worker/offline page), Playwright chromium + mobile 182/182, Lighthouse performance 99; real-device installability matrix pending                                                                                                          |
+| 08    | Frontend portability & mobile compatibility       | PARTIAL     | BROWSER-TESTED                       | Responsive PWA (manifest/service worker/offline page), Playwright chromium + mobile (182 listed; 142 passed exit 0 post-theme incl. axe/visual), Lighthouse performance 98–100 post-theme; real-device installability matrix pending                                                                                                          |
 | 09    | Engineering baseline & CI/CD                      | PARTIAL     | CODED                                | CI green on `develop`, `main` protected with required checks, only `main`+`develop` branches — verified 2026-12-18 (REP-06, D-12 closed); staging/CD deployment still pending (DEP rows)                                                                                                                                                                                     |
 | 10    | Backend, identity, authorization & privacy        | PARTIAL     | UNIT-TESTED                          | Email-code auth, RBAC, audit log; phase 6A hardening (CSRF 403 without session destruction, error envelope + requestId, security headers, token-gated /metrics), testable boot extraction (phase 7); live email provider blocked (CHN-01), privacy policy blocked (LEG-01) |
 | 11    | Merchant marketplace, catalogue & search          | PARTIAL     | UNIT-TESTED                          | Onboarding/KYC/services/pricing coded; verified supply blocked (OPS-01)                                                                                                                                                                                                    |
@@ -210,7 +212,7 @@ public launch (Phase 19) applies to the Tanuku web/PWA + COD scope.
 | 14    | WhatsApp, push & real-time                        | BLOCKED     | CODED (flags off)                    | Provider verification/templates/budget external (CHN-02)                                                                                                                                                                                                                   |
 | 15    | Customer, merchant & admin web integration        | PARTIAL     | BROWSER-TESTED                       | Role workspaces wired to APIs incl. disputes/settings; mock-API authenticated journeys + axe on 41 authenticated routes; real-DB browser proof pending (ENG-02/03)                                                                                                         |
 | 16    | Android & iOS applications                        | POST-LAUNCH | NOT STARTED                          | Deferred by owner decision (LCH-03)                                                                                                                                                                                                                                        |
-| 17    | Security, reliability, performance & operations   | PARTIAL     | UNIT-TESTED + BROWSER-TESTED (local) | Secret-scan/SBOM/axe (28+41 routes)/Lighthouse error-level gates green locally (perf 99), coverage 83.47% lines, security hardening + runbooks/playbooks documented; staging, live monitoring, restore/rollback drills pending (DEP-03/05/06, DAT-02)                      |
+| 17    | Security, reliability, performance & operations   | PARTIAL     | UNIT-TESTED + BROWSER-TESTED (local) | Secret-scan/SBOM/axe (28+41 routes)/Lighthouse error-level gates green locally (perf 98–100 post-theme), coverage 87.52% lines, security hardening + runbooks/playbooks documented; staging, live monitoring, restore/rollback drills pending (DEP-03/05/06, DAT-02)                      |
 | 18    | Private pilot, QA & store approvals               | NOT STARTED | —                                    | Depends on staging + verified supply (OPS-03); store approvals post-launch                                                                                                                                                                                                 |
 | 19    | Coordinated public production launch              | BLOCKED     | —                                    | Owner GO after every launch row PASS (GOV-05, LCH-01)                                                                                                                                                                                                                      |
 

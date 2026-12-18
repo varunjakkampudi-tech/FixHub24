@@ -60,6 +60,18 @@ describe("public surfaces render production content", () => {
     expect(screen.queryByText(/plumbing/i)).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["leak", /plumbing/i],
+    ["plumber", /plumbing/i],
+    ["air conditioner", /ac service/i],
+    ["fridge", /appliances/i],
+    ["washing machine", /appliances/i],
+    ["cockroach", /pest control/i],
+  ])("services search matches synonyms/descriptions: %s", (query, expected) => {
+    wrap(<ServicesPage query={query} />);
+    expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
+  });
+
   it("services category and unknown category states render", () => {
     const { unmount } = wrap(<ServicesPage category="electrician" />);
     expect(screen.getAllByText(/electrician/i).length).toBeGreaterThan(0);

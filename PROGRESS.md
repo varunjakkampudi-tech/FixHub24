@@ -1,8 +1,10 @@
 # FixHub24 — Autonomous Execution and Progress Register
 
-> **2026-12-18 update:** phases 5–7 evidence (coverage 83.00% lines,
-> Lighthouse performance 99, Playwright 182/182, axe 28 public + 41
-> authenticated routes, security hardening, API error catalogue,
+> **2026-12-18 update:** latest evidence (Workshop Precision theme
+> applied/verified, coverage 87.52% lines, Lighthouse performance
+> 98–100, Playwright 142 passed exit 0 incl. axe 28 public + 41
+> authenticated routes, CI green incl. real-PostgreSQL integration
+> suite, decision delegation closing/deciding D-01–D-13 items,
 > runbooks/playbooks with drills NOT RUN) is reconciled in
 > [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), which is
 > the current status register (~82% overall

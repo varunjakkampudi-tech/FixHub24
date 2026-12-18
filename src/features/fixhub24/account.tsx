@@ -192,9 +192,7 @@ export function WhatsAppPreferencesGate({ role = "customer" }: { role?: "custome
           <Notice warning>
             {mode === "unauthenticated" ? (
               <Link to="/sign-in">
-                {locale === "te-IN"
-                  ? "సైన్ ఇన్ చేసి కొనసాగండి"
-                  : "Sign in to manage your preferences"}
+                {locale === "te-IN" ? "సైన్ ఇన్ చేసి కొనసాగండి" : "Sign in to manage your preferences"}
               </Link>
             ) : locale === "te-IN" ? (
               "సందేశాల సేవ తాత్కాలికంగా అందుబాటులో లేదు."
@@ -273,8 +271,7 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
       setContact(result.contact);
       if (!result.contact.verified) setStage("code");
       setMessage(
-        result.message ??
-          (te ? "ఈ నంబర్ ఇప్పటికే ధృవీకరించబడింది." : "This number is already verified."),
+        result.message ?? (te ? "ఈ నంబర్ ఇప్పటికే ధృవీకరించబడింది." : "This number is already verified."),
       );
     } catch (cause) {
       setError(
@@ -472,11 +469,7 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
               <Notice>{message}</Notice>
             </div>
           )}
-          {error && (
-            <div role="alert">
-              <Notice error>{error}</Notice>
-            </div>
-          )}
+          {error && <Notice error>{error}</Notice>}
         </section>
       )}
     </section>
@@ -508,15 +501,11 @@ function DeletionRequestGate() {
     return (
       <PageShell functionalPreview>
         <main id="main" className="wrap">
-          <PageTop
-            title={locale === "te-IN" ? "ఖాతా తొలగింపు అభ్యర్థన" : "Request account deletion"}
-          />
+          <PageTop title={locale === "te-IN" ? "ఖాతా తొలగింపు అభ్యర్థన" : "Request account deletion"} />
           <Notice warning>
             {mode === "unauthenticated" ? (
               <Link to="/sign-in">
-                {locale === "te-IN"
-                  ? "మీ ఖాతాను ధృవీకరించి కొనసాగండి"
-                  : "Sign in to verify your account"}
+                {locale === "te-IN" ? "మీ ఖాతాను ధృవీకరించి కొనసాగండి" : "Sign in to verify your account"}
               </Link>
             ) : locale === "te-IN" ? (
               "గోప్యతా సేవ తాత్కాలికంగా అందుబాటులో లేదు."
@@ -594,11 +583,7 @@ function LiveDeletionRequest() {
                   : "I confirm that I want to record an account-deletion request and disable access."}
               </span>
             </label>
-            {error && (
-              <div role="alert">
-                <Notice error>{error}</Notice>
-              </div>
-            )}
+            {error && <Notice error>{error}</Notice>}
             <Button
               variant="destructive"
               onClick={submit}

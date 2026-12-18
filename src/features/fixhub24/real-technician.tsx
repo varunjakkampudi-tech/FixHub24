@@ -231,6 +231,7 @@ export function TechnicianJobs({ upcomingOnly = false }: { upcomingOnly?: boolea
                       rel="noopener noreferrer"
                     >
                       {t("directionsLabel")}
+                      <span className="sr-only"> ({t("opensInNewTab")})</span>
                     </a>
                   )}
                   <div className="flex flex-wrap gap-3">

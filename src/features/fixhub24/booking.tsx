@@ -381,15 +381,11 @@ function DemoBookingPage({ step = 0 }: { step?: number }) {
                   </>
                 )}
                 {error && (
-                  <div id="form-error" className="mt-4" role="alert">
+                  <div id="form-error" className="mt-4">
                     <Notice error>{error}</Notice>
                   </div>
                 )}
-                {demo.error && (
-                  <div role="alert">
-                    <Notice error>{demo.error}</Notice>
-                  </div>
-                )}
+                {demo.error && <Notice error>{demo.error}</Notice>}
                 <div className="form-actions">
                   <Button
                     type="button"
@@ -464,9 +460,7 @@ export function BookingHistory(props: { role?: Role; detail?: boolean; mode?: st
   return (
     <PageShell functionalPreview>
       <main id="main" className="wrap">
-        <PageTop
-          title={locale === "te-IN" ? "బుకింగ్‌లు అందుబాటులో లేవు" : "Bookings unavailable"}
-        />
+        <PageTop title={locale === "te-IN" ? "బుకింగ్‌లు అందుబాటులో లేవు" : "Bookings unavailable"} />
         <Notice warning>
           {mode === "unauthenticated" ? (
             <Link to="/sign-in">

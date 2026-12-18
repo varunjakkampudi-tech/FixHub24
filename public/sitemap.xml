@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Public routes only. Replace each relative <loc> with the absolute URL on
      the approved production domain before submitting to search engines;
-     the FixHub24 domain is still open (brand identity decision pending). -->
+     the FixHub24 domain purchase is still pending (brand identity
+     decided 2026-12-18; recommended domain `fixhub24.in`). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>/</loc></url>
   <url><loc>/services</loc></url>

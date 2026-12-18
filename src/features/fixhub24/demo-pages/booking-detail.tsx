@@ -359,11 +359,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
             )}
           </div>
         </div>
-        {demo.error && (
-          <div role="alert">
-            <Notice error>{demo.error}</Notice>
-          </div>
-        )}
+        {demo.error && <Notice error>{demo.error}</Notice>}
       </section>
       <aside className="summary-panel">
         <h2>{d("total")}</h2>

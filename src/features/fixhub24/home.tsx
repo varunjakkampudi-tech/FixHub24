@@ -180,7 +180,7 @@ export function HomePage() {
             <div className="app-device" aria-hidden="true">
               <div className="phone">
                 <Brand />
-                <div className="mt-4 text-center text-[10px] font-bold">{t("specific")}</div>
+                <div className="mt-4 text-center text-xs font-bold">{t("specific")}</div>
                 <div className="phone-grid">
                   {["electrician", "plumbing", "ac", "painting", "cleaning", "carpentry"].map(
                     (id) => (

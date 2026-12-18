@@ -35,7 +35,7 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 > "Workshop Precision", owner-selected and applied to all screens
 > 2026-12-18 (off-white/charcoal/safety orange, Swiss grid, monospace
 > price labels); screenshots, axe, coverage, visual baselines and
-> Lighthouse re-verified below. The
+> Lighthouse re-verified below.
 > Brand/tagline decided 2026-12-18; domain purchase pending.
 >
 > FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
@@ -79,7 +79,9 @@ Regenerate with `node scripts/capture-screenshots.mjs`.
 ## Recorded quality evidence (Workshop Precision, 2026-12-18)
 
 Local/mock evidence only — none of this is staging, provider or field
-proof, and the real-PostgreSQL CI suite has not yet run in CI/staging.
+proof. The real-PostgreSQL integration suite runs green in CI
+(ENG-03, verified 2026-12-18); staging verification is still pending
+(no staging host yet).
 Figures below are the post-theme re-verification run.
 
 | Check                        | Recorded result                                                                                                       | Caveat                                                         |

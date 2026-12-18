@@ -53,18 +53,26 @@ export function ServicesPage({
           id: c.id,
           names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
           description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
+          keywords: c.keywords,
         }));
   const selected = available.find(
     (c) => c.id === (category === "appliances" ? "appliance" : category),
   );
   const title = selected?.names[locale] ?? t("discover");
+  // Search matches names, descriptions and common synonyms (e.g. "leak",
+  // "plumber", "air conditioner", "fridge"), not just the category name.
+  // Every whitespace-separated token must match, so multi-word queries
+  // narrow instead of failing on exact-phrase substring matching.
+  const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const list = category
     ? selected
       ? [selected]
       : []
-    : available.filter((c) =>
-        `${c.names["en-IN"]} ${c.names["te-IN"]}`.toLowerCase().includes(search.toLowerCase()),
-      );
+    : available.filter((c) => {
+        const haystack =
+          `${c.id} ${c.names["en-IN"]} ${c.names["te-IN"]} ${c.description["en-IN"]} ${c.description["te-IN"]} ${"keywords" in c ? c.keywords : ""}`.toLowerCase();
+        return tokens.every((token) => haystack.includes(token));
+      });
   return (
     <PageShell>
       <main id="main" className="wrap pb-10">

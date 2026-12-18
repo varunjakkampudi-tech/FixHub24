@@ -91,8 +91,13 @@ export function Brand() {
 export function LocaleControl() {
   const { locale, setLocale } = useFixHub24();
   return (
-    <div className="locale-control" aria-label="Language / భాష">
-      <Button variant="ghost" aria-pressed={locale === "en-IN"} onClick={() => setLocale("en-IN")}>
+    <div className="locale-control" role="group" aria-label="Language / భాష">
+      <Button
+        variant="ghost"
+        lang="en"
+        aria-pressed={locale === "en-IN"}
+        onClick={() => setLocale("en-IN")}
+      >
         EN
       </Button>
       <span aria-hidden="true">|</span>
@@ -178,9 +183,14 @@ export function Header({
           <Link to="/" aria-label="FixHub24">
             <Brand />
           </Link>
-          <nav className="header-links" aria-label={t("menu")}>
+          <nav className="header-links" aria-label={t("primaryNav")}>
             {publicNav.map(([to, key]) => (
-              <Link key={to} to={to ?? "/"} className={path === to ? "active" : ""}>
+              <Link
+                key={to}
+                to={to ?? "/"}
+                className={path === to ? "active" : ""}
+                aria-current={path === to ? "page" : undefined}
+              >
                 {t(key)}
               </Link>
             ))}
@@ -423,7 +433,7 @@ export function BottomNav({
           [Grid2X2, "/services", "services"],
           [CalendarDays, "/customer/bookings", "bookings"],
           [CircleHelp, "/contact", "contact"],
-          [UserRound, "/customer/settings/delete-account", "settings"],
+          [UserRound, "/customer/settings", "settings"],
         ]
       : role === "merchant"
         ? [
@@ -457,7 +467,7 @@ export function BottomNav({
                 [UserRound, "/customer/profile", "profile"],
               ];
   return (
-    <nav className="bottom-nav" aria-label={t("menu")}>
+    <nav className="bottom-nav" aria-label={t("primaryNav")}>
       {items.map(([Icon, to, key]) => {
         const I = Icon as typeof Home;
         const dest = to as string;
@@ -466,6 +476,9 @@ export function BottomNav({
             key={dest}
             to={dest}
             className={(dest === "/" ? path === "/" : path.startsWith(dest)) ? "active" : ""}
+            aria-current={
+              (dest === "/" ? path === "/" : path.startsWith(dest)) ? "page" : undefined
+            }
           >
             <I aria-hidden="true" />
             <span>{t(key as MessageKey)}</span>
@@ -537,6 +550,7 @@ export function SearchBox({
   const [value, setValue] = useState(initial);
   return (
     <form
+      role="search"
       className="search-box"
       onSubmit={(e) => {
         e.preventDefault();
@@ -546,7 +560,10 @@ export function SearchBox({
       <Search size={20} className="shrink-0 text-primary" aria-hidden="true" />
       <input
         type="search"
-        aria-label={t("search")}
+        name="q"
+        autoComplete="off"
+        enterKeyHint="search"
+        aria-label={t("searchServicesLabel")}
         placeholder={t("searchPlaceholder")}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -616,6 +633,7 @@ export function Notice({
         {supportReference && (
           <button
             type="button"
+            aria-live="polite"
             className="mt-2 min-h-11 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => void copySupportReference()}
           >
@@ -640,11 +658,15 @@ export function PageTop({ title, desc }: { title: string; desc?: string }) {
   const { t } = useFixHub24();
   return (
     <div className="page-top">
-      <div className="breadcrumb">
-        <Link to="/">{t("home")}</Link>
-        <span>/</span>
-        <span>{title}</span>
-      </div>
+      <nav className="breadcrumb" aria-label={t("breadcrumbLabel")}>
+        <ol className="flex items-center gap-2">
+          <li>
+            <Link to="/">{t("home")}</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
       <h1>{title}</h1>
       {desc && <p>{desc}</p>}
     </div>

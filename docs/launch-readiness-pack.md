@@ -47,9 +47,9 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
   verified 2026-12-18 — screenshots refreshed, visual baselines
   regenerated, Playwright 142 passed exit 0 incl. axe, Lighthouse
   performance 98–100, coverage 87.52% lines (ENG-04, A11Y-01).
-- **Scope limit:** the selected palette is theme-only. It does not
-  settle permanent brand identity: logo, tagline and domain remain
-  owner-open under D-02.
+- **Scope limit:** theme selection alone did not settle brand
+  identity; that was decided separately the same day under D-02
+  (decision delegation), leaving only the domain purchase.
 - **Unblocks:** UI redesign of all screens under the chosen theme,
   component coverage toward 85% lines (ENG-04), refreshed visual
   baselines, the disabled-button contrast re-check (A11Y-01), roadmap
@@ -58,13 +58,13 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
 
 ### D-02 — Permanent brand identity — DECIDED 2026-12-18 (domain purchase = spend blocker)
 
-- **Next action:** owner approves (or explicitly waives for launch)
-  each of: permanent logo, production domain, tagline, and permanent
-  brand colours/typography. The Workshop Precision palette selected
-  under D-01 (2026-12-18) is theme-only and does not close this item.
-  Current identity stays in use until then; no permanent logo may be
-  invented by contributors.
-- **Owner:** owner (design help optional, approval is the owner's).
+- **Decided 2026-12-18:** FixHub24 by Viswatra, Workshop Precision
+  palette/typography permanent, typographic wordmark only (no invented
+  symbol), tagline "Trusted local help, at your door." — see the
+  decision record. **Next action (spend blocker):** owner approves
+  purchase of the recommended domain `fixhub24.in` (or an alternative),
+  then DNS/TLS wiring under D-09.
+- **Owner:** owner (domain spend approval).
 - **Unblocks:** BRD-01; absolute URLs in `public/sitemap.xml` and
   `public/robots.txt` (both currently relative with a replace-before-
   submission note); final PWA manifest name/icons; domain-dependent
@@ -74,15 +74,12 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
 
 ### D-03 — Image rights confirmation — CLOSED 2026-12-18 (replaced with generated images)
 
-- **Next action:** owner confirms the rights/licence for the five
-  source photographs already in the repo
-  (`src/assets/fixhub24-technician.jpg`, `svc-ac.jpg`,
-  `svc-appliance.jpg`, `svc-electrician.jpg`, `svc-plumbing.jpg`), or
-  approves replacing them. The full inventory is in
-  [quality/asset-provenance-audit.md](quality/asset-provenance-audit.md);
-  labelling is already honest (illustrative/sample), provenance is not
-  recorded.
-- **Owner:** owner (only the owner knows where the files came from).
+- **Closed 2026-12-18:** the five rights-uncertain source photographs
+  were replaced with project-generated images and derivatives
+  regenerated; provenance and labelling policy are recorded in
+  [quality/asset-provenance-audit.md](quality/asset-provenance-audit.md).
+  No owner rights confirmation is outstanding for the replaced files.
+- **Owner:** closed (repo workstream).
 - **Unblocks:** BRD-03 → PASS; safe public use of the hero and service
   photos at launch.
 - **Evidence to record:** source + licence per file in the provenance
@@ -150,8 +147,9 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
 
 ### D-08 — WhatsApp — LAUNCH WAIVER DECIDED 2026-12-18 (email + in-app first, WhatsApp phase 2)
 
-- **Next action:** owner decides: activate now, or waive for launch
-  (notifications then rely on in-app inbox + email). Activation means:
+- **Decided 2026-12-18:** launch waiver — email + in-app first,
+  WhatsApp phase 2 (revisit at pilot end or 100 bookings). Phase-2
+  activation means:
   Meta/Twilio sender verification, template approval for each
   notification type, consent wording, and an approved monthly budget
   cap; flags stay off until then.
@@ -186,11 +184,11 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
 
 ### D-10 — Support/SLA — DECIDED 2026-12-18 (staffing names surface-only)
 
-- **Next action:** owner names who staffs support at launch, on which
-  channels (in-app support requests already record to the real stack),
-  during which hours, with what first-response target and escalation
-  path for disputes/safety issues. Publish only expectations that will
-  actually be met.
+- **Decided 2026-12-18:** SLA 07:00–21:00 IST daily, first response
+  4 working hours, safety 1 hour in hours, dispute ack 1 business day /
+  resolution target 5 (CHN-03). **Next action:** owner names who staffs
+  those hours at launch; publish only expectations that will actually
+  be met.
 - **Owner:** owner.
 - **Unblocks:** CHN-03; honest contact/help copy; LCH-02 support
   readiness.
@@ -232,10 +230,12 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
 
 ### D-13 — Private pilot — DESIGN DECIDED 2026-12-18 (execution needs D-05/D-09)
 
-- **Next action:** after D-05, D-06 and D-09: run a limited pilot in
-  Tanuku with real customers, merchants and cash on completion;
-  collect feedback and defect reports; fix launch-blocking issues;
-  owner reviews pilot results against agreed go/no-go criteria.
+- **Design decided 2026-12-18:** 4 weeks invite-only Tanuku core,
+  10–15 merchants/20+ technicians, 100–200 households, success metrics
+  + go/no-go in the decision record. **Next action:** after D-05, D-06
+  and D-09, execute that design with real customers, merchants and cash
+  on completion; collect feedback/defects; owner reviews results
+  against the agreed go/no-go criteria.
 - **Owner:** owner (pilot scope, participants, go/no-go); contributors
   support and fix.
 - **Unblocks:** OPS-03; roadmap Phase 18; field validation that no
@@ -257,10 +257,10 @@ WhatsApp/Twilio, hosting/staging, pilot, support).
 
 ## Suggested sequence
 
-Tracks that can run in parallel now (no dependencies): D-02
-brand/domain, D-03 image rights, D-04 legal/GST, D-11 Telugu review,
-D-12 repo remote steps, D-05/D-06 field outreach. (D-01 theme closed
-2026-12-18.)
+Tracks that can run in parallel now (no dependencies): D-02 domain
+purchase (spend), D-04 legal/GST, D-11 Telugu review, D-05/D-06 field
+outreach. (D-01 theme, D-03 image rights and D-12 repo remote steps
+closed 2026-12-18.)
 
 Critical path to launch:
 
@@ -268,10 +268,8 @@ Critical path to launch:
    sign-in → drills + monitoring (inside D-09).
 2. D-04 legal policies → legal copy final + retention executor enabled.
 3. D-05 + D-06 supply/pricing → D-13 pilot → fixes.
-4. D-01 theme (selected 2026-12-18) → UI redesign application →
-   screenshot/axe-contrast/coverage/visual-baseline verification
-   (pending; must land before pilot if the pilot should test the
-   launch UI).
+4. D-01 theme + UI redesign application + screenshot/axe-contrast/
+   coverage/visual-baseline verification — done 2026-12-18.
 5. D-10 support + D-11 Telugu sign-off + D-08 WhatsApp decision →
    D-14 final GO.
 

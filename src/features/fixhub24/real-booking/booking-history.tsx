@@ -217,12 +217,12 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       <main id="main" className="wrap pb-10">
         <PageTop title={t("bookingMyBookings")} />
         {error && (
-          <div role="alert" className="mb-4">
+          <div className="mb-4">
             <Notice error>{error}</Notice>
           </div>
         )}
         {actionError && (
-          <div role="alert" className="mb-4">
+          <div className="mb-4">
             <Notice error>{actionError}</Notice>
           </div>
         )}

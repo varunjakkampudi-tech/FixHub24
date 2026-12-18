@@ -81,7 +81,7 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label={t("cookieBannerTitle")}
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background p-4 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg max-[820px]:bottom-16"
     >
       <div className="wrap flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

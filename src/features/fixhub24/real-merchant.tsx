@@ -239,13 +239,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
       />
       <div className="flex justify-end">
         <Button variant="outline" onClick={() => void load()} disabled={loading || refreshing}>
-          {refreshing
-            ? te
-              ? "తాజా సమాచారం…"
-              : "Refreshing…"
-            : te
-              ? "తాజా సమాచారం పొందండి"
-              : "Refresh"}
+          {refreshing ? (te ? "తాజా సమాచారం…" : "Refreshing…") : te ? "తాజా సమాచారం పొందండి" : "Refresh"}
         </Button>
       </div>
       {page === "requests" && lastUpdated && (
@@ -255,11 +249,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
             : `Updated ${new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(lastUpdated)} · checks every 30 seconds while this page is open`}
         </p>
       )}
-      {error && (
-        <div role="alert">
-          <Notice error>{error}</Notice>
-        </div>
-      )}
+      {error && <Notice error>{error}</Notice>}
       {message && (
         <div role="status">
           <Notice>{message}</Notice>
@@ -317,15 +307,11 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">
-                      {te ? "సందర్శన ఛార్జీ" : "Visit charge"}
-                    </dt>
+                    <dt className="text-muted-foreground">{te ? "సందర్శన ఛార్జీ" : "Visit charge"}</dt>
                     <dd>{money(offer.visit_estimate_paise, locale)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">
-                      {te ? "శ్రమ అంచనా" : "Labour estimate"}
-                    </dt>
+                    <dt className="text-muted-foreground">{te ? "శ్రమ అంచనా" : "Labour estimate"}</dt>
                     <dd>{money(offer.labor_estimate_paise, locale)}</dd>
                   </div>
                 </dl>
@@ -380,11 +366,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
               </p>
               <p className="text-sm">{job.address_text}</p>
               <p className="text-sm text-muted-foreground">
-                {dateLabel(
-                  job.scheduled_at,
-                  locale,
-                  te ? "సమయం నిర్ధారణ కాలేదు" : "Time not confirmed",
-                )}
+                {dateLabel(job.scheduled_at, locale, te ? "సమయం నిర్ధారణ కాలేదు" : "Time not confirmed")}
               </p>
               <p className="text-sm">
                 {te ? "ప్రదర్శించిన అంచనా" : "Displayed estimate"}:{" "}
@@ -411,6 +393,10 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                   rel="noopener noreferrer"
                 >
                   {te ? "Google Mapsలో దిశలు తెరవండి" : "Open directions in Google Maps"}
+                  <span className="sr-only">
+                    {" "}
+                    ({te ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})
+                  </span>
                 </a>
               ) : (
                 (job.address_text.trim() || job.locality.trim()) && (
@@ -421,6 +407,10 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     rel="noopener noreferrer"
                   >
                     {te ? "చిరునామాను Google Mapsలో తెరవండి" : "Open address in Google Maps"}
+                    <span className="sr-only">
+                      {" "}
+                      ({te ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})
+                    </span>
                   </a>
                 )
               )}

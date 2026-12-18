@@ -7,7 +7,7 @@ import { apiRequest, ApiError } from "./api-client";
 import { PageShell, PageTop, Notice } from "./shared";
 
 export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
-  const { locale } = useFixHub24();
+  const { locale, t } = useFixHub24();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -40,6 +40,18 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
     const submittedCode = String(formData.get("code") ?? code).replace(/\D/g, "") || code;
     if (submittedEmail !== email) setEmail(submittedEmail);
     if (submittedCode !== code) setCode(submittedCode);
+    // Client-side checks first: the form is noValidate, so without these an
+    // empty/invalid submit only surfaced a raw English API error.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submittedEmail)) {
+      setError(t("invalidEmail"));
+      setBusy(false);
+      return;
+    }
+    if (stage === "code" && submittedCode.length !== 6) {
+      setError(t("invalidCode"));
+      setBusy(false);
+      return;
+    }
     try {
       if (stage === "email") {
         await requestEmailCode(submittedEmail);
@@ -133,6 +145,8 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   inputMode="email"
                   maxLength={254}
                   required
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "fixhub24-auth-error" : undefined}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   disabled={busy}
@@ -156,6 +170,8 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                     minLength={6}
                     maxLength={6}
                     required
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? "fixhub24-auth-error" : undefined}
                     value={code}
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
                     disabled={busy}
@@ -169,7 +185,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
               </div>
             )}
             {error && (
-              <div role="alert" className="mb-4">
+              <div id="fixhub24-auth-error" className="mb-4">
                 <Notice error>{error}</Notice>
               </div>
             )}

@@ -43,7 +43,7 @@ h2 { letter-spacing: -0.015em; }
   font-size: 0.85rem;
 }
 .locale-control { border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px; background: var(--surface-raised); }
-.locale-control button { border-radius: 2px; min-height: 40px; }
+.locale-control button { border-radius: 2px; min-height: 44px; }
 .locale-control button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
 
 /* Hero */
@@ -152,6 +152,11 @@ h2 { letter-spacing: -0.015em; }
 }
 .form-input:focus-visible { outline: 3px solid var(--ring); outline-offset: 1px; border-color: var(--line-strong); }
 textarea.form-input { min-height: 110px; }
+/* Required marker matches the native required attribute screen readers get. */
+.form-group:has(> input:required, > select:required, > textarea:required) .form-label::after {
+  content: " *";
+  color: var(--destructive);
+}
 
 /* Tables (admin/merchant) */
 table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }

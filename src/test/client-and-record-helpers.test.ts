@@ -34,7 +34,9 @@ function stubFetch(response: Response | Error) {
   const fetchMock =
     response instanceof Error
       ? vi.fn().mockRejectedValue(response)
-      : vi.fn().mockResolvedValue(response);
+      : // Clone per call: a real fetch returns a fresh Response each time,
+        // and a consumed body cannot be parsed twice.
+        vi.fn().mockImplementation(async () => response.clone());
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }

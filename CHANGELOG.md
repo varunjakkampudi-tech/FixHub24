@@ -9,6 +9,20 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Fixed (feature/docs excellence audit, 2026-12-18)
+
+- Service search now matches category names, EN/TE descriptions and
+  common synonyms token-by-token ("leak", "plumber", "air
+  conditioner", "fridge" previously returned no results), with
+  regression tests. Feature-completeness comparison and the remaining
+  internal-only backlog are recorded in
+  `docs/quality/feature-completeness-audit.md`.
+- Stale status claims reconciled to the production checklist (~82%):
+  README real-PostgreSQL CI status, docs index percentage, checklist
+  header brand/breakdown, launch-pack decision states (D-01/D-02/
+  D-03/D-08/D-10/D-13) and sequence, PROGRESS evidence banner and
+  sitemap domain note. External blockers unchanged.
+
 ### Changed (Workshop Precision theme applied, 2026-12-18)
 
 - Owner selected Muse Theme 2 "Workshop Precision" on 2026-12-18,

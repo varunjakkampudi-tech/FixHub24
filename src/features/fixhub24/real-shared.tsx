@@ -145,7 +145,7 @@ export function LoadingState() {
         <div
           key={item}
           aria-hidden="true"
-          className="h-24 animate-pulse motion-reduce:animate-none rounded-xl border bg-muted/40"
+          className="h-24 animate-pulse motion-reduce:animate-none rounded-lg border bg-muted/40"
         />
       ))}
     </div>
@@ -155,7 +155,7 @@ export function LoadingState() {
 export function ErrorState({ error, onRetry }: { error: string; onRetry?: () => void }) {
   const { t } = useFixHub24();
   return (
-    <div role="alert" className="space-y-3">
+    <div className="space-y-3">
       <Notice error>{error}</Notice>
       {onRetry && (
         <Button type="button" variant="outline" onClick={onRetry}>
@@ -184,11 +184,7 @@ export function ActionStatus({ message, error }: { message?: string; error?: str
           <Notice>{message}</Notice>
         </div>
       )}
-      {error && (
-        <div role="alert">
-          <Notice error>{error}</Notice>
-        </div>
-      )}
+      {error && <Notice error>{error}</Notice>}
     </>
   );
 }
@@ -216,7 +212,7 @@ export function Pagination({
   const { t } = useFixHub24();
   if (total <= limit && offset === 0) return null;
   return (
-    <nav aria-label={t("totalRecords")} className="flex flex-wrap items-center gap-3">
+    <nav aria-label={t("paginationLabel")} className="flex flex-wrap items-center gap-3">
       <Button
         type="button"
         variant="outline"
@@ -226,7 +222,8 @@ export function Pagination({
         {t("previousPage")}
       </Button>
       <span role="status">
-        {offset + 1}–{Math.min(offset + limit, total)} / {total} {t("totalRecords")}
+        {total === 0 ? 0 : offset + 1}–{Math.min(offset + limit, total)} / {total}{" "}
+        {t("totalRecords")}
       </span>
       <Button
         type="button"
@@ -310,7 +307,7 @@ export function CountCards({ value }: { value: unknown }) {
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {entries.map(([key, count]) => (
         <article key={key} className="rounded-xl border p-4">
-          <h2 className="text-sm font-medium text-muted-foreground">
+          <h2 lang="en" className="text-sm font-medium text-muted-foreground">
             {key.replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2")}
           </h2>
           <p className="mt-1 text-2xl font-semibold">{count}</p>
