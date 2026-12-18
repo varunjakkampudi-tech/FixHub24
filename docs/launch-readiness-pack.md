@@ -1,12 +1,19 @@
 # FixHub24 — launch readiness pack (owner decision list)
 
-Prepared 2026-12-18 (phase 10A, docs only); updated 2026-12-18 for the
-D-01 theme selection below. This is the complete list of decisions and
-external actions that stand between the current pre-launch state (~80%
-on the [production checklist](PRODUCTION_CHECKLIST.md) definition;
-was ~78% before D-01 closed) and a public Tanuku web/PWA +
-cash-on-completion launch. D-01 is closed; D-02–D-14 remain open and
-unchanged.
+Prepared 2026-12-18 (phase 10A, docs only); updated 2026-12-18 under
+the owner's decision delegation — every legitimately decidable item is
+decided with rationale in
+[governance/decision-delegation-2026-12-18.md](governance/decision-delegation-2026-12-18.md).
+This is the complete list of decisions and external actions that stand
+between the current pre-launch state (~82% on the
+[production checklist](PRODUCTION_CHECKLIST.md) definition) and a
+public Tanuku web/PWA + cash-on-completion launch. Closed: D-01 theme,
+D-03 image rights (replaced), D-12 repo remote steps. Decided, with
+only real-world execution remaining: D-02 brand/domain (purchase =
+spend), D-06 pricing framework/coverage, D-08 WhatsApp launch waiver,
+D-10 support/SLA, D-13 pilot design. Surface-only: D-04 legal/GST,
+D-05 merchants, D-07 Resend, D-09 hosting, D-11 Telugu review,
+D-14 final GO.
 Nothing here can be closed by code or documentation alone; each item
 names the exact next action, who must do it, what it unblocks, and the
 evidence to record when it is done.
@@ -45,7 +52,7 @@ Rules that apply to every item:
   Phase 05/06 visual progress (Phase 05 BLOCKED → PARTIAL; neither
   phase closes until verification + D-02).
 
-### D-02 — Permanent brand identity
+### D-02 — Permanent brand identity — DECIDED 2026-12-18 (domain purchase = spend blocker)
 
 - **Next action:** owner approves (or explicitly waives for launch)
   each of: permanent logo, production domain, tagline, and permanent
@@ -61,7 +68,7 @@ Rules that apply to every item:
 - **Evidence to record:** approved identity assets + domain registrar
   record; waiver wording if launching on the current identity.
 
-### D-03 — Image rights confirmation
+### D-03 — Image rights confirmation — CLOSED 2026-12-18 (replaced with generated images)
 
 - **Next action:** owner confirms the rights/licence for the five
   source photographs already in the repo
@@ -109,7 +116,7 @@ Rules that apply to every item:
 - **Evidence to record:** count of verified merchants/technicians per
   category + coverage area (no personal data in the repo).
 
-### D-06 — Confirmed pricing, coverage areas, service catalogue
+### D-06 — Pricing/coverage — FRAMEWORK DECIDED 2026-12-18 (real merchant prices surface-only)
 
 - **Next action:** owner + onboarded merchants confirm, per service:
   price or quote basis, what is included, service areas within/around
@@ -137,7 +144,7 @@ Rules that apply to every item:
 - **Evidence to record:** domain-verification status + dated live send
   test result (no keys, no codes).
 
-### D-08 — WhatsApp activation (or explicit launch waiver)
+### D-08 — WhatsApp — LAUNCH WAIVER DECIDED 2026-12-18 (email + in-app first, WhatsApp phase 2)
 
 - **Next action:** owner decides: activate now, or waive for launch
   (notifications then rely on in-app inbox + email). Activation means:
@@ -173,7 +180,7 @@ Rules that apply to every item:
   Drill templates already exist in `docs/runbooks/` and are honestly
   marked NOT RUN until this item happens.
 
-### D-10 — Support staffing and response expectations
+### D-10 — Support/SLA — DECIDED 2026-12-18 (staffing names surface-only)
 
 - **Next action:** owner names who staffs support at launch, on which
   channels (in-app support requests already record to the real stack),
@@ -202,7 +209,7 @@ Rules that apply to every item:
 - **Evidence to record:** reviewer sign-off + date + list of changed
   keys.
 
-### D-12 — Repository remote steps (push, CI, protection, rotation)
+### D-12 — Repository remote steps — CLOSED 2026-12-18 (CI green, main protected, two branches)
 
 - **Next action:** owner pushes `develop` (workflow-file changes may
   need the GitHub web UI — the current integration lacks the workflows
@@ -219,7 +226,7 @@ Rules that apply to every item:
 - **Evidence to record:** CI run links, protection settings screenshot
   or export, rotation completion note (no secret values).
 
-### D-13 — Private pilot with real bookings
+### D-13 — Private pilot — DESIGN DECIDED 2026-12-18 (execution needs D-05/D-09)
 
 - **Next action:** after D-05, D-06 and D-09: run a limited pilot in
   Tanuku with real customers, merchants and cash on completion;

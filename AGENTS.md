@@ -21,9 +21,12 @@ not authorised" statements for this scope:
   branches unless the owner explicitly changes this rule. Promote/sync to
   `main` only when the work is ready and verified. (`main` remains the
   default branch on GitHub.)
-- **Brand identity:** still OPEN (logo, colours, typography, domain,
-  tagline). Keep the current identity; never invent or implement a
-  permanent logo without owner approval.
+- **Brand identity:** DECIDED 2026-12-18 under owner decision
+  delegation ([decision record](docs/governance/decision-delegation-2026-12-18.md)):
+  FixHub24 by Viswatra, Workshop Precision palette/typography permanent,
+  typographic wordmark only (no invented symbol), tagline "Trusted local
+  help, at your door." Domain purchase (`fixhub24.in` recommended) is a
+  spend blocker.
 - **External blockers remain blocked:** legal entity/GST and approved
   policies, verified Tanuku merchants/technicians and pricing/coverage,
   WhatsApp Business activation, email domain authentication,
@@ -51,9 +54,9 @@ and other traceability IDs remain intact and must be preserved.
 - Viswatra is the confirmed parent brand.
 - FixHub24 is the owner-selected product name under Viswatra.
 - “A–Z Services” and `viswatra-marketplace` are historical planning identifiers, not current product names.
-- Logo, visual identity, colors, typography, domain, and tagline remain OPEN.
+- Brand identity decided 2026-12-18 (see decision record); domain purchase pending owner spend approval.
 - `fixhub24-platform` remains a recommended identifier only; the owner-selected repository currently uses `FixHub24`. Do not rename this workspace or repository absent a separate owner decision.
-- Do not generate, select, approve, or implement a permanent logo or identity without owner approval.
+- Do not invent a logo symbol beyond the decided typographic wordmark.
 - Never put the owner's personal name in app/website UI, placeholders,
   examples or copy. Use generic placeholders.
 

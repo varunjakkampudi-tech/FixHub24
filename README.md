@@ -1,6 +1,6 @@
 # FixHub24
 
-**Local home services for Tanuku — in English and Telugu.**
+**Trusted local help, at your door.** Local home services for Tanuku — in English and Telugu.
 A Viswatra product: discover a service, request it, get matched to a
 verified local provider, approve the quote, and pay cash on completion.
 
@@ -11,13 +11,13 @@ verified local provider, approve the quote, and pay cash on completion.
 
 ![Illustrative sample image of a service technician at work](src/assets/fixhub24-technician.jpg)
 
-> Image: existing repository asset (`src/assets/fixhub24-technician.jpg`),
-> shown as an **illustrative SAMPLE** only. It does not depict a real
-> FixHub24 merchant or technician, and its provenance is not yet fully
-> documented. The UI theme is Muse Theme 2 "Workshop Precision",
-> selected by the owner on 2026-12-18 (palette is theme-only);
-> permanent brand identity (logo, tagline, domain) is still open —
-> this README deliberately uses no invented permanent logo.
+> Image: generated for this project 2026-12-18, shown as an
+> **illustrative SAMPLE** only — it does not depict a real FixHub24
+> merchant or technician. Brand decided 2026-12-18 under owner
+> decision delegation: FixHub24 by Viswatra, Workshop Precision
+> palette/typography, typographic wordmark, tagline above; domain
+> purchase pending (spend blocker). See
+> [decision record](docs/governance/decision-delegation-2026-12-18.md).
 
 ## Repository standard
 
@@ -28,7 +28,7 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. ~80% overall** (100% = all roadmap phases
+> **Pre-launch. Not live. ~82% overall** (100% = all roadmap phases
 > complete + production-ready EN/TE wording + code cleanup done +
 > deployment-ready; engineering/deployment alone is ~95% — see the
 > production checklist for the dated breakdown). Theme: Muse Theme 2
@@ -36,8 +36,7 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 > 2026-12-18 (off-white/charcoal/safety orange, Swiss grid, monospace
 > price labels); screenshots, axe, coverage, visual baselines and
 > Lighthouse re-verified below. The
-> palette is theme-only — permanent logo, tagline and domain remain
-> owner-open.
+> Brand/tagline decided 2026-12-18; domain purchase pending.
 >
 > FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
 > on completion, per the

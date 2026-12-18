@@ -1,24 +1,23 @@
 # Asset provenance and labelling audit
 
-Phase 10A, 2026-12-18 (docs only, no visual change). Closes the
-internal part of production-checklist row BRD-03: every tracked image
-and font asset is inventoried below with its origin evidence and its
-labelling. One external remainder stays open — the rights/licence of
-the five source photographs is not recorded anywhere in the repo, so
-BRD-03 stays PARTIAL until the owner confirms rights or approves
-replacement (launch pack item D-03). Nothing in this audit claims a
-licence that is not evidenced.
+Phase 10A, 2026-12-18; **closed 2026-12-18 under decision delegation**:
+the five rights-uncertain source photographs were replaced with images
+generated for this project (hero + four service photos, derivatives
+regenerated at identical sizes) and unreferenced
+`docs/design/home-preview.png` was removed. BRD-03 is PASS. Policy:
+only generated, owned, or licence-recorded imagery, labelled
+illustrative, never a real-person claim; real merchant photos only
+with written consent.
 
 ## Product photography (`src/assets/`)
 
-| Asset                                                                                                                | Used where                                                            | Origin evidence                                                                                                                                                                                                                    | Labelling                                                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fixhub24-technician.jpg` + `-640/-960/-1024/-1280.webp` derivatives                                                 | Home hero (`src/features/fixhub24/home.tsx`), README hero             | JPG present since the earliest tracked commit (`94d0f3d`, 2026-12-06); WebP derivatives generated in-repo 2026-12-17 (phase 5 performance work). No source/licence record.                                                         | README: "illustrative SAMPLE … does not depict a real FixHub24 merchant or technician". Home alt text describes a generic technician, no real-person claim. |
-| `svc-ac.jpg`, `svc-appliance.jpg`, `svc-electrician.jpg`, `svc-plumbing.jpg` + `.webp` and `-thumb.webp` derivatives | Service category photos via `src/features/fixhub24/service-photos.ts` | JPGs pre-existing in repo (same early history); WebP/thumb derivatives generated in-repo 2026-12-17. No source/licence record. Code comment in `service-photos.ts`: "Generated SAMPLE photos — never real FixHub24 professionals." | UI caption/note from locale key `photosIllustrative`: "Photos are illustrative — not real FixHub24 professionals." (EN + TE, parity-tested).                |
+| Asset                                                                                                            | Used where                                      | Origin evidence                                                                                                                     | Labelling                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `fixhub24-technician.jpg` + `-640/-960/-1024/-1280.webp` derivatives                                             | Home hero, README hero                          | Generated for this project 2026-12-18 (decision delegation D-03), replacing rights-uncertain photo; derivatives regenerated in-repo | Illustrative SAMPLE; does not depict a real FixHub24 merchant or technician                          |
+| `svc-ac.jpg`, `svc-appliance.jpg`, `svc-electrician.jpg`, `svc-plumbing.jpg` + `.webp`/`-thumb.webp` derivatives | Service category photos via `service-photos.ts` | Generated for this project 2026-12-18 (D-03), replacing rights-uncertain photos; derivatives regenerated in-repo                    | UI note `photosIllustrative`: "Photos are illustrative — not real FixHub24 professionals." (EN + TE) |
 
-Verdict: labelling is honest everywhere these photos render; rights
-are unverified. Do not present any of them as real FixHub24 people,
-and do not launch publicly on them until D-03 is resolved.
+Verdict (2026-12-18): replaced with project-generated images;
+labelling stays honest (illustrative, not real FixHub24 people).
 
 ## Icons and favicon (`public/`)
 
@@ -29,11 +28,10 @@ and do not launch publicly on them until D-03 is resolved.
 
 ## Documentation imagery (`docs/`)
 
-| Asset                                                                                        | Origin evidence                                                                                                      | Labelling                                                                                                                    |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `docs/images/*.png` (6 screenshots: home desktop/mobile, services, booking, merchant, admin) | Captured from the demo/fixture build 2026-12-17 (`15702c7`, screenshot tooling in `scripts/capture-screenshots.mjs`) | README alt text marks every one "demo"; data shown is fictional demo data, never real customers/merchants.                   |
-| `docs/design/concept-board.svg` + `concept-board.png`                                        | Locally authored vector + local render; hashes and limitations recorded in `docs/design/asset-provenance.json`       | Proposal only, owner approval pending; not a logo, not production UI.                                                        |
-| `docs/design/home-preview.png`                                                               | Tracked since `27c3aee`; not referenced by any current document                                                      | Unreferenced preview image. Candidate for removal in a cleanup pass, or label it if it is ever linked. No provenance record. |
+| Asset                                                                                        | Origin evidence                                                                                                      | Labelling                                                                                                  |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `docs/images/*.png` (6 screenshots: home desktop/mobile, services, booking, merchant, admin) | Captured from the demo/fixture build 2026-12-17 (`15702c7`, screenshot tooling in `scripts/capture-screenshots.mjs`) | README alt text marks every one "demo"; data shown is fictional demo data, never real customers/merchants. |
+| `docs/design/concept-board.svg` + `concept-board.png`                                        | Locally authored vector + local render; hashes and limitations recorded in `docs/design/asset-provenance.json`       | Proposal only, owner approval pending; not a logo, not production UI.                                      |
 
 ## Fonts
 
@@ -44,9 +42,5 @@ and do not launch publicly on them until D-03 is resolved.
 
 ## Open items (external, not closable by docs)
 
-1. Rights/licence confirmation or replacement for the five source
-   JPGs — owner, launch pack D-03. This is the only thing keeping
-   BRD-03 at PARTIAL.
-2. Permanent logo/identity assets — owner approval, D-02 (BRD-01).
-3. `docs/design/home-preview.png` provenance or removal — small
-   cleanup decision; unreferenced today, so no user-facing risk.
+None for image rights. Brand wordmark/tagline decided 2026-12-18
+(D-02); domain purchase is a spend blocker.
