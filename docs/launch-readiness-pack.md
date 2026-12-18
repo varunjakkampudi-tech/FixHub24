@@ -33,6 +33,10 @@ Rules that apply to every item:
   environment / provider dashboards — never into this repository, chat
   or documents.
 
+Execution-ready packs for D-04–D-10 and D-13 are in
+[launch/](launch/README.md) (legal/GST, merchant onboarding, Resend,
+WhatsApp/Twilio, hosting/staging, pilot, support).
+
 ## Decision list
 
 ### D-01 — Theme selection (UI redesign gate) — CLOSED 2026-12-18

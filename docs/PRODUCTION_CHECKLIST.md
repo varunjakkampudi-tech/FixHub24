@@ -306,3 +306,14 @@ decisions + rationale in
 | D-12 repo remote      | PASS        | CI green, main protected, only main+develop                                                            |
 | D-13 pilot            | NOT STARTED | Design + success metrics decided; execution needs merchants + staging                                  |
 | Surface-only          | BLOCKED     | D-04 legal/GST/counsel, D-05 merchants, D-07 Resend, D-09 hosting, D-11 Telugu sign-off, D-14 final GO |
+
+## Launch execution packs (2026-12-18)
+
+Overall %: **~82% (unchanged)** — preparation is not launch progress;
+no external blocker closed. Execution-ready packs published under
+[launch/](launch/README.md): legal/GST, merchant onboarding, Resend,
+WhatsApp/Twilio, hosting/staging, pilot, support. Internal
+preparation for D-04–D-10/D-13 is now complete; remainder is
+surface-only owner/external execution named in each pack. Also fixed:
+`docker-compose.yml` now passes provider/contact/runtime env keys
+through (empty = off), closing a gap the packs found.
