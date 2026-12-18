@@ -202,3 +202,5 @@ Ready-at-domain-purchase plan:
 5. Set `RESEND_FROM_EMAIL` to the verified sender (e.g. `no-reply@mail.<domain>` pattern finalised at verification) and enable the sign-in-code template — the one live template at launch.
 6. Run the 7-step live-send test in this pack (sign-in code to owner inbox, check SPF/DKIM/DMARC pass, bounce handling, rate limits).
 7. Only then enable email OTP in production config; until verification, email features stay off (fail-closed).
+
+Correction: this global Resend account is the personal Gmail account, separate from OraOne/CareerScope logins. Do not overwrite the OraOne saved login; FixHub24 keys/domains live only in the personal-Gmail global account.
