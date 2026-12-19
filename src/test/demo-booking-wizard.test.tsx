@@ -235,7 +235,11 @@ describe("demo booking wizard steps", () => {
 
   it("a merchant persona cannot use the customer booking wizard", async () => {
     wrap(<BookingPage step={0} />, "sample-m1");
-    expect(await screen.findByRole("link", { name: /sign in/i })).toBeInTheDocument();
+    // Role denial now offers the labelled SAMPLE-persona entry in place.
+    expect(
+      await screen.findByRole("heading", { name: /Choose a SAMPLE persona/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("SAMPLE persona")).toHaveValue("sample-c1");
     expect(screen.queryByLabelText(/^service$/i)).not.toBeInTheDocument();
   });
 

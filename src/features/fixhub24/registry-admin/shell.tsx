@@ -5,6 +5,7 @@ import { PageShell, PageTop, Notice } from "../shared";
 import { adminLinks as links } from "./model";
 import { lt, type LocationKey } from "../location-copy";
 import type { Locale } from "../locales";
+import { DemoPersonaEntry, DemoPersonaSwitchLink } from "../demo-pages/shared";
 
 /** Page frame for registry admin: title, role gate, nav rail and search. */
 export function RegistryAdminShell({
@@ -58,6 +59,7 @@ export function RegistryAdminShell({
                 <span>{t(k)}</span>
               </Link>
             ))}
+            <DemoPersonaSwitchLink />
           </nav>
         </aside>
         <div className="workspace-main">
@@ -66,11 +68,14 @@ export function RegistryAdminShell({
             desc={t("terms")}
           />
           {!allowed ? (
-            <Notice warning>
-              {locale === "te-IN"
-                ? "ఈ డెమో పాత్రకు అనుమతి లేదు. పాత్రను మార్చండి."
-                : "This demo role cannot open this screen. Switch persona."}
-            </Notice>
+            <>
+              <Notice warning>
+                {locale === "te-IN"
+                  ? "ఈ డెమో పాత్రకు అనుమతి లేదు. పాత్రను మార్చండి."
+                  : "This demo role cannot open this screen. Switch persona."}
+              </Notice>
+              <DemoPersonaEntry role="admin" />
+            </>
           ) : (
             <div className="min-w-0">
               <label className="form-label">

@@ -87,7 +87,7 @@ Figures below are the post-theme re-verification run.
 
 | Check                        | Recorded result                                                                                                       | Caveat                                                         |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Vitest coverage              | 89.57% lines / 87.72% statements / 80.76% functions / 77.23% branches (thresholds 86/84/76/74); 945 passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
+| Vitest coverage              | 89.74% lines / 87.90% statements / 80.97% functions / 77.25% branches (thresholds 86/84/76/74); 945+ passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
 | Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)             | Authenticated journeys use a mock API                          |
 | Axe accessibility            | 28 public + 41 authenticated routes                                                                                   | Manual keyboard/screen-reader/zoom review pending              |
 | Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                               | Local run, error-level budgets (perf ≥85)                      |

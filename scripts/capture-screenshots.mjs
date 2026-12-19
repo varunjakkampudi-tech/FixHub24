@@ -27,6 +27,11 @@ const groups = [
   { name: "demo", path: "/demo", persona: "sample-c1" },
   { name: "app", path: "/app/home", persona: "sample-c1" },
 ];
+// New-feature surfaces (provider profiles, export/favourites, rebook,
+// chat/photos, earnings/CSV, capacity, push, admin CSV) live behind real
+// role workspaces that demo mode intercepts, so their docs/images shots
+// come from the mock-API-seeded baselines in
+// e2e/visual-new-screens.spec.ts-snapshots/ instead of this script.
 const shots = [
   ...groups.flatMap((g) => [
     { ...g, name: `${g.name}-desktop`, device: desktop },

@@ -95,10 +95,10 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                   </label>
                   <p className="text-xs text-muted-foreground mb-2">
                     {locale === "te-IN"
-                      ? "స్పష్టమైన అనుభవం కోసం 3 ప్రాథమిక పాత్రలు మాత్రమే: కస్టమర్, వ్యాపారి, అడ్మిన్ (నేను)."
-                      : "Only 3 clean roles for crystal clarity: Customer, Merchant, and Admin (Me)."}
+                      ? "4 నమూనా పాత్రలు: కస్టమర్, వ్యాపారి, సాంకేతిక నిపుణుడు, అడ్మిన్."
+                      : "Four SAMPLE roles: Customer, Merchant, Technician and Admin."}
                   </p>
-                  <div className="grid grid-cols-3 gap-2 mb-3">
+                  <div className="grid grid-cols-2 gap-2 mb-3">
                     {[
                       {
                         id: "sample-c1",
@@ -111,6 +111,11 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                         desc: "Provider",
                       },
                       {
+                        id: "sample-t1",
+                        label: locale === "te-IN" ? "సాంకేతిక నిపుణుడు" : "Technician",
+                        desc: "Jobs",
+                      },
+                      {
                         id: "sample-admin",
                         label: locale === "te-IN" ? "అడ్మిన్ (నేను)" : "Admin (Me)",
                         desc: "Console",
@@ -119,6 +124,7 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                       <button
                         key={roleChoice.id}
                         type="button"
+                        aria-pressed={selected === roleChoice.id}
                         onClick={() => setSelected(roleChoice.id)}
                         className={`flex flex-col items-center justify-center p-3 rounded-lg border text-center transition-all ${
                           selected === roleChoice.id
@@ -144,6 +150,9 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                     </option>
                     <option value="sample-m1">
                       Merchant · {locale === "te-IN" ? "వ్యాపారి" : "Merchant"}
+                    </option>
+                    <option value="sample-t1">
+                      Technician · {locale === "te-IN" ? "సాంకేతిక నిపుణుడు" : "Technician"}
                     </option>
                     <option value="sample-admin">
                       Admin (Me) · {locale === "te-IN" ? "అడ్మిన్" : "Super Admin"}

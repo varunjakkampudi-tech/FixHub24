@@ -56,6 +56,7 @@ import { DemoBookingRoute } from "@/features/fixhub24/demo-pages/booking-detail"
 import { BookingList, DemoBookings } from "@/features/fixhub24/demo-pages/bookings-list";
 import { AvailabilityPanel } from "@/features/fixhub24/demo-pages/panels";
 import { DemoPage } from "@/features/fixhub24/demo-pages/scenario";
+import { RoleGate } from "@/features/fixhub24/demo-pages/shared";
 import { MockMapAdapter } from "@/features/fixhub24/map-adapter";
 import { registerServiceWorker } from "@/features/fixhub24/pwa";
 
@@ -242,6 +243,41 @@ describe("registry admin demo pages", () => {
       fireEvent.change(search, { target: { value: "zzzz-no-city" } });
       expect(screen.queryByText(/Tanuku/i)).not.toBeInTheDocument();
     }
+  });
+});
+
+describe("SAMPLE persona entry on demo role denial", () => {
+  it("technician denial offers a labelled picker defaulting to a technician and opens in place", () => {
+    wrap(
+      <RoleGate role="technician">
+        <p>Technician workspace content</p>
+      </RoleGate>,
+      "",
+    );
+    expect(screen.queryByText("Technician workspace content")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /Choose a SAMPLE persona to explore this demo · Technician/,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/no professional is dispatched/i)).toBeInTheDocument();
+    const picker = screen.getByLabelText("SAMPLE persona");
+    expect(picker).toHaveValue("sample-t1");
+    expect(screen.getByRole("link", { name: "Demo switcher" })).toHaveAttribute("href", "/demo");
+    fireEvent.click(screen.getByRole("button", { name: "Continue as selected SAMPLE persona" }));
+    expect(screen.getByText("Technician workspace content")).toBeInTheDocument();
+  });
+
+  it("persona entry is labelled in Telugu when locale is te-IN", () => {
+    localStorage.setItem("fixhub24-locale", "te-IN");
+    wrap(
+      <RoleGate role="merchant">
+        <p>Merchant workspace content</p>
+      </RoleGate>,
+      "",
+    );
+    expect(screen.getByLabelText("నమూనా ఖాతా")).toHaveValue("sample-m1");
+    expect(screen.getByRole("button", { name: "ఎంచుకున్న నమూనా ఖాతాతో కొనసాగించండి" })).toBeInTheDocument();
   });
 });
 

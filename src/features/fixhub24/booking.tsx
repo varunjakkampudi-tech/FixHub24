@@ -11,7 +11,7 @@ import { calculate, categoriesDemo, type Category, type Role } from "./demo-mode
 import { dt } from "./demo-copy";
 import { CityPicker, AddressEditor, SampleProviders } from "./location-ui";
 import { enabledServices, ratesFor } from "./location-model";
-import { DemoBookings } from "./demo-pages";
+import { DemoBookings, DemoPersonaEntry, DemoPersonaSwitchLink } from "./demo-pages";
 import { resolveApiSessionMode, type ApiSessionMode } from "./api-client";
 import { RealBookingHistory, RealBookingPage } from "./real-booking";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
@@ -176,12 +176,13 @@ function DemoBookingPage({ step = 0 }: { step?: number }) {
         {!demo.persona || demo.persona.role !== "customer" ? (
           <>
             <Notice warning>{dt("session", locale)}</Notice>
-            <Button asChild>
-              <Link to="/sign-in">{dt("signin", locale)}</Link>
-            </Button>
+            <DemoPersonaEntry role="customer" />
           </>
         ) : (
           <>
+            <p className="mb-4">
+              <DemoPersonaSwitchLink className="inline-flex min-h-11 items-center underline" />
+            </p>
             <CityPicker />
             <SampleProviders serviceId={service?.id ?? cat} />
             <div className="content-grid">

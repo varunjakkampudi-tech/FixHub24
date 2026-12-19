@@ -30,7 +30,13 @@ export default defineConfig({
     },
     {
       name: "demo-fixture",
-      testMatch: [/demo-.*\.spec\.ts/, /locale-booking-continuity\.spec\.ts/],
+      // accessibility-keyboard also runs here: its demo-booking/persona
+      // tests gate on project name, production tests skip on this project.
+      testMatch: [
+        /demo-.*\.spec\.ts/,
+        /locale-booking-continuity\.spec\.ts/,
+        /accessibility-keyboard\.spec\.ts/,
+      ],
       use: { ...devices["Desktop Chrome"], baseURL: "http://127.0.0.1:5174" },
     },
   ],

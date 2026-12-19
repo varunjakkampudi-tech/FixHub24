@@ -42,10 +42,10 @@ function DemoPageInner() {
             <h2>{locale === "te-IN" ? "ప్రాథమిక లాగిన్ పాత్రలు" : "Primary Sign-In Roles"}</h2>
             <p className="text-xs text-muted-foreground mb-4">
               {locale === "te-IN"
-                ? "అన్ని ప్రాంతాల్లో గందరగోళం లేని 3 స్పష్టమైన పాత్రలు: కస్టమర్, వ్యాపారి, అడ్మిన్ (నేను)."
-                : "Crystal-clear access for all locations: Customer, Merchant, and Admin (Me)."}
+                ? "4 నమూనా పాత్రలు: కస్టమర్, వ్యాపారి, సాంకేతిక నిపుణుడు, అడ్మిన్."
+                : "Four SAMPLE roles: Customer, Merchant, Technician and Admin."}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
               {[
                 {
                   id: "sample-c1",
@@ -58,6 +58,12 @@ function DemoPageInner() {
                   name: locale === "te-IN" ? "వ్యాపారి" : "Merchant",
                   role: "merchant" as const,
                   desc: locale === "te-IN" ? "పని ఆఫర్‌లను స్వీకరించండి" : "Accept leads & manage jobs",
+                },
+                {
+                  id: "sample-t1",
+                  name: locale === "te-IN" ? "సాంకేతిక నిపుణుడు" : "Technician",
+                  role: "technician" as const,
+                  desc: locale === "te-IN" ? "కేటాయించిన పనులు చూడండి" : "View assigned jobs",
                 },
                 {
                   id: "sample-admin",

@@ -229,11 +229,13 @@ describe("OpenAPI contract vs router", () => {
   });
 
   it("schema-types every success body except the bodiless 204 logout", () => {
-    // The single documented exception: POST /api/v1/auth/logout returns
+    // The single bodiless exception: POST /api/v1/auth/logout returns
     // 204 with no body (response.status(204).end() in api/auth.ts), so it
     // must not declare content. Every other 2xx response carries a schema:
-    // a components/schemas $ref, or a fully typed inline object (the two
-    // health checks, verified live in health-openapi-contract.test.ts).
+    // a components/schemas $ref, a fully typed inline object (the two
+    // health checks, verified live in health-openapi-contract.test.ts), or
+    // the binary image body of the booking-photo download (api/photos.ts
+    // sends stored bytes, never JSON).
     for (const [key, operation] of documentedOperations()) {
       const responses = operation.responses as Record<string, JsonObject>;
       const successes = Object.entries(responses).filter(
@@ -245,6 +247,19 @@ describe("OpenAPI contract vs router", () => {
           expect(status, key).toBe("204");
           expect(response.content, key).toBeUndefined();
           expect(String(response.description), key).toContain("No response body");
+          continue;
+        }
+        if (key === "GET /api/v1/bookings/{bookingId}/photos/{photoId}") {
+          expect(status, key).toBe("200");
+          const content = response.content as Record<string, JsonObject>;
+          expect(Object.keys(content).sort(), key).toEqual([
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+          ]);
+          for (const media of Object.values(content)) {
+            expect(media.schema, key).toEqual({ type: "string", format: "binary" });
+          }
           continue;
         }
         const schema = responseSchema(response);
@@ -405,7 +420,8 @@ describe("OpenAPI contract vs router", () => {
     }
 
     // Breadth guard: every operation except the two inline-typed health
-    // checks and the bodiless 204 logout carries a $ref-typed success body,
+    // checks, the bodiless 204 logout and the binary photo download carries
+    // a $ref-typed success body,
     // and core mutations carry typed request bodies, via components/schemas
     // reuse.
     let typedSuccess = 0;
@@ -425,9 +441,348 @@ describe("OpenAPI contract vs router", () => {
       const schema = content?.["application/json"]?.schema as JsonObject | undefined;
       if (typeof schema?.$ref === "string") typedRequests += 1;
     }
-    expect(typedSuccess).toBe(documented.size - 3);
+    expect(typedSuccess).toBe(documented.size - 4);
     expect(typedRequests).toBeGreaterThanOrEqual(25);
     expect(Object.keys(components.schemas).length).toBeGreaterThanOrEqual(110);
+  });
+
+  it("leaves no generic additionalProperties:true object schema except the document itself", () => {
+    // The only free-form object schema allowed is OpenApiDocument (the
+    // /openapi.json document describing itself, whose info/paths/components
+    // members are document content). Every other object schema, component
+    // or inline, must name its properties or type its additional values
+    // (for example the audit-log metadata scalars).
+    const generic: string[] = [];
+    const walk = (value: unknown, trail: string): void => {
+      if (Array.isArray(value)) {
+        value.forEach((entry, index) => walk(entry, `${trail}[${index}]`));
+        return;
+      }
+      if (value && typeof value === "object") {
+        const node = value as JsonObject;
+        if (node.additionalProperties === true) generic.push(trail);
+        for (const [key, entry] of Object.entries(node)) walk(entry, `${trail}.${key}`);
+      }
+    };
+    walk(document, "$");
+    expect(generic.length).toBeGreaterThan(0);
+    for (const trail of generic) {
+      expect(trail.startsWith("$.components.schemas.OpenApiDocument"), trail).toBe(true);
+    }
+    // No component schema is a bare stub: each one types something.
+    for (const [name, schema] of Object.entries(components.schemas)) {
+      const typed =
+        schema.properties !== undefined ||
+        schema.anyOf !== undefined ||
+        schema.enum !== undefined ||
+        schema.const !== undefined ||
+        schema.type === "string";
+      expect(typed, name).toBe(true);
+    }
+  });
+
+  it("schema-types every request body, including the chat/photo/push/capacity/rebook inputs", () => {
+    // Every documented request body carries a typed object schema with named
+    // properties (never a stub): either a components/schemas $ref or a fully
+    // typed inline object (the WhatsApp inputs in the base paths).
+    let requestBodies = 0;
+    for (const [key, operation] of documentedOperations()) {
+      const requestBody = operation.requestBody as JsonObject | undefined;
+      if (!requestBody) continue;
+      requestBodies += 1;
+      const content = requestBody.content as Record<string, JsonObject>;
+      const schema = content?.["application/json"]?.schema as JsonObject | undefined;
+      expect(schema, `${key} request`).toBeDefined();
+      const target =
+        typeof schema?.$ref === "string"
+          ? components.schemas[String(schema.$ref).replace("#/components/schemas/", "")]
+          : schema;
+      expect(target, `${key} request`).toBeDefined();
+      expect(target?.type, `${key} request`).toBe("object");
+      expect(
+        Object.keys((target?.properties as JsonObject | undefined) ?? {}).length,
+        `${key} request`,
+      ).toBeGreaterThan(0);
+      expect(target?.additionalProperties, `${key} request`).not.toBe(true);
+    }
+    expect(requestBodies).toBeGreaterThanOrEqual(25);
+
+    const documented = documentedOperations();
+    const requestRef = (key: string): string | undefined => {
+      const operation = documented.get(key) as JsonObject;
+      const requestBody = operation.requestBody as JsonObject | undefined;
+      const content = requestBody?.content as Record<string, JsonObject> | undefined;
+      const schema = content?.["application/json"]?.schema as JsonObject | undefined;
+      return schema?.$ref as string | undefined;
+    };
+    const expectedRequests: Record<string, string> = {
+      "POST /api/v1/customer/bookings/{id}/rebook": "RebookInput",
+      "POST /api/v1/bookings/{bookingId}/chat/messages": "BookingChatMessageInput",
+      "POST /api/v1/bookings/{bookingId}/photos": "BookingPhotoUploadInput",
+      "POST /api/v1/push/subscriptions": "PushSubscriptionInput",
+      "DELETE /api/v1/push/subscriptions": "PushUnsubscribeInput",
+      "PATCH /api/v1/merchant/capacity": "MerchantCapacityInput",
+    };
+    for (const [key, schemaName] of Object.entries(expectedRequests)) {
+      expect(requestRef(key), key).toBe(`#/components/schemas/${schemaName}`);
+    }
+    // Operations whose handlers read no body must not document one.
+    for (const key of [
+      "POST /api/v1/bookings/{bookingId}/chat/read",
+      "PUT /api/v1/customer/favourites/merchants/{merchantId}",
+      "DELETE /api/v1/customer/favourites/merchants/{merchantId}",
+      "PUT /api/v1/customer/favourites/services/{serviceId}",
+      "DELETE /api/v1/customer/favourites/services/{serviceId}",
+      "DELETE /api/v1/bookings/{bookingId}/photos/{photoId}",
+    ]) {
+      expect(documented.get(key)?.requestBody, key).toBeUndefined();
+    }
+
+    // Field-level guards read from the handler input schemas, so a request
+    // schema cannot quietly drop or invent fields.
+    const schemas = components.schemas;
+    expect(Object.keys(schemas.RebookInput.properties as JsonObject).sort()).toEqual([
+      "addressId",
+      "note",
+      "scheduledAt",
+      "scheduledFor",
+    ]);
+    expect(schemas.RebookInput.required).toBeUndefined();
+    expect(schemas.BookingChatMessageInput.required).toEqual(["body"]);
+    expect(schemas.BookingPhotoUploadInput.required).toEqual(["contentBase64"]);
+    expect(
+      (schemas.BookingPhotoUploadInput.properties as Record<string, JsonObject>).contentType.enum,
+    ).toEqual(["image/jpeg", "image/png", "image/webp"]);
+    expect(schemas.PushSubscriptionInput.required).toEqual(["endpoint", "keys"]);
+    expect(schemas.PushUnsubscribeInput.anyOf).toHaveLength(2);
+    expect(schemas.MerchantCapacityInput.minProperties).toBe(1);
+    expect(
+      (schemas.MerchantCapacityInput.properties as Record<string, JsonObject>)
+        .maxConcurrentBookings,
+    ).toMatchObject({ type: "integer", minimum: 1, maximum: 50 });
+    expect(
+      (schemas.MerchantCapacityInput.properties as Record<string, JsonObject>).maxDailyBookings,
+    ).toMatchObject({ type: "integer", minimum: 1, maximum: 200 });
+  });
+
+  it("types the export/rebook/favourites/chat/photo/push/capacity/profile/earnings bodies", () => {
+    const documented = documentedOperations();
+    const expected: Record<string, Record<string, string>> = {
+      "GET /api/v1/customer/data-export": { "200": "CustomerDataExport" },
+      "POST /api/v1/customer/bookings/{id}/rebook": {
+        "201": "RebookResponse",
+        "200": "RebookResponse",
+      },
+      "GET /api/v1/customer/favourites": { "200": "FavouritePage" },
+      "PUT /api/v1/customer/favourites/merchants/{merchantId}": {
+        "201": "FavouriteMutationResponse",
+        "200": "FavouriteMutationResponse",
+      },
+      "DELETE /api/v1/customer/favourites/merchants/{merchantId}": {
+        "200": "FavouriteRemovalResponse",
+      },
+      "PUT /api/v1/customer/favourites/services/{serviceId}": {
+        "201": "FavouriteMutationResponse",
+        "200": "FavouriteMutationResponse",
+      },
+      "DELETE /api/v1/customer/favourites/services/{serviceId}": {
+        "200": "FavouriteRemovalResponse",
+      },
+      "GET /api/v1/bookings/{bookingId}/chat/messages": { "200": "BookingChatPage" },
+      "POST /api/v1/bookings/{bookingId}/chat/messages": {
+        "201": "BookingChatMessageResponse",
+      },
+      "POST /api/v1/bookings/{bookingId}/chat/read": { "200": "ChatReadResponse" },
+      "GET /api/v1/bookings/{bookingId}/chat/unread-count": {
+        "200": "BookingChatUnreadResponse",
+      },
+      "GET /api/v1/chat/unread-count": { "200": "ChatUnreadResponse" },
+      "GET /api/v1/bookings/{bookingId}/photos": { "200": "BookingPhotoPage" },
+      "POST /api/v1/bookings/{bookingId}/photos": { "201": "BookingPhotoResponse" },
+      "DELETE /api/v1/bookings/{bookingId}/photos/{photoId}": {
+        "200": "BookingPhotoDeletedResponse",
+      },
+      "GET /api/v1/push/status": { "200": "PushStatusResponse" },
+      "GET /api/v1/push/subscriptions": { "200": "PushSubscriptionPage" },
+      "POST /api/v1/push/subscriptions": {
+        "201": "PushSubscriptionResponse",
+        "200": "PushSubscriptionResponse",
+      },
+      "DELETE /api/v1/push/subscriptions": { "200": "PushUnsubscribeResponse" },
+      "GET /api/v1/merchant/capacity": { "200": "MerchantCapacityResponse" },
+      "PATCH /api/v1/merchant/capacity": { "200": "MerchantCapacityResponse" },
+      "GET /api/v1/providers": { "200": "ProviderProfilePage" },
+      "GET /api/v1/providers/{merchantId}": { "200": "ProviderProfileResponse" },
+      "GET /api/v1/merchant/earnings": { "200": "MerchantEarningsResponse" },
+    };
+    for (const [key, responses] of Object.entries(expected)) {
+      const operation = documented.get(key) as JsonObject;
+      expect(operation, key).toBeDefined();
+      const documentedResponses = operation.responses as Record<string, JsonObject>;
+      // No spurious success statuses: the documented 2xx set is exactly the
+      // statuses the handler returns (for example no 201 on a GET list).
+      const successes = Object.keys(documentedResponses)
+        .filter((status) => Number(status) >= 200 && Number(status) < 300)
+        .sort();
+      expect(successes, key).toEqual(Object.keys(responses).sort());
+      for (const [status, schemaName] of Object.entries(responses)) {
+        expect(responseSchemaRef(documentedResponses[status]), `${key} ${status}`).toBe(
+          `#/components/schemas/${schemaName}`,
+        );
+      }
+    }
+
+    // Field-level guards read from the handlers: required sets are exact, so
+    // a schema cannot quietly drop or invent fields.
+    const schemas = components.schemas;
+    const requiredOf = (name: string): string[] =>
+      [...((schemas[name].required as string[] | undefined) ?? [])].sort();
+    expect(requiredOf("CustomerDataExport")).toEqual([
+      "addresses",
+      "bookings",
+      "exportedAt",
+      "formatVersion",
+      "profile",
+      "reviews",
+      "supportTickets",
+    ]);
+    expect(requiredOf("RebookResponse")).toEqual(["booking"]);
+    expect(requiredOf("FavouritePage")).toEqual(["items", "pagination"]);
+    expect(requiredOf("FavouriteMerchant")).toEqual([
+      "acceptingJobs",
+      "businessName",
+      "favouritedAt",
+      "kind",
+      "merchantId",
+      "rating",
+      "serviceRadiusKm",
+      "verificationStatus",
+    ]);
+    expect(requiredOf("FavouriteService")).toEqual([
+      "active",
+      "category",
+      "description",
+      "favouritedAt",
+      "kind",
+      "name",
+      "serviceId",
+      "slug",
+    ]);
+    expect(requiredOf("FavouriteMutationResponse")).toEqual(["created", "item"]);
+    expect(requiredOf("FavouriteRemovalResponse")).toEqual(["item"]);
+    expect(requiredOf("BookingChatPage")).toEqual([
+      "bookingStatus",
+      "canSend",
+      "items",
+      "pagination",
+    ]);
+    expect(requiredOf("BookingChatMessage")).toEqual([
+      "body",
+      "bookingId",
+      "createdAt",
+      "id",
+      "mine",
+      "senderRole",
+    ]);
+    expect(requiredOf("BookingChatMessageResponse")).toEqual(["item"]);
+    expect(requiredOf("ChatReadResponse")).toEqual(["bookingId", "readAt", "unreadCount"]);
+    expect(requiredOf("BookingChatUnreadResponse")).toEqual(["bookingId", "unreadCount"]);
+    expect(requiredOf("ChatUnreadResponse")).toEqual(["unreadCount"]);
+    expect(requiredOf("BookingPhotoPage")).toEqual([
+      "items",
+      "maxPhotoBytes",
+      "maxPhotosPerBooking",
+    ]);
+    expect(requiredOf("BookingPhoto")).toEqual([
+      "bookingId",
+      "byteSize",
+      "contentType",
+      "createdAt",
+      "downloadPath",
+      "fileName",
+      "id",
+      "uploadedBy",
+    ]);
+    expect(requiredOf("BookingPhotoResponse")).toEqual(["item"]);
+    expect(requiredOf("BookingPhotoDeletedResponse")).toEqual(["item"]);
+    expect(requiredOf("PushStatusResponse")).toEqual(["enabled", "publicKey"]);
+    expect(requiredOf("PushSubscriptionPage")).toEqual(["enabled", "items"]);
+    expect(requiredOf("PushSubscriptionSummary")).toEqual([
+      "createdAt",
+      "endpointHost",
+      "expirationTime",
+      "id",
+      "lastSuccessAt",
+      "updatedAt",
+      "userAgent",
+    ]);
+    expect(requiredOf("PushSubscriptionResponse")).toEqual(["created", "item"]);
+    expect(requiredOf("PushUnsubscribeResponse")).toEqual(["deleted"]);
+    expect(requiredOf("MerchantCapacityResponse")).toEqual(["capacity"]);
+    expect(requiredOf("ProviderProfilePage")).toEqual(["items", "pagination"]);
+    expect(requiredOf("ProviderProfile")).toEqual([
+      "acceptingJobs",
+      "businessName",
+      "coverage",
+      "currency",
+      "id",
+      "rating",
+      "services",
+    ]);
+    expect(requiredOf("ProviderProfileResponse")).toEqual(["item"]);
+    expect(requiredOf("MerchantEarningsResponse")).toEqual([
+      "items",
+      "pagination",
+      "range",
+      "totals",
+    ]);
+    expect(requiredOf("MerchantEarningEntry")).toEqual([
+      "bookingId",
+      "cashConfirmedAt",
+      "commissionPaise",
+      "commissionRateBps",
+      "completedAt",
+      "currency",
+      "customerConfirmedAt",
+      "grossPaise",
+      "invoiceNumber",
+      "invoiceTotalPaise",
+      "netPaise",
+      "paymentId",
+      "paymentMethod",
+      "paymentStatus",
+      "serviceCategory",
+      "serviceName",
+    ]);
+
+    // Privacy guards: sender identity, push endpoints/keys and provider
+    // contact details must never appear in these schemas.
+    const chatProperties = schemas.BookingChatMessage.properties as Record<string, JsonObject>;
+    expect(chatProperties.senderId).toBeUndefined();
+    const pushProperties = schemas.PushSubscriptionSummary.properties as Record<string, JsonObject>;
+    expect(pushProperties.endpoint).toBeUndefined();
+    expect(pushProperties.p256dh).toBeUndefined();
+    expect(pushProperties.authSecret).toBeUndefined();
+    for (const name of ["ProviderProfile", "ProviderProfileDetail"]) {
+      const properties = schemas[name].properties as Record<string, JsonObject>;
+      expect(properties.publicPhone, name).toBeUndefined();
+      expect(properties.email, name).toBeUndefined();
+      expect(properties.latitude, name).toBeUndefined();
+      expect(properties.longitude, name).toBeUndefined();
+    }
+    // Detail-only star distribution; the list rating has no distribution.
+    const detailRating = (schemas.ProviderProfileDetail.properties as Record<string, JsonObject>)
+      .rating;
+    expect(detailRating.required).toEqual(["average", "count", "distribution"]);
+    expect(schemas.RatingSummary.required).toEqual(["average", "count"]);
+    // Pilot commission is honestly zero, never an invented rate.
+    const totals = (schemas.MerchantEarningsResponse.properties as Record<string, JsonObject>)
+      .totals;
+    expect(totals.properties).toMatchObject({
+      commissionPaise: { const: 0 },
+      commissionRateBps: { const: 0 },
+      currency: { const: "INR" },
+    });
   });
 
   it("serves the same document at /openapi.json with the ApiError envelope live", async () => {

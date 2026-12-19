@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useId, useState } from "react";
 import {
   Bell,
   CalendarDays,
@@ -8,6 +9,7 @@ import {
   Plus,
   Settings,
   UserRound,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageTop, Notice } from "../shared";
@@ -15,6 +17,80 @@ import { useDemo } from "../demo-context";
 import { useFixHub24 } from "../context";
 import { dt, type DemoKey } from "../demo-copy";
 import { type Role } from "../demo-model";
+
+/**
+ * Discoverable SAMPLE-persona entry for demo role-denial states (booking and
+ * customer/merchant/technician/admin workspaces). Demo-only module: it is
+ * reached only through demo surfaces, so production builds never render it.
+ * Reuses the existing demo login (demo-context) and links to the /demo
+ * persona picker (/sign-in is the real email-code flow even in demo builds);
+ * choosing here stays on the current route so the gate opens in
+ * place instead of sending the visitor hunting for the toolbar switcher.
+ */
+export function DemoPersonaEntry({ role }: { role: Role }) {
+  const demo = useDemo();
+  const { locale } = useFixHub24();
+  const personas = demo.state.personas.filter((p) => !p.deactivated);
+  const preferred = personas.find((p) => p.role === role) ?? personas[0];
+  const [selected, setSelected] = useState(preferred?.id ?? "");
+  const headingId = useId();
+  const selectId = useId();
+  const value = personas.some((p) => p.id === selected) ? selected : (preferred?.id ?? "");
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-testid="demo-persona-entry"
+      className="mt-6 max-w-xl rounded-lg border border-border bg-card p-5"
+    >
+      <h2 id={headingId} className="text-lg font-bold">
+        {dt("personaEntry", locale)} · {dt(role, locale)}
+      </h2>
+      <div className="mt-3">
+        <Notice warning>{dt("personaEntryHelp", locale)}</Notice>
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (value) demo.login(value);
+        }}
+      >
+        <label className="form-label" htmlFor={selectId}>
+          {dt("personaPickerLabel", locale)}
+        </label>
+        <select
+          id={selectId}
+          className="form-input"
+          value={value}
+          onChange={(e) => setSelected(e.target.value)}
+        >
+          {personas.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} · {dt(p.role, locale)}
+            </option>
+          ))}
+        </select>
+        <div className="demo-action-row">
+          <Button type="submit" disabled={!value}>
+            {dt("continueAsPersona", locale)}
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/demo">{dt("switcher", locale)}</Link>
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+/** Compact labelled link to the /demo SAMPLE-persona picker (demo only). */
+export function DemoPersonaSwitchLink({ className }: { className?: string }) {
+  const { locale } = useFixHub24();
+  return (
+    <Link to="/demo" className={className} data-testid="demo-persona-switch">
+      <span>{dt("switchPersona", locale)}</span>
+    </Link>
+  );
+}
 
 export function RoleGate({ role, children }: { role: Role; children: React.ReactNode }) {
   const { persona } = useDemo();
@@ -24,9 +100,7 @@ export function RoleGate({ role, children }: { role: Role; children: React.React
       <>
         <PageTop title={dt("signin", locale)} />
         <Notice warning>{dt("permission", locale)}</Notice>
-        <Button asChild>
-          <Link to="/sign-in">{dt("signin", locale)}</Link>
-        </Button>
+        <DemoPersonaEntry role={role} />
       </>
     );
   return <>{children}</>;
@@ -104,6 +178,15 @@ export function DemoWorkspace({ role, children }: { role: Role; children: React.
               </Link>
             );
           })}
+          <Link
+            to="/demo"
+            title={dt("switchPersona", locale)}
+            aria-label={dt("switchPersona", locale)}
+            data-testid="demo-persona-switch"
+          >
+            <Users aria-hidden="true" />
+            <span>{dt("switchPersona", locale)}</span>
+          </Link>
         </nav>
       </aside>
       <div className="workspace-main">{children}</div>

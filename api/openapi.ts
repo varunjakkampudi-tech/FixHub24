@@ -131,7 +131,7 @@ const baseDocument = {
             description: "OpenAPI 3.1 document.",
             content: {
               "application/json": {
-                schema: { type: "object", additionalProperties: true },
+                schema: { $ref: "#/components/schemas/OpenApiDocument" },
               },
             },
           },
@@ -1631,6 +1631,19 @@ const baseDocument = {
     "/api/v1/customer/bookings/{id}/rebook": {
       post: {
         summary: "Rebook a completed or cancelled booking",
+        parameters: [
+          {
+            name: "Idempotency-Key",
+            in: "header",
+            required: true,
+            schema: {
+              type: "string",
+              pattern: "^[A-Za-z0-9._:-]{16,128}$",
+              minLength: 16,
+              maxLength: 128,
+            },
+          },
+        ],
         responses: {
           "201": { description: "OK." },
           "200": { description: "OK." },
@@ -1645,6 +1658,23 @@ const baseDocument = {
     "/api/v1/customer/favourites": {
       get: {
         summary: "List own favourite merchants or services",
+        parameters: [
+          {
+            name: "kind",
+            in: "query",
+            schema: { type: "string", enum: ["merchant", "service"], default: "merchant" },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0, maximum: 100000, default: 0 },
+          },
+        ],
         responses: {
           "200": { description: "OK." },
           "400": { description: "Error." },
@@ -1701,9 +1731,20 @@ const baseDocument = {
     "/api/v1/bookings/{bookingId}/chat/messages": {
       get: {
         summary: "List booking chat messages (participants only)",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0, maximum: 100000, default: 0 },
+          },
+        ],
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1717,7 +1758,6 @@ const baseDocument = {
       post: {
         summary: "Send booking chat message",
         responses: {
-          "200": { description: "OK." },
           "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
@@ -1735,7 +1775,6 @@ const baseDocument = {
         summary: "Mark booking chat read",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1752,7 +1791,6 @@ const baseDocument = {
         summary: "Booking chat unread count",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1769,7 +1807,6 @@ const baseDocument = {
         summary: "Total chat unread count",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1786,7 +1823,6 @@ const baseDocument = {
         summary: "List booking photos",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1800,7 +1836,6 @@ const baseDocument = {
       post: {
         summary: "Upload booking photo (base64, jpeg/png/webp, max 5MiB)",
         responses: {
-          "200": { description: "OK." },
           "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
@@ -1817,8 +1852,14 @@ const baseDocument = {
       get: {
         summary: "Download booking photo",
         responses: {
-          "200": { description: "OK." },
-          "201": { description: "OK." },
+          "200": {
+            description: "The stored image bytes (metadata stripped at upload).",
+            content: {
+              "image/jpeg": { schema: { type: "string", format: "binary" } },
+              "image/png": { schema: { type: "string", format: "binary" } },
+              "image/webp": { schema: { type: "string", format: "binary" } },
+            },
+          },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1833,7 +1874,6 @@ const baseDocument = {
         summary: "Delete own booking photo",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1850,7 +1890,6 @@ const baseDocument = {
         summary: "Web push status and VAPID public key",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1858,7 +1897,10 @@ const baseDocument = {
           "409": { description: "Error." },
           "413": { description: "Error." },
           "415": { description: "Error." },
-          "503": { description: "Error." },
+          "503": {
+            description:
+              "Push is not configured: enabled false, publicKey null, plus the standard error envelope.",
+          },
         },
       },
     },
@@ -1867,7 +1909,6 @@ const baseDocument = {
         summary: "List own push subscriptions",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1897,7 +1938,6 @@ const baseDocument = {
         summary: "Unsubscribe device from web push",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1914,7 +1954,6 @@ const baseDocument = {
         summary: "Get own slot capacity and usage",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1929,7 +1968,6 @@ const baseDocument = {
         summary: "Update own slot capacity",
         responses: {
           "200": { description: "OK." },
-          "201": { description: "OK." },
           "400": { description: "Error." },
           "401": { description: "Error." },
           "403": { description: "Error." },
@@ -1944,6 +1982,32 @@ const baseDocument = {
     "/api/v1/providers": {
       get: {
         summary: "List verified public provider profiles with aggregated ratings",
+        parameters: [
+          {
+            name: "category",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: ["electrician", "plumbing", "ac", "appliance"],
+            },
+          },
+          { name: "serviceId", in: "query", schema: { type: "string", format: "uuid" } },
+          {
+            name: "acceptingJobs",
+            in: "query",
+            schema: { type: "string", enum: ["true", "false"] },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0, maximum: 100000, default: 0 },
+          },
+        ],
         responses: {
           "200": { description: "OK." },
           "400": { description: "Error." },
@@ -1968,6 +2032,32 @@ const baseDocument = {
     "/api/v1/merchant/earnings": {
       get: {
         summary: "Merchant earnings ledger (cash-confirmed, 0% pilot commission)",
+        parameters: [
+          {
+            name: "from",
+            in: "query",
+            description:
+              "Inclusive lower bound on cash confirmation: a YYYY-MM-DD date (UTC day) or an ISO date-time with offset.",
+            schema: { type: "string" },
+          },
+          {
+            name: "to",
+            in: "query",
+            description:
+              "Upper bound on cash confirmation: a YYYY-MM-DD date covers that whole UTC day; an ISO date-time with offset is exclusive.",
+            schema: { type: "string" },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0, maximum: 100000, default: 0 },
+          },
+        ],
         responses: {
           "200": { description: "OK." },
           "400": { description: "Error." },
@@ -2081,22 +2171,927 @@ const baseDocument = {
       },
     },
     schemas: {
-      CustomerDataExport: { type: "object", additionalProperties: true },
-      RebookResponse: { type: "object", additionalProperties: true },
-      FavouritePage: { type: "object", additionalProperties: true },
-      BookingChatPage: { type: "object", additionalProperties: true },
-      BookingChatMessageResponse: { type: "object", additionalProperties: true },
-      ChatUnreadResponse: { type: "object", additionalProperties: true },
-      BookingPhotoPage: { type: "object", additionalProperties: true },
-      BookingPhotoResponse: { type: "object", additionalProperties: true },
-      PushStatusResponse: { type: "object", additionalProperties: true },
-      PushSubscriptionPage: { type: "object", additionalProperties: true },
-      PushSubscriptionResponse: { type: "object", additionalProperties: true },
-      MerchantCapacityResponse: { type: "object", additionalProperties: true },
-      FavouriteMutationResponse: { type: "object", additionalProperties: true },
-      ProviderProfilePage: { type: "object", additionalProperties: true },
-      ProviderProfileResponse: { type: "object", additionalProperties: true },
-      MerchantEarningsResponse: { type: "object", additionalProperties: true },
+      CustomerDataExport: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Own-data export from exportData in api/customer-data.ts. Section rows keep their database column names; profile keys are camelCase. Secrets, other users' identifiers and quote hashes are never selected.",
+        properties: {
+          exportedAt: { type: "string", format: "date-time" },
+          formatVersion: { const: 1 },
+          profile: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              email: { type: "string", format: "email", maxLength: 254 },
+              displayName: { type: ["string", "null"], maxLength: 80 },
+              locale: { type: "string", enum: ["en-IN", "te-IN"] },
+              status: {
+                type: "string",
+                enum: ["active", "suspended", "deletion_pending", "deleted"],
+              },
+              emailVerifiedAt: { type: ["string", "null"], format: "date-time" },
+              createdAt: { type: "string", format: "date-time" },
+              updatedAt: { type: "string", format: "date-time" },
+              roles: { type: "array", items: { $ref: "#/components/schemas/Role" } },
+            },
+            required: [
+              "id",
+              "email",
+              "displayName",
+              "locale",
+              "status",
+              "emailVerifiedAt",
+              "createdAt",
+              "updatedAt",
+              "roles",
+            ],
+          },
+          addresses: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              description: "Own addresses, including soft-deleted ones (deleted_at set).",
+              properties: {
+                id: { type: "string", format: "uuid" },
+                label: { type: "string" },
+                address: { type: "string" },
+                locality: { type: "string" },
+                latitude: { type: ["number", "null"], minimum: -90, maximum: 90 },
+                longitude: { type: ["number", "null"], minimum: -180, maximum: 180 },
+                created_at: { type: "string", format: "date-time" },
+                updated_at: { type: "string", format: "date-time" },
+                deleted_at: { type: ["string", "null"], format: "date-time" },
+              },
+              required: [
+                "id",
+                "label",
+                "address",
+                "locality",
+                "latitude",
+                "longitude",
+                "created_at",
+                "updated_at",
+                "deleted_at",
+              ],
+            },
+          },
+          bookings: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                id: { type: "string", format: "uuid" },
+                service_id: { type: "string", format: "uuid" },
+                service_slug: { type: "string" },
+                service_name: { type: "string" },
+                service_category: { $ref: "#/components/schemas/ServiceCategory" },
+                address_id: { type: "string", format: "uuid" },
+                business_name: { type: ["string", "null"] },
+                status: { $ref: "#/components/schemas/BookingStatus" },
+                scheduled_at: { type: ["string", "null"], format: "date-time" },
+                customer_note: { type: "string", maxLength: 2000 },
+                visit_price_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+                labor_estimate_paise: { type: "integer", minimum: 0, maximum: 100000000 },
+                parts_estimate_paise: {
+                  type: ["integer", "null"],
+                  minimum: 0,
+                  maximum: 100000000,
+                },
+                currency: { const: "INR" },
+                payment_method: { const: "cash_on_completion" },
+                customer_quote_accepted_at: { type: ["string", "null"], format: "date-time" },
+                cancelled_at: { type: ["string", "null"], format: "date-time" },
+                cancellation_reason: { type: "string", maxLength: 500 },
+                reschedule_count: { type: "integer", minimum: 0, maximum: 20 },
+                no_show_reported_at: { type: ["string", "null"], format: "date-time" },
+                completed_at: { type: ["string", "null"], format: "date-time" },
+                created_at: { type: "string", format: "date-time" },
+                updated_at: { type: "string", format: "date-time" },
+              },
+              required: [
+                "id",
+                "service_id",
+                "service_slug",
+                "service_name",
+                "service_category",
+                "address_id",
+                "business_name",
+                "status",
+                "scheduled_at",
+                "customer_note",
+                "visit_price_paise",
+                "labor_estimate_paise",
+                "parts_estimate_paise",
+                "currency",
+                "payment_method",
+                "customer_quote_accepted_at",
+                "cancelled_at",
+                "cancellation_reason",
+                "reschedule_count",
+                "no_show_reported_at",
+                "completed_at",
+                "created_at",
+                "updated_at",
+              ],
+            },
+          },
+          reviews: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                id: { type: "string", format: "uuid" },
+                booking_id: { type: "string", format: "uuid" },
+                service_name: { type: "string" },
+                business_name: { type: ["string", "null"] },
+                rating: { type: "integer", minimum: 1, maximum: 5 },
+                comment: { type: "string", maxLength: 2000 },
+                created_at: { type: "string", format: "date-time" },
+              },
+              required: [
+                "id",
+                "booking_id",
+                "service_name",
+                "business_name",
+                "rating",
+                "comment",
+                "created_at",
+              ],
+            },
+          },
+          supportTickets: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                id: { type: "string", format: "uuid" },
+                booking_id: { type: ["string", "null"], format: "uuid" },
+                subject: { type: "string" },
+                description: { type: "string" },
+                status: { type: "string", enum: ["open", "in_review", "resolved"] },
+                response_text: { type: ["string", "null"] },
+                version: { type: "integer", minimum: 0 },
+                created_at: { type: "string", format: "date-time" },
+                updated_at: { type: "string", format: "date-time" },
+                responses: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    additionalProperties: false,
+                    properties: {
+                      id: { type: "string", format: "uuid" },
+                      response_text: { type: "string" },
+                      status: { type: "string", enum: ["open", "in_review", "resolved"] },
+                      version: { type: "integer", minimum: 1 },
+                      created_at: { type: "string", format: "date-time" },
+                    },
+                    required: ["id", "response_text", "status", "version", "created_at"],
+                  },
+                },
+              },
+              required: [
+                "id",
+                "booking_id",
+                "subject",
+                "description",
+                "status",
+                "response_text",
+                "version",
+                "created_at",
+                "updated_at",
+                "responses",
+              ],
+            },
+          },
+        },
+        required: [
+          "exportedAt",
+          "formatVersion",
+          "profile",
+          "addresses",
+          "bookings",
+          "reviews",
+          "supportTickets",
+        ],
+      },
+      RebookInput: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "All fields optional (send {} to clone the source booking as-is). scheduledAt is an alias for scheduledFor; if both are sent they must be the same instant. The scheduled time must be at least ten minutes ahead and within ninety days (refinements in api/customer-data.ts). Requires an Idempotency-Key header.",
+        properties: {
+          scheduledFor: { type: "string", format: "date-time" },
+          scheduledAt: { type: "string", format: "date-time" },
+          note: { type: "string", maxLength: 2000 },
+          addressId: { type: "string", format: "uuid" },
+        },
+      },
+      RebookResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "New booking created by rebook in api/customer-data.ts; an identical idempotent retry returns the same body with 200 instead of 201.",
+        properties: {
+          booking: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              sourceBookingId: { type: "string", format: "uuid" },
+              serviceId: { type: "string", format: "uuid" },
+              serviceName: { type: "string" },
+              addressId: { type: "string", format: "uuid" },
+              scheduledAt: { type: ["string", "null"], format: "date-time" },
+              status: { const: "offered" },
+              paymentMethod: { const: "cash_on_completion" },
+              currency: { const: "INR" },
+              estimate: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  visitPaise: { type: "integer", minimum: 0, maximum: 100000000 },
+                  laborFromPaise: { type: "integer", minimum: 0, maximum: 100000000 },
+                  totalFromPaise: { type: "integer", minimum: 0 },
+                },
+                required: ["visitPaise", "laborFromPaise", "totalFromPaise"],
+              },
+              eligibleProviderCandidates: { type: "integer", minimum: 1 },
+              notificationStatus: { const: "not_dispatched" },
+              notice: { type: "string" },
+              createdAt: { type: "string", format: "date-time" },
+            },
+            required: [
+              "id",
+              "sourceBookingId",
+              "serviceId",
+              "serviceName",
+              "addressId",
+              "scheduledAt",
+              "status",
+              "paymentMethod",
+              "currency",
+              "estimate",
+              "eligibleProviderCandidates",
+              "notificationStatus",
+              "notice",
+              "createdAt",
+            ],
+          },
+        },
+        required: ["booking"],
+      },
+      RatingSummary: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Aggregate of reviews on completed bookings. average is null (never 0) until a real review exists.",
+        properties: {
+          average: { type: ["number", "null"], minimum: 1, maximum: 5 },
+          count: { type: "integer", minimum: 0 },
+        },
+        required: ["average", "count"],
+      },
+      FavouriteMerchant: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          kind: { const: "merchant" },
+          merchantId: { type: "string", format: "uuid" },
+          businessName: { type: "string" },
+          verificationStatus: {
+            type: "string",
+            enum: ["pending", "verified", "rejected", "suspended"],
+          },
+          acceptingJobs: { type: "boolean" },
+          serviceRadiusKm: { type: "number", minimum: 0.5, maximum: 100 },
+          rating: { $ref: "#/components/schemas/RatingSummary" },
+          favouritedAt: { type: "string", format: "date-time" },
+        },
+        required: [
+          "kind",
+          "merchantId",
+          "businessName",
+          "verificationStatus",
+          "acceptingJobs",
+          "serviceRadiusKm",
+          "rating",
+          "favouritedAt",
+        ],
+      },
+      FavouriteService: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          kind: { const: "service" },
+          serviceId: { type: "string", format: "uuid" },
+          slug: { type: "string" },
+          name: { type: "string" },
+          category: { $ref: "#/components/schemas/ServiceCategory" },
+          description: { type: "string" },
+          active: { type: "boolean" },
+          favouritedAt: { type: "string", format: "date-time" },
+        },
+        required: [
+          "kind",
+          "serviceId",
+          "slug",
+          "name",
+          "category",
+          "description",
+          "active",
+          "favouritedAt",
+        ],
+      },
+      FavouritePage: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "One kind per page, selected by the kind query parameter (merchant by default) in api/favourites.ts.",
+        properties: {
+          items: {
+            type: "array",
+            items: {
+              anyOf: [
+                { $ref: "#/components/schemas/FavouriteMerchant" },
+                { $ref: "#/components/schemas/FavouriteService" },
+              ],
+            },
+          },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      FavouriteMutationResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Add-favourite result from api/favourites.ts: 201 with created true for a new bookmark, 200 with created false for an existing one.",
+        properties: {
+          item: {
+            anyOf: [
+              {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  kind: { const: "merchant" },
+                  merchantId: { type: "string", format: "uuid" },
+                  favouritedAt: { type: "string", format: "date-time" },
+                },
+                required: ["kind", "merchantId", "favouritedAt"],
+              },
+              {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  kind: { const: "service" },
+                  serviceId: { type: "string", format: "uuid" },
+                  favouritedAt: { type: "string", format: "date-time" },
+                },
+                required: ["kind", "serviceId", "favouritedAt"],
+              },
+            ],
+          },
+          created: { type: "boolean" },
+        },
+        required: ["item", "created"],
+      },
+      FavouriteRemovalResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Remove-favourite result from api/favourites.ts. Idempotent: deleted is false when no bookmark existed.",
+        properties: {
+          item: {
+            anyOf: [
+              {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  kind: { const: "merchant" },
+                  merchantId: { type: "string", format: "uuid" },
+                  deleted: { type: "boolean" },
+                },
+                required: ["kind", "merchantId", "deleted"],
+              },
+              {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  kind: { const: "service" },
+                  serviceId: { type: "string", format: "uuid" },
+                  deleted: { type: "boolean" },
+                },
+                required: ["kind", "serviceId", "deleted"],
+              },
+            ],
+          },
+        },
+        required: ["item"],
+      },
+      BookingChatMessage: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Chat message view from api/chat.ts. Sender identity stays private: only senderRole and mine are exposed.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          bookingId: { type: "string", format: "uuid" },
+          senderRole: { type: "string", enum: ["customer", "merchant", "technician"] },
+          mine: { type: "boolean" },
+          body: { type: "string", minLength: 1, maxLength: 2000 },
+          createdAt: { type: "string", format: "date-time" },
+        },
+        required: ["id", "bookingId", "senderRole", "mine", "body", "createdAt"],
+      },
+      BookingChatPage: {
+        type: "object",
+        additionalProperties: false,
+        description: "Oldest-first message page from api/chat.ts.",
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/BookingChatMessage" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+          bookingStatus: { $ref: "#/components/schemas/BookingStatus" },
+          canSend: { type: "boolean" },
+        },
+        required: ["items", "pagination", "bookingStatus", "canSend"],
+      },
+      BookingChatMessageInput: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          body: { type: "string", minLength: 1, maxLength: 2000 },
+        },
+        required: ["body"],
+      },
+      BookingChatMessageResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { item: { $ref: "#/components/schemas/BookingChatMessage" } },
+        required: ["item"],
+      },
+      ChatReadResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Mark-read result from api/chat.ts; unreadCount is counted after the read upsert, so it is not hard-coded to zero.",
+        properties: {
+          bookingId: { type: "string", format: "uuid" },
+          readAt: { type: "string", format: "date-time" },
+          unreadCount: { type: "integer", minimum: 0 },
+        },
+        required: ["bookingId", "readAt", "unreadCount"],
+      },
+      BookingChatUnreadResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          bookingId: { type: "string", format: "uuid" },
+          unreadCount: { type: "integer", minimum: 0 },
+        },
+        required: ["bookingId", "unreadCount"],
+      },
+      ChatUnreadResponse: {
+        type: "object",
+        additionalProperties: false,
+        description: "Total unread count across every booking the actor participates in.",
+        properties: {
+          unreadCount: { type: "integer", minimum: 0 },
+        },
+        required: ["unreadCount"],
+      },
+      BookingPhoto: {
+        type: "object",
+        additionalProperties: false,
+        description: "Photo metadata view from api/photos.ts; image bytes are never inlined.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          bookingId: { type: "string", format: "uuid" },
+          uploadedBy: { type: "string", format: "uuid" },
+          contentType: { type: "string", enum: ["image/jpeg", "image/png", "image/webp"] },
+          byteSize: { type: "integer", minimum: 1, maximum: 5242880 },
+          fileName: { type: ["string", "null"], maxLength: 120 },
+          createdAt: { type: "string", format: "date-time" },
+          downloadPath: {
+            type: "string",
+            pattern: "^/api/v1/bookings/[0-9a-f-]{36}/photos/[0-9a-f-]{36}$",
+          },
+        },
+        required: [
+          "id",
+          "bookingId",
+          "uploadedBy",
+          "contentType",
+          "byteSize",
+          "fileName",
+          "createdAt",
+          "downloadPath",
+        ],
+      },
+      BookingPhotoPage: {
+        type: "object",
+        additionalProperties: false,
+        description: "All photo metadata for the booking (not paginated), oldest first.",
+        properties: {
+          items: {
+            type: "array",
+            maxItems: 10,
+            items: { $ref: "#/components/schemas/BookingPhoto" },
+          },
+          maxPhotosPerBooking: { const: 10 },
+          maxPhotoBytes: { const: 5242880 },
+        },
+        required: ["items", "maxPhotosPerBooking", "maxPhotoBytes"],
+      },
+      BookingPhotoUploadInput: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Base64 photo upload from api/photos.ts. contentBase64 may carry a data: URL prefix; the decoded photo must be at most 5 MiB and its real type (from magic bytes) must match any declared contentType. Embedded image metadata is stripped before storage.",
+        properties: {
+          contentBase64: { type: "string", minLength: 4, maxLength: 7200000 },
+          contentType: { type: "string", enum: ["image/jpeg", "image/png", "image/webp"] },
+          fileName: { type: "string", maxLength: 255 },
+        },
+        required: ["contentBase64"],
+      },
+      BookingPhotoResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { item: { $ref: "#/components/schemas/BookingPhoto" } },
+        required: ["item"],
+      },
+      BookingPhotoDeletedResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          item: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string", format: "uuid" },
+              bookingId: { type: "string", format: "uuid" },
+              deleted: { const: true },
+            },
+            required: ["id", "bookingId", "deleted"],
+          },
+        },
+        required: ["item"],
+      },
+      PushStatusResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Web push status from api/push.ts when VAPID keys are configured. When push is not configured the handler answers 503 with enabled false, publicKey null and the standard error envelope.",
+        properties: {
+          enabled: { const: true },
+          publicKey: { type: "string", pattern: "^[A-Za-z0-9_-]{87}$" },
+        },
+        required: ["enabled", "publicKey"],
+      },
+      PushSubscriptionSummary: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Own-device summary from api/push.ts. The endpoint itself is a capability and is never returned; only its host is.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          endpointHost: { type: ["string", "null"] },
+          expirationTime: { type: ["string", "null"], format: "date-time" },
+          userAgent: { type: ["string", "null"], maxLength: 256 },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+          lastSuccessAt: { type: ["string", "null"], format: "date-time" },
+        },
+        required: [
+          "id",
+          "endpointHost",
+          "expirationTime",
+          "userAgent",
+          "createdAt",
+          "updatedAt",
+          "lastSuccessAt",
+        ],
+      },
+      PushSubscriptionPage: {
+        type: "object",
+        additionalProperties: false,
+        description: "Own push subscriptions, newest first (not paginated).",
+        properties: {
+          enabled: { type: "boolean" },
+          items: {
+            type: "array",
+            maxItems: 10,
+            items: { $ref: "#/components/schemas/PushSubscriptionSummary" },
+          },
+        },
+        required: ["enabled", "items"],
+      },
+      PushSubscriptionInput: {
+        type: "object",
+        description:
+          "PushSubscription.toJSON() body validated in api/push.ts. endpoint must be an https URL on an allowlisted push service (FCM, Apple, Mozilla or Windows) with no credentials or non-default port; keys.p256dh must be a base64url uncompressed P-256 point and keys.auth a base64url secret of 16-64 bytes. Unknown fields are ignored by the handler.",
+        properties: {
+          endpoint: { type: "string", format: "uri", minLength: 12, maxLength: 2048 },
+          expirationTime: { type: ["integer", "null"], minimum: 0 },
+          keys: {
+            type: "object",
+            properties: {
+              p256dh: { type: "string", pattern: "^[A-Za-z0-9_-]{87}$" },
+              auth: { type: "string", minLength: 22, maxLength: 86 },
+            },
+            required: ["p256dh", "auth"],
+          },
+        },
+        required: ["endpoint", "keys"],
+      },
+      PushSubscriptionResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Subscribe result from api/push.ts: 201 with created true for a new device, 200 with created false when an existing subscription was refreshed.",
+        properties: {
+          item: {
+            type: "object",
+            additionalProperties: false,
+            properties: { id: { type: "string", format: "uuid" } },
+            required: ["id"],
+          },
+          created: { type: "boolean" },
+        },
+        required: ["item", "created"],
+      },
+      PushUnsubscribeInput: {
+        type: "object",
+        description:
+          "Exactly one of endpoint or id (handler refinement in api/push.ts). Unknown fields are ignored by the handler.",
+        properties: {
+          endpoint: { type: "string", format: "uri", minLength: 12, maxLength: 2048 },
+          id: { type: "string", format: "uuid" },
+        },
+        anyOf: [
+          { required: ["endpoint"], not: { required: ["id"] } },
+          { required: ["id"], not: { required: ["endpoint"] } },
+        ],
+      },
+      PushUnsubscribeResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Unsubscribe result from api/push.ts. Idempotent: deleted is false when no own subscription matched.",
+        properties: {
+          deleted: { type: "boolean" },
+        },
+        required: ["deleted"],
+      },
+      MerchantCapacityInput: {
+        type: "object",
+        additionalProperties: false,
+        minProperties: 1,
+        description:
+          "At least one limit must be sent, and the merged daily limit must not be below the concurrent limit (handler checks in api/capacity.ts).",
+        properties: {
+          maxConcurrentBookings: { type: "integer", minimum: 1, maximum: 50 },
+          maxDailyBookings: { type: "integer", minimum: 1, maximum: 200 },
+        },
+      },
+      MerchantCapacityResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Own slot capacity and current usage from api/capacity.ts; the daily count is for the current Asia/Kolkata service day.",
+        properties: {
+          capacity: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              maxConcurrentBookings: { type: "integer", minimum: 1, maximum: 50 },
+              maxDailyBookings: { type: "integer", minimum: 1, maximum: 200 },
+              activeBookings: { type: "integer", minimum: 0 },
+              dayBookings: { type: "integer", minimum: 0 },
+              remainingConcurrent: { type: "integer", minimum: 0 },
+              remainingDaily: { type: "integer", minimum: 0 },
+              hasCapacity: { type: "boolean" },
+            },
+            required: [
+              "maxConcurrentBookings",
+              "maxDailyBookings",
+              "activeBookings",
+              "dayBookings",
+              "remainingConcurrent",
+              "remainingDaily",
+              "hasCapacity",
+            ],
+          },
+        },
+        required: ["capacity"],
+      },
+      ProviderService: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          id: { type: "string", format: "uuid" },
+          slug: { type: "string" },
+          name: { type: "string" },
+          category: { $ref: "#/components/schemas/ServiceCategory" },
+          description: { type: "string" },
+          visitPricePaise: { type: "integer", minimum: 0, maximum: 100000000 },
+          laborFromPaise: { type: "integer", minimum: 0, maximum: 100000000 },
+        },
+        required: [
+          "id",
+          "slug",
+          "name",
+          "category",
+          "description",
+          "visitPricePaise",
+          "laborFromPaise",
+        ],
+      },
+      ProviderProfile: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Public profile of a verified merchant from api/provider-profiles.ts. Contact details and precise coordinates are never selected.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          businessName: { type: "string" },
+          acceptingJobs: { type: "boolean" },
+          coverage: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              serviceRadiusKm: { type: "number", minimum: 0.5, maximum: 100 },
+            },
+            required: ["serviceRadiusKm"],
+          },
+          services: { type: "array", items: { $ref: "#/components/schemas/ProviderService" } },
+          rating: { $ref: "#/components/schemas/RatingSummary" },
+          currency: { const: "INR" },
+        },
+        required: [
+          "id",
+          "businessName",
+          "acceptingJobs",
+          "coverage",
+          "services",
+          "rating",
+          "currency",
+        ],
+      },
+      ProviderProfileDetail: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Single public provider profile from api/provider-profiles.ts; rating additionally carries the star distribution.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          businessName: { type: "string" },
+          acceptingJobs: { type: "boolean" },
+          coverage: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              serviceRadiusKm: { type: "number", minimum: 0.5, maximum: 100 },
+            },
+            required: ["serviceRadiusKm"],
+          },
+          services: { type: "array", items: { $ref: "#/components/schemas/ProviderService" } },
+          rating: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              average: { type: ["number", "null"], minimum: 1, maximum: 5 },
+              count: { type: "integer", minimum: 0 },
+              distribution: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  "1": { type: "integer", minimum: 0 },
+                  "2": { type: "integer", minimum: 0 },
+                  "3": { type: "integer", minimum: 0 },
+                  "4": { type: "integer", minimum: 0 },
+                  "5": { type: "integer", minimum: 0 },
+                },
+                required: ["1", "2", "3", "4", "5"],
+              },
+            },
+            required: ["average", "count", "distribution"],
+          },
+          currency: { const: "INR" },
+        },
+        required: [
+          "id",
+          "businessName",
+          "acceptingJobs",
+          "coverage",
+          "services",
+          "rating",
+          "currency",
+        ],
+      },
+      ProviderProfilePage: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/ProviderProfile" } },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "pagination"],
+      },
+      ProviderProfileResponse: {
+        type: "object",
+        additionalProperties: false,
+        properties: { item: { $ref: "#/components/schemas/ProviderProfileDetail" } },
+        required: ["item"],
+      },
+      MerchantEarningEntry: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "One cash-confirmed earning from api/earnings.ts. Gross is the recorded cash amount; pilot commission is 0%, so net equals gross.",
+        properties: {
+          bookingId: { type: "string", format: "uuid" },
+          paymentId: { type: "string", format: "uuid" },
+          serviceName: { type: "string" },
+          serviceCategory: { $ref: "#/components/schemas/ServiceCategory" },
+          completedAt: { type: ["string", "null"], format: "date-time" },
+          customerConfirmedAt: { type: "string", format: "date-time" },
+          cashConfirmedAt: { type: "string", format: "date-time" },
+          paymentMethod: { const: "cash" },
+          paymentStatus: { const: "confirmed" },
+          currency: { const: "INR" },
+          grossPaise: { type: "integer", minimum: 0, maximum: 200000000 },
+          commissionRateBps: { const: 0 },
+          commissionPaise: { const: 0 },
+          netPaise: { type: "integer", minimum: 0 },
+          invoiceNumber: { type: ["string", "null"], pattern: "^INV-[0-9]{4}-[0-9]{6,}$" },
+          invoiceTotalPaise: { type: ["integer", "null"], minimum: 0, maximum: 200000000 },
+        },
+        required: [
+          "bookingId",
+          "paymentId",
+          "serviceName",
+          "serviceCategory",
+          "completedAt",
+          "customerConfirmedAt",
+          "cashConfirmedAt",
+          "paymentMethod",
+          "paymentStatus",
+          "currency",
+          "grossPaise",
+          "commissionRateBps",
+          "commissionPaise",
+          "netPaise",
+          "invoiceNumber",
+          "invoiceTotalPaise",
+        ],
+      },
+      MerchantEarningsResponse: {
+        type: "object",
+        additionalProperties: false,
+        description:
+          "Merchant earnings page from api/earnings.ts, newest cash confirmation first. Totals cover the whole filtered range, not just the page; range echoes the applied bounds (a date-only to bound is echoed as the exclusive next UTC day).",
+        properties: {
+          items: { type: "array", items: { $ref: "#/components/schemas/MerchantEarningEntry" } },
+          totals: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              entries: { type: "integer", minimum: 0 },
+              grossPaise: { type: "integer", minimum: 0 },
+              commissionPaise: { const: 0 },
+              netPaise: { type: "integer", minimum: 0 },
+              currency: { const: "INR" },
+              commissionRateBps: { const: 0 },
+            },
+            required: [
+              "entries",
+              "grossPaise",
+              "commissionPaise",
+              "netPaise",
+              "currency",
+              "commissionRateBps",
+            ],
+          },
+          range: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              from: { type: ["string", "null"], format: "date-time" },
+              to: { type: ["string", "null"], format: "date-time" },
+            },
+            required: ["from", "to"],
+          },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+        required: ["items", "totals", "range", "pagination"],
+      },
       CsvExport: { type: "string" },
       SupportRequestInput: {
         type: "object",
@@ -3614,7 +4609,10 @@ const baseDocument = {
           action: { type: "string", minLength: 3, maxLength: 80 },
           entity_type: { type: "string", minLength: 3, maxLength: 60 },
           entity_id: { type: "string", format: "uuid" },
-          metadata: { type: "object", additionalProperties: true },
+          metadata: {
+            type: "object",
+            additionalProperties: { type: ["string", "number", "boolean", "null"] },
+          },
           created_at: { type: "string", format: "date-time" },
         },
         required: [
@@ -4263,65 +5261,70 @@ const typedOperations: Record<string, { request?: string; responses?: Record<str
   "GET /api/v1/admin/merchants": { responses: { "200": "AdminMerchantPage" } },
   "GET /api/v1/customer/data-export": { responses: { "200": "CustomerDataExport" } },
   "POST /api/v1/customer/bookings/{id}/rebook": {
+    request: "RebookInput",
     responses: { "201": "RebookResponse", "200": "RebookResponse" },
   },
   "GET /api/v1/bookings/{bookingId}/chat/messages": {
-    responses: { "200": "BookingChatPage", "201": "BookingChatPage" },
+    responses: { "200": "BookingChatPage" },
   },
   "POST /api/v1/bookings/{bookingId}/chat/messages": {
-    responses: { "200": "BookingChatMessageResponse", "201": "BookingChatMessageResponse" },
+    request: "BookingChatMessageInput",
+    responses: { "201": "BookingChatMessageResponse" },
   },
   "POST /api/v1/bookings/{bookingId}/chat/read": {
-    responses: { "200": "ChatUnreadResponse", "201": "ChatUnreadResponse" },
+    responses: { "200": "ChatReadResponse" },
   },
   "GET /api/v1/bookings/{bookingId}/chat/unread-count": {
-    responses: { "200": "ChatUnreadResponse", "201": "ChatUnreadResponse" },
+    responses: { "200": "BookingChatUnreadResponse" },
   },
   "GET /api/v1/chat/unread-count": {
-    responses: { "200": "ChatUnreadResponse", "201": "ChatUnreadResponse" },
+    responses: { "200": "ChatUnreadResponse" },
   },
   "GET /api/v1/bookings/{bookingId}/photos": {
-    responses: { "200": "BookingPhotoPage", "201": "BookingPhotoPage" },
+    responses: { "200": "BookingPhotoPage" },
   },
   "POST /api/v1/bookings/{bookingId}/photos": {
-    responses: { "200": "BookingPhotoResponse", "201": "BookingPhotoResponse" },
+    request: "BookingPhotoUploadInput",
+    responses: { "201": "BookingPhotoResponse" },
   },
-  "GET /api/v1/bookings/{bookingId}/photos/{photoId}": {
-    responses: { "200": "BookingPhotoResponse", "201": "BookingPhotoResponse" },
-  },
+  // GET photo download returns image bytes, documented inline in the base
+  // path above; it has no JSON schema in this table.
   "DELETE /api/v1/bookings/{bookingId}/photos/{photoId}": {
-    responses: { "200": "BookingPhotoResponse", "201": "BookingPhotoResponse" },
+    responses: { "200": "BookingPhotoDeletedResponse" },
   },
   "GET /api/v1/push/status": {
-    responses: { "200": "PushStatusResponse", "201": "PushStatusResponse" },
+    responses: { "200": "PushStatusResponse" },
   },
   "GET /api/v1/push/subscriptions": {
-    responses: { "200": "PushSubscriptionPage", "201": "PushSubscriptionPage" },
+    responses: { "200": "PushSubscriptionPage" },
   },
   "POST /api/v1/push/subscriptions": {
+    request: "PushSubscriptionInput",
     responses: { "200": "PushSubscriptionResponse", "201": "PushSubscriptionResponse" },
   },
   "DELETE /api/v1/push/subscriptions": {
-    responses: { "200": "PushSubscriptionResponse", "201": "PushSubscriptionResponse" },
+    request: "PushUnsubscribeInput",
+    responses: { "200": "PushUnsubscribeResponse" },
   },
   "GET /api/v1/merchant/capacity": {
-    responses: { "200": "MerchantCapacityResponse", "201": "MerchantCapacityResponse" },
+    responses: { "200": "MerchantCapacityResponse" },
   },
   "PATCH /api/v1/merchant/capacity": {
-    responses: { "200": "MerchantCapacityResponse", "201": "MerchantCapacityResponse" },
+    request: "MerchantCapacityInput",
+    responses: { "200": "MerchantCapacityResponse" },
   },
   "GET /api/v1/customer/favourites": { responses: { "200": "FavouritePage" } },
   "PUT /api/v1/customer/favourites/merchants/{merchantId}": {
     responses: { "200": "FavouriteMutationResponse", "201": "FavouriteMutationResponse" },
   },
   "DELETE /api/v1/customer/favourites/merchants/{merchantId}": {
-    responses: { "200": "FavouriteMutationResponse" },
+    responses: { "200": "FavouriteRemovalResponse" },
   },
   "PUT /api/v1/customer/favourites/services/{serviceId}": {
     responses: { "200": "FavouriteMutationResponse", "201": "FavouriteMutationResponse" },
   },
   "DELETE /api/v1/customer/favourites/services/{serviceId}": {
-    responses: { "200": "FavouriteMutationResponse" },
+    responses: { "200": "FavouriteRemovalResponse" },
   },
   "GET /api/v1/providers": { responses: { "200": "ProviderProfilePage" } },
   "GET /api/v1/providers/{merchantId}": { responses: { "200": "ProviderProfileResponse" } },

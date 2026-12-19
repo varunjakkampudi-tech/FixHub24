@@ -1,11 +1,16 @@
 import type { EventKey, Status, Category } from "./demo-model";
 export const demoCopy = {
-  mode: [
-    "DEMO MODE · Fictional local browser simulation",
-    "డెమో మోడ్ · కల్పిత స్థానిక బ్రౌజర్ నమూనా",
-  ],
+  mode: ["DEMO MODE · Fictional local browser simulation", "డెమో మోడ్ · కల్పిత స్థానిక బ్రౌజర్ నమూనా"],
   switcher: ["Demo switcher", "డెమో ఖాతా మార్చండి"],
   signin: ["Sign in as SAMPLE persona", "నమూనా ఖాతాతో సైన్ ఇన్ చేయండి"],
+  personaEntry: ["Choose a SAMPLE persona to explore this demo", "ఈ డెమో చూడటానికి నమూనా ఖాతాను ఎంచుకోండి"],
+  personaEntryHelp: [
+    "Demo only — fictional SAMPLE data. No real booking, payment or message is sent, and no professional is dispatched.",
+    "డెమో మాత్రమే — కల్పిత నమూనా డేటా. నిజమైన బుకింగ్, చెల్లింపు లేదా సందేశం పంపబడదు; ఏ నిపుణుడినీ పంపరు.",
+  ],
+  personaPickerLabel: ["SAMPLE persona", "నమూనా ఖాతా"],
+  continueAsPersona: ["Continue as selected SAMPLE persona", "ఎంచుకున్న నమూనా ఖాతాతో కొనసాగించండి"],
+  switchPersona: ["Switch SAMPLE persona (demo)", "నమూనా ఖాతా మార్చండి (డెమో)"],
   signout: ["Demo logout", "డెమో నుంచి సైన్ అవుట్ చేయండి"],
   reset: ["Reset fixtures", "నమూనా డేటాను రీసెట్ చేయండి"],
   openDirections: ["Open directions in Google Maps", "Google Mapsలో దారి చూడండి"],

@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
 import { useOptionalDemo } from "./demo-context";
+import { useDialogFocusReturn } from "./dialog-focus";
 
 // Demo-only surfaces are lazy-loaded so production visitors never download
 // the demo controls, location picker, or the zod-backed location model.
@@ -124,11 +125,15 @@ export function Modal({
   children: ReactNode;
 }) {
   const { t } = useFixHub24();
+  const focusReturn = useDialogFocusReturn();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
-        <Dialog.Content className="fixed z-50 bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto rounded-t-lg border border-foreground bg-background p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-none sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:right-auto sm:w-[min(480px,calc(100%-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+        <Dialog.Content
+          {...focusReturn}
+          className="fixed z-50 bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto rounded-t-lg border border-foreground bg-background p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-none sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:right-auto sm:w-[min(480px,calc(100%-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
+        >
           <Dialog.Title className="pr-10 text-xl font-bold">{title}</Dialog.Title>
           <Dialog.Description className="mb-6 mt-3 text-sm text-muted-foreground">
             {description}

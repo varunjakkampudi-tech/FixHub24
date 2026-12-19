@@ -11,3 +11,4 @@ export { DemoBookings } from "./demo-pages/bookings-list";
 export { PricingPanel, AuditPanel } from "./demo-pages/panels";
 export { DemoRolePage } from "./demo-pages/role";
 export { DemoOnboarding } from "./demo-pages/onboarding";
+export { DemoPersonaEntry, DemoPersonaSwitchLink } from "./demo-pages/shared";
