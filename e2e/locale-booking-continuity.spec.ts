@@ -45,7 +45,7 @@ test("demo booking retains details, selected address and acknowledgment when swi
   const street = "SAMPLE Locale Test Street";
   const main = page.getByRole("main");
   const footer = page.getByRole("contentinfo");
-  const en = footer.getByRole("button", { name: "EN", exact: true });
+  const en = footer.getByRole("button", { name: "English", exact: true });
   const te = footer.getByRole("button", { name: /^\p{Script=Telugu}+$/u });
   const continueButton = main.getByRole("button", { name: "Continue", exact: true });
 
@@ -131,4 +131,27 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await expect(consent).toBeChecked();
   await expect(summary.getByText(problem, { exact: false })).toBeVisible();
   await expect(summary.getByText(street, { exact: false })).toBeVisible();
+});
+
+test("first visit starts in Telugu; the English toggle choice persists", async ({ page }) => {
+  // No stored preference seeded: Telugu-first default must apply.
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  const banner = page.getByRole("banner");
+  const te = banner.getByRole("button", { name: "తెలుగు", exact: true });
+  const en = banner.getByRole("button", { name: "English", exact: true });
+  await expect(te).toHaveAttribute("aria-pressed", "true");
+  await expect(en).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => localStorage.getItem("fixhub24-locale"))).toBeNull();
+
+  await en.click();
+  await expect(en).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(await page.evaluate(() => localStorage.getItem("fixhub24-locale"))).toBe("en-IN");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: "English", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 });

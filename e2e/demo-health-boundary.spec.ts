@@ -25,6 +25,11 @@ test("demo admin health reports observed probe outcomes without inventing depend
     return route.fulfill({ json: { status: "ready", mode: "local-demo" } });
   });
 
+  await page.addInitScript(() => {
+    // Stored English choice: these specs assert English copy; the
+    // first-visit Telugu default is covered in locale-booking-continuity.
+    localStorage.setItem("fixhub24-locale", "en-IN");
+  });
   await page.goto("/demo");
   await page.getByRole("link", { name: /Admin \(Me\)/ }).click();
   await expect(page).toHaveURL(/\/admin\/dashboard$/);

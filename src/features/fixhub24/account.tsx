@@ -82,19 +82,19 @@ export function AccountPage({ page = "profile" }: { page?: string }) {
         <div className="flex flex-wrap gap-3" role="group" aria-label={t("language")}>
           <Button
             type="button"
-            variant={locale === "en-IN" ? "default" : "outline"}
-            aria-pressed={locale === "en-IN"}
-            onClick={() => setLocale("en-IN")}
-          >
-            English
-          </Button>
-          <Button
-            type="button"
             variant={locale === "te-IN" ? "default" : "outline"}
             aria-pressed={locale === "te-IN"}
             onClick={() => setLocale("te-IN")}
           >
             తెలుగు
+          </Button>
+          <Button
+            type="button"
+            variant={locale === "en-IN" ? "default" : "outline"}
+            aria-pressed={locale === "en-IN"}
+            onClick={() => setLocale("en-IN")}
+          >
+            English
           </Button>
         </div>
         <p role="status" aria-live="polite">

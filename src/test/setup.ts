@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { configure } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
 // Flake hardening: the 1s default waitFor budget is too tight on loaded CI
 // runners and made async UI assertions timing-dependent. 5s stays well
@@ -11,6 +11,20 @@ configure({ asyncUtilTimeout: 5_000 });
 // test in the same file. Tests that install fake timers already restore them;
 // this makes the restore unconditional, and clears locale/draft storage so
 // ordering can never change a later test's starting state.
+// The product default is Telugu-first (no stored preference). Most suites
+// assert English copy, so seed a stored English choice before each test —
+// which also exercises "stored choice is respected". Tests for the
+// first-visit default remove the key explicitly before rendering.
+beforeEach(() => {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem("fixhub24-locale", "en-IN");
+    } catch {
+      // Storage unavailable in this environment; nothing to seed.
+    }
+  }
+});
+
 afterEach(() => {
   vi.useRealTimers();
   if (typeof window !== "undefined") {

@@ -1,19 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Locale } from "./locales";
 
-export function DemoHydration({ locale }: { locale: Locale }) {
-  const message =
-    locale === "te-IN"
-      ? "మీ సేవా ప్రివ్యూను సిద్ధం చేస్తున్నాం"
-      : locale === "hi-IN"
-        ? "आपकी सेवा का पूर्वावलोकन तैयार हो रहा है"
-        : "Getting your service preview ready";
-  const detail =
-    locale === "te-IN"
-      ? "మీరు ఎంచుకున్న భాష, నమూనా సెషన్‌ను లోడ్ చేస్తున్నాం."
-      : locale === "hi-IN"
-        ? "आपकी भाषा और डेमो सत्र लोड हो रहा है।"
-        : "Loading your language and demo session.";
+// Bilingual on purpose: this placeholder is server-rendered before the
+// stored language choice is known, so its text must be identical on the
+// server and client in either locale (no hydration mismatch, no flash of
+// the wrong language). Telugu first, matching the first-visit default.
+const message = "మీ సేవా ప్రివ్యూను సిద్ధం చేస్తున్నాం · Getting your service preview ready";
+const detail = "మీరు ఎంచుకున్న భాష లోడ్ అవుతోంది · Loading your language and demo session.";
+
+export function DemoHydration() {
 
   return (
     <>

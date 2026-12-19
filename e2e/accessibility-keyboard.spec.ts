@@ -152,7 +152,7 @@ test("keyboard: Enter activates a link and Space activates locale buttons", asyn
   await page.keyboard.press("Space");
   await expect(te).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "te");
-  const en = page.getByRole("banner").getByRole("button", { name: "EN", exact: true });
+  const en = page.getByRole("banner").getByRole("button", { name: "English", exact: true });
   await en.focus();
   await page.keyboard.press("Space");
   await expect(en).toHaveAttribute("aria-pressed", "true");

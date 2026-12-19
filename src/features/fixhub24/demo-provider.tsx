@@ -386,7 +386,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         clearError: () => setError(""),
       }}
     >
-      {ready ? children : <DemoHydration locale={locale} />}
+      {ready ? children : <DemoHydration />}
     </DemoContext.Provider>
   );
 }

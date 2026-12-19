@@ -17,7 +17,13 @@ const routes: Array<[string, string]> = [
 
 for (const [name, route] of routes) {
   test(`visual: ${name} (${route})`, async ({ page }) => {
+  await page.addInitScript(() => {
+    // Stored English choice: these specs assert English copy; the
+    // first-visit Telugu default is covered in locale-booking-continuity.
+    localStorage.setItem("fixhub24-locale", "en-IN");
+  });
     await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.waitForLoadState("domcontentloaded");
     await page.locator("main, #main").first().waitFor({ state: "visible", timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
