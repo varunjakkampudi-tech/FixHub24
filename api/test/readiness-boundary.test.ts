@@ -78,8 +78,10 @@ it("serves liveness during a pending readiness probe, but never opens readiness 
       dependencies: { database: "not_configured", auth: "not_configured", email: "not_configured" },
     });
 
+    // Within the short readiness cache TTL the failed result is reused
+    // instead of re-probing dependencies on every request.
     const recovered = await http("/health/ready");
-    expect(dependenciesReady).toHaveBeenCalledTimes(2);
+    expect(dependenciesReady).toHaveBeenCalledTimes(1);
     expect(recovered.status).toBe(503);
     expect(await recovered.json()).toEqual({
       status: "not_ready",

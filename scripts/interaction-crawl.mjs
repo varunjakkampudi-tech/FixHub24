@@ -204,8 +204,22 @@ try {
         await page.waitForTimeout(120);
         const inv = await page.evaluate(INVENTORY);
         for (const link of inv.links) {
-          if (!link.href || link.href === "#" || link.href.startsWith("javascript:"))
+          // Complete URL-scheme check: browsers strip leading C0 controls/
+          // spaces and remove tab/newline/CR anywhere in the URL before
+          // scheme parsing, and schemes are case-insensitive — a plain
+          // startsWith("javascript:") misses " JaVa\tscript:" etc.
+          let normalizedHref = (link.href ?? "").replace(/[\t\n\r]/g, "");
+          while (normalizedHref && normalizedHref.charCodeAt(0) <= 0x20)
+            normalizedHref = normalizedHref.slice(1);
+          normalizedHref = normalizedHref.toLowerCase();
+          const scheme = /^([a-z][a-z0-9+.-]*):/.exec(normalizedHref)?.[1];
+          const allowedSchemes = new Set(["http", "https", "mailto", "tel"]);
+          if (!link.href || normalizedHref === "" || normalizedHref === "#")
             issues.push(`dead-link:${link.name || "(no name)"} href=${link.href}`);
+          else if (scheme && !allowedSchemes.has(scheme))
+            issues.push(`unsafe-scheme-link:${link.name || "(no name)"} href=${link.href}`);
+          else if (normalizedHref.startsWith("//"))
+            issues.push(`protocol-relative-link:${link.name || "(no name)"} href=${link.href}`);
           else if (
             link.href.startsWith("/") &&
             !/\.(md|png|svg|webmanifest|txt|xml|html)$/.test(link.href.split(/[?#]/)[0]) &&

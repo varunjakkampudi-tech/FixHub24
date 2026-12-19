@@ -37,8 +37,17 @@ function anchor(text) {
 function headingAnchors(text) {
   const seen = new Map();
   const anchors = new Set();
-  for (const match of text.matchAll(/^#{1,6}\s+(.+?)\s*#*\s*$/gm)) {
-    const base = anchor(match[1]);
+  // Line scan instead of a backtracking heading regex (ReDoS-safe on
+  // untrusted-length input): 1-6 '#', whitespace, title, optional closing #'s.
+  for (const line of text.split('\n')) {
+    let hashes = 0;
+    while (hashes < line.length && line[hashes] === '#') hashes++;
+    if (hashes < 1 || hashes > 6) continue;
+    const rest = line.slice(hashes);
+    if (!/^\s/.test(rest)) continue;
+    const title = rest.trim().replace(/\s#+$/, '').trim();
+    if (!title) continue;
+    const base = anchor(title);
     const count = seen.get(base) ?? 0;
     anchors.add(count === 0 ? base : `${base}-${count}`);
     seen.set(base, count + 1);
@@ -66,33 +75,190 @@ function removeFencedCode(text) {
   return { text: withoutFences, hasUnclosedFence: Boolean(activeFence) };
 }
 
+// Blank out inline code spans with a linear scan (no backreference regex):
+// an opening run of N backticks closes at the next run of at least N.
+function blankInlineCode(text) {
+  const chars = [...text];
+  let i = 0;
+  while (i < chars.length) {
+    if (chars[i] !== '`') { i++; continue; }
+    let openEnd = i;
+    while (openEnd < chars.length && chars[openEnd] === '`') openEnd++;
+    const runLength = openEnd - i;
+    let j = openEnd;
+    let closeEnd = -1;
+    while (j < chars.length) {
+      if (chars[j] === '`') {
+        let runEnd = j;
+        while (runEnd < chars.length && chars[runEnd] === '`') runEnd++;
+        if (runEnd - j >= runLength) { closeEnd = j + runLength; break; }
+        j = runEnd;
+      } else j++;
+    }
+    if (closeEnd === -1) break;
+    for (let k = i; k < closeEnd; k++) {
+      if (chars[k] !== '\n' && chars[k] !== '\r') chars[k] = ' ';
+    }
+    i = closeEnd;
+  }
+  return chars.join('');
+}
+
 function markdownWithoutCode(text) {
   const { text: withoutFences } = removeFencedCode(text);
-  return withoutFences.replace(/(`+)([\s\S]*?)\1/g, match => match.replace(/[^\r\n]/g, ' '));
+  return blankInlineCode(withoutFences);
+}
+
+// Linear-time Markdown link/reference extraction. The previous nested-
+// quantifier regex was a ReDoS risk on adversarial input; this scanner
+// walks the text once and parses destinations with explicit paren depth.
+function normalizeReference(label) {
+  return label.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function parseLinkDestination(source, start) {
+  // start points just after '('. Returns { target, end } (end after ')')
+  // or undefined when the parenthesised part is not a valid destination.
+  let i = start;
+  while (i < source.length && /\s/.test(source[i])) i++;
+  let target;
+  if (source[i] === '<') {
+    const close = source.indexOf('>', i + 1);
+    if (close === -1) return undefined;
+    target = source.slice(i + 1, close);
+    i = close + 1;
+  } else {
+    const begin = i;
+    let depth = 0;
+    while (i < source.length) {
+      const ch = source[i];
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        if (depth === 0) break;
+        depth--;
+      } else if (/\s/.test(ch) && depth === 0) break;
+      i++;
+    }
+    target = source.slice(begin, i);
+  }
+  while (i < source.length && /\s/.test(source[i])) i++;
+  // Optional title: "..." , '...' or (...)
+  const quote = source[i];
+  if (quote === '"' || quote === "'" || quote === '(') {
+    const closer = quote === '(' ? ')' : quote;
+    const close = source.indexOf(closer, i + 1);
+    if (close === -1) return undefined;
+    i = close + 1;
+    while (i < source.length && /\s/.test(source[i])) i++;
+  }
+  if (source[i] !== ')') return undefined;
+  return { target, end: i + 1 };
+}
+
+function referenceDefinitions(source) {
+  const references = new Map();
+  let lineStart = 0;
+  while (lineStart <= source.length) {
+    let i = lineStart;
+    let spaces = 0;
+    while (source[i] === ' ' && spaces < 4) { i++; spaces++; }
+    if (spaces <= 3 && source[i] === '[') {
+      const labelEnd = source.indexOf(']', i + 1);
+      if (labelEnd > i + 1 && source[labelEnd + 1] === ':') {
+        let j = labelEnd + 2;
+        while (j < source.length && /\s/.test(source[j])) j++;
+        let target;
+        if (source[j] === '<') {
+          const close = source.indexOf('>', j + 1);
+          if (close !== -1) { target = source.slice(j + 1, close); j = close + 1; }
+        } else {
+          const begin = j;
+          while (j < source.length && !/\s/.test(source[j])) j++;
+          if (j > begin) target = source.slice(begin, j);
+        }
+        if (target !== undefined) {
+          // Optional title on the same or following line, then end of line.
+          let k = j;
+          while (k < source.length && /[ \t]/.test(source[k])) k++;
+          if (source[k] === '\n') {
+            let m = k + 1;
+            while (source[m] === ' ' || source[m] === '\t') m++;
+            if (source[m] === '"' || source[m] === "'" || source[m] === '(') k = m;
+          }
+          const quote = source[k];
+          if (quote === '"' || quote === "'" || quote === '(') {
+            const closer = quote === '(' ? ')' : quote;
+            const close = source.indexOf(closer, k + 1);
+            if (close !== -1) k = close + 1;
+          } else k = j;
+          while (source[k] === ' ' || source[k] === '\t' || source[k] === '\r') k++;
+          if (k >= source.length || source[k] === '\n') {
+            references.set(normalizeReference(source.slice(i + 1, labelEnd)), target);
+          }
+        }
+      }
+    }
+    const nextLine = source.indexOf('\n', lineStart);
+    if (nextLine === -1) break;
+    lineStart = nextLine + 1;
+  }
+  return references;
 }
 
 function markdownLinks(text) {
   const source = markdownWithoutCode(text);
-  const references = new Map();
-  for (const match of source.matchAll(/^\s{0,3}\[([^\]]+)\]:\s*(?:<([^>]+)>|(\S+))(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*$/gm)) {
-    references.set(match[1].trim().replace(/\s+/g, ' ').toLowerCase(), match[2] ?? match[3]);
-  }
-
+  const references = referenceDefinitions(source);
   const links = [];
   const undefinedReferences = [];
-  const pattern = /!?\[([^\]]*)\](?:\(\s*(<[^>]+>|(?:\\.|[^()\s]|\([^()]*\))*)(?:\s+"[^"]*")?\s*\)|\[([^\]]*)\])?/g;
-  for (const match of source.matchAll(pattern)) {
-    if (match[2] !== undefined) {
-      links.push(match[2].replace(/^<|>$/g, ''));
+  let i = 0;
+  while (i < source.length) {
+    if (source[i] !== '[') { i++; continue; }
+    const labelEnd = source.indexOf(']', i + 1);
+    if (labelEnd === -1) break;
+    const label = source.slice(i + 1, labelEnd);
+    const after = labelEnd + 1;
+    if (source[after] === '(') {
+      const parsed = parseLinkDestination(source, after + 1);
+      if (parsed) {
+        links.push(parsed.target);
+        i = parsed.end;
+        continue;
+      }
+      i = after;
       continue;
     }
-    if (match[3] !== undefined) {
-      const reference = (match[3] || match[1]).trim().replace(/\s+/g, ' ').toLowerCase();
-      if (references.has(reference)) links.push(references.get(reference));
-      else undefinedReferences.push({ label: match[1], reference });
+    if (source[after] === '[') {
+      const referenceEnd = source.indexOf(']', after + 1);
+      if (referenceEnd !== -1) {
+        const rawReference = source.slice(after + 1, referenceEnd);
+        const reference = normalizeReference(rawReference || label);
+        if (references.has(reference)) links.push(references.get(reference));
+        else undefinedReferences.push({ label, reference });
+        i = referenceEnd + 1;
+        continue;
+      }
     }
+    i = after;
   }
   return { links, undefinedReferences };
+}
+
+// Fenced mermaid blocks via line scan (a lazy any-char regex was
+// quadratic on documents with many unclosed fences).
+function mermaidBlocks(text) {
+  const blocks = [];
+  const lines = text.split('\n');
+  let current;
+  for (const line of lines) {
+    if (current === undefined) {
+      if (/^```mermaid\r?$/.test(line)) current = [];
+    } else if (/^```\s*$/.test(line)) {
+      blocks.push(current.join('\n'));
+      current = undefined;
+    } else current.push(line.replace(/\r$/, ''));
+  }
+  return blocks;
 }
 
 function isWithinRoot(candidate, base = canonicalRoot) {
@@ -103,7 +269,7 @@ function isWithinRoot(candidate, base = canonicalRoot) {
 for (const [file, text] of contents) {
   const rel = path.relative(root, file).replaceAll(path.sep, '/');
   const { text: withoutFences, hasUnclosedFence } = removeFencedCode(text);
-  const markdownText = withoutFences.replace(/(`+)([\s\S]*?)\1/g, match => match.replace(/[^\r\n]/g, ' '));
+  const markdownText = blankInlineCode(withoutFences);
   const headings = headingAnchors(markdownText);
   const { links, undefinedReferences } = markdownLinks(text);
   for (const { label, reference } of undefinedReferences) {
@@ -165,9 +331,9 @@ for (const [file, text] of contents) {
   if (hasUnclosedFence) errors.push(`${rel}: unclosed fenced code block`);
   // Focused regression guard for a reproduced GitHub Mermaid parse failure;
   // this is deliberately not presented as a complete Mermaid parser.
-  for (const block of text.matchAll(/^```mermaid\r?\n([\s\S]*?)^```\s*$/gm)) {
-    if (!/^sequenceDiagram\s*\r?\n/.test(block[1])) continue;
-    for (const line of block[1].split(/\r?\n/)) {
+  for (const block of mermaidBlocks(text)) {
+    if (!/^sequenceDiagram\s*\r?\n/.test(block)) continue;
+    for (const line of block.split(/\r?\n/)) {
       if (!/^\s*Note\b[^:]*:/i.test(line)) continue;
       const note = line.slice(line.indexOf(':') + 1).replace(/#(?:\d+|[A-Za-z]+);/g, '');
       if (note.includes(';')) errors.push(`${rel}: Mermaid sequence note contains unescaped semicolon; use #59;`);
@@ -310,10 +476,10 @@ try {
   }
   for (const [relative, expectedCount] of Object.entries(policy.diagramCounts ?? {})) {
     const source = doc(relative);
-    const blocks = [...source.matchAll(/^```mermaid\r?\n([\s\S]*?)^```\s*$/gm)];
+    const blocks = mermaidBlocks(source);
     if (blocks.length !== expectedCount) errors.push(`blueprint: expected ${expectedCount} Mermaid diagrams in ${relative}; found ${blocks.length}`);
     for (const block of blocks) {
-      const diagram = block[1].trim();
+      const diagram = block.trim();
       if (!/^(flowchart (?:LR|TB|TD|RL|BT)|sequenceDiagram|stateDiagram-v2|erDiagram)\r?\n/.test(diagram) ||
           diagram.split(/\r?\n/).length < 3) {
         errors.push(`blueprint: unsupported or empty Mermaid diagram in ${relative}`);
