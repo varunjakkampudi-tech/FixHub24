@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
-  test("loads homepage without runtime exceptions or unexpected console errors (CR-01 Gate)", async ({ page }) => {
+  test("loads homepage without runtime exceptions or unexpected console errors (CR-01 Gate)", async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     const pageErrors: Error[] = [];
 
@@ -18,14 +20,20 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBeLessThan(400);
 
-    // Wait for network idle or main content to render
-    await page.waitForLoadState("domcontentloaded");
+    // Wait for the customer-facing homepage to render beyond the loading splash.
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
 
     // Verify CR-01: Zero unhandled page runtime errors
-    expect(pageErrors, `Unhandled page errors detected: ${pageErrors.map(e => e.message).join(", ")}`).toHaveLength(0);
+    expect(
+      pageErrors,
+      `Unhandled page errors detected: ${pageErrors.map((e) => e.message).join(", ")}`,
+    ).toHaveLength(0);
 
     // Verify CR-01: Zero unexpected console errors
-    expect(consoleErrors, `Browser console errors detected: ${consoleErrors.join(", ")}`).toHaveLength(0);
+    expect(
+      consoleErrors,
+      `Browser console errors detected: ${consoleErrors.join(", ")}`,
+    ).toHaveLength(0);
 
     // Verify main landmarks and title
     const title = await page.title();
@@ -36,7 +44,10 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
     // Wait for client hydration to settle past loading splash
-    await page.locator("header.site-header, .brand, h1").first().waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("header.site-header, .brand, h1")
+      .first()
+      .waitFor({ state: "visible", timeout: 15000 });
 
     // Check presence of key service categories in Tanuku market
     const bodyText = await page.locator("body").innerText();
@@ -63,23 +74,53 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     expect(body.length).toBeGreaterThan(30);
   });
 
+  test("production shell has no demo controls and exposes PWA manifest", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("domcontentloaded");
+    const body = await page.locator("body").innerText();
+    expect(body).not.toMatch(/DEMO MODE|Demonstration only/i);
+    await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
+  });
+
+  test("technician workspace fails closed without a technician session", async ({ page }) => {
+    await page.goto("/technician/jobs");
+    await page.waitForLoadState("domcontentloaded");
+    await page
+      .locator("h1, main, #main, .notice")
+      .first()
+      .waitFor({ state: "visible", timeout: 15000 });
+    const body = await page.locator("body").innerText();
+    expect(body).toMatch(/technician|sign in|not available|checking/i);
+    expect(body).not.toMatch(/DEMO MODE/i);
+  });
+
   test("merchant workspace enforces role gate or demo boundary", async ({ page }) => {
     await page.goto("/merchant");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("h1, main, #main, [role='status'], .notice").first().waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("h1, main, #main, [role='status'], .notice")
+      .first()
+      .waitFor({ state: "visible", timeout: 15000 });
 
     // Verify role boundary or workspace view
     const body = await page.locator("body").innerText();
     expect(body).toMatch(/merchant|sign in|access|workspace|checking|loading/i);
   });
 
-  test("admin operations panel renders controls and telemetry surfaces", async ({ page }) => {
+  test("admin route fails closed without an admin session (no demo telemetry)", async ({
+    page,
+  }) => {
     await page.goto("/admin");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("h1, main, #main, .notice").first().waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("h1, main, #main, .notice")
+      .first()
+      .waitFor({ state: "visible", timeout: 15000 });
 
-    // Verify admin dashboard landmarks
+    // Production must show sign-in / not-available, never demo telemetry.
     const body = await page.locator("body").innerText();
-    expect(body).toMatch(/admin|dashboard|operations|overview|fix hub|loading/i);
+    expect(body).toMatch(/admin|sign in|not available|checking/i);
+    expect(body).not.toMatch(/DEMO MODE|System Logs|Live Engine/i);
   });
 });

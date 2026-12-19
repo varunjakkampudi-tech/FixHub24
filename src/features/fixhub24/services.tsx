@@ -1,14 +1,23 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { servicePhoto } from "./service-photos";
+import { servicePhoto, servicePhotoThumb } from "./service-photos";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { PageShell, PageTop, SearchBox, CategoryIcon, Empty, Notice } from "./shared";
-import { useState } from "react";
-import { ServicePrice } from "./demo-price";
-import { useDemo } from "./demo-context";
-import { CityPicker, SampleProviders } from "./location-ui";
-import { enabledServices } from "./location-model";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { useOptionalDemo } from "./demo-context";
+import { categories } from "./locales";
+import type { enabledServices } from "./location-model";
+import { ProviderProfilesPanel } from "./real-extras";
+
+// Demo-only price/provider/location surfaces load on demand so the public
+// services page does not download them (or the zod-backed location model).
+const ServicePrice = lazy(() => import("./demo-price").then((m) => ({ default: m.ServicePrice })));
+const CityPicker = lazy(() => import("./location-ui").then((m) => ({ default: m.CityPicker })));
+const SampleProviders = lazy(() =>
+  import("./location-ui").then((m) => ({ default: m.SampleProviders })),
+);
+type DemoService = ReturnType<typeof enabledServices>[number];
 export function ServicesPage({
   category,
   service,
@@ -21,24 +30,61 @@ export function ServicesPage({
   const { t, locale, updateDraft, draft } = useFixHub24();
   const navigate = useNavigate();
   const [search, setSearch] = useState(query);
-  const { state } = useDemo();
-  const available = enabledServices(state, draft.cityId ?? "tanuku");
+  const demo = useOptionalDemo();
+  // Production uses the static service catalogue; demo rates/providers and
+  // the city registry exist only in explicit local demo mode. The demo
+  // catalogue loads on demand; until then the static catalogue is shown.
+  const [demoServices, setDemoServices] = useState<DemoService[] | null>(null);
+  const demoState = demo?.state;
+  const cityId = draft.cityId ?? "tanuku";
+  useEffect(() => {
+    if (!demoState) return;
+    let cancelled = false;
+    void import("./location-model").then((m) => {
+      if (!cancelled) setDemoServices(m.enabledServices(demoState, cityId));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [demoState, cityId]);
+  const available =
+    demo && demoServices
+      ? demoServices
+      : categories.map((c) => ({
+          id: c.id,
+          names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
+          description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
+          keywords: c.keywords,
+        }));
   const selected = available.find(
     (c) => c.id === (category === "appliances" ? "appliance" : category),
   );
   const title = selected?.names[locale] ?? t("discover");
+  // Search matches names, descriptions and common synonyms (e.g. "leak",
+  // "plumber", "air conditioner", "fridge"), not just the category name.
+  // Every whitespace-separated token must match, so multi-word queries
+  // narrow instead of failing on exact-phrase substring matching.
+  const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const list = category
     ? selected
       ? [selected]
       : []
-    : available.filter((c) =>
-        `${c.names["en-IN"]} ${c.names["te-IN"]}`.toLowerCase().includes(search.toLowerCase()),
-      );
+    : available.filter((c) => {
+        const haystack =
+          `${c.id} ${c.names["en-IN"]} ${c.names["te-IN"]} ${c.description["en-IN"]} ${c.description["te-IN"]} ${"keywords" in c ? c.keywords : ""}`.toLowerCase();
+        return tokens.every((token) => haystack.includes(token));
+      });
   return (
     <PageShell>
       <main id="main" className="wrap pb-10">
         <PageTop title={title} desc={selected ? selected.description[locale] : t("discoverDesc")} />
-        <CityPicker />
+        {demo ? (
+          <Suspense fallback={null}>
+            <CityPicker />
+          </Suspense>
+        ) : (
+          <Notice>{t("preLaunchStrip")}</Notice>
+        )}
         {!selected && (
           <div className="mb-8">
             <SearchBox initial={query} onSearch={setSearch} />
@@ -62,13 +108,20 @@ export function ServicesPage({
         ) : !selected ? (
           <ul className="svc-rows">
             {list.map((c) => {
-              const photo = servicePhoto(c.id);
+              const photo = servicePhotoThumb(c.id);
               return (
                 <li key={c.id}>
                   <Link to="/services/$category" params={{ category: c.id }} className="svc-row">
                     <span className="svc-thumb">
                       {photo ? (
-                        <img src={photo} alt="" loading="lazy" width={944} height={704} />
+                        <img
+                          src={photo}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          width={176}
+                          height={132}
+                        />
                       ) : (
                         <CategoryIcon id={c.id} />
                       )}
@@ -76,20 +129,14 @@ export function ServicesPage({
                     <span className="svc-text">
                       <strong>{c.names[locale]}</strong>
                       <span>{c.description[locale]}</span>
-                      <em className="svc-price">
-                        {locale === "te-IN" ? "అంచనా ధర లోపల చూడండి" : "See estimated price"}
-                      </em>
+                      <em className="svc-price">{t("quoteOnRequest")}</em>
                     </span>
                     <ChevronRight className="svc-chev" aria-hidden="true" />
                   </Link>
                 </li>
               );
             })}
-            <li className="svc-sample-note">
-              {locale === "te-IN"
-                ? "చిత్రాలు నమూనా మాత్రమే — నిజమైన నిపుణులు కాదు."
-                : "Photos are SAMPLE images — not real FixHub24 professionals."}
-            </li>
+            <li className="svc-sample-note">{t("photosIllustrative")}</li>
           </ul>
         ) : (
           <div className="content-grid">
@@ -97,16 +144,29 @@ export function ServicesPage({
               <article className="service-card" key={c.id}>
                 {servicePhoto(c.id) ? (
                   <figure className="svc-hero">
-                    <img src={servicePhoto(c.id)} alt="" width={944} height={704} />
-                    <figcaption>SAMPLE</figcaption>
+                    <img
+                      src={servicePhoto(c.id)}
+                      alt=""
+                      width={944}
+                      height={704}
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                    <figcaption>{t("photosIllustrative")}</figcaption>
                   </figure>
                 ) : (
                   <CategoryIcon id={c.id} />
                 )}
                 <h2>{c.names[locale]}</h2>
                 <p>{c.description[locale]}</p>
-                <ServicePrice category={c.id} compact={!selected} />
-                <SampleProviders serviceId={c.id} />
+                {demo ? (
+                  <Suspense fallback={null}>
+                    <ServicePrice category={c.id} compact={!selected} />
+                    <SampleProviders serviceId={c.id} />
+                  </Suspense>
+                ) : (
+                  <Notice>{t("pricingHowDesc")}</Notice>
+                )}
                 {selected ? (
                   <>
                     <Notice>{t("serviceInfo")}</Notice>
@@ -150,6 +210,11 @@ export function ServicesPage({
                 </Link>
               </aside>
             )}
+          </div>
+        )}
+        {!demo && (
+          <div className="mt-10">
+            <ProviderProfilesPanel />
           </div>
         )}
       </main>

@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FixHub24Provider } from "@/features/fixhub24/context";
 import { DemoProvider } from "@/features/fixhub24/demo-provider";
+import { DemoHydration } from "@/features/fixhub24/demo-hydration";
 import { useDemo } from "@/features/fixhub24/demo-context";
 
 function SessionSummary() {
@@ -22,6 +23,18 @@ afterEach(() => {
 });
 
 describe("demo startup hydration", () => {
+  it("keeps the loading announcement outside the busy region and hides placeholder graphics", () => {
+    render(<DemoHydration locale="en-IN" />);
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Getting your service preview ready");
+    expect(status.closest('[aria-busy="true"]')).toBeNull();
+    const main = screen.getByRole("main");
+    expect(main).toHaveAttribute("aria-busy", "true");
+    const visibleMessage = within(main).getByText("Getting your service preview ready");
+    expect(visibleMessage.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it("restores the browser demo session before rendering session-dependent content", async () => {
     sessionStorage.setItem("fixhub24-demo-persona", "sample-m1");
 

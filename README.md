@@ -1,46 +1,331 @@
-# FixHub24 | Viswatra product planning
+# FixHub24
 
-FixHub24 is the owner-selected product name under the confirmed parent company Viswatra. `A–Z Services` and `viswatra-marketplace` are historical planning identifiers, not current product names. Logo, visual identity, colors, typography, domain, and tagline remain open. `fixhub24-platform` is a recommended identifier; this public repository uses `main` as its default branch.
+**Trusted local help, at your door.** Local home services for Tanuku — in English and Telugu.
+A Viswatra product: discover a service, request it, get matched to a
+verified local provider, approve the quote, and pay cash on completion.
 
-This repository contains planning documentation, a locally runnable UI demonstration and an optional PostgreSQL-backed API implementation. Local tests and synthetic database proofs cover selected behavior; live provider delivery and production operation remain unverified. The marketplace has not launched, and the UI is not an approved final product design. See [the documentation index](docs/README.md), [approved governing roadmap V4.1](docs/roadmap/master-roadmap.md), [document provenance](docs/governance/document-provenance.md), [contribution guidance](CONTRIBUTING.md), and [security policy](SECURITY.md).
+[![CI](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml)
+[![Licence: Proprietary](https://img.shields.io/badge/licence-proprietary-red.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen.svg)](package.json)
+[![Status: Pre-launch](https://img.shields.io/badge/status-pre--launch-orange.svg)](docs/PRODUCTION_CHECKLIST.md)
 
-## Local runtime architecture
+![Illustrative sample image of a service technician at work](src/assets/fixhub24-technician.jpg)
+
+> Image: generated for this project 2026-12-18, shown as an
+> **illustrative SAMPLE** only — it does not depict a real FixHub24
+> merchant or technician. Brand decided 2026-12-18 under owner
+> decision delegation: FixHub24 by Viswatra, Workshop Precision
+> palette/typography, typographic wordmark, tagline above; domain
+> purchase pending (spend blocker). See
+> [decision record](docs/governance/decision-delegation-2026-12-18.md).
+
+## Repository standard
+
+Only two branches: `main` (production/deployment only, protected,
+kept in sync with ready work) and `develop` (all work happens here).
+This repository is public; no secrets are committed, and the licence is
+proprietary all-rights-reserved — see [LICENSE](LICENSE).
+
+## Status — read this first
+
+> **Pre-launch. Not live. ~70% progress toward deployment-ready; 0% launch-ready / NO-GO**
+> (100% = all roadmap phases complete + production-ready EN/TE wording
+> + code cleanup done + deployment-ready; engineering ~90%,
+> deployment/ops 30–40%, gates 0/6, phase exits 1/18 — see the
+> production checklist readiness verification of 2026-12-19). Theme: Muse Theme 2
+> "Workshop Precision", owner-selected and applied to all screens
+> 2026-12-18 (off-white/charcoal/safety orange, Swiss grid, monospace
+> price labels); screenshots, axe, coverage, visual baselines and
+> Lighthouse re-verified below.
+> Brand/tagline decided 2026-12-18; domain purchase pending.
+>
+> FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
+> on completion, per the
+> [owner production decision of 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md).
+> Native apps and online payments are post-launch. The honest,
+> evidence-based status of every launch requirement — PASS, PARTIAL,
+> BLOCKED or NOT STARTED — is in the
+> [production checklist](docs/PRODUCTION_CHECKLIST.md). External blockers
+> (legal entity/GST and approved policies, verified Tanuku
+> merchants/technicians and pricing, WhatsApp/email provider activation,
+> hosting/domain/TLS/secrets, support staffing, native Telugu review,
+> final owner launch GO) remain blocked until real-world evidence exists.
+> No prices, merchants, reviews or ratings are published here because none
+> are confirmed yet. Earlier 100%/PASS matrix claims are corrected by
+> dated banners on those files.
+
+## Disposable database recovery proof
+
+`scripts/backup-restore-postgres-proof.mjs` starts a temporary loopback
+PostgreSQL cluster (already-installed binaries only), backs up a synthetic
+source database, restores it into an empty database and verifies the
+result, removing its files only after confirmed shutdown. It never touches
+a real database.
+
+## Screenshots
+
+Captured from the local demo build with fictional data (labelled DEMO MODE
+in-frame); they do not show real merchants, prices or bookings.
+**Workshop Precision theme, refreshed 2026-12-19** (24 shots: every route group, desktop + mobile, plus home tablet).
+Regenerate with `node scripts/capture-screenshots.mjs`.
+
+| Home (desktop)                                      | Home (mobile)                                     | Services                                            |
+| --------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
+| ![Home desktop, demo](docs/images/home-desktop.png) | ![Home mobile, demo](docs/images/home-mobile.png) | ![Services, demo](docs/images/services-desktop.png) |
+
+| Booking (mobile)                                        | Merchant workspace                                            | Admin workspace                                         |
+| ------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
+| ![Booking mobile, demo](docs/images/booking-mobile.png) | ![Merchant workspace, demo](docs/images/merchant-desktop.png) | ![Admin workspace, demo](docs/images/admin-desktop.png) |
+
+## Recorded quality evidence (Workshop Precision, 2026-12-18)
+
+Local/mock evidence only — none of this is staging, provider or field
+proof. The real-PostgreSQL integration suite runs green in CI
+(ENG-03, verified 2026-12-18); staging verification is still pending
+(no staging host yet).
+Figures below are the post-theme re-verification run.
+
+| Check                        | Recorded result                                                                                                       | Caveat                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Vitest coverage              | 89.74% lines / 87.90% statements / 80.97% functions / 77.25% branches (thresholds 86/84/76/74); 945+ passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
+| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)             | Authenticated journeys use a mock API                          |
+| Axe accessibility            | 28 public + 41 authenticated routes                                                                                   | Manual keyboard/screen-reader/zoom review pending              |
+| Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                               | Local run, error-level budgets (perf ≥85)                      |
+| API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                                                    | See [error catalogue](docs/engineering/api-error-catalogue.md) |
+| Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch               | Drills NOT RUN — no staging host yet                           |
+
+## What FixHub24 does
+
+| Capability                   | Description                                                            | Launch scope        |
+| ---------------------------- | ---------------------------------------------------------------------- | ------------------- |
+| Service discovery            | Browse local service categories for Tanuku in English/Telugu           | Web/PWA             |
+| Booking                      | Request a service with address, slot and issue description             | Web/PWA             |
+| Atomic dispatch              | Offer broadcast with first-valid-acceptance wins; no double assignment | Web/PWA             |
+| Quote consent                | Itemised on-site quote approved by the customer before work proceeds   | Web/PWA             |
+| Cash on completion           | Pay in cash when the job is done; no online payment at launch          | Web/PWA             |
+| Reviews & provider profiles  | Customer rating after completion; public provider profiles with aggregated ratings | Web/PWA |
+| Booking chat & photos        | In-booking messaging and photo evidence upload (private storage)       | Web/PWA             |
+| Web push                     | Browser push notifications when VAPID keys are configured              | Web/PWA             |
+| Slot capacity                | Merchant per-slot capacity checked during dispatch                     | Web/PWA             |
+| Rebook & favourites          | One-tap rebook of past jobs; favourite providers                       | Web/PWA             |
+| Data export                  | Customer downloads their account data                                  | Web/PWA             |
+| Earnings & CSV exports       | Merchant earnings ledger; CSV exports for merchant/admin               | Web/PWA             |
+| Support & disputes           | Private support requests with staff replies and dispute handling       | Web/PWA             |
+| Merchant verification        | Onboarding and verification before a merchant can accept jobs          | Web/PWA             |
+| WhatsApp updates             | Booking notifications after provider/template approval and consent     | Blocked on provider |
+| Native apps, online payments | Android/iOS apps and online payment/escrow                             | Post-launch         |
+
+## Roles
+
+| Role       | Who                                | Core workspace                                                                     |
+| ---------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
+| Customer   | Tanuku households booking services | Discovery, booking, chat/photos, tracking, quote approval, cash on completion, reviews, rebook, favourites, data export, support |
+| Merchant   | Verified local service business    | Offers, jobs, chat/photos, technicians, services, coverage, slot capacity, earnings ledger, CSV exports                     |
+| Technician | Merchant's field staff             | Assigned jobs, chat/photos, status progression, on-site quote, completion                       |
+| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, CSV exports, configuration                   |
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  Browser["Browser"] --> Web["React and TanStack Router · Vite :5173"]
-  Web --> Demo["Demo personas and browser storage"]
-  Web -->|"Configured API flows"| API["Express API · :4000"]
-  API -->|"When configured"| DB[("PostgreSQL")]
-  API -.->|"Optional email adapter"| Email["Resend"]
-  API -.->|"WhatsApp flags and configuration required"| WA["Twilio"]
+  Customer["Customer browser / PWA"] --> Web["React + TanStack Router web app (Vite)"]
+  Merchant["Merchant / technician / admin"] --> Web
+  Web -->|"HTTPS JSON API"| API["Express API (Node.js, TypeScript)"]
+  API --> DB[("PostgreSQL")]
+  API -.->|"Email OTP, when configured"| Email["Resend"]
+  API -.->|"WhatsApp, flags + approval required"| WA["Twilio WhatsApp"]
+  API --> Outbox["Notification outbox in PostgreSQL"]
+  API --> Photos[("Private photo storage (volume)")]
+  API -.->|"Web push, VAPID-gated"| Push["Browser push services"]
 ```
 
-The demo path uses fictional data. The configured API path adds persistence for supported flows, but does not establish live provider delivery or production readiness. See the [demo storage implementation](src/features/fixhub24/demo-provider.tsx), [API entry point](api/server.ts), [API route setup](api/app.ts), and [conceptual system context](docs/architecture/system-context.md) for the proposed platform beyond this checkout.
+Production runs one real stack: the PostgreSQL-backed API. Demo personas
+and in-memory data are development aids only and must not ship in a
+production build; auth/API failure must fail closed. See the
+[system context](docs/architecture/system-context.md) and
+[platform overview](docs/architecture/platform-overview.md).
 
-## Run the local demonstration
+## Booking and dispatch flow
 
-Requires Node.js 22.12 or newer and npm. From the repository root:
+```mermaid
+flowchart TD
+  A["Customer creates booking request"] --> B["Request validated and stored"]
+  B --> C["Offer broadcast to eligible verified merchants with slot capacity"]
+  C --> D{"First valid acceptance?"}
+  D -->|"Yes, atomically"| E["Merchant assigned, others notified offer closed"]
+  D -->|"No acceptance before expiry"| F["Re-dispatch or customer informed"]
+  F --> C
+  E --> G["Technician assigned and en route"]
+  G --> H["On-site inspection and itemised quote"]
+  H --> I{"Customer approves quote?"}
+  I -->|"No"| J["Job closed or rescheduled per policy"]
+  I -->|"Yes"| K["Work completed"]
+  K --> L["Cash on completion confirmed"]
+  L --> M["Review and support window"]
+```
 
-```powershell
+## Authentication flow
+
+```mermaid
+flowchart TD
+  A["User enters email"] --> B["API issues one-time code"]
+  B --> C["Code delivered by email provider when configured"]
+  C --> D{"Code valid and unexpired?"}
+  D -->|"No"| E["Reject, rate-limit, no session"]
+  D -->|"Yes"| F["Session issued with server-side role"]
+  F --> G{"Role from database"}
+  G -->|"customer"| H["Customer workspace"]
+  G -->|"merchant"| I["Merchant workspace"]
+  G -->|"technician"| J["Technician workspace"]
+  G -->|"admin"| K["Admin workspace"]
+  F -.->|"API or auth failure"| L["Fail closed, never demo fallback"]
+```
+
+Roles are never self-assigned at sign-in; merchant, technician and admin
+roles are granted through verification/administration only.
+
+## Merchant onboarding and verification flow
+
+```mermaid
+flowchart TD
+  A["Merchant applies with business details"] --> B["Admin reviews application"]
+  B --> C{"Approved?"}
+  C -->|"No, with reason"| D["Merchant informed; no job eligibility"]
+  C -->|"Yes"| E["Merchant configures services, pricing, coverage"]
+  E --> F{"Verified, accepting, priced service in radius?"}
+  F -->|"No"| G["Not eligible for offers"]
+  F -->|"Yes"| H["Eligible for dispatch offers"]
+  H --> I["Suspension or withdrawal removes eligibility"]
+```
+
+Applying never guarantees approval or assigns a job. Only verified,
+accepting merchants with an active priced service inside their coverage
+radius receive offers; verified Tanuku supply itself is still an
+external launch blocker.
+
+## Support and dispute flow
+
+```mermaid
+flowchart TD
+  A["Customer, merchant or technician raises support request or dispute"] --> B["Request recorded against the account and booking"]
+  B --> C["Support reviews the booking record"]
+  C --> D{"Decision recorded?"}
+  D -->|"No"| E["Booking stays marked disputed"]
+  D -->|"Yes"| F["Decision saved and visible to the parties"]
+```
+
+Support routes record private requests and staff replies; they do not
+promise response times. Dispute compensation and final-outcome rules
+still need counsel and owner approval — see the draft policies.
+
+## Tech stack
+
+| Layer      | Technology                                                         |
+| ---------- | ------------------------------------------------------------------ |
+| Web        | React 19, TanStack Router, Vite, Tailwind CSS, Radix UI primitives |
+| API        | Node.js 22+, Express 5, TypeScript, Zod validation, Pino logging   |
+| Database   | PostgreSQL (migrations in `api/migrations/`)                       |
+| Auth       | Email one-time codes, server-side roles, HttpOnly cookie sessions  |
+| Email      | Resend adapter (activation blocked on domain verification)         |
+| WhatsApp   | Twilio adapter, disabled by default (blocked on approval)          |
+| Tests      | Vitest, Playwright, documentation validator                        |
+| CI         | GitHub Actions (`.github/workflows/ci.yml`), Dependabot            |
+| Deployment | Docker / Docker Compose on a self-hosted VPS; no AWS               |
+
+## Run locally
+
+Requires Node.js 22.12 or newer and npm.
+
+```bash
 npm ci
-npm run dev
+cp .env.example .env   # fill in local values; never commit real secrets
+npm run dev            # web on :5173, API on :4000
 ```
 
-Open `http://localhost:5173/`. Development starts the UI and a separate API on port 4000; `/docs` exposes the API's OpenAPI/Swagger reference and `/health/live` reports process liveness. Without database and authentication configuration, use the fictional demo personas and browser-stored records. Optional API paths implement email sign-in, persisted bookings and merchant offers when their dependencies are configured; this does not establish provider eligibility or production readiness. Use synthetic data for local testing. `npm test` runs app and API tests; `npm run test:docs` runs repository documentation-validator regressions; `npm run test:all` runs both. `npm run typecheck` and `npm run build` run remaining local checks. `npm start` serves the most recent UI build locally; run `npm run build` first. Set `FIXHUB24_WEB_ORIGINS` to an explicit comma-separated origin allowlist when configuring a non-local deployment; do not use `*`.
+Open `http://localhost:5173/`. The API exposes `/health/live` for
+liveness. Use synthetic data only for local testing. Without database and
+auth configuration, only development/demo paths are available — that is
+not production behaviour and proves nothing about launch readiness.
+
+### Test and verify
+
+```bash
+npm run typecheck
+npm run lint
+npm test               # app + API Vitest suites
+npm run test:docs      # documentation validator regressions
+node scripts/validate-documentation.mjs
+npm run test:coverage  # Vitest with coverage thresholds
+npm run test:secret-scan
+npm run test:playwright # builds web + demo fixture, then Playwright
+npm run build          # production web build
+```
 
 ### WhatsApp template configuration
 
-Booking notifications remain disabled by default. Before separately authorized activation, configure two distinct, approved Content SIDs: `TWILIO_WHATSAPP_SERVICE_CONTENT_SID` for request receipts and merchant offers with variables `1` (safe status), `2` (service name), `3` (locality); and `TWILIO_WHATSAPP_STATUS_CONTENT_SID` for booking status updates with variable `1` only. Verification uses its separate `TWILIO_WHATSAPP_VERIFICATION_CONTENT_SID`. The adapter rejects blank/control-character values and unsupported booking-variable sets before a provider request. This avoids relying on [Twilio template fallback values](https://www.twilio.com/docs/content/using-variables-with-content-api). A SID's format does not verify its approval, language, content, consent or account eligibility; those still require actual provider/account evidence. Keep credentials in private environment configuration.
+Booking notifications remain disabled by default. Before separately authorised activation, configure two distinct, approved Content SIDs: `TWILIO_WHATSAPP_SERVICE_CONTENT_SID` for request receipts and merchant offers with variables `1` (safe status), `2` (service name), `3` (locality); and `TWILIO_WHATSAPP_STATUS_CONTENT_SID` for booking status updates with variable `1` only. Verification uses its separate `TWILIO_WHATSAPP_VERIFICATION_CONTENT_SID`. A SID's format does not verify its approval, language, content, consent or account eligibility; those require actual provider/account evidence. Keep credentials in private environment configuration.
 
-### Service location
+### Configuration notes
 
-Customers can explicitly request browser location or enter coordinates, then check the selected pin through a [Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started). The link opens Google Maps and shares coordinates only when chosen; the app does not load a Maps SDK for this preview. Address saves and booking submissions wait for any active location lookup, and address fields stay fixed during a save. Saved-address responses expose numeric coordinates (or null), including when PostgreSQL returns numeric strings. Assigned merchants retain their existing directions links. In-app Google address search, Maps credentials/billing and applicable data-retention approval remain outstanding; the pin link does not complete those integrations.
+- Set `FIXHUB24_WEB_ORIGINS` to an explicit comma-separated origin
+  allowlist for any non-local deployment; never use `*`.
+- WhatsApp stays disabled unless its flags are explicitly enabled after
+  provider, template, consent and budget approval. Template variable
+  contracts are documented in `.env.example`; a configured SID does not
+  prove template approval or account eligibility.
+- Location preview links out to Google Maps only when the customer
+  chooses it; no Maps SDK is loaded and no coordinates are shared
+  otherwise. In-app address search remains outstanding.
+- Support routes record private requests and staff replies; they do not
+  promise response times or send external notifications.
+- Booking photos need `FIXHUB24_PHOTO_STORAGE_DIR` (private, backed-up
+  disk; Compose provides the `fixhub24-photos` volume). Web push needs
+  all three `FIXHUB24_VAPID_*` keys. Both features fail closed when
+  unset. See [environment variables](docs/engineering/environment-variables.md).
 
-### Private support and contact
+## Deployment
 
-With the database/authentication dependencies configured, `/contact`, `/customer/support` and `/merchant/support` accept signed-in customer/merchant requests and show their status and latest staff reply. `/admin/support` requires an existing support/admin role; roles cannot be self-assigned through sign-in. In-page retries reuse an idempotency key for unchanged input; the server returns the same request ID for that key and payload. Optional booking references must belong to the requester, and staff updates reject stale versions. Request pages are private, paginated and uncached; prior staff replies remain in the database history. No support content or participant contact details belong in public Git. The old contact form's simulated success has been removed. These routes record requests without promising response times or sending external notifications. Real operations still require authorized staff, retention/privacy procedures and launch approval.
+Containerised, self-hosted friendly deployment (for example a Hostinger
+VPS) with Docker Compose: web + API + PostgreSQL, environment
+placeholders only, migrations as a separate step. Start with the
+[deployment runbook](docs/runbooks/deployment.md), then
+[backup and restore](docs/runbooks/backup-restore.md),
+[monitoring and incidents](docs/runbooks/monitoring-incident.md) and
+[rollback and kill-switch](docs/runbooks/rollback-killswitch.md).
+Staging/production hosting, domain, TLS and secrets are owner-provisioned
+blockers — see the [production checklist](docs/PRODUCTION_CHECKLIST.md).
 
-The remaining proposed engineering directories in the reference architecture are specifications only; this demonstration does not authorize production infrastructure or deployment.
+## Documentation
 
-Read the [conceptual blueprint guide](docs/blueprint/README.md) and [owner-delegated planning approval](docs/reviews/foundation-approval.md) for architecture, all role journeys, all 20 phase plans and traceability. Phase 00 is published and closed as planning. Phase 01 remains IN PROGRESS; the [execution and evidence index](docs/product/feasibility/README.md) records ten retained scored criteria, currently ten PASS (100.0% scoped assessment coverage). The [2026-10-16 owner amendment](docs/reviews/phase-01-scope-amendment-2026-10-16.md) defers provider evidence and retains a separate owner exit gate. Zero customer or merchant interviews are claimed. Historical 12- and 14-criterion assessments are retained as history. Formal Phase 02 execution awaits Phase 01 exit; separately authorized draft preparation does not pass that gate.
+- [Production checklist](docs/PRODUCTION_CHECKLIST.md) — honest launch status
+- [Wording standard and Telugu native-review list](docs/quality/wording-and-telugu-review.md)
+- [API error catalogue and OpenAPI audit](docs/engineering/api-error-catalogue.md)
+- [Environment variables](docs/engineering/environment-variables.md) ·
+  [Feature completeness audit](docs/quality/feature-completeness-audit.md) ·
+  [Launch readiness pack](docs/launch-readiness-pack.md)
+- Frontend preview (demo data only): https://varunjakkampudi-tech.github.io/FixHub24/
+- [Owner production decision, 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md)
+- [Documentation index](docs/README.md) — product, architecture, journeys, governance
+- [Master roadmap V4.1](docs/roadmap/master-roadmap.md) — governing planning history
+- [Conceptual blueprint](docs/blueprint/README.md) — architecture, journeys, traceability
+- [Matrices and registers](docs/matrices/README.md) — historical audit
+  matrices (dated correction banners; not current readiness)
+- [Decision register](docs/governance/decision-register.md) ·
+  [Risk register](docs/governance/risk-register.md)
+- [PROGRESS.md](PROGRESS.md) — execution register ·
+  [blocker.txt](blocker.txt) — blocker register
+- [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) ·
+  [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
+  [AGENTS.md](AGENTS.md)
+
+Historical note: `A–Z Services` and `viswatra-marketplace` are old
+planning identifiers, not current product names. Phase 00 closed as
+planning and Phase 01 feasibility was in progress at the last checkpoint;
+the 2026-12-17 decision supersedes the local-only posture for the launch
+scope above without rewriting that history.
+
+## Licence
+
+Proprietary. Copyright (c) 2026 Viswatra. All rights reserved. No use,
+copying, modification or redistribution is permitted. See
+[LICENSE](LICENSE) and [NOTICE](NOTICE).

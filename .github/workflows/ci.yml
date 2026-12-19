@@ -1,0 +1,205 @@
+# FixHub24 CI — renamed from docs-validation.yml on 2026-12-17.
+# The main job keeps the name "docs-validation" so existing branch
+# protection required-status checks keep matching until the owner updates
+# repository settings. Work happens on develop; main is promotion-only.
+# NOTE: pushing workflow files may require the GitHub web UI because the
+# current integration lacks the workflows permission.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 2 * * *" # Nightly 02:00 UTC full regression
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Test Suite Selector (spec 18.3 allowlist)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - unit
+          - api
+          - smoke
+          - sanity
+          - critical
+          - regression
+          - e2e
+          - security
+          - concurrency
+          - localization
+          - docs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixhub24-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    # Required-status-check name preserved from the old workflow file.
+    name: docs-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Syntax, Formatting & Security Linting (CR-01)
+        run: npm run lint
+
+      - name: ESLint (flat config)
+        run: npm run lint:eslint
+
+      - name: Secret scan (tracked files)
+        run: npm run test:secret-scan
+
+      - name: TypeScript Static Typecheck
+        run: npm run typecheck
+
+      - name: Security Quarantine & Defect Regression
+        run: npm run test:security
+
+      - name: Atomic Dispatch Concurrency & Race Tests
+        run: npm run test:concurrency
+
+      - name: Smoke, Sanity, Critical & Regression Suites
+        run: |
+          npm run test:smoke
+          npm run test:sanity
+          npm run test:critical
+          npm run test:regression
+
+      - name: Full Application & API Unit Suites with coverage thresholds
+        run: npm run test:coverage
+
+      - name: Generate CycloneDX SBOM
+        run: npm run sbom
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 30
+
+      - name: Install Playwright Browsers & System Dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Headless Playwright Multi-Role Simulation (CR-01)
+        run: npm run test:playwright
+
+      - name: Bilingual Communications & Locale Invariants
+        run: npm run test:l10n
+
+      - name: Production Vite Build
+        run: npm run build
+
+      # NodeNext API compile: typecheck uses Bundler resolution, so only
+      # this catches ESM/extension errors that break dist-api at runtime.
+      - name: Production API Build (NodeNext)
+        run: npm run build:api
+
+      - name: Dependency Vulnerability Audit
+        run: npm audit --audit-level=high
+
+      - name: Validate Canonical Documentation & Matrices
+        run: node scripts/validate-documentation.mjs
+
+      - name: Test Documentation Safeguards & Invariant Tests
+        run: node scripts/documentation-validator.test.mjs
+
+      - name: Test Economic & Pricing Scenarios
+        run: node scripts/financial-model.test.mjs
+
+      - name: Validate Behaviour Contract Inventory
+        run: node scripts/validate-behaviour-contracts.mjs --self-test
+
+      - name: Validate Design Tokens & Contrast Safeguards
+        run: node scripts/validate-design-tokens.mjs --self-test
+
+  integration-postgres:
+    # Real PostgreSQL service so DB-backed paths stop being mock-only.
+    # TEST_DATABASE_URL is a throwaway CI database, not a secret.
+    name: integration-postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fixhub24_ci
+          POSTGRES_PASSWORD: fixhub24_ci_only
+          POSTGRES_DB: fixhub24_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixhub24_ci -d fixhub24_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://fixhub24_ci:fixhub24_ci_only@localhost:5432/fixhub24_test
+
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify real PostgreSQL connectivity
+        run: >-
+          node --input-type=module -e
+          "import pg from 'pg'; const c = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL }); await c.connect(); const r = await c.query('select 1 as ok'); if (r.rows[0].ok !== 1) process.exit(1); await c.end();"
+
+      - name: Real-PostgreSQL integration suite (migrations, dispatch, accept race)
+        # Fails if the suite is skipped: TEST_DATABASE_URL must be set and
+        # name a throwaway *test* database (see postgres-integration.test.ts).
+        env:
+          REQUIRE_POSTGRES_INTEGRATION: "1"
+        run: npx vitest run api/test/postgres-integration.test.ts --reporter=verbose
+
+      - name: API tests against real PostgreSQL service
+        run: npm run test:api
+
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lighthouse budgets (lighthouserc.json)
+        run: npx --yes @lhci/cli@0.15.x autorun

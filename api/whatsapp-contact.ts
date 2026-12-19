@@ -11,7 +11,7 @@ import type { Request, Response } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
 
-import { inTransaction } from "./database";
+import { inTransaction } from "./database.js";
 
 const phoneSchema = z.string().regex(/^\+[1-9]\d{7,14}$/);
 export const transactionalWhatsappPolicyVersion = "transactional-whatsapp-v1";
@@ -273,7 +273,7 @@ export function createWhatsAppContactHandlers(
         contact: { phone: maskedPhone(outcome.lastFour), verified: true, consented: true },
       });
 
-    let verificationSent = false;
+    let verificationSent: boolean;
     try {
       verificationSent = await inTransaction(pool, async (client) => {
         const identity = await client.query<{ status: string }>(

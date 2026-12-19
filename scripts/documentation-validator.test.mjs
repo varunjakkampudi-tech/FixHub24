@@ -12,7 +12,7 @@ const fixtureRoot = path.join(tempRoot, 'repo');
 
 function isExcludedName(name) {
   const normalized = name.toLowerCase();
-  return ['.git', '.recovery', 'node_modules', 'coverage', 'dist', 'build'].includes(normalized) || /^\..*-backup$/.test(normalized);
+  return ['.git', '.recovery', 'node_modules', 'coverage', 'dist', 'dist-api', 'dist-fixture', 'test-results', '.tanstack', 'build'].includes(normalized) || /^\..*-backup$/.test(normalized);
 }
 
 async function createFixture() {

@@ -1,0 +1,17 @@
+# FixHub24 is a proprietary, owner-maintained product.
+# The repository owner reviews everything; sensitive areas are called out
+# explicitly so they are never merged without owner attention.
+* @varunjakkampudi-tech
+
+# Governance, licence and launch status
+/AGENTS.md @varunjakkampudi-tech
+/LICENSE @varunjakkampudi-tech
+/NOTICE @varunjakkampudi-tech
+/docs/PRODUCTION_CHECKLIST.md @varunjakkampudi-tech
+/docs/governance/ @varunjakkampudi-tech
+
+# Security-sensitive code and platform
+/api/ @varunjakkampudi-tech
+/.github/ @varunjakkampudi-tech
+/Dockerfile @varunjakkampudi-tech
+/docker-compose.yml @varunjakkampudi-tech

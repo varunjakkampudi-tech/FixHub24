@@ -14,3 +14,10 @@ output/
 .worktrees/
 .data/
 test-results/
+
+dist-api/
+sbom.cdx.json
+playwright-report/
+dist-fixture/
+.lighthouseci/
+dist-pages/

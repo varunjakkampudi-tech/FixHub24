@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Pool } from "pg";
 
-import { inTransaction } from "./database";
+import { inTransaction } from "./database.js";
 
 const migrationDirectory = fileURLToPath(new URL("./migrations/", import.meta.url));
 const migrationNamePattern = /^\d{3}_[a-z0-9_]+\.sql$/;

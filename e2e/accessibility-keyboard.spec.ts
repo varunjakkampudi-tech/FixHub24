@@ -1,0 +1,371 @@
+import { test, expect, type Page, type TestInfo } from "@playwright/test";
+
+/**
+ * Automated keyboard / reflow evidence (Playwright, real Chromium).
+ *
+ * Honest scope: this proves tab order, visible focus, skip link, landmarks,
+ * Enter/Space activation, Escape dismissal and 200%-zoom-equivalent reflow
+ * on representative routes. It is NOT a manual screen-reader pass and does
+ * not claim one (manual review stays tracked separately); axe coverage
+ * lives in accessibility.spec.ts.
+ *
+ * Projects (playwright.config.ts): chromium + mobile-chromium run against
+ * the production build (5173, fail-closed, no demo UI); demo-fixture runs
+ * the same file against the explicit fixture build (5174) for the demo
+ * booking route and SAMPLE-persona entry. Tests gate on project name so
+ * each surface is only asserted where it legitimately exists.
+ */
+const isDemo = (info: TestInfo) => info.project.name === "demo-fixture";
+
+async function seed(page: Page, opts: { persona?: string; locale?: string } = {}) {
+  await page.addInitScript(
+    ({ persona, locale }) => {
+      localStorage.setItem("fixhub24-locale", locale);
+      localStorage.setItem(
+        "fixhub24-cookie-consent-v1",
+        JSON.stringify({ essential: true, analytics: false, savedAt: "2026-12-17T00:00:00.000Z" }),
+      );
+      if (persona) sessionStorage.setItem("fixhub24-demo-persona", persona);
+      else sessionStorage.removeItem("fixhub24-demo-persona");
+    },
+    { persona: opts.persona ?? "", locale: opts.locale ?? "en-IN" },
+  );
+}
+
+async function gotoReady(page: Page, route: string) {
+  await page.goto(route);
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible();
+}
+
+type FocusInfo = {
+  tag: string;
+  label: string;
+  inMain: boolean;
+  visible: boolean;
+  focusIndicator: boolean;
+};
+
+async function focusInfo(page: Page): Promise<FocusInfo> {
+  return page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (!el || el === document.body) {
+      return { tag: "BODY", label: "", inMain: false, visible: false, focusIndicator: false };
+    }
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    // The search box draws its ring on the wrapper via :focus-within.
+    const wrap = el.closest(".search-box");
+    const wrapStyle = wrap ? getComputedStyle(wrap) : null;
+    const outline = (s: CSSStyleDeclaration | null) =>
+      !!s && s.outlineStyle !== "none" && Number.parseFloat(s.outlineWidth) >= 2;
+    return {
+      tag: el.tagName,
+      label: (el.getAttribute("aria-label") || el.textContent || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .slice(0, 60),
+      inMain: !!el.closest("main"),
+      visible:
+        rect.width > 0 &&
+        rect.height > 0 &&
+        style.visibility !== "hidden" &&
+        style.display !== "none",
+      focusIndicator: outline(style) || outline(wrapStyle) || style.boxShadow !== "none",
+    };
+  });
+}
+
+/**
+ * Landmarks + skip link + tab order with visible focus, shared by the
+ * representative routes. Asserts focus never falls back to <body> mid-order,
+ * every stop is visible with a focus indicator, and keyboard focus reaches
+ * main-content controls without a trap.
+ */
+async function assertKeyboardRoute(page: Page, route: string) {
+  await gotoReady(page, route);
+
+  await expect(page.getByRole("banner")).toHaveCount(1);
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await expect(page.getByRole("contentinfo")).toHaveCount(1);
+  expect(await page.getByRole("navigation").count()).toBeGreaterThan(0);
+
+  // First Tab stop is the skip link, visible on focus with an indicator.
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  const skipFocus = await focusInfo(page);
+  expect(skipFocus.focusIndicator, "skip link focus indicator").toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main$/);
+
+  // Fresh tab order from the top of the document.
+  await gotoReady(page, route);
+  const stops: FocusInfo[] = [];
+  for (let i = 0; i < 30 && !stops.some((s) => s.inMain); i++) {
+    await page.keyboard.press("Tab");
+    stops.push(await focusInfo(page));
+  }
+  expect(stops.length, `tab stops before main on ${route}`).toBeGreaterThan(2);
+  for (const [i, stop] of stops.entries()) {
+    expect(stop.tag, `tab stop ${i} on ${route} lost focus to body`).not.toBe("BODY");
+    expect(stop.visible, `tab stop ${i} (${stop.label}) on ${route} not visible`).toBe(true);
+    expect(
+      stop.focusIndicator,
+      `tab stop ${i} (${stop.tag} "${stop.label}") on ${route} has no visible focus indicator`,
+    ).toBe(true);
+  }
+  expect(
+    stops.some((s) => s.inMain),
+    `keyboard focus never reached main content on ${route}: ${stops.map((s) => s.label).join(" > ")}`,
+  ).toBe(true);
+  // No immediate focus trap / duplicate consecutive stop.
+  for (let i = 1; i < stops.length; i++) {
+    expect(
+      `${stops[i]?.tag}:${stops[i]?.label}`,
+      `consecutive duplicate tab stop on ${route}`,
+    ).not.toBe(`${stops[i - 1]?.tag}:${stops[i - 1]?.label}`);
+  }
+}
+
+for (const route of ["/", "/services", "/sign-in"]) {
+  test(`keyboard: skip link, landmarks, tab order and visible focus on ${route}`, async ({
+    page,
+  }, info) => {
+    test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+    await seed(page);
+    await assertKeyboardRoute(page, route);
+  });
+}
+
+test("keyboard: Enter activates a link and Space activates locale buttons", async ({
+  page,
+}, info) => {
+  test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+  await seed(page);
+  await gotoReady(page, "/");
+
+  // Space on the Telugu locale toggle (header), then back to English.
+  const te = page.getByRole("banner").getByRole("button", { name: /^\p{Script=Telugu}+$/u });
+  await te.focus();
+  await page.keyboard.press("Space");
+  await expect(te).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  const en = page.getByRole("banner").getByRole("button", { name: "EN", exact: true });
+  await en.focus();
+  await page.keyboard.press("Space");
+  await expect(en).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  // Enter on a visible Services link navigates.
+  const services = page
+    .getByRole("link", { name: "Services", exact: true })
+    .filter({ visible: true })
+    .first();
+  await services.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/services$/);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("keyboard: sign-in form is operable and reports validation without a pointer", async ({
+  page,
+}, info) => {
+  test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+  await seed(page);
+  await gotoReady(page, "/sign-in");
+  const email = page.getByLabel("Email address");
+  await email.focus();
+  await expect(email).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+});
+
+test("keyboard: Escape closes the navigation menu dialog and returns focus", async ({
+  page,
+}, info) => {
+  test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+  await seed(page);
+  // Narrow viewport so the menu button is present on desktop too.
+  await page.setViewportSize({ width: 640, height: 800 });
+  await gotoReady(page, "/");
+  const menuButton = page.getByRole("button", { name: "Open navigation" });
+  await expect(menuButton).toBeVisible();
+  await menuButton.focus();
+  await page.keyboard.press("Space");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // Focus moved inside the dialog (Radix), Escape dismisses it.
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(
+    true,
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(menuButton).toBeFocused();
+});
+
+/**
+ * 200% zoom equivalent: a 1280x800 display at 200% gives a 640x400 CSS
+ * viewport. Content must reflow with no page-level horizontal overflow and
+ * the heading + a main control must remain reachable.
+ */
+async function assertZoomReflow(page: Page, route: string) {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await gotoReady(page, route);
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    bodyScrollWidth: document.body.scrollWidth,
+  }));
+  expect(
+    overflow.scrollWidth,
+    `horizontal overflow on ${route} at 640x400: ${JSON.stringify(overflow)}`,
+  ).toBeLessThanOrEqual(overflow.clientWidth + 1);
+  expect(overflow.bodyScrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
+
+  const heading = page.getByRole("main").getByRole("heading", { level: 1 }).first();
+  await expect(heading).toBeVisible();
+  const headingBox = await heading.boundingBox();
+  expect(headingBox, `heading box on ${route}`).not.toBeNull();
+  expect((headingBox?.x ?? 0) + (headingBox?.width ?? 0)).toBeLessThanOrEqual(641);
+
+  // A main-content control can take keyboard focus inside the viewport width.
+  const control = page
+    .getByRole("main")
+    .locator("a[href], button:not([disabled]), input, select, textarea")
+    .filter({ visible: true })
+    .first();
+  await control.focus();
+  await expect(control).toBeFocused();
+  const box = await control.boundingBox();
+  expect(box, `focused control box on ${route}`).not.toBeNull();
+  expect(box?.x ?? -1).toBeGreaterThanOrEqual(-1);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(641);
+}
+
+for (const route of ["/", "/services", "/sign-in"]) {
+  test(`zoom 200% (640x400): no horizontal overflow, content reachable on ${route}`, async ({
+    page,
+  }, info) => {
+    test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+    await seed(page);
+    await assertZoomReflow(page, route);
+  });
+}
+
+test("production: no SAMPLE persona entry or switch on booking/workspace routes", async ({
+  page,
+}, info) => {
+  test.skip(isDemo(info), "production absence is asserted on chromium/mobile projects");
+  await seed(page);
+  for (const route of ["/customer/book/new", "/customer", "/merchant", "/technician", "/admin"]) {
+    await page.goto(route);
+    await expect(page.getByRole("main")).toBeVisible();
+    await expect(page.getByTestId("demo-persona-entry")).toHaveCount(0);
+    await expect(page.getByTestId("demo-persona-switch")).toHaveCount(0);
+    await expect(page.getByText(/Choose a SAMPLE persona/)).toHaveCount(0);
+  }
+});
+
+// ---------------------------------------------------------------- demo only
+
+test("demo keyboard: skip link, landmarks, tab order and visible focus on booking", async ({
+  page,
+}, info) => {
+  test.skip(!isDemo(info), "demo booking runs on the demo-fixture project");
+  await seed(page, { persona: "sample-c1" });
+  await assertKeyboardRoute(page, "/customer/book/new");
+  // Signed-in demo booking also exposes the labelled persona switch.
+  await expect(page.getByTestId("demo-persona-switch").first()).toBeVisible();
+});
+
+test("demo keyboard: Enter on Continue advances the booking wizard", async ({ page }, info) => {
+  test.skip(!isDemo(info), "demo booking runs on the demo-fixture project");
+  await seed(page, { persona: "sample-c1" });
+  await gotoReady(page, "/customer/book/new");
+  const continueButton = page
+    .getByRole("main")
+    .getByRole("button", { name: "Continue", exact: true });
+  await expect(continueButton).toBeVisible();
+  await continueButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/customer\/book\/details$/);
+});
+
+test("demo keyboard: Escape closes the persona switcher dialog and returns focus", async ({
+  page,
+}, info) => {
+  test.skip(!isDemo(info), "demo switcher runs on the demo-fixture project");
+  await seed(page);
+  await gotoReady(page, "/customer/book/new");
+  const switcher = page.getByRole("button", { name: "Demo switcher" });
+  await expect(switcher).toBeVisible();
+  await switcher.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Sign in as SAMPLE persona")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(switcher).toBeFocused();
+});
+
+test("demo zoom 200% (640x400): no horizontal overflow on booking", async ({ page }, info) => {
+  test.skip(!isDemo(info), "demo booking runs on the demo-fixture project");
+  await seed(page, { persona: "sample-c1" });
+  await assertZoomReflow(page, "/customer/book/new");
+});
+
+const personaRoutes: { route: string; role: string; persona: string }[] = [
+  { route: "/customer/book/new", role: "Customer", persona: "sample-c1" },
+  { route: "/customer", role: "Customer", persona: "sample-c1" },
+  { route: "/merchant", role: "Merchant", persona: "sample-m1" },
+  { route: "/technician", role: "Technician", persona: "sample-t1" },
+  { route: "/admin", role: "Super Admin", persona: "sample-admin" },
+];
+
+for (const { route, role, persona } of personaRoutes) {
+  test(`demo persona entry is discoverable on ${route} and opens the workspace`, async ({
+    page,
+  }, info) => {
+    test.skip(!isDemo(info), "demo persona entry runs on the demo-fixture project");
+    await seed(page);
+    await page.goto(route);
+    const entry = page.getByTestId("demo-persona-entry");
+    await expect(entry).toBeVisible();
+    await expect(
+      entry.getByRole("heading", {
+        name: `Choose a SAMPLE persona to explore this demo · ${role}`,
+      }),
+    ).toBeVisible();
+    // Explicit demo / no-dispatch disclosure stays with the entry.
+    await expect(entry.getByText(/no professional is dispatched/i)).toBeVisible();
+    const picker = entry.getByLabel("SAMPLE persona");
+    await expect(picker).toHaveValue(persona);
+    await expect(entry.getByRole("link", { name: "Demo switcher" })).toHaveAttribute(
+      "href",
+      "/demo",
+    );
+    // Keyboard-only: focus the continue button and activate with Enter.
+    const continueButton = entry.getByRole("button", {
+      name: "Continue as selected SAMPLE persona",
+    });
+    await continueButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(entry).toBeHidden();
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 }).first()).toBeVisible();
+  });
+}
+
+test("demo persona entry is labelled in Telugu", async ({ page }, info) => {
+  test.skip(!isDemo(info), "demo persona entry runs on the demo-fixture project");
+  await seed(page, { locale: "te-IN" });
+  await page.goto("/technician");
+  const entry = page.getByTestId("demo-persona-entry");
+  await expect(entry).toBeVisible();
+  await expect(entry.getByLabel("నమూనా ఖాతా")).toHaveValue("sample-t1");
+  await expect(entry.getByRole("button", { name: "ఎంచుకున్న నమూనా ఖాతాతో కొనసాగించండి" })).toBeVisible();
+});

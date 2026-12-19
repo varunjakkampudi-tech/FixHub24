@@ -50,7 +50,7 @@ Historical planning and decision records are preserved in Git history and in the
 | Work authority | `docs/governance/product-foundation-work-authority.md` | Authority for Phase 01 to 05 preparation |
 | Phase 01 feasibility exit criteria | `docs/product/feasibility/exit-criteria.md` | Finite Phase 01 criteria and evidence gaps |
 | Decision register | `docs/governance/decision-register.md` | Stable decision IDs (DEC-nnn) |
-| Risk register | `RISK_REGISTER.md` | Stable risk IDs |
+| Risk register | `docs/matrices/RISK_REGISTER.md` | Stable risk IDs |
 | Blocker register | `blocker.txt` | Owner-actionable blockers |
 
 ---
@@ -70,11 +70,11 @@ Per the owner instruction recorded on 2026-10-20, historical non-main branches w
 
 ## 5. Database schema and migration lineage (corrected)
 
-The canonical migration chain for this repository is `api/migrations/` (`001_identity.sql` through `008_support_requests.sql`), applied by `api/migrations.ts`. This matches the Engineering Standards section 1.1 and Product Specification FR-3.
+The canonical migration chain for this repository is `api/migrations/` (`001_identity.sql` through `011_customer_account_notifications.sql`), applied by `api/migrations.ts`. This matches the Engineering Standards section 1.1 and Product Specification FR-3.
 
-`database/migrations/001_initial_schema.sql` is an **unapplied draft** that includes PostGIS and a broader launch schema. It is not part of the canonical chain. Whether to merge, replace, or retire it, and what to do with the commit #21 code it relates to, is owner decision **D18** (see `blocker.txt`, BLOCKER-010). Until D18 is decided, neither stream is deleted.
+`docs/archive/database-001-initial-schema-draft.sql (archived 2026-12-17; formerly database/migrations/001_initial_schema.sql)` is an **unapplied draft** that includes PostGIS and a broader launch schema. It is not part of the canonical chain. Retired to this archive on 2026-12-17 under the owner production decision (single canonical `api/migrations/` chain); useful concepts (technicians, quotes, disputes, notifications) were implemented as additive migrations there. Kept for provenance only.
 
-The in-memory `Repository` class in `api/db/repository.ts` still backs several mounted routes. That conflicts with FR-3 and is tracked in `blocker.txt` (BLOCKER-010) rather than changed in this checkpoint.
+The in-memory `Repository` stack was removed from the runtime in phase 1 (2026-12-17, commit `3665151`); PostgreSQL is the only persistence path.
 
 ---
 

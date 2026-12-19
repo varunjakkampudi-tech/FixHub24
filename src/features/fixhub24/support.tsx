@@ -39,10 +39,20 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
     session?.mode === "authenticated" &&
     (staff
       ? session.roles.some((role) => role === "admin" || role === "support")
-      : session.roles.some((role) => role === "customer" || role === "merchant"));
+      : session.roles.some(
+          (role) => role === "customer" || role === "merchant" || role === "technician",
+        ));
   return (
     <PageShell
-      role={staff ? "admin" : session?.roles.includes("merchant") ? "merchant" : "customer"}
+      role={
+        staff
+          ? "admin"
+          : session?.roles.includes("merchant")
+            ? "merchant"
+            : session?.roles.includes("technician")
+              ? "technician"
+              : "customer"
+      }
       functionalPreview
     >
       <main id="main" className="wrap pb-10">
@@ -53,7 +63,7 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
                 ? "సహాయ అభ్యర్థనల ఇన్‌బాక్స్"
                 : "Support inbox"
               : te
-                ? "సహాయం మరియు సంప్రదింపు"
+                ? "సహాయం, సంప్రదింపు"
                 : "Help and contact"
           }
         />
@@ -66,7 +76,7 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
             {session.mode === "unauthenticated" ? (
               <Link to="/sign-in">
                 {te
-                  ? "మీ ఖాతాతో సైన్ ఇన్ చేసి సహాయం కోరండి"
+                  ? "సహాయం కోరడానికి మీ ఖాతాతో సైన్ ఇన్ చేయండి"
                   : "Sign in to request help with your account"}
               </Link>
             ) : session.mode === "demo" ? (
@@ -84,10 +94,10 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
             ) : (
               <>
                 {te
-                  ? "ఈ ఖాతాకు ఈ సహాయ వీక్షణ అనుమతి లేదు."
+                  ? "ఈ సహాయ పేజీని చూసే అనుమతి ఈ ఖాతాకు లేదు."
                   : "This account cannot access this support view."}{" "}
                 <Link to={staff ? "/customer/support" : "/admin/support"}>
-                  {te ? "మరొక సహాయ వీక్షణ" : "Open the other support view"}
+                  {te ? "మరొక సహాయ పేజీ తెరవండి" : "Open the other support view"}
                 </Link>
               </>
             )}
@@ -99,13 +109,23 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
 }
 
 function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
-  const [items, setItems] = useState<Ticket[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [view, setView] = useState("active");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // The settled page is tagged with its request key, so loading and the
+  // load error derive from the current key; action errors are separate so
+  // a failed submit still shows while a page load is in flight.
+  const requestKey = JSON.stringify([staff, view, cursor, refresh]);
+  const [page, setPage] = useState<{
+    key: string | null;
+    items: Ticket[];
+    nextCursor: string | null;
+    error: string;
+  }>({ key: null, items: [], nextCursor: null, error: "" });
+  const [actionError, setActionError] = useState("");
+  const { items, nextCursor } = page;
+  const loading = page.key !== requestKey;
+  const error = actionError || (loading ? "" : page.error);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [bookingId, setBookingId] = useState("");
@@ -113,38 +133,43 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
   const [receipt, setReceipt] = useState("");
   const retry = useRef<{ payload: string; key: string } | null>(null);
   const reportFailure = useCallback((cause: unknown) => {
-    setError(failure(cause));
+    setActionError(failure(cause));
     if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
-      setItems([]);
-      setNextCursor(null);
+      setPage((current) => ({ ...current, items: [], nextCursor: null }));
     }
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     const query = new URLSearchParams(staff ? { view } : {});
     if (cursor) query.set("cursor", cursor);
     void apiRequest<TicketPage>(`/api/v1/support/${staff ? "inbox" : "requests"}?${query}`, {
       signal: controller.signal,
     })
-      .then((page) => {
-        if (!controller.signal.aborted) {
-          setItems((current) => (cursor ? [...current, ...page.items] : page.items));
-          setNextCursor(page.nextCursor);
-        }
+      .then((loaded) => {
+        if (controller.signal.aborted) return;
+        setPage((current) => ({
+          key: requestKey,
+          items: cursor ? [...current.items, ...loaded.items] : loaded.items,
+          nextCursor: loaded.nextCursor,
+          error: "",
+        }));
       })
-      .catch((cause) => {
-        if (!controller.signal.aborted) reportFailure(cause);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        const denied = cause instanceof ApiError && (cause.status === 401 || cause.status === 403);
+        setPage((current) => ({
+          key: requestKey,
+          items: denied ? [] : current.items,
+          nextCursor: denied ? null : current.nextCursor,
+          error: failure(cause),
+        }));
       });
     return () => controller.abort();
-  }, [staff, view, cursor, refresh, reportFailure]);
+  }, [staff, view, cursor, requestKey]);
 
   function reload() {
+    setActionError("");
     setCursor(null);
     setRefresh((value) => value + 1);
   }
@@ -158,7 +183,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
     });
     if (retry.current?.payload !== payload) retry.current = { payload, key: crypto.randomUUID() };
     setBusy(true);
-    setError("");
+    setActionError("");
     setReceipt("");
     try {
       const result = await apiRequest<{ ticket: Ticket }>("/api/v1/support/requests", {
@@ -183,7 +208,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
     <div className="space-y-6">
       <Notice warning>
         {te
-          ? "ఇది అత్యవసర సేవ కాదు. పాస్‌వర్డ్‌లు, OTPలు, చెల్లింపు లేదా ప్రభుత్వ గుర్తింపు పత్రాలను పంపవద్దు. సమాధాన సమయం హామీ లేదు."
+          ? "ఇది అత్యవసర సేవ కాదు. పాస్‌వర్డ్‌లు, OTPలు, చెల్లింపు లేదా ప్రభుత్వ గుర్తింపు పత్రాలను పంపవద్దు. సమాధాన సమయానికి హామీ లేదు."
           : "This is not an emergency service. Do not send passwords, one-time codes, payment details or government identity documents. Response times are not guaranteed."}
       </Notice>
       {error && (
@@ -244,7 +269,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             </div>
             <p className="text-sm text-muted-foreground">
               {te
-                ? "మీ అభ్యర్థన మీ ఖాతాకు అనుసంధానమవుతుంది. సమాధానం మరియు స్థితిని కింద చూడండి."
+                ? "మీ అభ్యర్థన మీ ఖాతాకు అనుసంధానమవుతుంది. సమాధానం, స్థితిని కింద చూడండి."
                 : "Your request is linked to your account. Check the requests below for its status and the latest staff reply."}
             </p>
             <Button
@@ -275,11 +300,12 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
           </h2>
           {staff && (
             <label>
-              {te ? "చూపించు" : "Show"}
+              {te ? "చూపించండి" : "Show"}
               <select
                 className="form-input"
                 value={view}
                 onChange={(e) => {
+                  setActionError("");
                   setCursor(null);
                   setView(e.target.value);
                 }}
@@ -290,7 +316,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             </label>
           )}
           <Button variant="outline" disabled={loading} onClick={reload}>
-            {te ? "తాజా చేయి" : "Refresh requests"}
+            {te ? "రిఫ్రెష్ చేయండి" : "Refresh requests"}
           </Button>
         </div>
         {loading && (
@@ -314,6 +340,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             variant="outline"
             disabled={loading}
             onClick={() => {
+              setActionError("");
               setCursor(nextCursor);
               setRefresh((value) => value + 1);
             }}
@@ -387,14 +414,14 @@ function TicketCard({
       <p className="whitespace-pre-wrap break-words">{ticket.description}</p>
       {ticket.response_text && (
         <div className="rounded-lg border p-3">
-          <h4 className="font-medium">{te ? "తాజా సిబ్బంది సమాధానం" : "Latest staff reply"}</h4>
+          <h4 className="font-medium">{te ? "సిబ్బంది తాజా సమాధానం" : "Latest staff reply"}</h4>
           <p className="whitespace-pre-wrap break-words">{ticket.response_text}</p>
         </div>
       )}
       {staff && (
         <form className="space-y-3" onSubmit={reply} aria-busy={busy}>
           <label className="form-label" htmlFor={`reply-${ticket.id}`}>
-            {te ? "అభ్యర్థించిన వ్యక్తికి కనిపించే సమాధానం" : "Reply visible to the requester"}
+            {te ? "అభ్యర్థన చేసినవారికి కనిపించే సమాధానం" : "Reply visible to the requester"}
           </label>
           <textarea
             id={`reply-${ticket.id}`}
@@ -434,7 +461,7 @@ function TicketCard({
                 aria-hidden="true"
               />
             )}
-            {te ? "సమాధానం మరియు స్థితిని సేవ్ చేయండి" : "Save reply and status"}
+            {te ? "సమాధానం, స్థితిని సేవ్ చేయండి" : "Save reply and status"}
           </Button>
         </form>
       )}

@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 
-import { inTransaction } from "./database";
-import { decryptPhone, transactionalWhatsappPolicyVersion } from "./whatsapp-contact";
+import { inTransaction } from "./database.js";
+import { decryptPhone, transactionalWhatsappPolicyVersion } from "./whatsapp-contact.js";
 
 const payloadSchema = z
   .object({
@@ -49,7 +49,10 @@ export function createNotificationOutboxDispatcher(
   pool: Pick<Pool, "connect">,
   encryptionKey: Buffer,
   send: TransactionalWhatsAppSender,
+  // Injectable so retry-delay tests are deterministic; production uses Math.random.
+  options: { random?: () => number } = {},
 ) {
+  const random = options.random ?? Math.random;
   if (encryptionKey.length !== 32) throw new Error("WhatsApp contact encryption key is invalid");
   let running = false;
 
@@ -308,7 +311,7 @@ export function createNotificationOutboxDispatcher(
       30 * 60_000,
       5_000 * 2 ** Math.max(0, event.attempt_count - 1),
     );
-    const jitteredDelay = Math.floor(exponentialDelay * (0.75 + Math.random() * 0.5));
+    const jitteredDelay = Math.floor(exponentialDelay * (0.75 + random() * 0.5));
     await updateClaim(event, {
       status: terminal ? "failed" : "pending",
       errorCode,
@@ -368,8 +371,14 @@ export function createNotificationOutboxDispatcher(
               phone_verified_at: Date | null;
               consent_policy_version: string;
               consent_revoked_at: Date | null;
+              whatsapp_preference_enabled: boolean | null;
             }>(
-              "SELECT phone_ciphertext, phone_iv, phone_auth_tag, phone_verified_at, consent_policy_version, consent_revoked_at FROM whatsapp_contact WHERE subject_id = $1 FOR SHARE",
+              `SELECT w.phone_ciphertext, w.phone_iv, w.phone_auth_tag, w.phone_verified_at,
+                      w.consent_policy_version, w.consent_revoked_at,
+                      p.whatsapp_enabled AS whatsapp_preference_enabled
+               FROM whatsapp_contact w
+               LEFT JOIN notification_preference p ON p.subject_id = w.subject_id
+               WHERE w.subject_id = $1 FOR SHARE OF w`,
               [notification.recipientId],
             );
       const contact = contactResult.rows[0];
@@ -379,7 +388,10 @@ export function createNotificationOutboxDispatcher(
         identity.rows[0]?.status !== "active" ||
         !contact?.phone_verified_at ||
         contact.consent_revoked_at !== null ||
-        contact.consent_policy_version !== transactionalWhatsappPolicyVersion
+        contact.consent_policy_version !== transactionalWhatsappPolicyVersion ||
+        // An explicit preference opt-out suppresses delivery; no preference
+        // row means the recorded WhatsApp consent governs.
+        contact.whatsapp_preference_enabled === false
       ) {
         await client.query("COMMIT");
         transactionOpen = false;

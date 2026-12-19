@@ -20,12 +20,22 @@ vi.mock("@/features/fixhub24/api-client", () => ({
   resolveApiSessionMode: mocks.resolveMode,
 }));
 
-vi.mock("@/features/fixhub24/context", () => ({ useFixHub24: () => ({ locale: "en-IN" }) }));
+vi.mock("@/features/fixhub24/context", async () => {
+  const { messages } = await import("@/features/fixhub24/locales");
+  return {
+    useFixHub24: () => ({
+      locale: "en-IN",
+      t: (key: keyof typeof messages) => messages[key][0],
+    }),
+  };
+});
 
 vi.mock("@/features/fixhub24/shared", () => ({
   PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   PageTop: ({ title }: { title: string }) => <h1>{title}</h1>,
-  Notice: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Notice: ({ children, error }: { children: React.ReactNode; error?: boolean }) => (
+    <div role={error ? "alert" : undefined}>{children}</div>
+  ),
 }));
 
 import { RealAuth } from "@/features/fixhub24/real-auth";
@@ -73,6 +83,17 @@ describe("passwordless email sign-in", () => {
     );
     expect(screen.getByLabelText("Six-digit code")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Use a different email" })).toBeInTheDocument();
+  });
+
+  it("rejects an invalid email locally with a field-linked error and no API call", async () => {
+    render(<RealAuth />);
+    const email = screen.getByLabelText("Email address");
+    fireEvent.change(email, { target: { value: "not-an-email" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a valid email address");
+    expect(email).toHaveAttribute("aria-invalid", "true");
+    expect(email.getAttribute("aria-describedby")).toBe("fixhub24-auth-error");
+    expect(mocks.request).not.toHaveBeenCalled();
   });
 
   it("shows the server rate-limit message when another code cannot be sent", async () => {

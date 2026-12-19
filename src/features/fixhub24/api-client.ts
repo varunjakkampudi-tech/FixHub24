@@ -1,3 +1,5 @@
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -7,6 +9,47 @@ export class ApiError extends Error {
   ) {
     super(requestId ? `${message} (Reference: ${requestId})` : message);
     this.name = "ApiError";
+  }
+}
+
+/**
+ * Every API call is time-bounded: a hung connection must surface as an
+ * honest error, never an endless loading state. Mutations get longer than
+ * the session probe, which blocks route guards. A caller-supplied signal
+ * (unmount/refresh cancellation) still aborts immediately and propagates
+ * as the caller's AbortError, distinct from our timeout ApiError.
+ */
+export const API_REQUEST_TIMEOUT_MS = 30_000;
+export const API_SESSION_TIMEOUT_MS = 10_000;
+
+async function fetchWithTimeout(
+  path: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const callerSignal = init.signal ?? undefined;
+  let timedOut = false;
+  const forwardAbort = () => controller.abort(callerSignal?.reason);
+  if (callerSignal?.aborted) forwardAbort();
+  else callerSignal?.addEventListener("abort", forwardAbort, { once: true });
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  try {
+    return await fetch(path, { ...init, signal: controller.signal });
+  } catch (cause) {
+    if (timedOut)
+      throw new ApiError(
+        0,
+        "REQUEST_TIMEOUT",
+        "The request timed out. Check your connection and try again.",
+      );
+    throw cause;
+  } finally {
+    clearTimeout(timer);
+    callerSignal?.removeEventListener("abort", forwardAbort);
   }
 }
 
@@ -31,8 +74,23 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     headers.set("content-type", "application/json");
   const csrf = csrfToken();
   if (csrf && init.method && init.method.toUpperCase() !== "GET") headers.set("x-csrf-token", csrf);
-  const response = await fetch(path, { ...init, headers, credentials: "include" });
-  const body: unknown = response.status === 204 ? null : await response.json().catch(() => null);
+  const response = await fetchWithTimeout(
+    path,
+    { ...init, headers, credentials: "include" },
+    API_REQUEST_TIMEOUT_MS,
+  );
+  // The API answers JSON or 204 only. A non-JSON body (proxy error page,
+  // captive portal) must not be silently cast to the expected shape.
+  let body: unknown = null;
+  let parsed = response.status === 204;
+  if (!parsed) {
+    try {
+      body = await response.json();
+      parsed = true;
+    } catch {
+      parsed = false;
+    }
+  }
   if (!response.ok) {
     const error = body && typeof body === "object" && "error" in body ? body.error : null;
     const details =
@@ -55,6 +113,12 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       requestId,
     );
   }
+  if (!parsed)
+    throw new ApiError(
+      response.status,
+      "INVALID_RESPONSE",
+      "The service returned an unexpected response. Please try again.",
+    );
   return body as T;
 }
 
@@ -62,12 +126,19 @@ export type ApiSessionMode = "authenticated" | "unauthenticated" | "demo" | "una
 export type ApiSession = { mode: ApiSessionMode; roles: string[] };
 
 export async function resolveApiSession(): Promise<ApiSession> {
+  // Demo personas exist only in explicit local demo mode (never production).
+  if (DEMO_MODE_ENABLED) return { mode: "demo", roles: [] };
   try {
-    const response = await fetch("/api/v1/auth/me", {
-      credentials: "include",
-      headers: { accept: "application/json" },
-    });
-    if (response.status === 404) return { mode: "demo", roles: [] };
+    const response = await fetchWithTimeout(
+      "/api/v1/auth/me",
+      {
+        credentials: "include",
+        headers: { accept: "application/json" },
+      },
+      API_SESSION_TIMEOUT_MS,
+    );
+    // Fail closed: a missing/unconfigured API is "unavailable", never demo.
+    if (response.status === 404) return { mode: "unavailable", roles: [] };
     if (response.status === 401) return { mode: "unauthenticated", roles: [] };
     if (!response.ok) return { mode: "unavailable", roles: [] };
     const result = (await response.json()) as { authenticated?: unknown; roles?: unknown };

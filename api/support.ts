@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Request, Response } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { inTransaction } from "./database";
+import { inTransaction } from "./database.js";
 
 const messageCharacters = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]*$/u;
 const input = z

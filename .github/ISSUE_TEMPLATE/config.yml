@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/varunjakkampudi-tech/FixHub24/security
+    about: Report vulnerabilities privately through GitHub private vulnerability reporting. Never open a public issue for a security problem.
+  - name: Production checklist
+    url: https://github.com/varunjakkampudi-tech/FixHub24/blob/develop/docs/PRODUCTION_CHECKLIST.md
+    about: Check the honest launch status and known blockers before filing.

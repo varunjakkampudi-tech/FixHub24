@@ -110,7 +110,7 @@ export function communicationsSeed(): CommState {
         body:
           language === "en-IN"
             ? "DEMO FixHub24: your service request has an update. Review it in FixHub24."
-            : "డెమో ఫిక్స్ హబ్: మీ సేవా అభ్యర్థనలో మార్పు ఉంది. ఫిక్స్ హబ్‌లో చూడండి.",
+            : "డెమో FixHub24: మీ సేవా అభ్యర్థనలో మార్పు ఉంది. FixHub24లో చూడండి.",
         approved: true,
         archived: false,
       })),
@@ -458,21 +458,4 @@ export function whatsappAllowed(c: CommState, m: Message, now: number) {
       t.id === m.templateId && t.language === m.language && t.purpose === m.event && !t.archived,
   );
   return { ok: !!t?.approved, reason: t?.approved ? "template" : "template_required" };
-}
-export interface MessagingProvider {
-  startPhoneVerification(input: {
-    phone: string;
-    channel: "sms" | "whatsapp";
-  }): Promise<{ status: "pending" | "blocked" }>;
-  checkPhoneVerification(input: {
-    phone: string;
-    code: string;
-  }): Promise<{ status: "approved" | "blocked" }>;
-  sendSms(input: { to: string; body: string }): Promise<{ status: "blocked" }>;
-  sendWhatsAppTemplate(input: { to: string; contentSid: string }): Promise<{ status: "blocked" }>;
-  sendWhatsAppSessionReply(input: { to: string; body: string }): Promise<{ status: "blocked" }>;
-  handleInboundWhatsApp(input: unknown): Promise<{ status: "blocked" }>;
-  handleTwilioStatusCallback(input: unknown): Promise<{ status: "blocked" }>;
-  getMessageStatus(id: string): Promise<{ status: "blocked" }>;
-  estimateMessageCost(text: string): ReturnType<typeof smsSegments>;
 }

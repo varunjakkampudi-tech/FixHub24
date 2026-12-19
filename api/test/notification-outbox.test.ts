@@ -42,6 +42,7 @@ function fixture(
     payloadBookingId?: string;
     service?: string;
     locality?: string;
+    random?: () => number;
   } = {},
 ) {
   const encrypted = encryptPhone("+919876543210", recipientId, key);
@@ -172,7 +173,7 @@ function fixture(
     }
     if (sql.startsWith("SELECT status FROM identity_subject"))
       return { rows: [{ status: options.identityActive === false ? "suspended" : "active" }] };
-    if (sql.startsWith("SELECT phone_ciphertext"))
+    if (sql.includes("FROM whatsapp_contact w"))
       return {
         rows:
           options.contact === false
@@ -224,7 +225,9 @@ function fixture(
     return send(to, variables);
   };
   return {
-    dispatcher: createNotificationOutboxDispatcher(pool, key, orderedSend),
+    dispatcher: createNotificationOutboxDispatcher(pool, key, orderedSend, {
+      random: options.random,
+    }),
     send,
     statements,
     queryRecords,
@@ -600,7 +603,8 @@ describe("consent-aware transactional notification outbox", () => {
   });
 
   it("retries transient database failures instead of discarding the notification", async () => {
-    const test = fixture({ resolutionError: true });
+    // Fixed jitter seed: attempt 1 => 5s base, random()=0.5 => exactly 5000ms.
+    const test = fixture({ resolutionError: true, random: () => 0.5 });
     await expect(test.dispatcher.dispatchBatch()).resolves.toEqual({
       sent: 0,
       suppressed: 0,
@@ -608,6 +612,11 @@ describe("consent-aware transactional notification outbox", () => {
       retry: 1,
     });
     expect(test.statements.some((sql) => sql.includes("SET status = $3"))).toBe(true);
+    const retryUpdate = test.queryRecords.find(
+      (record) => record.sql.includes("SET status = $3") && record.values[2] === "pending",
+    );
+    expect(retryUpdate?.values[3]).toBe("event_resolution_failed");
+    expect(retryUpdate?.values[5]).toBe(5000);
     expect(test.send).not.toHaveBeenCalled();
   });
 });

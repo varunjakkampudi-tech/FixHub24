@@ -33,7 +33,7 @@ export function demoServiceRecordFile(
   const safeService =
     safeLine(service).trim() || (telugu ? "సేవ పేర్కొనలేదు" : "Service not specified");
   const content = [
-    telugu ? "ఫిక్స్ హబ్ — సేవా రికార్డు · డెమో" : "FIXHUB2424 — SERVICE RECORD · DEMO",
+    telugu ? "FixHub24 — సేవా రికార్డు · డెమో" : "FIXHUB24 — SERVICE RECORD · DEMO",
     telugu
       ? "డెమో మాత్రమే — పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు"
       : "DEMO ONLY — NOT A TAX INVOICE OR PAYMENT RECEIPT",

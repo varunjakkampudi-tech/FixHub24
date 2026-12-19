@@ -7,7 +7,7 @@ import { apiRequest, ApiError } from "./api-client";
 import { PageShell, PageTop, Notice } from "./shared";
 
 export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
-  const { locale } = useFixHub24();
+  const { locale, t } = useFixHub24();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -19,10 +19,10 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   const te = locale === "te-IN";
   const registering = mode.includes("register");
 
-  async function requestEmailCode() {
+  async function requestEmailCode(emailAddress: string = email) {
     const result = await apiRequest<{ message: string }>("/api/v1/auth/code", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email: emailAddress }),
     });
     setMessage(result.message);
   }
@@ -33,14 +33,33 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
     setBusy(true);
     setError("");
     setMessage("");
+    // Read the DOM values too: a fast user (or autofill) can fill the form
+    // before hydration attaches onChange, leaving React state empty.
+    const formData = new FormData(event.currentTarget);
+    const submittedEmail = String(formData.get("email") ?? email).trim() || email;
+    const submittedCode = String(formData.get("code") ?? code).replace(/\D/g, "") || code;
+    if (submittedEmail !== email) setEmail(submittedEmail);
+    if (submittedCode !== code) setCode(submittedCode);
+    // Client-side checks first: the form is noValidate, so without these an
+    // empty/invalid submit only surfaced a raw English API error.
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submittedEmail)) {
+      setError(t("invalidEmail"));
+      setBusy(false);
+      return;
+    }
+    if (stage === "code" && submittedCode.length !== 6) {
+      setError(t("invalidCode"));
+      setBusy(false);
+      return;
+    }
     try {
       if (stage === "email") {
-        await requestEmailCode();
+        await requestEmailCode(submittedEmail);
         setStage("code");
       } else {
         const session = await apiRequest<{ roles?: string[] }>("/api/v1/auth/verify", {
           method: "POST",
-          body: JSON.stringify({ email, code }),
+          body: JSON.stringify({ email: submittedEmail, code: submittedCode }),
         });
         if (session.roles?.includes("admin")) await navigate({ to: "/admin" });
         else if (session.roles?.includes("merchant")) await navigate({ to: "/merchant/requests" });
@@ -85,12 +104,12 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   return (
     <PageShell functionalPreview authState="signed-out">
       <main id="main" className="wrap">
-        <section className="mx-auto max-w-lg pb-10">
+        <section className="auth-panel mx-auto max-w-lg">
           <PageTop
             title={
               stage === "code"
                 ? te
-                  ? "మీ ఇమెయిల్‌ను ధృవీకరించండి"
+                  ? "మీ ఇమెయిల్ చూడండి"
                   : "Check your email"
                 : registering
                   ? te
@@ -103,10 +122,10 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
             desc={
               stage === "code"
                 ? te
-                  ? "మీరు అందుకున్న ఆరు అంకెల కోడ్‌ను నమోదు చేయండి."
+                  ? "మీకు పంపిన ఆరు అంకెల కోడ్‌ను నమోదు చేయండి. ఇది పది నిమిషాల తరువాత గడువు ముగుస్తుంది."
                   : "Enter the six-digit code we sent you. It expires after ten minutes."
                 : te
-                  ? "మీ ఇమెయిల్‌తో సురక్షితంగా కొనసాగండి."
+                  ? "మీ ఇమెయిల్‌తో కొనసాగండి. పాస్‌వర్డ్ అవసరం లేదు."
                   : "Use your email to continue. No password is required."
             }
           />
@@ -118,6 +137,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                 </label>
                 <input
                   id="fixhub24-email"
+                  name="email"
                   className="form-input"
                   type="email"
                   autoComplete="email"
@@ -125,6 +145,8 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   inputMode="email"
                   maxLength={254}
                   required
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "fixhub24-auth-error" : undefined}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   disabled={busy}
@@ -139,6 +161,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   </label>
                   <input
                     id="fixhub24-code"
+                    name="code"
                     className="form-input"
                     autoFocus
                     inputMode="numeric"
@@ -147,6 +170,8 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                     minLength={6}
                     maxLength={6}
                     required
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? "fixhub24-auth-error" : undefined}
                     value={code}
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
                     disabled={busy}
@@ -160,7 +185,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
               </div>
             )}
             {error && (
-              <div role="alert" className="mb-4">
+              <div id="fixhub24-auth-error" className="mb-4">
                 <Notice error>{error}</Notice>
               </div>
             )}
@@ -214,14 +239,14 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
               </div>
             )}
           </form>
-          <p className="mt-5 text-xs text-muted-foreground">
+          <p className="legal-links mt-5 text-xs text-muted-foreground">
             {te ? "కొనసాగడానికి ముందు " : "Before continuing, review the "}
             <Link className="underline" to="/terms">
               {te ? "నిబంధనలు" : "Terms"}
             </Link>
             {te ? " మరియు " : " and "}
             <Link className="underline" to="/privacy">
-              {te ? "గోప్యత" : "Privacy information"}
+              {te ? "గోప్యతా విధానం" : "Privacy information"}
             </Link>
             .
           </p>

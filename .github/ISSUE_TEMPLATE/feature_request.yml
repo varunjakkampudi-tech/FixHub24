@@ -1,0 +1,39 @@
+name: Feature request
+description: Propose a change within the approved Tanuku web/PWA + COD launch scope
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Launch scope is Tanuku web/PWA with cash on completion. Native
+        apps and online payments are post-launch. Brand identity is still
+        open. Do not invent prices, merchants, reviews or legal details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: Who has this problem (customer, merchant, technician, admin) and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Launch scope (Tanuku web/PWA + COD)
+        - Post-launch (native apps / online payments)
+        - Unsure — needs owner decision
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or references
+      description: Checklist ID, spec section, or field evidence. Label assumptions as assumptions.

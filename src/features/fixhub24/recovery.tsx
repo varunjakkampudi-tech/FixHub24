@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { PageShell, PageTop, Empty, Notice } from "./shared";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { NotAvailablePage } from "./not-available";
 export function RecoveryPage({ mode = "server-error" }: { mode?: string }) {
   const { t } = useFixHub24();
   const [ready, setReady] = useState(false);
@@ -35,7 +37,7 @@ export function RecoveryPage({ mode = "server-error" }: { mode?: string }) {
             </div>
           }
         />
-        {ready && <Notice>{t("routePreview")}</Notice>}
+        {ready && <Notice>{t("unavailableDesc")}</Notice>}
       </main>
     </PageShell>
   );
@@ -43,6 +45,7 @@ export function RecoveryPage({ mode = "server-error" }: { mode?: string }) {
 export function MatchingPage({ assignment = false }: { assignment?: boolean }) {
   const { t } = useFixHub24();
   const [empty, setEmpty] = useState(false);
+  if (!DEMO_MODE_ENABLED) return <NotAvailablePage title={t("matching")} />;
   return (
     <PageShell>
       <main id="main" className="wrap">

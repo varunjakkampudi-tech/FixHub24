@@ -7,20 +7,33 @@ type Check = { state: "checking" | "ok" | "error"; detail?: string; requestId?: 
 type Checks = { live: Check; ready: Check };
 
 const checking: Check = { state: "checking" };
+const HEALTH_CHECK_TIMEOUT_MS = 8000;
 
 export function AdminHealthDiagnostics({ locale }: { locale: string }) {
   const te = locale === "te-IN";
   const [refresh, setRefresh] = useState(0);
-  const [checks, setChecks] = useState<Checks>({ live: checking, ready: checking });
+  // Results are tagged with the refresh round that produced them, so a new
+  // round reads as "checking" by derivation instead of an effect resetting it.
+  const [result, setResult] = useState<{ round: number; checks: Checks }>({
+    round: 0,
+    checks: { live: checking, ready: checking },
+  });
+  const checks: Checks =
+    result.round === refresh ? result.checks : { live: checking, ready: checking };
   const busy = checks.live.state === "checking" || checks.ready.state === "checking";
 
   useEffect(() => {
     const controller = new AbortController();
-    setChecks({ live: checking, ready: checking });
 
     const check = async (path: string): Promise<Check> => {
+      const requestController = new AbortController();
+      const abortRequest = () => requestController.abort();
+      const timeout = setTimeout(abortRequest, HEALTH_CHECK_TIMEOUT_MS);
+      controller.signal.addEventListener("abort", abortRequest, { once: true });
       try {
-        const response = await apiRequest<HealthResponse>(path, { signal: controller.signal });
+        const response = await apiRequest<HealthResponse>(path, {
+          signal: requestController.signal,
+        });
         const detail = [response.status, response.mode, response.reason]
           .filter(Boolean)
           .join(" · ");
@@ -31,15 +44,24 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
           state: "error",
           requestId: error instanceof ApiError ? error.requestId : undefined,
         };
+      } finally {
+        clearTimeout(timeout);
+        controller.signal.removeEventListener("abort", abortRequest);
       }
     };
 
-    void check("/health/live").then((live) => {
-      if (!controller.signal.aborted) setChecks((current) => ({ ...current, live }));
-    });
-    void check("/health/ready").then((ready) => {
-      if (!controller.signal.aborted) setChecks((current) => ({ ...current, ready }));
-    });
+    const record = (patch: Partial<Checks>) => {
+      if (controller.signal.aborted) return;
+      setResult((current) => ({
+        round: refresh,
+        checks: {
+          ...(current.round === refresh ? current.checks : { live: checking, ready: checking }),
+          ...patch,
+        },
+      }));
+    };
+    void check("/health/live").then((live) => record({ live }));
+    void check("/health/ready").then((ready) => record({ ready }));
     return () => controller.abort();
   }, [refresh]);
 
@@ -73,9 +95,7 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
     <section className="space-y-5" aria-busy={busy}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">
-            {te ? "API ఆరోగ్య తనిఖీలు" : "API health checks"}
-          </h2>
+          <h2 className="text-xl font-semibold">{te ? "API ఆరోగ్య తనిఖీలు" : "API health checks"}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {te
               ? "ఇవి చదవడానికి మాత్రమే చేసే తనిఖీలు."
@@ -88,12 +108,12 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
           disabled={busy}
           onClick={() => setRefresh((value) => value + 1)}
         >
-          {te ? "మళ్లీ తనిఖీ చేయి" : "Refresh checks"}
+          {te ? "మళ్లీ తనిఖీ చేయండి" : "Refresh checks"}
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        {label(te ? "సేవ నడుస్తోందా" : "Process liveness", checks.live)}
-        {label(te ? "అభ్యర్థనలకు సిద్ధమా" : "Request readiness", checks.ready)}
+        {label(te ? "సేవ నడుస్తోంది" : "Process liveness", checks.live)}
+        {label(te ? "అభ్యర్థనలకు సిద్ధం" : "Request readiness", checks.ready)}
       </div>
       <p className="rounded-lg border p-4 text-sm text-muted-foreground">
         {te
@@ -102,6 +122,7 @@ export function AdminHealthDiagnostics({ locale }: { locale: string }) {
       </p>
       <a className="text-link underline" href="/docs" target="_blank" rel="noreferrer">
         {te ? "API డాక్యుమెంటేషన్ తెరవండి" : "Open API documentation"}
+        <span className="sr-only"> ({te ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})</span>
       </a>
     </section>
   );

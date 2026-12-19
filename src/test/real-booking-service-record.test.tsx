@@ -176,7 +176,7 @@ describe("completed booking service record", () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(mocks.request).toHaveBeenCalledTimes(1);
+    expect(mocks.request).toHaveBeenCalledTimes(3);
     expect(
       screen.getByText(/status checks every 30 seconds while this page is open/i),
     ).toBeInTheDocument();
@@ -184,7 +184,7 @@ describe("completed booking service record", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30_000);
     });
-    expect(mocks.request).toHaveBeenCalledTimes(2);
+    expect(mocks.request).toHaveBeenCalledTimes(4);
   });
 
   it("does not poll customer bookings in a hidden tab or after completion", async () => {
@@ -201,11 +201,11 @@ describe("completed booking service record", () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(mocks.request).toHaveBeenCalledTimes(1);
+    expect(mocks.request).toHaveBeenCalledTimes(3);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
-    expect(mocks.request).toHaveBeenCalledTimes(1);
+    expect(mocks.request).toHaveBeenCalledTimes(3);
   });
 
   it("refreshes the active customer booking as soon as a hidden tab becomes visible", async () => {
@@ -225,14 +225,14 @@ describe("completed booking service record", () => {
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(mocks.request).toHaveBeenCalledTimes(1);
+    expect(mocks.request).toHaveBeenCalledTimes(3);
     visible = true;
     await act(async () => {
       document.dispatchEvent(new Event("visibilitychange"));
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(mocks.request).toHaveBeenCalledTimes(2);
+    expect(mocks.request).toHaveBeenCalledTimes(4);
   });
 
   it("ignores a slow refresh response after navigating to another booking", async () => {
@@ -242,29 +242,24 @@ describe("completed booking service record", () => {
     const bookingBId = "00000000-0000-4000-8000-000000000002";
     let resolveRefreshA!: (value: { booking: typeof completedBooking }) => void;
     mocks.routerPath = `/customer/bookings/${bookingAId}`;
-    mocks.request
-      .mockResolvedValueOnce({
+    let detailCalls = 0;
+    mocks.request.mockImplementation((path: string) => {
+      if (path.includes("/chat/") || path.includes("/photos"))
+        return Promise.resolve({ items: [], pagination: { limit: 50, offset: 0, total: 0 } });
+      detailCalls += 1;
+      if (detailCalls === 2)
+        return new Promise((resolve) => {
+          resolveRefreshA = resolve as typeof resolveRefreshA;
+        });
+      return Promise.resolve({
         booking: {
           ...completedBooking,
-          id: bookingAId,
-          service_name: "Service A",
-          status: "offered",
-        },
-      })
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveRefreshA = resolve;
-          }),
-      )
-      .mockResolvedValueOnce({
-        booking: {
-          ...completedBooking,
-          id: bookingBId,
-          service_name: "Service B",
+          id: detailCalls === 1 ? bookingAId : bookingBId,
+          service_name: detailCalls === 1 ? "Service A" : "Service B",
           status: "offered",
         },
       });
+    });
     const view = render(
       <FixHub24Provider>
         <RealBookingHistory detail />
@@ -281,7 +276,7 @@ describe("completed booking service record", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30_000);
     });
-    expect(mocks.request).toHaveBeenCalledTimes(2);
+    expect(mocks.request).toHaveBeenCalledTimes(5);
 
     await act(async () => {
       mocks.routerPath = `/customer/bookings/${bookingBId}`;

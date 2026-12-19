@@ -113,10 +113,19 @@ describe("email-code authentication", () => {
       roles: ["customer"],
     });
 
-    await request(fixture.app)
+    // A valid session with a missing CSRF header is a 403, not a logout:
+    // cookies are not cleared and the session keeps working afterwards.
+    const csrfFailed = await request(fixture.app)
       .post("/api/v1/auth/logout")
       .set("Cookie", `${sessionCookie.split(";", 1)[0]}; ${csrfCookie.split(";", 1)[0]}`)
-      .expect(401);
+      .expect(403);
+    expect(csrfFailed.body.error.code).toBe("CSRF_FAILED");
+    expect(csrfFailed.body.requestId).toBe(csrfFailed.headers["x-request-id"]);
+    expect(csrfFailed.headers["set-cookie"]).toBeUndefined();
+    await request(fixture.app)
+      .get("/api/v1/auth/me")
+      .set("Cookie", `${sessionCookie.split(";", 1)[0]}; ${csrfCookie.split(";", 1)[0]}`)
+      .expect(200);
   });
 
   it("rejects malformed input without creating a challenge", async () => {

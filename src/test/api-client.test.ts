@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   apiRequest,
   ApiError,
+  API_REQUEST_TIMEOUT_MS,
+  API_SESSION_TIMEOUT_MS,
   hasAuthenticatedApiSession,
   resolveApiSession,
 } from "@/features/fixhub24/api-client";
@@ -77,6 +79,84 @@ describe("FixHub24 API client", () => {
   it("does not treat a missing API or expired session as authenticated", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })));
     await expect(hasAuthenticatedApiSession()).resolves.toBe(false);
+  });
+
+  it("rejects a non-JSON success body instead of casting it to the expected shape", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("<html>captive portal</html>", { status: 200 })),
+    );
+    await expect(apiRequest("/api/v1/customer/bookings")).rejects.toMatchObject({
+      status: 200,
+      code: "INVALID_RESPONSE",
+    } satisfies Partial<ApiError>);
+  });
+
+  it("times out a hung request with a distinct ApiError instead of loading forever", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          (_path: string, init: RequestInit) =>
+            new Promise<Response>((_resolve, reject) => {
+              init.signal?.addEventListener("abort", () =>
+                reject(new DOMException("Aborted", "AbortError")),
+              );
+            }),
+        ),
+      );
+      const pending = apiRequest("/api/v1/customer/bookings");
+      const assertion = expect(pending).rejects.toMatchObject({
+        status: 0,
+        code: "REQUEST_TIMEOUT",
+      } satisfies Partial<ApiError>);
+      await vi.advanceTimersByTimeAsync(API_REQUEST_TIMEOUT_MS);
+      await assertion;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("propagates a caller abort as AbortError, not as a timeout", async () => {
+    const controller = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_path: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () =>
+              reject(new DOMException("Aborted", "AbortError")),
+            );
+          }),
+      ),
+    );
+    const pending = apiRequest("/api/v1/customer/bookings", { signal: controller.signal });
+    const assertion = expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    controller.abort();
+    await assertion;
+  });
+
+  it("fails the session probe closed when it times out", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          (_path: string, init: RequestInit) =>
+            new Promise<Response>((_resolve, reject) => {
+              init.signal?.addEventListener("abort", () =>
+                reject(new DOMException("Aborted", "AbortError")),
+              );
+            }),
+        ),
+      );
+      const pending = resolveApiSession();
+      await vi.advanceTimersByTimeAsync(API_SESSION_TIMEOUT_MS);
+      await expect(pending).resolves.toEqual({ mode: "unavailable", roles: [] });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("preserves provisioned roles from the authenticated API session", async () => {

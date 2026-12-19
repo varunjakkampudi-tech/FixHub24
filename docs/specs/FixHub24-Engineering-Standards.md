@@ -67,7 +67,7 @@ Global standard: the frozen Viswatra Global Engineering and Quality Standard v1.
 
 ## 3. Frontend, UX, and localization
 
-- Every screen appears in `APP_SCREEN_MATRIX.md` with role, permission, API, English and Telugu strings, states, journey, and tests (spec UX-01)
+- Every screen appears in `docs/matrices/APP_SCREEN_MATRIX.md` with role, permission, API, English and Telugu strings, states, journey, and tests (spec UX-01)
 - States: loading, empty, success, error, offline, permission-denied, stale. Never show success when the backend failed
 - Breakpoints: 320, 360, 390, 768, 1024, 1280, 1440, 1920 px; portrait and landscape; no horizontal clipping
 - Accessibility: WCAG 2.2 AA; keyboard, touch, 200 and 400 percent zoom and reflow, reduced motion, correct `lang` attributes for Telugu, screen readers (TalkBack, VoiceOver, NVDA). Automated axe checks plus recorded manual tests
@@ -109,7 +109,7 @@ Global standard: the frozen Viswatra Global Engineering and Quality Standard v1.
 - Reliability signals (EH-20) are derived only from verified events in an append-only record; corrections and appeals add entries, never edit history; they do not affect dispatch until D24
 - Incident cases (EH-21) are case-scoped; suspension stops new offers only, and in-flight jobs follow the AX-02 impact assessment; incident and dispute evidence carries a legal hold that blocks deletion until released
 - Configuration publishing (EH-24): versioned, effective-dated records with draft, validate, approve, publish, rollback; an impact preview lists affected open bookings; open bookings keep the version they agreed to; approver rules follow D25; every step audited
-- Category activation (EH-23) is blocked by the server unless the SERVICE_CATEGORY_MATRIX.md readiness checklist for that category is complete
+- Category activation (EH-23) is blocked by the server unless the docs/matrices/SERVICE_CATEGORY_MATRIX.md readiness checklist for that category is complete
 
 ### 4.5 Messaging and outbox
 - All external messages go through the canonical transactional outbox; at-least-once delivery with idempotent side effects; bounded retries; dead letters visible
@@ -191,14 +191,14 @@ Spec section 18.1 (QA-01 to QA-34) is the authoritative test taxonomy. The rows 
 
 Spec section 19.5 maps the extended scenarios (idempotency, stale versions, Redis outage, webhook replay, interrupted workflows, mobile lifecycle, flags, staging regression) to these categories; each launch-critical module, screen, API, state transition, and integration covers them. Fixtures use synthetic people, reserved test phone ranges, and fictitious addresses.
 
-Every test is recorded in `TEST_MATRIX.md` with the spec section 18.2 columns plus a failure-artifacts column (spec 19.5). In autonomous mode, timings follow Goal section 4.2 and the trigger matrix in Goal section 16B.2. The stricter rule applies where they differ.
+Every test is recorded in `docs/matrices/TEST_MATRIX.md` with the spec section 18.2 columns plus a failure-artifacts column (spec 19.5). In autonomous mode, timings follow Goal section 4.2 and the trigger matrix in Goal section 16B.2. The stricter rule applies where they differ.
 
 ### 7.1a Global standard CR-01 inside the existing QA categories
-CR-01 controls are applied through QA-01–QA-34, `TEST_MATRIX.md` and G01–G25; there is no separate QA framework.
+CR-01 controls are applied through QA-01–QA-34, `docs/matrices/TEST_MATRIX.md` and G01–G25; there is no separate QA framework.
 
 | CR-01 control (global category) | FixHub24 QA categories | Gates |
 |---|---|---|
-| Browser runtime gate: shared Playwright fixture capturing console errors and warnings, `pageerror`, unhandled rejections, hydration errors, failed requests and unsuccessful critical responses; fails on anything not in `EXPECTED_RUNTIME_MESSAGES.md`; runs on development and production builds (25.4) | QA-07–QA-11, QA-12, QA-14 | G02, G03, G15 |
+| Browser runtime gate: shared Playwright fixture capturing console errors and warnings, `pageerror`, unhandled rejections, hydration errors, failed requests and unsuccessful critical responses; fails on anything not in `docs/matrices/EXPECTED_RUNTIME_MESSAGES.md`; runs on development and production builds (25.4) | QA-07–QA-11, QA-12, QA-14 | G02, G03, G15 |
 | Mobile device-log capture (25.4) | QA-17, QA-18 | G09 |
 | Zero sensitive-data leakage: unauthorized responses, browser storage, client bundles and source maps, console, analytics, traces and diagnostic exports, using synthetic secrets (22) | QA-06, QA-19, QA-20, QA-21 | G13, G14, G22 |
 | Audit of sensitive manual and automated actions, tamper-evident storage, role-scoped search, audited exports (13) | QA-10, QA-25 | G19, G20 |
@@ -207,7 +207,7 @@ CR-01 controls are applied through QA-01–QA-34, `TEST_MATRIX.md` and G01–G25
 | Manual DevTools and device-log review per major module and release candidate (26) | QA-11, QA-13, QA-17, QA-18 | G16, G25 |
 | CI blocks promotion on runtime errors and leaks (27, 30) | QA-31, QA-34 | G15, G16 |
 
-Audit, diagnostics and alerting are built only as far as spec v1.3 already requires (AX-08, AX-09, SR-06, SR-11, SR-13, EH-24). Any CR-01 control needing functionality beyond that is recorded as READY_FOR_OWNER, not built. Each `TEST_MATRIX.md` row records run ID, environment and commit SHA; a requirement is never marked implemented because it is specified.
+Audit, diagnostics and alerting are built only as far as spec v1.3 already requires (AX-08, AX-09, SR-06, SR-11, SR-13, EH-24). Any CR-01 control needing functionality beyond that is recorded as READY_FOR_OWNER, not built. Each `docs/matrices/TEST_MATRIX.md` row records run ID, environment and commit SHA; a requirement is never marked implemented because it is specified.
 
 ### 7.2 Coverage
 - Changed code: at least 80 percent lines and 70 percent branches, measured
@@ -226,7 +226,7 @@ Audit, diagnostics and alerting are built only as far as spec v1.3 already requi
 9. Browser runtime gate and leakage tests (section 7.1a) — no unexpected findings on affected journeys
 10. `npm run build` — succeeds
 11. Feature flags: WhatsApp sending, Hindi, unapproved channels, and test shortcuts off outside test mode
-12. `TEST_MATRIX.md` rows for the change updated with command, run ID, SHA, result, and failure artifacts
+12. `docs/matrices/TEST_MATRIX.md` rows for the change updated with command, run ID, SHA, result, and failure artifacts
 13. English and Telugu key completeness for changed screens — no missing keys or placeholder text
 14. Log-redaction tests pass for any changed code that logs
 
@@ -246,7 +246,7 @@ Defects close only through the fix, retest, and verify cycle in Goal section 16A
 
 ## 9. Documentation
 
-Keep the existing documentation structure and validators. Add or update: `FEATURE_MATRIX.md`, `APP_SCREEN_MATRIX.md`, `JOURNEY_MATRIX.md`, `LOCALE_MATRIX.md`, `CHANNEL_CAPABILITY_MATRIX.md`, `DISPATCH_STATE_MATRIX.md`, `COMPLETE_LAUNCH_GATE_MATRIX.md`, `GAP_MATRIX.md`, `PROGRESS.md`, `QUALITY_AUDIT.md`, `blocker.txt`, runbooks (incident, outbox replay, provider outage, secret rotation, backup and restore, staging deploy). Correct `blocker.txt` claims that are not evidenced.
+Keep the existing documentation structure and validators. Add or update: `docs/matrices/FEATURE_MATRIX.md`, `docs/matrices/APP_SCREEN_MATRIX.md`, `docs/matrices/JOURNEY_MATRIX.md`, `docs/matrices/LOCALE_MATRIX.md`, `docs/matrices/CHANNEL_CAPABILITY_MATRIX.md`, `docs/matrices/DISPATCH_STATE_MATRIX.md`, `docs/matrices/COMPLETE_LAUNCH_GATE_MATRIX.md`, `docs/matrices/GAP_MATRIX.md`, `PROGRESS.md`, `docs/matrices/QUALITY_AUDIT.md`, `blocker.txt`, runbooks (incident, outbox replay, provider outage, secret rotation, backup and restore, staging deploy). Correct `blocker.txt` claims that are not evidenced.
 
 ---
 

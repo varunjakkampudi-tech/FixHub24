@@ -1,0 +1,356 @@
+# FixHub24 — Local Test Pack (Windows)
+
+Step-by-step pack to run and test FixHub24 on your own Windows machine
+before saying good/working as expected. Every command, script name, port,
+and route below was verified against this repository (`package.json`,
+`.env.example`, `docker-compose.yml`, `vite.config.ts`, `api/boot.ts`,
+`api/auth.ts`, `api/email.ts`, `src/routes/`).
+
+**Read this first — sign-in reality:** there is **no development OTP
+fallback** in the code. No fixed code, no code printed to the API console.
+Auth routes are mounted only when PostgreSQL + `AUTH_HMAC_SECRET` + Resend
+are all configured (`api/app.ts`). Without Resend, the app runs but
+sign-in does not work. Two ways to test:
+
+| Path | What works | What you need |
+| --- | --- | --- |
+| **A. Full local stack (recommended)** | Real API, real database, real booking lifecycle | Docker Desktop (or local PostgreSQL) + your Resend API key |
+| **B. Demo UI only** | Screens for every role with demo data, no database | Nothing extra — `VITE_FIXHUB24_DEMO_MODE=true` |
+
+For Path A sign-in before the FixHub24 domain is purchased: use Resend's
+test sender `onboarding@resend.dev`. Resend only delivers from that sender
+to the **account owner's own email address**, so sign in with the same
+Gmail that owns the Resend account. Consequence: one real identity for
+local testing (it can still be customer + merchant + admin on the same
+account — see checklist). Multi-person flows (separate technician login)
+are best checked in Path B demo mode until a verified sending domain
+exists.
+
+---
+
+## 1. Prerequisites
+
+| Tool | Version | Why / source |
+| --- | --- | --- |
+| Node.js | **22.12.0 or newer** (`.nvmrc` says `22`; `engines.node` is `>=22.12.0`) | Web + API runtime. Install the Node 22 LTS from nodejs.org |
+| Git | Any recent | Clone the repo |
+| Docker Desktop | Any recent, **or** local PostgreSQL 16 | Database. Compose uses `postgres:16-alpine` |
+| Browser | Chrome or Edge | PWA install test needs Chromium |
+
+Check in PowerShell:
+
+```powershell
+node --version   # v22.12.0 or higher
+npm --version
+git --version
+docker --version # only if using Docker Desktop
+```
+
+## 2. Clone (develop branch only)
+
+```powershell
+cd $HOME
+git clone --branch develop https://github.com/varunjakkampudi-tech/FixHub24.git
+cd FixHub24
+npm ci
+```
+
+`npm ci` installs exactly what `package-lock.json` pins. First install
+takes a few minutes.
+
+## 3. Start PostgreSQL
+
+**Option 1 — Docker (recommended).** Note: the repo `docker-compose.yml`
+is the production baseline — its `postgres` service deliberately has **no
+host port** (reachable only inside the compose network), so for local
+development run a standalone container instead:
+
+```powershell
+docker run -d --name fixhub24-postgres `
+  -e POSTGRES_USER=fixhub24 `
+  -e POSTGRES_PASSWORD=fixhub24-local-only `
+  -e POSTGRES_DB=fixhub24 `
+  -p 5432:5432 `
+  -v fixhub24-local-data:/var/lib/postgresql/data `
+  postgres:16-alpine
+```
+
+**Option 2 — Local PostgreSQL 16** installed on Windows: create a database
+and user named `fixhub24` with a local-only password, listening on
+`localhost:5432`.
+
+Either way the database URL is:
+
+```text
+postgres://fixhub24:fixhub24-local-only@localhost:5432/fixhub24
+```
+
+(Use your own local password if you chose a different one. Local only —
+never reuse it anywhere else.)
+
+## 4. Environment file
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Set these values. Key-by-key, local-only:
+
+| Key | Local value | Notes |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | Never `production` locally — production boot refuses loopback origins and the test sender |
+| `API_HOST` | `127.0.0.1` | API bind address |
+| `API_PORT` | `4000` | Vite proxies `/api`, `/health`, `/docs` to `127.0.0.1:4000` (`vite.config.ts`) |
+| `LOG_LEVEL` | `info` | API logs in the terminal |
+| `FIXHUB24_WEB_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Exact CORS allowlist, no wildcards. Open the site via one of these two origins only |
+| `FIXHUB24_TRUST_PROXY` | `false` | No reverse proxy locally |
+| `FIXHUB24_OFFER_TTL_MINUTES` | `15` | Minutes a merchant offer stays open before re-dispatch |
+| `FIXHUB24_DISPATCH_INTERVAL_MS` | `60000` | Offer-expiry maintenance interval |
+| `FIXHUB24_RUN_MIGRATIONS_ON_BOOT` | `true` | Migrations apply automatically when the API starts |
+| `DATABASE_URL` | `postgres://fixhub24:fixhub24-local-only@localhost:5432/fixhub24` | Must match step 3 |
+| `DATABASE_POOL_MAX` | `10` | Connection pool size |
+| `AUTH_HMAC_SECRET` | Generate one (below) | At least 32 bytes, not a known weak value; signs login codes, sessions, CSRF tokens |
+| `RESEND_API_KEY` | Your Resend key | From the personal-Gmail Resend account. Paste only into your local `.env` — never commit it (`.env` is git-ignored) |
+| `RESEND_FROM_EMAIL` | `FixHub24 <onboarding@resend.dev>` | Test sender until the domain is bought and verified. Delivers only to the Resend account owner's email |
+| `FIXHUB24_WHATSAPP_VERIFICATION_ENABLED` | `false` | WhatsApp is launch-waived; leave off |
+| `FIXHUB24_WHATSAPP_NOTIFICATIONS_ENABLED` | `false` | Leave off |
+| `TWILIO_*`, `WHATSAPP_CONTACT_*` | Leave empty | Only needed if WhatsApp is enabled |
+| `VITE_FIXHUB24_DEMO_MODE` | `false` | `true` only for Path B demo UI |
+| `VITE_FIXHUB24_SITE_URL` | Leave empty | Domain not approved yet |
+
+Do **not** set the removed demo-stack variables (`JWT_SECRET`,
+`SMS_DLT_KEY`, `WEBHOOK_VERIFY_TOKEN`, `FIXHUB24_LOCAL_DEMO_SEED`) —
+production boot refuses them and they do nothing locally.
+
+Generate `AUTH_HMAC_SECRET` in PowerShell:
+
+```powershell
+[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+```
+
+Paste the output as the value. Local only; generate a fresh one per
+machine/environment.
+
+## 5. Migrations and seed data
+
+There is **no separate seed command**. Migrations run automatically on API
+boot (`FIXHUB24_RUN_MIGRATIONS_ON_BOOT=true`), and migration
+`002_marketplace.sql` seeds the service catalog — exactly four services:
+
+| Slug | Name | Category |
+| --- | --- | --- |
+| `electrician-general` | General electrical service | electrician |
+| `plumbing-general` | General plumbing service | plumbing |
+| `ac-repair` | Air conditioning service | ac |
+| `appliance-repair` | Appliance repair | appliance |
+
+There are **no seeded test accounts** and no default credentials anywhere.
+Every account is created through the real email-OTP sign-in; the first
+admin is created with the bootstrap CLI (step 7).
+
+To apply migrations manually instead (optional):
+`npm run build:api` then `npm run migrate:api`.
+
+## 6. Run API + web
+
+One command runs both (`dev` uses `concurrently`):
+
+```powershell
+npm run dev
+```
+
+Or separately, in two PowerShell windows: `npm run dev:api`
+(`tsx watch api/server.ts`) and `npm run dev:web` (`vite dev`).
+
+Expected: API logs `FixHub24 API listening` on port 4000 (and
+`Database migrations applied` on first boot); Vite prints its local URL.
+
+| URL | What |
+| --- | --- |
+| http://localhost:5173 | Web app (use this origin — it is in the CORS allowlist) |
+| http://127.0.0.1:4000/health/live | API liveness |
+| http://127.0.0.1:4000/health/ready | API readiness (database + auth + email configured) |
+| http://localhost:5173/docs | Swagger UI (proxied; on outside production) |
+| http://127.0.0.1:4000/openapi.json | OpenAPI contract |
+
+**Path B (demo UI only, no database):** set `VITE_FIXHUB24_DEMO_MODE=true`
+in `.env`, then `npm run dev:web` and open http://localhost:5173 — role
+screens render with demo data. Set it back to `false` for Path A.
+
+## 7. First admin (one time)
+
+Admin is needed to verify your own merchant application. Full procedure:
+`docs/runbooks/first-admin-bootstrap.md`. Short version:
+
+1. Sign in once through the web app with your Gmail (creates the identity
+   with `customer` role), then sign out.
+2. Build the API: `npm run build:api`
+3. Run the bootstrap CLI with one-off values (PowerShell):
+
+```powershell
+$env:FIXHUB24_BOOTSTRAP_ADMIN_ENABLED = "true"
+$env:FIXHUB24_BOOTSTRAP_ADMIN_EMAIL = "your-gmail@example.com"
+$env:FIXHUB24_BOOTSTRAP_ADMIN_SECRET = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+npm run bootstrap:admin -- --confirm-email your-gmail@example.com
+Remove-Item Env:FIXHUB24_BOOTSTRAP_ADMIN_ENABLED, Env:FIXHUB24_BOOTSTRAP_ADMIN_EMAIL, Env:FIXHUB24_BOOTSTRAP_ADMIN_SECRET
+```
+
+Expected: one JSON line `{"status":"granted",...}` and exit code 0.
+Sessions are revoked — sign in again and the admin workspace is reachable.
+A second run refuses with `admin_exists`, by design.
+
+## 8. Test checklist
+
+Use one browser profile for the main account. For a second identity
+(e.g. a separate customer), use a private/incognito window — but remember
+the Resend test sender only delivers codes to the account owner's Gmail,
+so a second real identity needs the verified domain; until then use demo
+mode (Path B) for multi-person checks.
+
+### 8.1 Public site + language
+
+- [ ] Open http://localhost:5173 — home page loads, Workshop Precision
+      theme (off-white/charcoal/safety orange), no console errors.
+- [ ] Browse `/services`, open a category and a service — the four seeded
+      services from step 5 are listed.
+- [ ] Search "leak" / "plumber" / "fridge" — synonym search returns
+      results (not zero).
+- [ ] Switch language EN → TE in the header — whole UI switches to
+      Telugu, including sign-in validation messages. Switch back.
+- [ ] Open `/pricing`, `/help`, `/terms`, `/privacy` — all render.
+
+### 8.2 Customer sign-in + booking
+
+- [ ] `/sign-in`: enter your Gmail → **expected:** 6-digit code arrives
+      by email (subject "Your FixHub24 sign-in code", expires in
+      10 minutes). Wrong code is rejected; correct code signs you in.
+      Max 5 code requests per hour per email (rate limit).
+- [ ] Start a booking (`/customer/book/new` flow): pick a service,
+      details, address, schedule, review, submit.
+      **Expected:** booking created and matching/dispatch starts; booking
+      appears under `/customer/bookings` with a live status/timeline.
+
+### 8.3 Merchant onboarding + accept
+
+- [ ] Same account: `/merchant/onboarding` — complete business, identity,
+      services, coverage, hours, pricing, documents, review steps.
+      **Expected:** application submitted, status pending.
+- [ ] As admin (step 7): `/admin/merchants/applications` → open the
+      application → verify/approve (`/admin/merchants/<id>/verify`).
+      **Expected:** merchant becomes active; merchant workspace unlocks.
+- [ ] Merchant: `/merchant/requests` — the customer booking offer
+      appears. Accept it. **Expected:** first valid acceptance wins the
+      job; customer booking status updates to assigned. (Offers expire
+      after `FIXHUB24_OFFER_TTL_MINUTES`=15 and re-dispatch.)
+
+### 8.4 Quote consent
+
+- [ ] Merchant/technician sends a quote for the job
+      (`/technician/quote` in the technician workspace, or merchant job
+      view). **Expected:** customer sees the quote with visit fee and
+      total clearly separated.
+- [ ] Customer: `/customer/bookings/<id>/quote` — approve the quote.
+      **Expected:** work can proceed only after consent; rejecting keeps
+      the job from proceeding. No work/payment before consent.
+
+### 8.5 Technician flow
+
+- [ ] Merchant: `/merchant/technicians` — invite/add a technician and
+      assign the job. (Separate technician sign-in needs a second email —
+      demo mode until the sending domain is verified.)
+- [ ] Technician workspace: `/technician/jobs` → acknowledge → on the way
+      → arrival → start work → completion
+      (`/technician/acknowledge`, `/technician/on-the-way`,
+      `/technician/arrival`, `/technician/start-work`,
+      `/technician/completion`). **Expected:** each step updates the
+      customer tracking timeline.
+
+### 8.6 Completion, payment, review
+
+- [ ] Complete the job; customer confirms
+      (`/customer/bookings/<id>/complete`).
+      **Expected:** booking completed; cash-on-completion amount shown
+      (COD — no online payment at launch).
+- [ ] Customer leaves a review (`/customer/bookings/<id>/review`) —
+      star rating + text. **Expected:** review saved and visible in
+      merchant reviews (`/merchant/reviews`, `/admin/reviews`).
+
+### 8.7 Dispute / support
+
+- [ ] Customer raises a complaint on a booking
+      (`/customer/bookings/<id>/complaint`) or opens support
+      (`/customer/support`). **Expected:** dispute/support request created
+      with an acknowledgement.
+- [ ] Admin: `/admin/disputes/<id>` / `/admin/support` — open, respond,
+      resolve. **Expected:** status changes are visible to the customer;
+      actions appear in `/admin/audit`.
+
+### 8.8 Admin verify + operations
+
+- [ ] `/admin/dashboard`, `/admin/bookings`, `/admin/customers`,
+      `/admin/merchants`, `/admin/technicians`, `/admin/dispatch`,
+      `/admin/health` — all load with the data you just created.
+- [ ] `/admin/health` shows dependencies configured (database, auth,
+      email). **Expected:** no "not_configured" entries on Path A.
+
+### 8.9 PWA install
+
+- [ ] In Chrome at http://localhost:5173, use the install icon in the
+      address bar (or ⋮ → Install FixHub24). **Expected:** app installs
+      with icon/name from `public/manifest.webmanifest`, opens in its own
+      window, theme colour `#1a1d21`.
+- [ ] Stop the dev server and reload the installed app — offline page
+      (`/offline`) shows instead of a browser error.
+
+### 8.10 Automated tests (optional)
+
+```powershell
+npm test            # full Vitest suite
+npm run typecheck   # TypeScript
+npm run lint        # repo lint
+npm run build       # production web build
+npm run build:api   # production API build
+```
+
+## 9. Troubleshooting
+
+| Symptom | Cause / fix |
+| --- | --- |
+| `EADDRINUSE` port 5173 or 4000 | Another process holds the port. Find it: `Get-NetTCPConnection -LocalPort 5173` (or 4000), stop that process, or close the other dev server. Do not just change the web port — `FIXHUB24_WEB_ORIGINS` and the Vite proxy assume 5173/4000 |
+| API exits: database connection refused | PostgreSQL not running, or `DATABASE_URL` mismatch. Check `docker ps` / start the container (`docker start fixhub24-postgres`); confirm user/password/db/port match step 3 |
+| API boots but sign-in page errors / no code email | Resend not configured → auth routes are not mounted (no dev fallback). Set both `RESEND_API_KEY` and `RESEND_FROM_EMAIL` together — setting only one throws at boot |
+| Code email never arrives | Test sender `onboarding@resend.dev` delivers **only to the Resend account owner's email**. Sign in with that exact Gmail; check spam. Also max 5 code requests/hour/email → `RATE_LIMITED` |
+| `DELIVERY_UNAVAILABLE` on code request | Resend rejected the send (wrong key, unverified sender domain). Check the key in `.env` and the Resend dashboard logs |
+| `AUTH_HMAC_SECRET must contain at least 32...` | Secret too short or a known weak value (`changeme`, `secret`, …). Regenerate as in step 4 |
+| CORS errors in browser console | You opened the site from an origin not in `FIXHUB24_WEB_ORIGINS` (e.g. a LAN IP or a different port). Use http://localhost:5173 exactly |
+| Blank page / stale UI after switching demo mode | Restart `npm run dev:web` after changing `VITE_*` values — Vite reads them at startup. Hard-refresh (Ctrl+Shift+R) |
+| `npm ci` fails on native/build errors | Node version below 22.12, or a partially deleted `node_modules`. Check `node --version`, delete `node_modules`, run `npm ci` again |
+| Bootstrap refuses `subject_not_found` | You have not signed in once with that exact email yet (step 7.1), or the email differs. Bootstrap refuses `admin_exists` if any admin already exists — by design |
+| Merchant offer never appears | Merchant not yet admin-verified, service/coverage mismatch with the booking, or offer expired (15 min) and re-dispatched. Verify the merchant, align service + coverage area, place a fresh booking |
+| Migrations error on boot | Database from an older/partial run. Reset the local database (section 10) — migrations are forward-only, there are no down-migrations |
+
+## 10. Stop / reset
+
+Stop: `Ctrl+C` in the terminal running `npm run dev` (stops web + API).
+
+Stop the database (keeps data):
+
+```powershell
+docker stop fixhub24-postgres
+```
+
+Full reset — delete all local data and start clean (accounts, bookings,
+everything; the four catalog services re-seed on next boot):
+
+```powershell
+docker rm -f fixhub24-postgres
+docker volume rm fixhub24-local-data
+```
+
+Then redo steps 3 → 6 → 7. For local PostgreSQL instead of Docker, drop
+and recreate the `fixhub24` database.
+
+Remove the install completely: delete the `FixHub24` folder and the
+Docker container/volume above. Your `.env` (with the Resend key) is inside
+that folder — deleting it removes the local copy of the key.

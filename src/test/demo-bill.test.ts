@@ -33,7 +33,7 @@ describe("demo service bill", () => {
     expect(file.filename).toBe("fixhub24-demo-service-record-FH-123.txt");
     expect(file.href).toMatch(/^data:text\/plain;charset=utf-8,/);
     expect(decodeURIComponent(file.href.slice(file.href.indexOf(",") + 1))).toBe(file.content);
-    expect(file.content).toContain("FIXHUB2424 — SERVICE RECORD · DEMO");
+    expect(file.content).toContain("FIXHUB24 — SERVICE RECORD · DEMO");
     expect(file.content).toContain("Reference: FH-123");
     expect(file.content).toContain("Service: Electrical repair");
     expect(file.content).toContain("Visit charge: ₹149");
@@ -51,7 +51,7 @@ describe("demo service bill", () => {
       "te-IN",
     );
     expect(file.filename).toBe("fixhub24-demo-service-record-FH-PAID.txt");
-    expect(file.content).toContain("ఫిక్స్ హబ్ — సేవా రికార్డు · డెమో");
+    expect(file.content).toContain("FixHub24 — సేవా రికార్డు · డెమో");
     expect(file.content).toContain("రిఫరెన్స్: ../FH PAID");
     expect(file.content).toContain("సేవ: Repair Paid");
     expect(file.content).not.toContain("\nPAID");

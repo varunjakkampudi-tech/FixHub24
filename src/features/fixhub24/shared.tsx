@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Suspense, lazy, useState, type ReactNode } from "react";
 import {
   Home,
   Menu,
@@ -33,10 +33,41 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
-import { DemoControls } from "./demo-controls";
-import { useDemo } from "./demo-context";
-import { CityPicker } from "./location-ui";
-import { enabledServices } from "./location-model";
+import { useOptionalDemo } from "./demo-context";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { useDialogFocusReturn } from "./dialog-focus";
+
+// Demo-only surfaces are lazy-loaded so production visitors never download
+// the demo controls, location picker, or the zod-backed location model.
+const DemoControls = lazy(() =>
+  import("./demo-controls").then((m) => ({ default: m.DemoControls })),
+);
+const CityPicker = lazy(() => import("./location-ui").then((m) => ({ default: m.CityPicker })));
+const DemoCategoryGrid = lazy(async () => {
+  const { enabledServices } = await import("./location-model");
+  return {
+    default: function DemoCategoryGridInner() {
+      const { locale, draft } = useFixHub24();
+      const demo = useOptionalDemo();
+      if (!demo) return null;
+      return (
+        <div className="category-grid">
+          {enabledServices(demo.state, draft.cityId ?? "tanuku").map((c) => (
+            <Link
+              to="/services/$category"
+              params={{ category: c.id }}
+              className="category-link"
+              key={c.id}
+            >
+              <CategoryIcon id={c.id} />
+              <span>{c.names[locale]}</span>
+            </Link>
+          ))}
+        </div>
+      );
+    },
+  };
+});
 export const icons = [
   Zap,
   Droplets,
@@ -50,20 +81,23 @@ export const icons = [
   Grid2X2,
 ];
 export function Brand() {
+  // Typographic wordmark only — no invented symbol (brand decision).
   return (
     <span className="brand">
-      <span className="brand-mark">
-        <Home aria-hidden="true" />
-      </span>
-      FixHub24
+      FixHub<em>24</em>
     </span>
   );
 }
 export function LocaleControl() {
   const { locale, setLocale } = useFixHub24();
   return (
-    <div className="locale-control" aria-label="Language / భాష">
-      <Button variant="ghost" aria-pressed={locale === "en-IN"} onClick={() => setLocale("en-IN")}>
+    <div className="locale-control" role="group" aria-label="Language / భాష">
+      <Button
+        variant="ghost"
+        lang="en"
+        aria-pressed={locale === "en-IN"}
+        onClick={() => setLocale("en-IN")}
+      >
         EN
       </Button>
       <span aria-hidden="true">|</span>
@@ -92,11 +126,15 @@ export function Modal({
   children: ReactNode;
 }) {
   const { t } = useFixHub24();
+  const focusReturn = useDialogFocusReturn();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
-        <Dialog.Content className="fixed z-50 bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto rounded-t-xl bg-background p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-lg sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:right-auto sm:w-[min(480px,calc(100%-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+        <Dialog.Content
+          {...focusReturn}
+          className="fixed z-50 bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto rounded-t-lg border border-foreground bg-background p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-none sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:right-auto sm:w-[min(480px,calc(100%-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
+        >
           <Dialog.Title className="pr-10 text-xl font-bold">{title}</Dialog.Title>
           <Dialog.Description className="mb-6 mt-3 text-sm text-muted-foreground">
             {description}
@@ -132,10 +170,10 @@ export function Header({
   authState?: "signed-in" | "signed-out";
 }) {
   const { t, locale, draft } = useFixHub24();
-  const demo = useDemo();
+  const demo = useOptionalDemo();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const cityLabel =
-    demo.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
+    demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
     t("location");
   const [menu, setMenu] = useState(false);
   const [location, setLocation] = useState(false);
@@ -149,15 +187,20 @@ export function Header({
           <Link to="/" aria-label="FixHub24">
             <Brand />
           </Link>
-          <nav className="header-links" aria-label={t("menu")}>
+          <nav className="header-links" aria-label={t("primaryNav")}>
             {publicNav.map(([to, key]) => (
-              <Link key={to} to={to ?? "/"} className={path === to ? "active" : ""}>
+              <Link
+                key={to}
+                to={to ?? "/"}
+                className={path === to ? "active" : ""}
+                aria-current={path === to ? "page" : undefined}
+              >
                 {t(key)}
               </Link>
             ))}
           </nav>
           <div className="header-actions">
-            {functionalPreview ? (
+            {functionalPreview || !demo ? (
               <span className="desktop-location location-label">
                 <MapPin className="text-orange" />
                 {cityLabel}
@@ -179,27 +222,31 @@ export function Header({
               </Button>
             )}
             <LocaleControl />
-            <Button asChild className="header-signin">
-              <Link
-                to={
-                  functionalPreview
+            {!/\/(sign-in|register|forgot-password|reset-password|otp|email-verification|phone-verification)/.test(
+              path,
+            ) && (
+              <Button asChild className="header-signin">
+                <Link
+                  to={
+                    functionalPreview
+                      ? authState === "signed-in"
+                        ? "/customer/bookings"
+                        : "/sign-in"
+                      : demo?.persona
+                        ? "/demo"
+                        : "/sign-in"
+                  }
+                >
+                  {functionalPreview
                     ? authState === "signed-in"
-                      ? "/customer/bookings"
-                      : "/sign-in"
-                    : demo.persona
-                      ? "/demo"
-                      : "/sign-in"
-                }
-              >
-                {functionalPreview
-                  ? authState === "signed-in"
-                    ? t("bookings")
-                    : t("signin")
-                  : demo.persona
-                    ? "SAMPLE"
-                    : t("signin")}
-              </Link>
-            </Button>
+                      ? t("bookings")
+                      : t("signin")
+                    : DEMO_MODE_ENABLED && demo?.persona
+                      ? "SAMPLE"
+                      : t("signin")}
+                </Link>
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -211,7 +258,7 @@ export function Header({
             </Button>
           </div>
         </div>
-        {!functionalPreview && (
+        {!functionalPreview && demo && (
           <div className="wrap mobile-location">
             <Button variant="ghost" onClick={() => setLocation(true)}>
               <MapPin className="text-primary" />
@@ -225,14 +272,18 @@ export function Header({
       {functionalPreview ? (
         <div className="preview-strip">
           {locale === "te-IN"
-            ? "ఫంక్షనల్ ప్రివ్యూ · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు సక్రియంగా లేవు. WhatsApp సందేశాలు సక్రియం చేసినా అవి ఉత్తమ ప్రయత్నంతో మాత్రమే అందుతాయి."
-            : "Functional preview · Automated assignment and online payments are not active. WhatsApp messages, if enabled, are best-effort."}
+            ? "ప్రారంభానికి సిద్ధం · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు ఇంకా ప్రారంభం కాలేదు."
+            : "Preparing to launch · Automated assignment and online payments are not active yet."}
         </div>
-      ) : (
+      ) : demo ? (
         <>
           <div className="preview-strip">{t("preview")}</div>
-          <DemoControls />
+          <Suspense fallback={null}>
+            <DemoControls />
+          </Suspense>
         </>
+      ) : (
+        <div className="preview-strip">{t("preLaunchStrip")}</div>
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
         <nav className="flex flex-col gap-1">
@@ -250,7 +301,7 @@ export function Header({
           <Button asChild onClick={() => setMenu(false)}>
             <Link to="/sign-in">{t("signin")}</Link>
           </Button>
-          {!functionalPreview && (
+          {!functionalPreview && demo && (
             <>
               <h2 className="mt-5 text-xs font-bold text-muted-foreground">{t("previewRoles")}</h2>
               {[
@@ -273,19 +324,24 @@ export function Header({
           )}
         </nav>
       </Modal>
-      <Modal
-        open={location}
-        onOpenChange={setLocation}
-        title={t("changeLocation")}
-        description={t("areasDesc")}
-      >
-        <CityPicker onSelected={() => setLocation(false)} />
-      </Modal>
+      {demo && (
+        <Modal
+          open={location}
+          onOpenChange={setLocation}
+          title={t("changeLocation")}
+          description={t("areasDesc")}
+        >
+          <Suspense fallback={null}>
+            <CityPicker onSelected={() => setLocation(false)} />
+          </Suspense>
+        </Modal>
+      )}
     </>
   );
 }
 export function Footer({ functionalPreview = false }: { functionalPreview?: boolean }) {
   const { t, locale } = useFixHub24();
+  const demo = useOptionalDemo();
   const groups: [MessageKey, [string, MessageKey][]][] = [
     [
       "quick",
@@ -320,7 +376,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
     <footer className="footer">
       <div className="wrap">
         <div className="footer-grid">
-          <div>
+          <div className="footer-brand-col">
             <Link to="/" aria-label="FixHub24">
               <Brand />
             </Link>
@@ -331,31 +387,33 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
             </p>
           </div>
           {groups.map(([title, links]) => (
-            <div key={title}>
+            <nav key={title} className="footer-col" aria-label={t(title)}>
               <h3>{t(title)}</h3>
               {links.map(([to, key]) => (
                 <Link key={to} to={to ?? "/"}>
                   {t(key)}
                 </Link>
               ))}
-            </div>
+            </nav>
           ))}
-          <div>
+          <div className="footer-col">
             <h3>{t("language")}</h3>
             <LocaleControl />
             {functionalPreview ? (
               <p>
                 {locale === "te-IN"
-                  ? "సేవా ప్రదాతల సందేశాలు ఇంకా సక్రియంగా లేవు"
+                  ? "నిపుణుల కేటాయింపు ఇంకా ప్రారంభం కాలేదు"
                   : "Provider dispatch is not active"}
               </p>
-            ) : (
+            ) : demo ? (
               <>
                 <p>{t("demo")}</p>
                 <Link to="/customer">
                   {t("previewRoles")} <ArrowRight size={13} />
                 </Link>
               </>
+            ) : (
+              <p>{t("preLaunchStrip")}</p>
             )}
           </div>
         </div>
@@ -383,7 +441,7 @@ export function BottomNav({
           [Grid2X2, "/services", "services"],
           [CalendarDays, "/customer/bookings", "bookings"],
           [CircleHelp, "/contact", "contact"],
-          [UserRound, "/customer/settings/delete-account", "settings"],
+          [UserRound, "/customer/settings", "settings"],
         ]
       : role === "merchant"
         ? [
@@ -417,7 +475,7 @@ export function BottomNav({
                 [UserRound, "/customer/profile", "profile"],
               ];
   return (
-    <nav className="bottom-nav" aria-label={t("menu")}>
+    <nav className="bottom-nav" aria-label={t("primaryNav")}>
       {items.map(([Icon, to, key]) => {
         const I = Icon as typeof Home;
         const dest = to as string;
@@ -426,9 +484,12 @@ export function BottomNav({
             key={dest}
             to={dest}
             className={(dest === "/" ? path === "/" : path.startsWith(dest)) ? "active" : ""}
+            aria-current={
+              (dest === "/" ? path === "/" : path.startsWith(dest)) ? "page" : undefined
+            }
           >
             <I aria-hidden="true" />
-            <span>{t(key as MessageKey)}</span>
+            <span className="bottom-nav-label">{t(key as MessageKey)}</span>
           </Link>
         );
       })}
@@ -465,11 +526,12 @@ export function CategoryIcon({ id }: { id: string }) {
   );
 }
 export function CategoryGrid() {
-  const { locale, draft } = useFixHub24();
-  const { state } = useDemo();
-  return (
+  const { locale } = useFixHub24();
+  const demo = useOptionalDemo();
+  // Production: static service catalogue only; no fictional providers.
+  const staticGrid = (
     <div className="category-grid">
-      {enabledServices(state, draft.cityId ?? "tanuku").map((c) => (
+      {categories.map((c) => (
         <Link
           to="/services/$category"
           params={{ category: c.id }}
@@ -477,11 +539,13 @@ export function CategoryGrid() {
           key={c.id}
         >
           <CategoryIcon id={c.id} />
-          <span>{c.names[locale]}</span>
+          <span>{locale === "te-IN" ? c.te : c.en}</span>
         </Link>
       ))}
     </div>
   );
+  if (!demo) return staticGrid;
+  return <Suspense fallback={staticGrid}>{<DemoCategoryGrid />}</Suspense>;
 }
 export function SearchBox({
   onSearch,
@@ -494,6 +558,7 @@ export function SearchBox({
   const [value, setValue] = useState(initial);
   return (
     <form
+      role="search"
       className="search-box"
       onSubmit={(e) => {
         e.preventDefault();
@@ -502,7 +567,11 @@ export function SearchBox({
     >
       <Search size={20} className="shrink-0 text-primary" aria-hidden="true" />
       <input
-        aria-label={t("search")}
+        type="search"
+        name="q"
+        autoComplete="off"
+        enterKeyHint="search"
+        aria-label={t("searchServicesLabel")}
         placeholder={t("searchPlaceholder")}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -572,6 +641,7 @@ export function Notice({
         {supportReference && (
           <button
             type="button"
+            aria-live="polite"
             className="mt-2 min-h-11 rounded-md px-2 text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => void copySupportReference()}
           >
@@ -596,11 +666,15 @@ export function PageTop({ title, desc }: { title: string; desc?: string }) {
   const { t } = useFixHub24();
   return (
     <div className="page-top">
-      <div className="breadcrumb">
-        <Link to="/">{t("home")}</Link>
-        <span>/</span>
-        <span>{title}</span>
-      </div>
+      <nav className="breadcrumb" aria-label={t("breadcrumbLabel")}>
+        <ol className="flex items-center gap-2">
+          <li>
+            <Link to="/">{t("home")}</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
       <h1>{title}</h1>
       {desc && <p>{desc}</p>}
     </div>

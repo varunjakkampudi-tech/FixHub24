@@ -5,6 +5,7 @@ import { PageShell, PageTop, Notice, Modal } from "./shared";
 import { useDemo } from "./demo-context";
 import { useFixHub24 } from "./context";
 import { rolePath } from "./demo-controls";
+import { DemoOnly } from "./not-available";
 import { eventLabel } from "./demo-copy";
 import { ct, type CommKey } from "./communications-copy";
 import {
@@ -30,8 +31,8 @@ const OPTION_TE: Record<string, string> = {
   accepted: "అంగీకరించబడింది",
   sent: "పంపబడింది",
   delivered: "చేరింది",
-  read: "చదివారు",
-  replied: "జవాబిచ్చారు",
+  read: "చదవబడింది",
+  replied: "సమాధానం అందింది",
   failed: "విఫలమైంది",
   suppressed: "నిలిపివేయబడింది",
   created: "సృష్టించబడింది",
@@ -46,7 +47,7 @@ const OPTION_TE: Record<string, string> = {
   completed: "పూర్తయింది",
   cancelled: "రద్దు చేయబడింది",
 };
-export function PhoneVerification() {
+function PhoneVerificationInner() {
   const demo = useDemo();
   const { locale } = useFixHub24();
   const t = (k: CommKey) => ct(k, locale);
@@ -55,10 +56,9 @@ export function PhoneVerification() {
   const [sample, setSample] = useState(true);
   const [otp, setOtp] = useState(initialOtp);
   const [code, setCode] = useState("");
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const [channel, setChannel] = useState("sms");
   useEffect(() => {
-    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -222,7 +222,7 @@ const links = [
   ["/admin/communications/limits", "limits"],
   ["/admin/communications/consent", "consent"],
 ] as const;
-export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
+function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
   const demo = useDemo();
   const { locale } = useFixHub24();
   const t = (k: CommKey) => ct(k, locale);
@@ -244,7 +244,7 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
   const [monthly, setMonthly] = useState(c.monthlyCap);
   const [rates, setRates] = useState(c.rates);
   const [text, setText] = useState(
-    locale === "te-IN" ? "డెమో ఫిక్స్ హబ్ సేవా సమాచారం" : "DEMO FixHub24 service update",
+    locale === "te-IN" ? "డెమో: FixHub24 సేవా వివరాలు" : "DEMO FixHub24 service update",
   );
   const [purpose, setPurpose] = useState("created");
   const [policySms, setPolicySms] = useState(true);
@@ -346,7 +346,7 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
         <div className="border-l-4 border-primary bg-muted p-4">
           <p>
             {locale === "te-IN"
-              ? "డెమో ఫిక్స్ హబ్: సేవా అభ్యర్థనలో మార్పు ఉంది. పూర్తి వివరాలు యాప్‌లో చూడండి."
+              ? "డెమో FixHub24: సేవా అభ్యర్థనలో మార్పు ఉంది. పూర్తి వివరాలు యాప్‌లో చూడండి."
               : "DEMO FixHub24: your service request has an update. Review the details in FixHub24."}
           </p>
           <p className="mt-2 text-sm">
@@ -373,7 +373,7 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
         </p>
         <p className="text-xs">
           {locale === "te-IN"
-            ? "నిజమైన సేవా రసీదు లేదు; బుకింగ్ అంగీకారం వేరు."
+            ? "వ్యాపారి నుంచి రసీదు లేదు; బుకింగ్ అంగీకారం దీనికి వేరు."
             : "No provider receipt exists; booking acceptance is separate."}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -515,11 +515,11 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
                 <h3>{t("paid")}</h3>
                 <p>
                   {locale === "te-IN"
-                    ? "నిజమైన ఖాతా అనుసంధానం లేదు. వాట్సాప్ శాండ్‌బాక్స్, నిజమైన పంపిణీ రెండూ నిలిపివేయబడ్డాయి."
+                    ? "నిజమైన ఖాతా అనుసంధానం లేదు. WhatsApp శాండ్‌బాక్స్, నిజమైన పంపిణీ రెండూ నిలిపివేయబడ్డాయి."
                     : "No account connected. Both WhatsApp sandbox sends and production sends remain disabled."}
                 </p>
                 <Button asChild variant="outline">
-                  <a href="/fixhub24-communications-guide.md" download>
+                  <a href={`${import.meta.env.BASE_URL}fixhub24-communications-guide.md`} download>
                     {t("guide")}
                   </a>
                 </Button>
@@ -595,7 +595,7 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
                               smsUsd: "SMS భాగానికి USD",
                               metaUsd: "మెటా నమూనా USD",
                               verifyBaseUsd: "వెరిఫై ఆధార USD",
-                              whatsappUsd: "వాట్సాప్ సేవా USD",
+                              whatsappUsd: "WhatsApp సేవ USD",
                               fx: "USD నుంచి INR అంచనా",
                               taxPercent: "పన్ను శాతం అంచనా",
                             } as Record<string, string>
@@ -630,7 +630,7 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
                     : "—"}{" "}
                   ·{" "}
                   {locale === "te-IN"
-                    ? "విజయవంతమైన ధృవీకరణ + మాధ్యమం అంచనా"
+                    ? "విజయవంతమైన ధృవీకరణ + సందేశ మార్గం అంచనా"
                     : "successful verification + channel hypothesis"}
                 </p>
                 <p>
@@ -861,5 +861,21 @@ export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
         </Button>
       </Modal>
     </PageShell>
+  );
+}
+
+/* Communications simulation is demo-only until a real provider is connected. */
+export function PhoneVerification() {
+  return (
+    <DemoOnly>
+      <PhoneVerificationInner />
+    </DemoOnly>
+  );
+}
+export function CommunicationsPage({ page = "inbox" }: { page?: string }) {
+  return (
+    <DemoOnly>
+      <CommunicationsPageInner page={page} />
+    </DemoOnly>
   );
 }

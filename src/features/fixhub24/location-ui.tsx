@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MapPin, LocateFixed, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
@@ -86,6 +86,11 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
   const [search, setSearch] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
   const cityId = draft.cityId ?? "tanuku";
   const locals = demo.state.registry.localities.filter(
     (l) => l.cityId === cityId && l.status !== "archived",
@@ -114,7 +119,9 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
       address: "",
     });
   }
-  async function save() {
+  // confirmedAt is minted by the button's onClick and passed in, so the
+  // timestamp is taken at save time, never during render.
+  const save = async (confirmedAt: number) => {
     setError("");
     if (!demo.persona || !locality || !consent) {
       setError(t("invalid"));
@@ -135,7 +142,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
       lat: Number(lat),
       lng: Number(lng),
       accuracy,
-      confirmedAt: Date.now(),
+      confirmedAt,
       preferred,
       consent,
       mode,
@@ -156,7 +163,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
       setEditing("");
       setConsent(false);
     }
-  }
+  };
   return (
     <section className="min-w-0 space-y-4" aria-label={t("addresses")}>
       {!embedded && <CityPicker />}
@@ -169,7 +176,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
               {a.preferred ? "★" : ""}
             </strong>
             <p>{formattedAddress(a, demo.state, locale)}</p>
-            {Date.now() - a.confirmedAt > 86400000 && <p>{t("stale")}</p>}
+            {now - a.confirmedAt > 86400000 && <p>{t("stale")}</p>}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -455,7 +462,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
           {error || demo.error}
         </p>
       )}
-      <Button type="button" disabled={demo.busy || !consent} onClick={save}>
+      <Button type="button" disabled={demo.busy || !consent} onClick={() => void save(Date.now())}>
         {t(mode === "gps" ? "saveGps" : "save")}
       </Button>
     </section>

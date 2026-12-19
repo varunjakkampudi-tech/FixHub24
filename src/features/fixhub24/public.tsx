@@ -1,7 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { DemoAuth } from "./demo-pages";
-import { RealAuth } from "./real-auth";
-import { useState } from "react";
+import { Suspense, lazy, useState, useSyncExternalStore } from "react";
+
+// Auth screens are only needed on auth routes; keep them (and the whole demo
+// pages module) out of the bundle public pages like pricing/help download.
+const DemoAuth = lazy(() => import("./demo-pages").then((m) => ({ default: m.DemoAuth })));
+const RealAuth = lazy(() => import("./real-auth").then((m) => ({ default: m.RealAuth })));
+import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { NotAvailablePage } from "./not-available";
+import { readCookieConsent, saveCookieConsent, subscribeCookieConsent } from "./cookie-consent";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { Button } from "@/components/ui/button";
@@ -55,7 +61,13 @@ const publicTitles: Record<string, MessageKey> = {
 export function PublicPage({ page }: { page: string }) {
   const { t } = useFixHub24();
   const [saved, setSaved] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
+  const storedAnalytics = useSyncExternalStore(
+    subscribeCookieConsent,
+    () => readCookieConsent()?.analytics ?? false,
+    () => false,
+  );
+  const [analyticsChoice, setAnalyticsChoice] = useState<boolean | null>(null);
+  const analytics = analyticsChoice ?? storedAnalytics;
   const title = t(publicTitles[page] ?? "help");
   const legal = [
     "privacy",
@@ -64,6 +76,64 @@ export function PublicPage({ page }: { page: string }) {
     "refund-policy",
     "merchant-terms",
   ].includes(page);
+  // Proprietor draft copy per policy. Every legal page stays labelled
+  // "owner self-approval pending; not reviewed by licensed counsel" until
+  // the owner fills the bracketed placeholders and records self-approval;
+  // no counsel review is claimed anywhere in this copy.
+  const legalScope: Record<string, MessageKey> = {
+    privacy: "legalScopePrivacy",
+    terms: "legalScopeTerms",
+    "cancellation-policy": "legalScopeCancellation",
+    "refund-policy": "legalScopeRefund",
+    "merchant-terms": "legalScopeMerchant",
+  };
+  const legalSections: Record<string, MessageKey[]> = {
+    terms: [
+      "legalTerms1",
+      "legalTerms2",
+      "legalTerms3",
+      "legalTerms4",
+      "legalTerms5",
+      "legalTerms6",
+      "legalTerms7",
+      "legalTerms8",
+    ],
+    privacy: [
+      "legalPrivacy1",
+      "legalPrivacy2",
+      "legalPrivacy3",
+      "legalPrivacy4",
+      "legalPrivacy5",
+      "legalPrivacy6",
+      "legalPrivacy7",
+    ],
+    "cancellation-policy": [
+      "legalCancel1",
+      "legalCancel2",
+      "legalCancel3",
+      "legalCancel4",
+      "legalCancel5",
+      "legalCancel6",
+    ],
+    "refund-policy": [
+      "legalRefund1",
+      "legalRefund2",
+      "legalRefund3",
+      "legalRefund4",
+      "legalRefund5",
+      "legalRefund6",
+    ],
+    "merchant-terms": [
+      "legalMerchant1",
+      "legalMerchant2",
+      "legalMerchant3",
+      "legalMerchant4",
+      "legalMerchant5",
+      "legalMerchant6",
+      "legalMerchant7",
+      "legalMerchant8",
+    ],
+  };
   return (
     <PageShell>
       <main id="main">
@@ -93,11 +163,19 @@ export function PublicPage({ page }: { page: string }) {
           <div className="wrap prose-content">
             {legal ? (
               <>
-                <Notice warning>{t("legalDesc")}</Notice>
+                <Notice warning>
+                  {t("legalDraft")} — {t("legalDesc")} {t("legalEntityPending")}
+                </Notice>
                 <h2>{t("policyScope")}</h2>
-                <p>{t("security")}</p>
-                <p>{t("quoteNote")}</p>
-                <p>{t("availabilityNote")}</p>
+                <p>{t(legalScope[page] ?? "legalScopeTerms")}</p>
+                {(legalSections[page] ?? []).map((key) => (
+                  <section key={key}>
+                    <h2>{t(`${key}Title` as MessageKey)}</h2>
+                    <p>{t(key)}</p>
+                  </section>
+                ))}
+                <p>{t("legalCashNote")}</p>
+                <p>{t("legalDisputeNote")}</p>
                 <h2>{t("policyReview")}</h2>
                 <p>{t("legalDesc")}</p>
                 <Link className="text-link" to="/help">
@@ -117,16 +195,35 @@ export function PublicPage({ page }: { page: string }) {
                   <input
                     type="checkbox"
                     checked={analytics}
-                    onChange={(e) => setAnalytics(e.target.checked)}
+                    onChange={(e) => setAnalyticsChoice(e.target.checked)}
                     className="size-5 accent-primary"
                   />
                 </label>
-                <Button onClick={() => setSaved(true)}>{t("save")}</Button>
+                <Button
+                  onClick={() => {
+                    saveCookieConsent(analytics);
+                    setSaved(true);
+                  }}
+                >
+                  {t("cookieSave")}
+                </Button>
                 {saved && (
                   <div className="mt-5">
-                    <Notice>{t("saved")}</Notice>
+                    <Notice>{t("cookieSaved")}</Notice>
                   </div>
                 )}
+              </>
+            ) : page === "pricing" ? (
+              <>
+                <h2>{t("pricingHowTitle")}</h2>
+                <p>{t("pricingHowDesc")}</p>
+                <Notice>
+                  {t("quoteBeforeWork")} · {t("cashOnCompletion")}
+                </Notice>
+                <p>{t("serviceInfo")}</p>
+                <Button asChild>
+                  <Link to="/services">{t("services")}</Link>
+                </Button>
               </>
             ) : page === "contact" ? (
               <Button asChild>
@@ -228,6 +325,18 @@ export function PublicPage({ page }: { page: string }) {
   );
 }
 export function AuthPage({ mode = "sign-in" }: { mode?: string }) {
-  if (mode === "sign-in" || mode.includes("register")) return <RealAuth mode={mode} />;
-  return <DemoAuth mode={mode} />;
+  const { t } = useFixHub24();
+  if (mode === "sign-in" || mode.includes("register"))
+    return (
+      <Suspense fallback={null}>
+        <RealAuth mode={mode} />
+      </Suspense>
+    );
+  // Password/OTP recovery screens have no real API flow yet.
+  if (!DEMO_MODE_ENABLED) return <NotAvailablePage title={t("signin")} />;
+  return (
+    <Suspense fallback={null}>
+      <DemoAuth mode={mode} />
+    </Suspense>
+  );
 }

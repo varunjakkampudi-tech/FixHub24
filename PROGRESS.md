@@ -1,7 +1,47 @@
 # FixHub24 — Autonomous Execution and Progress Register
 
+> **2026-12-18 update:** latest evidence (Workshop Precision theme
+> applied/verified, coverage 87.52% lines, Lighthouse performance
+> 98–100, Playwright 142 passed exit 0 incl. axe 28 public + 41
+> authenticated routes, CI green incl. real-PostgreSQL integration
+> suite, decision delegation closing/deciding D-01–D-13 items,
+> runbooks/playbooks with drills NOT RUN) is reconciled in
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), which is
+> the current status register (~70% progress toward deployment-ready; 0% launch-ready / NO-GO,
+> readiness verification 2026-12-19; earlier ~82% superseded). Phase 01 exit remains open — zero
+> customer/merchant interviews claimed — and external blockers are
+> unchanged. Sections below are preserved history.
+
+## 0. Current status — 2026-12-17 (read this first)
+
+The owner approved production completion on 2026-12-17: Tanuku web/PWA +
+cash on completion first, proprietary licence, `develop`-only branch rule,
+native apps and online payments post-launch, brand identity still open.
+Full record:
+[docs/governance/owner-production-decision-2026-12-17.md](docs/governance/owner-production-decision-2026-12-17.md).
+This supersedes the local-only / `AWAITING_OWNER_APPROVAL` posture in
+section 1 below for that scope; section 1 onward is preserved history.
+
+The production audit of `main` `94d0f3d` found the product **not
+production-ready**: two backends mounted together (real PostgreSQL slice
+plus in-memory demo stack with authorisation holes), demo as the default
+frontend shell, technician workspace fully demo, no real merchant/admin
+creation path, missing lifecycle pieces, and no deployment platform.
+Local checks were green (typecheck, lint, Vitest 220/220, docs validator,
+build) but cover demo/in-memory/mocked paths, so they do not prove
+readiness. Earlier readiness percentages are withdrawn.
+
+Current honest status, with PASS / PARTIAL / BLOCKED / NOT STARTED and
+named external dependencies, is
+[docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md). External
+blockers (legal/GST/policies, verified Tanuku supply and pricing,
+WhatsApp/email activation, hosting/domain/TLS/secrets, support staffing,
+native Telugu review, final launch GO) remain blocked. Root matrices
+carry dated correction banners; their historical content is preserved.
+
 **Project:** FixHub24 (Viswatra)
 **Governing documents (tracked copies, checksum-verified on 2026-10-20):**
+
 - `docs/specs/FixHub24-Product-Spec-v1.3.md` — `F549D93B52E1EB8A08CC1426F6B4244DA4C9A4EE569DE9D7031316923DEBC52D`
 - `docs/specs/FixHub24-Engineering-Standards.md` — `FCC1760BC72D38221EBB153538CEB35DB9040D0E8DBB952985000C9D4666ED55`
 - `docs/specs/FixHub24-Autonomous-Goal.md` — `514380767025A1A18D12338225AF331A420AAC11E1AD840A19514F38C990E298`
@@ -30,13 +70,13 @@ Owner-side copies of these documents changed on 2026-10-20 during this checkpoin
 - **Tags:** none.
 - **Bundle:** `fixhub-baseline-2383a109c35a1259a490db050929690db32c4bc7.bundle`, stored outside the repository (location withheld).
 
-| Step | Command | Exit | Result |
-|---|---|---|---|
-| Create | `git bundle create <dir>/fixhub-baseline-<SHA>.bundle --all` | 0 | Created |
-| Verify | `git bundle verify <bundle>` | 0 | "The bundle records a complete history"; 8 refs |
-| Checksum | `sha256sum <bundle>` | 0 | `be21b1216ca151eb7cf6e54c100978e445ae65c5b0eee7b7d5cd32aa10ca1fd0` |
-| Restore clone | `git clone <bundle> <tmp>` | 0 | HEAD `2383a109…` restored; branches listed |
-| Integrity | `git fsck --strict` (in the restore clone) | 0 | No errors |
+| Step          | Command                                                      | Exit | Result                                                             |
+| ------------- | ------------------------------------------------------------ | ---- | ------------------------------------------------------------------ |
+| Create        | `git bundle create <dir>/fixhub-baseline-<SHA>.bundle --all` | 0    | Created                                                            |
+| Verify        | `git bundle verify <bundle>`                                 | 0    | "The bundle records a complete history"; 8 refs                    |
+| Checksum      | `sha256sum <bundle>`                                         | 0    | `be21b1216ca151eb7cf6e54c100978e445ae65c5b0eee7b7d5cd32aa10ca1fd0` |
+| Restore clone | `git clone <bundle> <tmp>`                                   | 0    | HEAD `2383a109…` restored; branches listed                         |
+| Integrity     | `git fsck --strict` (in the restore clone)                   | 0    | No errors                                                          |
 
 The restore clone was deleted after the check. The bundle checksum is also in `docs/archive/ARCHIVE_MANIFEST.md`, section 1.
 
@@ -60,14 +100,14 @@ The four commit #21 defects were remediated in code and tested. Status is **RESO
 
 ## 4. Audit findings from the 20 October 2026 review — corrected status
 
-| Earlier claim | Status after verification on 2026-10-20 |
-|---|---|
-| P0 real Playwright browser automation | **True.** `npm run test:playwright` passes 12 of 12 tests (desktop Chromium and Pixel 5). The web server output shows API connection refusals (`blocker.txt` BLOCKER-019). |
-| P0 "duplicate authentication and persistence reconciled" | **Not true.** Two sign-in paths remain mounted, and the in-memory repository is still used at runtime (`blocker.txt` BLOCKER-010 and BLOCKER-011). |
-| P1 honest test naming and evidence levels | **Partly true.** Evidence labels were lowered in some documents. Other documents still overstate. Corrected in `TEST_MATRIX.md` and `GAP_MATRIX.md` (section 7). |
-| P1 Prettier formatting check | **Not true.** `npm run format:check` fails (360 files on this Windows checkout). See `blocker.txt` BLOCKER-018. |
-| Comprehensive archival manifest | **Partly true.** A duplicate at the repository root contained private local paths and broken links. The root copy is removed. The `docs/archive/` copy is corrected (section 7). |
-| Spec checksum tracking | **True.** All five tracked specs match the checksums recorded in the manifest (recomputed 2026-10-20). |
+| Earlier claim                                            | Status after verification on 2026-10-20                                                                                                                                                      |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0 real Playwright browser automation                    | **True.** `npm run test:playwright` passes 12 of 12 tests (desktop Chromium and Pixel 5). The web server output shows API connection refusals (`blocker.txt` BLOCKER-019).                   |
+| P0 "duplicate authentication and persistence reconciled" | **Not true.** Two sign-in paths remain mounted, and the in-memory repository is still used at runtime (`blocker.txt` BLOCKER-010 and BLOCKER-011).                                           |
+| P1 honest test naming and evidence levels                | **Partly true.** Evidence labels were lowered in some documents. Other documents still overstate. Corrected in `docs/matrices/TEST_MATRIX.md` and `docs/matrices/GAP_MATRIX.md` (section 7). |
+| P1 Prettier formatting check                             | **Not true.** `npm run format:check` fails (360 files on this Windows checkout). See `blocker.txt` BLOCKER-018.                                                                              |
+| Comprehensive archival manifest                          | **Partly true.** A duplicate at the repository root contained private local paths and broken links. The root copy is removed. The `docs/archive/` copy is corrected (section 7).             |
+| Spec checksum tracking                                   | **True.** All five tracked specs match the checksums recorded in the manifest (recomputed 2026-10-20).                                                                                       |
 
 ---
 
@@ -75,18 +115,18 @@ The four commit #21 defects were remediated in code and tested. Status is **RESO
 
 Measured on 2026-10-20 with Node v22.23.2 and npm 11.19.0. Exit code 0 means success.
 
-| Check | Command | Main (`2383a10`, before this checkpoint) | Task-branch working tree (after cleanup and security changes) |
-|---|---|---|---|
-| Install | `npm ci` | exit 0 | exit 0 |
-| Typecheck | `npm run typecheck` (`tsc --noEmit`) | exit 0 | exit 0 |
-| Unused declarations | `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` | 17 findings | 0 findings |
-| Lint | `npm run lint` (custom `scripts/lint.mjs`; **not ESLint**) | exit 0; 391 files | exit 0; 362 files |
-| Format | `npm run format:check` (Prettier) | not run before this checkpoint | **exit 1**; 360 files flagged (formatting commit is planned; see section 7) |
-| Documentation tests | `npm run test:docs` | exit 0; 1 test | exit 0; 1 test |
-| Vitest | `npx vitest run` | exit 0; 43 files; **218 tests** | exit 0; 43 files; **220 tests** |
-| Build | `npm run build` | not run before | exit 0 |
-| Browser | `npm run test:playwright` | not run before | exit 0; **12 tests passed** (run before the seed-guard commit; to rerun before promotion) |
-| Dependency audit | `npm audit` | pending | pending |
+| Check               | Command                                                    | Main (`2383a10`, before this checkpoint) | Task-branch working tree (after cleanup and security changes)                             |
+| ------------------- | ---------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Install             | `npm ci`                                                   | exit 0                                   | exit 0                                                                                    |
+| Typecheck           | `npm run typecheck` (`tsc --noEmit`)                       | exit 0                                   | exit 0                                                                                    |
+| Unused declarations | `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`   | 17 findings                              | 0 findings                                                                                |
+| Lint                | `npm run lint` (custom `scripts/lint.mjs`; **not ESLint**) | exit 0; 391 files                        | exit 0; 362 files                                                                         |
+| Format              | `npm run format:check` (Prettier)                          | not run before this checkpoint           | **exit 1**; 360 files flagged (formatting commit is planned; see section 7)               |
+| Documentation tests | `npm run test:docs`                                        | exit 0; 1 test                           | exit 0; 1 test                                                                            |
+| Vitest              | `npx vitest run`                                           | exit 0; 43 files; **218 tests**          | exit 0; 43 files; **220 tests**                                                           |
+| Build               | `npm run build`                                            | not run before                           | exit 0                                                                                    |
+| Browser             | `npm run test:playwright`                                  | not run before                           | exit 0; **12 tests passed** (run before the seed-guard commit; to rerun before promotion) |
+| Dependency audit    | `npm audit`                                                | pending                                  | pending                                                                                   |
 
 **Final verification on the formatted task branch (2026-10-20):** typecheck 0; lint 0; format:check 0 (after excluding the validator scripts that tests read as text, see .prettierignore); test:docs 0; Vitest 0 with 220 tests; build 0. Browser: `npm run test:playwright` exited 1 with "Timed out waiting 60000ms from config.webServer" on port 5173 in this environment; the same 12 tests passed (exit 0) against a preview server on port 5175 using a temporary config outside the repository. The port 5173 failure is unexplained and recorded in blocker.txt BLOCKER-019.
 
@@ -98,22 +138,22 @@ Measured on 2026-10-20 with Node v22.23.2 and npm 11.19.0. Exit code 0 means suc
 
 Status for this checkpoint:
 
-| # | Item | Status |
-|---|---|---|
-| 1 | Typecheck | PASS |
-| 2 | ESLint and Prettier | **FAIL/NOT INSTALLED.** ESLint is not installed. Prettier fails (BLOCKER-018). |
-| 3 | Vitest and coverage thresholds | Vitest PASS. **Coverage not measured** (no coverage tool installed). |
-| 4 | Real PostgreSQL integration and concurrency suites | Not run in this checkpoint. Containers not configured (BLOCKER-018). |
-| 5 | Critical Playwright journeys in English and Telugu | Chromium suite PASS (12 tests). Telugu journeys not covered by the browser suite. |
-| 6 | Accessibility, responsive and localization checks on changed screens | Not run in this checkpoint. |
-| 7 | `npm audit`, SBOM, secret scan | `npm audit` pending. SBOM and secret scan not configured. |
-| 8 | Documentation validators | PASS (`npm run test:docs`) |
-| 9 | Runtime gate and leakage tests | Playwright gate present; API connection messages not allowlisted (BLOCKER-019). |
-| 10 | Build | PASS |
-| 11 | Feature flags off outside test mode | Partly. Fictional accounts now off outside test mode (BLOCKER-023). WhatsApp notifications default off (`.env.example`). |
-| 12 | `TEST_MATRIX.md` updated | Updated in section 7. Numbers in that file were corrected. |
-| 13 | Telugu key completeness | Not run. No key-completeness script exists (BLOCKER-008). |
-| 14 | Log-redaction tests | Not run in this checkpoint. |
+| #   | Item                                                                 | Status                                                                                                                   |
+| --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Typecheck                                                            | PASS                                                                                                                     |
+| 2   | ESLint and Prettier                                                  | **FAIL/NOT INSTALLED.** ESLint is not installed. Prettier fails (BLOCKER-018).                                           |
+| 3   | Vitest and coverage thresholds                                       | Vitest PASS. **Coverage not measured** (no coverage tool installed).                                                     |
+| 4   | Real PostgreSQL integration and concurrency suites                   | Not run in this checkpoint. Containers not configured (BLOCKER-018).                                                     |
+| 5   | Critical Playwright journeys in English and Telugu                   | Chromium suite PASS (12 tests). Telugu journeys not covered by the browser suite.                                        |
+| 6   | Accessibility, responsive and localization checks on changed screens | Not run in this checkpoint.                                                                                              |
+| 7   | `npm audit`, SBOM, secret scan                                       | `npm audit` pending. SBOM and secret scan not configured.                                                                |
+| 8   | Documentation validators                                             | PASS (`npm run test:docs`)                                                                                               |
+| 9   | Runtime gate and leakage tests                                       | Playwright gate present; API connection messages not allowlisted (BLOCKER-019).                                          |
+| 10  | Build                                                                | PASS                                                                                                                     |
+| 11  | Feature flags off outside test mode                                  | Partly. Fictional accounts now off outside test mode (BLOCKER-023). WhatsApp notifications default off (`.env.example`). |
+| 12  | `docs/matrices/TEST_MATRIX.md` updated                               | Updated in section 7. Numbers in that file were corrected.                                                               |
+| 13  | Telugu key completeness                                              | Not run. No key-completeness script exists (BLOCKER-008).                                                                |
+| 14  | Log-redaction tests                                                  | Not run in this checkpoint.                                                                                              |
 
 ---
 
@@ -125,7 +165,7 @@ Status for this checkpoint:
 - Removed `PORTFOLIO_ADOPTION_MATRIX.md` from the repository. It showed other products' status columns, which the Completion Program (section 1) forbids in product repositories. A copy was moved to the owner's external backup folder. Its SHA-256 is recorded in `blocker.txt` BLOCKER-014. The file's VERIFIED claims are not supported and are listed there.
 - Removed the repository name from `README.md` and `docs/README.md` (CR-02). Other occurrences are listed in `blocker.txt` BLOCKER-013; the agent did not edit owner-controlled or checksum-tracked files.
 - Rewrote `blocker.txt`. Corrections include: `auth_sessions` and `audit_logs` do not exist (the session table is `identity_session`); `locale-context.tsx` does not exist; the Meta/WhatsApp environment names are not read by code (the code uses Twilio); AWS and an invented staging domain were removed; and the earlier "in-memory repositories pass 100%" statement was withdrawn. New register entries: BLOCKER-010 to BLOCKER-023.
-- Corrected `TEST_MATRIX.md` and `GAP_MATRIX.md`. The FR-6 claim of "strict ESLint" is not supported (ESLint is not installed). Counts were corrected to the measured values in section 5.
+- Corrected `docs/matrices/TEST_MATRIX.md` and `docs/matrices/GAP_MATRIX.md`. The FR-6 claim of "strict ESLint" is not supported (ESLint is not installed). Counts were corrected to the measured values in section 5.
 
 ### 7.2 Code cleanup and hardening (task branch only; not on `main`)
 

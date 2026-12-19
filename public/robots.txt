@@ -1,14 +1,21 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /merchant
+Disallow: /technician
+Disallow: /customer
+Disallow: /app
+Disallow: /demo
+Disallow: /communications
+Disallow: /sign-in
+Disallow: /register
+Disallow: /otp
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /email-verification
+Disallow: /phone-verification
+Disallow: /api/
+Disallow: /docs
+
+# Replace with the absolute sitemap URL once the production domain is approved.
+Sitemap: /sitemap.xml

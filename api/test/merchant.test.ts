@@ -46,20 +46,22 @@ function merchantApp(
       return { rows: [{ idempotency_key: values[2] }] };
     if (statement.includes("SELECT booking_id FROM booking_offer WHERE id"))
       return { rows: [{ booking_id: bookingId }] };
-    if (statement.includes("SELECT id, status, merchant_id FROM service_booking"))
+    if (statement.includes("SELECT id, status, merchant_id, scheduled_at FROM service_booking"))
       return { rows: [{ id: bookingId, status: "offered", merchant_id: null }] };
     if (statement.includes("FROM booking_offer WHERE id = $1 AND merchant_id = $2 FOR UPDATE"))
       return {
         rows: [
           {
             status: "pending",
-            expires_at: new Date(Date.now() + 60_000),
+            expires_at: new Date(Date.now() + 3_600_000),
             is_expired: false,
             visit_price_paise: 40000,
             labor_price_paise: 45000,
           },
         ],
       };
+    if (statement.includes("max_concurrent_bookings"))
+      return { rows: [{ max_concurrent_bookings: 3, max_daily_bookings: 10, active_bookings: 0, day_bookings: 0 }] };
     if (statement.includes("SELECT verification_status, accepting_jobs FROM merchant_profile"))
       return { rows: [{ verification_status: "verified", accepting_jobs: true }] };
     if (statement.includes("FROM service_booking WHERE id = $1 AND merchant_id = $2 FOR UPDATE"))

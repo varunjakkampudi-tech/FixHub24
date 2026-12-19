@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DemoPage } from "@/features/fixhub24/demo-pages";
+import { PublicPage } from "@/features/fixhub24/public";
 import { meta } from "@/features/fixhub24/context";
 export const Route = createFileRoute("/pricing")({
-  head: () => meta("Pricing", false),
+  head: () => meta("Pricing", false, "/pricing"),
   component: Screen,
 });
 function Screen() {
-  return <DemoPage />;
+  return <PublicPage page="pricing" />;
 }

@@ -7,6 +7,7 @@ import { useDemo } from "./demo-context";
 import { useFixHub24 } from "./context";
 import { dt, type DemoKey, eventLabel } from "./demo-copy";
 import type { Role } from "./demo-model";
+import { useDialogFocusReturn } from "./dialog-focus";
 export const rolePath = (role: Role) =>
   role === "customer"
     ? "/customer"
@@ -24,6 +25,8 @@ export function DemoControls() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [notices, setNotices] = useState(false);
+  const switcherFocus = useDialogFocusReturn();
+  const noticesFocus = useDialogFocusReturn();
   const notes = demo.state.notifications.filter((n) => n.to === demo.persona?.id);
   const unread = notes.filter((n) => !n.read).length;
   return (
@@ -51,7 +54,7 @@ export function DemoControls() {
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="modal-overlay" />
-          <Dialog.Content className="modal-content demo-dialog">
+          <Dialog.Content {...switcherFocus} className="modal-content demo-dialog">
             <Dialog.Title>{d("switcher")}</Dialog.Title>
             <Dialog.Description>{d("boundary")}</Dialog.Description>
             <Dialog.Close asChild>
@@ -81,12 +84,17 @@ export function DemoControls() {
               }}
             >
               <option value="">—</option>
-              <optgroup label={locale === "te-IN" ? "3 ప్రాథమిక పాత్రలు" : "3 Primary Roles"}>
+              <optgroup
+                label={locale === "te-IN" ? "4 ప్రాథమిక నమూనా పాత్రలు" : "4 Primary SAMPLE Roles"}
+              >
                 <option value="sample-c1">
                   Customer · {locale === "te-IN" ? "కస్టమర్" : "Customer"}
                 </option>
                 <option value="sample-m1">
                   Merchant · {locale === "te-IN" ? "వ్యాపారి" : "Merchant"}
+                </option>
+                <option value="sample-t1">
+                  Technician · {locale === "te-IN" ? "సాంకేతిక నిపుణుడు" : "Technician"}
                 </option>
                 <option value="sample-admin">
                   Admin (Me) · {locale === "te-IN" ? "అడ్మిన్ (నేను)" : "Admin (Me)"}
@@ -96,7 +104,8 @@ export function DemoControls() {
                 {demo.state.personas
                   .filter(
                     (p) =>
-                      !["sample-c1", "sample-m1", "sample-admin"].includes(p.id) && !p.deactivated,
+                      !["sample-c1", "sample-m1", "sample-t1", "sample-admin"].includes(p.id) &&
+                      !p.deactivated,
                   )
                   .map((p) => (
                     <option key={p.id} value={p.id}>
@@ -129,7 +138,7 @@ export function DemoControls() {
       <Dialog.Root open={notices} onOpenChange={setNotices}>
         <Dialog.Portal>
           <Dialog.Overlay className="modal-overlay" />
-          <Dialog.Content className="modal-content demo-dialog">
+          <Dialog.Content {...noticesFocus} className="modal-content demo-dialog">
             <Dialog.Title>
               {d("notifications")} · {demo.persona?.name ?? "DEMO"}
             </Dialog.Title>

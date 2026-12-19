@@ -3,8 +3,11 @@ import type { Request, Response } from "express";
 import type { Pool, QueryResultRow } from "pg";
 import { z } from "zod";
 
-import { inTransaction } from "./database";
-import { bookingQuoteHash } from "./quote";
+import { writeAuditLog } from "./audit.js";
+import { writeBookingCustomerNotification, writeInboxNotification } from "./notifications.js";
+import { inTransaction } from "./database.js";
+import { pageTotal, paginated, parsePagination } from "./pagination.js";
+import { bookingQuoteHash } from "./quote.js";
 
 const addressInput = z
   .object({
@@ -56,7 +59,11 @@ type AddressRecord = QueryResultRow & {
   longitude: number | string | null;
 };
 
-function addressResponse(row: AddressRecord) {
+function addressResponse(row: {
+  latitude: number | string | null;
+  longitude: number | string | null;
+  [key: string]: unknown;
+}) {
   return {
     ...row,
     latitude: row.latitude === null ? null : Number(row.latitude),
@@ -108,20 +115,37 @@ function invalidInput(response: Response, issues: unknown) {
   });
 }
 
-export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
-  async function listServices(_request: Request, response: Response) {
+export function createMarketplaceHandlers(
+  pool: Pick<Pool, "connect">,
+  options: { offerTtlMinutes?: number } = {},
+) {
+  const offerTtlMinutes = options.offerTtlMinutes ?? 15;
+  async function listServices(request: Request, response: Response) {
+    const pagination = parsePagination(request);
+    if (!pagination) return invalidInput(response, []);
     const client = await pool.connect();
     try {
       const result = await client.query(
-        "SELECT id, slug, name, category, description FROM service_catalog WHERE active = true ORDER BY category, name",
+        `SELECT id, slug, name, category, description, count(*) OVER() AS total_count
+         FROM service_catalog WHERE active = true ORDER BY category, name, slug LIMIT $1 OFFSET $2`,
+        [pagination.limit, pagination.offset],
       );
-      return response.status(200).json({ items: result.rows });
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM service_catalog WHERE active = true",
+        [],
+      );
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
   }
 
-  async function listAddresses(_request: Request, response: Response) {
+  async function listAddresses(request: Request, response: Response) {
+    const pagination = parsePagination(request);
+    if (!pagination) return invalidInput(response, []);
     const customerId = authSubject(response);
     if (!customerId)
       return response
@@ -130,11 +154,24 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
     const client = await pool.connect();
     try {
       const result = await client.query<AddressRecord>(
-        `SELECT id, label, address_text AS address, locality, latitude, longitude, created_at
-         FROM customer_address WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 50`,
+        `SELECT id, label, address_text AS address, locality, latitude, longitude, created_at,
+                count(*) OVER() AS total_count
+         FROM customer_address WHERE customer_id = $1 AND deleted_at IS NULL
+         ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
+        [customerId, pagination.limit, pagination.offset],
+      );
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM customer_address WHERE customer_id = $1 AND deleted_at IS NULL",
         [customerId],
       );
-      return response.status(200).json({ items: result.rows.map(addressResponse) });
+      const page = paginated(result.rows, pagination, total);
+      return response.status(200).json({
+        items: page.items.map((row) => addressResponse(row as AddressRecord)),
+        pagination: page.pagination,
+      });
     } finally {
       client.release();
     }
@@ -158,10 +195,10 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
       const address = await client.query<{
         latitude: number | string | null;
         longitude: number | string | null;
-      }>("SELECT latitude, longitude FROM customer_address WHERE id = $1 AND customer_id = $2", [
-        parsed.data.addressId,
-        customerId,
-      ]);
+      }>(
+        "SELECT latitude, longitude FROM customer_address WHERE id = $1 AND customer_id = $2 AND deleted_at IS NULL",
+        [parsed.data.addressId, customerId],
+      );
       if (!address.rows.length)
         return response.status(404).json({
           error: { code: "ADDRESS_NOT_FOUND", message: "Choose one of your saved addresses." },
@@ -312,7 +349,7 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
       }
 
       const address = await client.query<{ latitude: number | null; longitude: number | null }>(
-        "SELECT latitude, longitude FROM customer_address WHERE id = $1 AND customer_id = $2",
+        "SELECT latitude, longitude FROM customer_address WHERE id = $1 AND customer_id = $2 AND deleted_at IS NULL",
         [payload.addressId, customerId],
       );
       if (!address.rows.length) {
@@ -401,13 +438,14 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
         const eventId = randomUUID();
         await client.query(
           `INSERT INTO booking_offer (id, booking_id, merchant_id, visit_price_paise, labor_price_paise, expires_at)
-           VALUES ($1, $2, $3, $4, $5, clock_timestamp() + interval '15 minutes')`,
+           VALUES ($1, $2, $3, $4, $5, clock_timestamp() + ($6::int * interval '1 minute'))`,
           [
             offerId,
             bookingId,
             candidate.merchant_id,
             Number(candidate.visit_price_paise),
             Number(candidate.labor_from_paise),
+            offerTtlMinutes,
           ],
         );
         await client.query(
@@ -425,6 +463,14 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
             `booking-offer:${offerId}`,
           ],
         );
+        await writeInboxNotification(client, {
+          subjectId: candidate.merchant_id,
+          eventType: "merchant.booking_offer",
+          title: "New service request",
+          body: "A new booking request is waiting for your response.",
+          bookingId,
+          dedupeKey: `booking-offer:${offerId}`,
+        });
       }
       const customerEventId = randomUUID();
       await client.query(
@@ -432,6 +478,13 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
          VALUES ($1, 'request.created', $2, '{}'::jsonb, $3)`,
         [customerEventId, bookingId, `request-created:${bookingId}`],
       );
+      await writeBookingCustomerNotification(client, {
+        eventType: "request.created",
+        title: "Request received",
+        body: "We are matching your request with local providers.",
+        bookingId,
+        dedupeKey: `request-created:${bookingId}`,
+      });
       const body = {
         booking: {
           id: bookingId,
@@ -452,6 +505,14 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
           createdAt: new Date().toISOString(),
         },
       };
+      await writeAuditLog(client, {
+        actorId: customerId,
+        actorRole: "customer",
+        action: "booking.created",
+        entityType: "service_booking",
+        entityId: bookingId,
+        metadata: { serviceId: payload.serviceId, offers: eligible.length },
+      });
       await client.query(
         "UPDATE request_idempotency SET response_body = $4 WHERE subject_id = $1 AND route_key = $2 AND idempotency_key = $3",
         [customerId, routeKey, idempotencyKey, JSON.stringify(body)],
@@ -462,7 +523,9 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
     return response.status(result.status).json(result.body);
   }
 
-  async function listBookings(_request: Request, response: Response) {
+  async function listBookings(request: Request, response: Response) {
+    const pagination = parsePagination(request);
+    if (!pagination) return invalidInput(response, []);
     const customerId = authSubject(response);
     if (!customerId)
       return response
@@ -473,16 +536,25 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
       const result = await client.query(
         `SELECT b.id, b.status, b.scheduled_at, b.visit_price_paise, b.labor_estimate_paise, b.parts_estimate_paise,
                 b.currency, b.payment_method, b.created_at, s.name AS service_name,
-                a.label AS address_label, a.locality, m.business_name, r.rating AS customer_rating, r.comment AS customer_review
+                a.label AS address_label, a.locality, m.business_name, r.rating AS customer_rating, r.comment AS customer_review,
+                b.technician_id, b.cancelled_at, b.cancellation_reason, b.completed_at,
+                count(*) OVER() AS total_count
          FROM service_booking b
          JOIN service_catalog s ON s.id = b.service_id
          JOIN customer_address a ON a.id = b.address_id AND a.customer_id = b.customer_id
          LEFT JOIN merchant_profile m ON m.subject_id = b.merchant_id
          LEFT JOIN booking_review r ON r.booking_id = b.id AND r.customer_id = b.customer_id
-         WHERE b.customer_id = $1 ORDER BY b.created_at DESC LIMIT 50`,
+         WHERE b.customer_id = $1 ORDER BY b.created_at DESC, b.id DESC LIMIT $2 OFFSET $3`,
+        [customerId, pagination.limit, pagination.offset],
+      );
+      const total = await pageTotal(
+        client,
+        result.rows,
+        pagination,
+        "SELECT count(*)::int AS total FROM service_booking WHERE customer_id = $1",
         [customerId],
       );
-      return response.status(200).json({ items: result.rows });
+      return response.status(200).json(paginated(result.rows, pagination, total));
     } finally {
       client.release();
     }
@@ -506,6 +578,8 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
                 b.parts_estimate_paise, b.currency, b.payment_method, b.created_at, s.name AS service_name,
                 a.label AS address_label, a.address_text, a.locality, a.latitude, a.longitude, m.business_name,
                 b.customer_quote_accepted_at, b.customer_accepted_quote_hash,
+                b.technician_id, b.cancelled_at, b.cancellation_reason, b.reschedule_count,
+                b.no_show_reported_at, b.completed_at,
                 r.rating AS customer_rating, r.comment AS customer_review
          FROM service_booking b
          JOIN service_catalog s ON s.id = b.service_id
@@ -673,6 +747,15 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
           [id.data, quoteHash, customerId],
         );
       }
+      if (!alreadyAccepted) {
+        await writeAuditLog(client, {
+          actorId: customerId,
+          actorRole: "customer",
+          action: "booking.quote_approved",
+          entityType: "service_booking",
+          entityId: id.data,
+        });
+      }
       const body = {
         quote: {
           bookingId: id.data,
@@ -783,7 +866,7 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
       }
       if (booking.rows[0].status === "in_progress") {
         await client.query(
-          "UPDATE service_booking SET status = 'completed', updated_at = clock_timestamp(), version = version + 1 WHERE id = $1 AND customer_id = $2 AND status = 'in_progress'",
+          "UPDATE service_booking SET status = 'completed', completed_at = clock_timestamp(), updated_at = clock_timestamp(), version = version + 1 WHERE id = $1 AND customer_id = $2 AND status = 'in_progress'",
           [id.data, customerId],
         );
       }
@@ -797,6 +880,23 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
           `booking-completed:${id.data}`,
         ],
       );
+      if (booking.rows[0].merchant_id) {
+        await writeInboxNotification(client, {
+          subjectId: booking.rows[0].merchant_id,
+          eventType: "merchant.booking_completed",
+          title: "Job completed",
+          body: "The customer confirmed this job is complete.",
+          bookingId: id.data,
+          dedupeKey: `booking-completed:${id.data}`,
+        });
+      }
+      await writeAuditLog(client, {
+        actorId: customerId,
+        actorRole: "customer",
+        action: "booking.completion_confirmed",
+        entityType: "service_booking",
+        entityId: id.data,
+      });
       const body = { booking: { id: id.data, status: "completed", reviewAllowed: true } };
       await client.query(
         "UPDATE request_idempotency SET response_body = $4 WHERE subject_id = $1 AND route_key = $2 AND idempotency_key = $3",
@@ -925,6 +1025,14 @@ export function createMarketplaceHandlers(pool: Pick<Pool, "connect">) {
           },
         };
       }
+      await writeAuditLog(client, {
+        actorId: customerId,
+        actorRole: "customer",
+        action: "booking.review_submitted",
+        entityType: "service_booking",
+        entityId: id.data,
+        metadata: { rating: input.data.rating },
+      });
       const body = { review: review.rows[0] };
       await client.query(
         "UPDATE request_idempotency SET response_body = $4 WHERE subject_id = $1 AND route_key = $2 AND idempotency_key = $3",
