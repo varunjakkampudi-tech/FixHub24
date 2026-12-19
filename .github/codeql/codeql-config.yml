@@ -1,0 +1,22 @@
+# CodeQL configuration for FixHub24 (advanced setup).
+#
+# Test code is excluded from analysis: api/test/** intentionally builds
+# throwaway Express apps, mock pools and synthetic payloads, which produced
+# ~47 false-positive alerts (e.g. missing rate limiting on test-only route
+# harnesses). Production code in api/, src/, scripts/ and e2e/ remains fully
+# analysed; no query suites or severities are weakened.
+#
+# Wiring (workflow change, applied via the GitHub web UI because the current
+# integration lacks the workflows permission): in
+# .github/workflows/codeql.yml, the init step must reference this file:
+#
+#   - name: Initialise CodeQL
+#     uses: github/codeql-action/init@v3
+#     with:
+#       languages: javascript-typescript
+#       build-mode: none
+#       config-file: ./.github/codeql/codeql-config.yml
+name: "FixHub24 CodeQL config"
+
+paths-ignore:
+  - api/test

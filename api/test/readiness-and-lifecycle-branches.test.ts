@@ -81,6 +81,40 @@ describe("readiness without a runtime probe (api/app.ts)", () => {
     expect(release).toHaveBeenCalledTimes(1);
   });
 
+  it("caches the probe result for the TTL, coalesces concurrent probes, then re-probes", async () => {
+    const probe = vi.fn(async () => true);
+    const app = createApiApp({
+      environment: "test",
+      allowedOrigins: ["http://localhost:5173"],
+      runtimeDependenciesReady: probe,
+      readinessCacheTtlMs: 30,
+    });
+    await Promise.all([
+      request(app).get("/health/ready").expect(200),
+      request(app).get("/health/ready").expect(200),
+      request(app).get("/health/ready").expect(200),
+    ]);
+    expect(probe).toHaveBeenCalledTimes(1);
+    await new Promise((resolve) => setTimeout(resolve, 45));
+    await request(app).get("/health/ready").expect(200);
+    expect(probe).toHaveBeenCalledTimes(2);
+  });
+
+  it("rate-limits readiness floods with the standard error envelope", async () => {
+    const app = createApiApp({
+      environment: "test",
+      allowedOrigins: ["http://localhost:5173"],
+      healthRateLimit: { windowMs: 60_000, limit: 2 },
+    });
+    await request(app).get("/health/ready").expect(200);
+    await request(app).get("/health/ready").expect(200);
+    const limited = await request(app).get("/health/ready").expect(429);
+    expect(limited.body.error.code).toBe("RATE_LIMITED");
+    expect(limited.body.requestId).toBeTruthy();
+    // Liveness is not throttled by the readiness limiter.
+    await request(app).get("/health/live").expect(200);
+  });
+
   it("reports not_ready when the pool cannot hand out a client at all", async () => {
     const pool = {
       connect: vi.fn().mockRejectedValue(new Error("synthetic connect failure")),

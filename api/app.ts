@@ -49,6 +49,19 @@ export type ApiAppOptions = {
   sendAuthEmail?: EmailSender;
   whatsappContact?: { config: WhatsAppContactConfig; sendVerification: SendWhatsAppVerification };
   runtimeDependenciesReady?: boolean | (() => Promise<boolean>);
+  /**
+   * How long a /health/ready probe result is reused (and concurrent probes
+   * coalesced into one). Default 2000ms: orchestrator probes stay cheap and
+   * cannot stampede the database, while readiness flips surface within ~2s.
+   * Set 0 to probe on every request (tests).
+   */
+  readinessCacheTtlMs?: number;
+  /**
+   * Rate limit for GET /health/ready only. Default is deliberately generous
+   * (1200/min per IP) so many orchestrator replicas probing from one NAT
+   * address are never throttled; it exists to bound abusive floods.
+   */
+  healthRateLimit?: { windowMs: number; limit: number };
   /** Defaults to enabled outside production and disabled in production. */
   docsEnabled?: boolean;
   /** Express trust-proxy setting; never enable blindly behind no proxy. */
@@ -244,7 +257,15 @@ export function createApiApp(options: ApiAppOptions = {}) {
   app.get("/health/live", (_req, res) =>
     res.status(200).json({ status: "alive", mode: environment }),
   );
-  app.get("/health/ready", async (_req, res) => {
+
+  // Readiness probes do real work (database round-trip), so the result is
+  // cached for a short TTL and concurrent probes share one in-flight check;
+  // a generous per-IP limiter bounds floods without throttling legitimate
+  // orchestrator probes (even many replicas behind one NAT address).
+  const readinessCacheTtlMs = Math.max(0, options.readinessCacheTtlMs ?? 2_000);
+  let readinessCache: { ready: boolean; expiresAt: number } | undefined;
+  let readinessInFlight: Promise<boolean> | undefined;
+  async function probeReadiness(): Promise<boolean> {
     let ready: boolean;
     if (options.runtimeDependenciesReady !== undefined) {
       try {
@@ -275,6 +296,35 @@ export function createApiApp(options: ApiAppOptions = {}) {
       // development; production without them is never ready.
       ready = !production;
     }
+    return ready;
+  }
+  function readiness(): Promise<boolean> {
+    if (readinessCache && readinessCache.expiresAt > Date.now())
+      return Promise.resolve(readinessCache.ready);
+    readinessInFlight ??= probeReadiness()
+      .then((ready) => {
+        readinessCache = { ready, expiresAt: Date.now() + readinessCacheTtlMs };
+        return ready;
+      })
+      .finally(() => {
+        readinessInFlight = undefined;
+      });
+    return readinessInFlight;
+  }
+  const healthLimiter = rateLimit({
+    windowMs: options.healthRateLimit?.windowMs ?? 60_000,
+    limit: options.healthRateLimit?.limit ?? 1_200,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler(req, res) {
+      res.status(429).json({
+        error: { code: "RATE_LIMITED", message: "Too many requests. Please try again shortly." },
+        requestId: req.id,
+      });
+    },
+  });
+  app.get("/health/ready", healthLimiter, async (_req, res) => {
+    const ready = await readiness();
     return res
       .status(ready ? 200 : 503)
       .json({ status: ready ? "ready" : "not_ready", mode: environment, dependencies });

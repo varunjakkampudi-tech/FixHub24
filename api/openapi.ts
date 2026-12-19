@@ -169,7 +169,7 @@ const baseDocument = {
       get: {
         summary: "Dependency readiness",
         description:
-          "Ready only when PostgreSQL, auth, and email delivery are configured and the database probe succeeds. Production without those dependencies is never ready.",
+          "Ready only when PostgreSQL, auth, and email delivery are configured and the database probe succeeds. Production without those dependencies is never ready. Probe results are cached for ~2 seconds and concurrent probes are coalesced; a generous per-IP rate limit bounds floods without throttling orchestrator probes.",
         responses: {
           "200": {
             description: "Ready to serve requests.",
@@ -200,6 +200,7 @@ const baseDocument = {
               },
             },
           },
+          "429": { description: "Readiness probe rate limit reached." },
           "503": {
             description: "Dependencies are not configured or not reachable.",
             headers: {
