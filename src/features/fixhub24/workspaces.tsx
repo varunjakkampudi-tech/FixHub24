@@ -49,6 +49,8 @@ import {
 import { CustomerProfileForm, NotificationsPanel } from "./real-account";
 import { MerchantDisputes } from "./real-disputes";
 import { AdminCsvExportsPanel, MerchantEarningsPanel } from "./real-extras";
+import { CapacitySettings } from "./capacity-settings";
+import { PushSettingsPanel } from "./push-settings";
 
 const merchantNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/merchant", "overview", LayoutDashboard],
@@ -256,7 +258,12 @@ export function MerchantPage({ page = "overview" }: { page?: string }) {
       </div>
     );
   } else if (page === "availability") {
-    content = <MerchantAvailability />;
+    content = (
+      <div className="space-y-8">
+        <MerchantAvailability />
+        <CapacitySettings />
+      </div>
+    );
   } else if (page === "verification") {
     content = <MerchantVerificationStatus />;
   } else if (page === "pricing" || page === "services") {
@@ -281,6 +288,7 @@ export function MerchantPage({ page = "overview" }: { page?: string }) {
       <section className="space-y-8">
         <PageTop title={t("notifications")} />
         <NotificationsPanel />
+        <PushSettingsPanel />
         <WhatsAppPreferencesSection role="merchant" />
       </section>
     );
@@ -323,6 +331,7 @@ export function TechnicianPage({ page = "overview" }: { page?: string }) {
       <section className="space-y-5">
         <PageTop title={t("notifications")} />
         <NotificationsPanel />
+        <PushSettingsPanel />
       </section>
     );
   } else if (page === "profile" || page === "settings") {

@@ -35,7 +35,7 @@ function offerApp(state: OfferState = {}) {
       return { rows: state.priorRows ?? [] };
     if (statement.includes("SELECT booking_id FROM booking_offer WHERE id"))
       return { rows: state.offerReferenceRows ?? [{ booking_id: bookingId }] };
-    if (statement.includes("SELECT id, status, merchant_id FROM service_booking"))
+    if (statement.includes("SELECT id, status, merchant_id, scheduled_at FROM service_booking"))
       return {
         rows: state.bookingRows ?? [{ id: bookingId, status: "offered", merchant_id: null }],
       };
@@ -51,6 +51,8 @@ function offerApp(state: OfferState = {}) {
           },
         ],
       };
+    if (statement.includes("max_concurrent_bookings"))
+      return { rows: [{ max_concurrent_bookings: 3, max_daily_bookings: 10, active_bookings: 0, day_bookings: 0 }] };
     if (statement.includes("SELECT verification_status, accepting_jobs FROM merchant_profile"))
       return {
         rows: state.profileRows ?? [{ verification_status: "verified", accepting_jobs: true }],

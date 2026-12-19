@@ -65,3 +65,12 @@ production `DATABASE_URL`, `FIXHUB24_WEB_ORIGINS`, and generated
 production secrets (`AUTH_HMAC_SECRET`, `WHATSAPP_CONTACT_HMAC_SECRET`,
 `WHATSAPP_CONTACT_ENCRYPTION_KEY`). WhatsApp flags stay `false` until
 provider approval, templates, consent, and budget are in place.
+
+## Optional feature gates (fail-closed when unset)
+
+- `FIXHUB24_PHOTO_STORAGE_DIR` — private directory for booking photos;
+  unset disables photo upload/download with 503.
+- `FIXHUB24_VAPID_PUBLIC_KEY`, `FIXHUB24_VAPID_PRIVATE_KEY` (secret),
+  `FIXHUB24_VAPID_SUBJECT` (`mailto:` or `https:`) — all three required
+  to enable web push; partial/invalid config refuses boot, unset
+  reports push disabled.

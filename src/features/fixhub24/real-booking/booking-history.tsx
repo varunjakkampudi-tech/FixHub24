@@ -10,6 +10,8 @@ import { BookingLoadingState } from "./loading";
 import { serviceRecordDownload } from "./service-record";
 import type { Booking } from "./types";
 import { RebookButton } from "../real-extras";
+import { BookingChat } from "../booking-chat";
+import { BookingPhotos } from "../booking-photos";
 
 export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?: string }) {
   const { locale, t } = useFixHub24();
@@ -248,7 +250,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
           </div>
         )}
         {loading ? (
-          <BookingLoadingState detail={detail} locale={locale} />
+          <BookingLoadingState detail={detail} locale={locale === "te-IN" ? "te-IN" : "en-IN"} />
         ) : detail ? (
           booking ? (
             <article className="summary-panel">
@@ -501,6 +503,13 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                   <Link to="/customer/book/new">{t("bookingRequestAnotherService")}</Link>
                 </Button>
                 <RebookButton bookingId={booking.id} status={booking.status} />
+              </div>
+              <div className="mt-6 space-y-6">
+                <BookingPhotos
+                  bookingId={booking.id}
+                  locale={locale === "te-IN" ? "te-IN" : "en-IN"}
+                />
+                <BookingChat bookingId={booking.id} />
               </div>
             </article>
           ) : (

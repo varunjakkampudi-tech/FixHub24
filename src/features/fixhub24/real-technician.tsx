@@ -20,6 +20,8 @@ import {
   type ApiRecord,
 } from "./real-shared";
 import { googleMapsAddressDirectionsUrl, googleMapsDirectionsUrl } from "./real-merchant";
+import { BookingChat } from "./booking-chat";
+import { BookingPhotos } from "./booking-photos";
 
 const PAGE_LIMIT = 20;
 
@@ -265,6 +267,8 @@ export function TechnicianJobs({ upcomingOnly = false }: { upcomingOnly?: boolea
                     />
                   )}
                   {status === "completed" && <Notice>{t("completed")}</Notice>}
+                  <BookingPhotos bookingId={id} locale={locale === "te-IN" ? "te-IN" : "en-IN"} />
+                  <BookingChat bookingId={id} />
                 </article>
               );
             })}

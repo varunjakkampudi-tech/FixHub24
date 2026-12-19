@@ -210,6 +210,26 @@ function seedFor(path: string, role: string): unknown {
   if (path === "/api/v1/providers") return { items: [], pagination };
   if (path === "/api/v1/merchant/earnings")
     return { items: [], totals: { entries: 0, grossPaise: 0, commissionPaise: 0, netPaise: 0 }, pagination };
+  if (/^\/api\/v1\/bookings\/[^/]+\/chat\/messages$/.test(path))
+    return { items: [], pagination, bookingStatus: "accepted", canSend: true };
+  if (/^\/api\/v1\/bookings\/[^/]+\/chat\/read$/.test(path)) return { unreadCount: 0 };
+  if (path.includes("/chat/unread-count")) return { unreadCount: 0 };
+  if (/^\/api\/v1\/bookings\/[^/]+\/photos$/.test(path))
+    return { items: [], maxPhotosPerBooking: 10, maxPhotoBytes: 5242880 };
+  if (path === "/api/v1/push/status") return { enabled: false, publicKey: null };
+  if (path === "/api/v1/push/subscriptions") return { items: [] };
+  if (path === "/api/v1/merchant/capacity")
+    return {
+      capacity: {
+        maxConcurrentBookings: 3,
+        maxDailyBookings: 10,
+        activeBookings: 1,
+        dayBookings: 1,
+        remainingConcurrent: 2,
+        remainingDaily: 9,
+        hasCapacity: true,
+      },
+    };
   if (path === "/api/v1/merchant-application") return { application: null };
   if (path === "/api/v1/admin/merchant-applications")
     return {

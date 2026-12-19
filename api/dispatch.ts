@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 
 import { writeAuditLog } from "./audit.js";
+import { capacityCountsLateralSql, capacityTargetDaySql } from "./capacity.js";
 import { writeBookingCustomerNotification, writeInboxNotification } from "./notifications.js";
 import { inTransaction } from "./database.js";
 import { distanceKm } from "./marketplace.js";
@@ -28,6 +29,10 @@ type Candidate = {
   latitude: number | string | null;
   longitude: number | string | null;
   service_radius_km: number | string;
+  max_concurrent_bookings: number | string;
+  max_daily_bookings: number | string;
+  active_bookings: number | string;
+  day_bookings: number | string;
 };
 
 /**
@@ -35,6 +40,17 @@ type Candidate = {
  * been offered it. Caller must hold the booking row lock. Returns the number
  * of new offers created. Shared by merchant-cancellation re-dispatch and the
  * expiry job so eligibility rules stay identical.
+ *
+ * Slot capacity (migration 018): a merchant at their concurrent cap
+ * (accepted/scheduled/in-progress assigned bookings) or their daily cap
+ * (bookings consuming a slot on this booking's service day — its scheduled
+ * day, or today when unscheduled) is not offered the booking. Candidate
+ * merchant rows are locked FOR SHARE in deterministic order, so an
+ * acceptance or capacity change (both take the profile row FOR UPDATE)
+ * cannot interleave between the count and the offer insert in this
+ * transaction. That still makes this a snapshot, not a reservation: pending
+ * offers do not consume capacity, so the accept path must recheck with
+ * hasCapacityForBooking() under its profile lock before assigning.
  */
 export async function offerBookingToEligibleMerchants(
   client: PoolClient,
@@ -49,16 +65,25 @@ export async function offerBookingToEligibleMerchants(
   if (booking.latitude === null || booking.longitude === null) return 0;
   const candidates = await client.query<Candidate>(
     `SELECT m.subject_id AS merchant_id, m.latitude, m.longitude, m.service_radius_km,
+            m.max_concurrent_bookings, m.max_daily_bookings,
+            cap.active_bookings, cap.day_bookings,
             ms.visit_price_paise, ms.labor_from_paise
      FROM merchant_profile m
      JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
+     ${capacityCountsLateralSql(
+       "m.subject_id",
+       capacityTargetDaySql("(SELECT tb.scheduled_at FROM service_booking tb WHERE tb.id = $2)"),
+     )}
      WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
+       AND cap.active_bookings < m.max_concurrent_bookings
+       AND cap.day_bookings < m.max_daily_bookings
        AND NOT EXISTS (
          SELECT 1 FROM booking_offer o
          WHERE o.booking_id = $2 AND o.merchant_id = m.subject_id
            AND o.status IN ('pending', 'accepted', 'declined', 'expired')
        )
-     ORDER BY m.business_name`,
+     ORDER BY m.business_name, m.subject_id
+     FOR SHARE OF m`,
     [booking.service_id, booking.id],
   );
   const location = { latitude: Number(booking.latitude), longitude: Number(booking.longitude) };

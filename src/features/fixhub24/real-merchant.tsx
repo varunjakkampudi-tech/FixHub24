@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { ApiError, apiRequest } from "./api-client";
 import { useFixHub24 } from "./context";
 import { Notice, PageTop } from "./shared";
+import { BookingChat } from "./booking-chat";
+import { BookingPhotos } from "./booking-photos";
 
 type Offer = {
   offer_id: string;
@@ -445,6 +447,8 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     : "The customer will confirm completion after the work is finished."}
                 </p>
               )}
+              <BookingPhotos bookingId={job.id} locale={locale === "te-IN" ? "te-IN" : "en-IN"} />
+              <BookingChat bookingId={job.id} />
             </article>
           ))}
         </div>

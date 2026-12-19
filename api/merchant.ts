@@ -9,6 +9,7 @@ import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
 import { pageTotal, paginated, parsePagination } from "./pagination.js";
 import { bookingQuoteHash } from "./quote.js";
+import { hasCapacityForBooking } from "./capacity.js";
 
 function subjectId(response: Response): string | undefined {
   const auth = response.locals.auth as { subjectId?: unknown } | undefined;
@@ -145,9 +146,11 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
         id: string;
         status: string;
         merchant_id: string | null;
-      }>("SELECT id, status, merchant_id FROM service_booking WHERE id = $1 FOR UPDATE", [
-        offerReference.rows[0].booking_id,
-      ]);
+        scheduled_at: Date | string | null;
+      }>(
+        "SELECT id, status, merchant_id, scheduled_at FROM service_booking WHERE id = $1 FOR UPDATE",
+        [offerReference.rows[0].booking_id],
+      );
       const offered = await client.query<{
         status: string;
         expires_at: Date | null;
@@ -185,19 +188,33 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
         profile.rows[0]?.verification_status === "verified" &&
         profile.rows[0]?.accepting_jobs === true;
       const expired = current.is_expired;
+      const capacityOk =
+        input.data.decision !== "accept" ||
+        !eligible ||
+        current.status !== "pending" ||
+        current.booking_status !== "offered" ||
+        expired ||
+        (await hasCapacityForBooking(client, merchantId, booking.rows[0]?.scheduled_at ?? null));
       if (
         !eligible ||
         current.status !== "pending" ||
         current.assigned_merchant_id ||
         current.booking_status !== "offered" ||
-        expired
+        expired ||
+        !capacityOk
       ) {
         const body = {
           error: {
-            code: !eligible ? "MERCHANT_NOT_ELIGIBLE" : "OFFER_UNAVAILABLE",
+            code: !eligible
+              ? "MERCHANT_NOT_ELIGIBLE"
+              : !capacityOk
+                ? "MERCHANT_AT_CAPACITY"
+                : "OFFER_UNAVAILABLE",
             message: !eligible
               ? "Your verified merchant profile is not currently accepting requests."
-              : "This offer has expired or is no longer available.",
+              : !capacityOk
+                ? "You have reached your booking capacity for this day. Increase capacity or decline."
+                : "This offer has expired or is no longer available.",
           },
         };
         if (expired && current.status === "pending") {

@@ -13,6 +13,10 @@ import swaggerUi from "swagger-ui-express";
 import type { Pool } from "pg";
 
 import { createAdminHandlers } from "./admin.js";
+import { createCapacityHandlers } from "./capacity.js";
+import { createBookingChatHandlers } from "./chat.js";
+import { createBookingPhotoHandlers, photoStorageFromEnvironment } from "./photos.js";
+import { createPushHandlers, dispatchPushToSubject, pushConfigFromEnvironment } from "./push.js";
 import { createAuthHandlers, type AuthConfig, type EmailSender } from "./auth.js";
 import { createCsvExportHandlers } from "./csv-exports.js";
 import { createCustomerHandlers } from "./customer.js";
@@ -315,6 +319,14 @@ export function createApiApp(options: ApiAppOptions = {}) {
     },
   });
   app.use("/api/v1", apiLimiter);
+  // Photo uploads carry base64 images; parse only that route with a larger
+  // limit before the global 32kb parser (which then skips the parsed body).
+  const photoJson = express.json({ limit: "8mb", strict: true });
+  app.use((req, res, next) => {
+    if (req.method === "POST" && /^\/api\/v1\/bookings\/[^/]+\/photos$/.test(req.path))
+      return photoJson(req, res, next);
+    return next();
+  });
   app.use(express.json({ limit: "32kb", strict: true }));
 
   if (options.databasePool && options.authConfig && options.sendAuthEmail) {
@@ -901,6 +913,91 @@ export function createApiApp(options: ApiAppOptions = {}) {
         auth.requireSession,
         merchantRole,
         csvExports.exportMerchantEarningsCsv,
+      );
+      const participantRole = auth.requireAnyRole("customer", "merchant", "technician");
+      const pushConfig = pushConfigFromEnvironment();
+      const chat = createBookingChatHandlers(
+        options.marketplacePool,
+        ({ bookingId, recipientIds }) => {
+          for (const recipientId of recipientIds)
+            void dispatchPushToSubject(options.marketplacePool!, pushConfig, recipientId, {
+              title: "FixHub24",
+              body: "You have a new booking message.",
+              url: "/customer/bookings",
+              tag: `booking-chat-${bookingId}`,
+            }).catch(() => undefined);
+        },
+      );
+      app.get(
+        "/api/v1/bookings/:bookingId/chat/messages",
+        auth.requireSession,
+        participantRole,
+        chat.listBookingChatMessages,
+      );
+      app.post(
+        "/api/v1/bookings/:bookingId/chat/messages",
+        auth.requireSession,
+        participantRole,
+        chat.postBookingChatMessage,
+      );
+      app.post(
+        "/api/v1/bookings/:bookingId/chat/read",
+        auth.requireSession,
+        participantRole,
+        chat.markBookingChatRead,
+      );
+      app.get(
+        "/api/v1/bookings/:bookingId/chat/unread-count",
+        auth.requireSession,
+        participantRole,
+        chat.getBookingChatUnreadCount,
+      );
+      app.get(
+        "/api/v1/chat/unread-count",
+        auth.requireSession,
+        participantRole,
+        chat.getChatUnreadCount,
+      );
+      const photos = createBookingPhotoHandlers(
+        options.marketplacePool,
+        photoStorageFromEnvironment(),
+      );
+      app.post(
+        "/api/v1/bookings/:bookingId/photos",
+        auth.requireSession,
+        participantRole,
+        photos.uploadBookingPhoto,
+      );
+      app.get(
+        "/api/v1/bookings/:bookingId/photos",
+        auth.requireSession,
+        participantRole,
+        photos.listBookingPhotos,
+      );
+      app.get(
+        "/api/v1/bookings/:bookingId/photos/:photoId",
+        auth.requireSession,
+        participantRole,
+        photos.downloadBookingPhoto,
+      );
+      app.delete(
+        "/api/v1/bookings/:bookingId/photos/:photoId",
+        auth.requireSession,
+        participantRole,
+        photos.deleteBookingPhoto,
+      );
+      const push = createPushHandlers(options.marketplacePool, pushConfig);
+      app.get("/api/v1/push/status", auth.requireSession, push.getPushStatus);
+      app.get("/api/v1/push/subscriptions", auth.requireSession, push.listOwnSubscriptions);
+      app.post("/api/v1/push/subscriptions", auth.requireSession, push.subscribe);
+      app.delete("/api/v1/push/subscriptions", auth.requireSession, push.unsubscribe);
+      const capacity = createCapacityHandlers(options.marketplacePool);
+      app.get("/api/v1/merchant/capacity", auth.requireSession, merchantRole, capacity.getCapacity);
+      app.patch(
+        "/api/v1/merchant/capacity",
+        auth.requireSession,
+        merchantRole,
+        capacity.updateCapacity,
       );
       const admin = createAdminHandlers(options.marketplacePool);
       app.get("/api/v1/admin/bookings", auth.requireSession, adminRole, admin.listBookings);

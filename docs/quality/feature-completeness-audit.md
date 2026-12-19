@@ -45,7 +45,20 @@ profiles with aggregated real ratings, favourites (migration 014),
 merchant earnings ledger (cash-confirmed, 0% pilot commission) and
 admin/merchant CSV exports — API + UI + EN/TE + OpenAPI + tests.
 
-## Missing useful features — internal-only backlog (not yet built)
+## Implemented 2026-12-19 (remaining internal features)
+In-app booking chat (migration 015, participant-only, unread counts,
+push dispatch on new message), booking photo upload (016, magic-byte
+validation, 5 MiB/10-per-booking, private local storage via
+`FIXHUB24_PHOTO_STORAGE_DIR`, fail-closed 503 when unset), web push
+(017, RFC 8291/8292 no new deps, VAPID env-gated fail-closed, service
+worker push/notificationclick handlers), slot-capacity dispatch (018,
+concurrent+daily merchant limits enforced in offer eligibility and
+rechecked on accept). API + UI (customer/merchant/technician booking
+views, merchant availability, notification settings) + EN/TE copy +
+OpenAPI + tests. Real push delivery and photo storage need deploy-time
+VAPID keys / storage dir (1% deployment slice); no live-DB proof yet.
+
+## Former internal backlog (now implemented above and in prior batch)
 
 Ordered by customer value; each is buildable without spend, legal
 sign-off, real supply or providers, but is larger than a small fix and

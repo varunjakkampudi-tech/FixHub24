@@ -21,6 +21,10 @@ const migrations = [
   "012_data_integrity_indexes.sql",
   "013_privacy_legal_hold.sql",
   "014_customer_favourites.sql",
+  "015_booking_chat.sql",
+  "016_booking_photos.sql",
+  "017_push_subscriptions.sql",
+  "018_merchant_capacity.sql",
 ];
 
 function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: string) => void) {
@@ -76,6 +80,12 @@ function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: st
       executed.push("013_privacy_legal_hold.sql");
     if (normalized.includes("CREATE TABLE customer_favourite_merchant"))
       executed.push("014_customer_favourites.sql");
+    if (normalized.includes("CREATE TABLE booking_chat_message"))
+      executed.push("015_booking_chat.sql");
+    if (normalized.includes("CREATE TABLE booking_photo")) executed.push("016_booking_photos.sql");
+    if (normalized.includes("CREATE TABLE push_subscription"))
+      executed.push("017_push_subscriptions.sql");
+    if (normalized.includes("max_concurrent_bookings")) executed.push("018_merchant_capacity.sql");
     return { rows: [] };
   });
   const release = vi.fn<(destroy?: boolean) => void>();
@@ -89,9 +99,9 @@ describe("database migrations", () => {
     const fixture = migrationPool();
     expect(await applyMigrations(fixture.pool)).toEqual(migrations);
     expect(fixture.executed).toEqual(migrations);
-    expect(fixture.rows.size).toBe(14);
+    expect(fixture.rows.size).toBe(18);
     expect(await applyMigrations(fixture.pool)).toEqual([]);
-    expect(fixture.executed).toHaveLength(14);
+    expect(fixture.executed).toHaveLength(18);
   });
 
   it.each([false, true])(
