@@ -40,13 +40,26 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1
 powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1 -Demo
 # Use the local copy as-is (no git pull):
 powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1 -SkipPull
+# Dependencies broken/incomplete (missing tsc/concurrently): clean reinstall
+# (deletes node_modules only — .env and the database are kept):
+powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1 -CleanInstall
 ```
 
-What it does, in order: checks Git / Node ≥ 22.12 / Docker running →
+What it does, in order: checks Git / Node ≥ 22.12 / npm ≥ 10 (prints
+versions + registry, warns if an npm proxy is set) / Docker running →
 clones `develop` into `%USERPROFILE%\FixHub24` if run outside a checkout,
 otherwise fast-forward pulls `develop` (skips the pull, never overwrites,
-if you have local changes) → `npm ci` when `node_modules` is missing or
-older than the lockfile → creates `.env` once with a generated local
+if you have local changes) → installs dependencies when `node_modules`
+is missing, older than the lockfile, **or incomplete** (missing
+`node_modules\.bin\tsc` / `concurrently` / `vite` / `tsx` — a stalled
+install leaves exactly that behind): `npm cache verify`, then
+`npm ci --no-audit --no-fund --include=dev` with progress + a heartbeat
+every 30 s and a 15-minute stall timeout
+(`-InstallTimeoutMinutes` to change), falling back to
+`npm install --no-audit --no-fund --include=dev` if `npm ci` fails,
+stalls, or finishes without the required binaries; binaries are
+re-verified after install and again before `build:api` → creates `.env`
+once with a generated local
 `AUTH_HMAC_SECRET` and prompts for the Resend key (full mode only;
 existing `.env` is never overwritten) → starts/creates the
 `fixhub24-postgres` Docker container and waits for `pg_isready` →
@@ -105,11 +118,13 @@ docker --version # only if using Docker Desktop
 cd $HOME
 git clone --branch develop https://github.com/varunjakkampudi-tech/FixHub24.git
 cd FixHub24
-npm ci
+npm ci --no-audit --no-fund --include=dev
 ```
 
-`npm ci` installs exactly what `package-lock.json` pins. First install
-takes a few minutes.
+`npm ci` installs exactly what `package-lock.json` pins
+(`--include=dev` guarantees `tsc`/`concurrently` even if
+`NODE_ENV=production` is set). First install takes a few minutes;
+if it stalls, see section 9.
 
 ## 3. Start PostgreSQL
 
@@ -378,7 +393,9 @@ npm run build:api   # production API build
 | `AUTH_HMAC_SECRET must contain at least 32...` | Secret too short or a known weak value (`changeme`, `secret`, …). Regenerate as in step 4 |
 | CORS errors in browser console | You opened the site from an origin not in `FIXHUB24_WEB_ORIGINS` (e.g. a LAN IP or a different port). Use http://localhost:5173 exactly |
 | Blank page / stale UI after switching demo mode | Restart `npm run dev:web` after changing `VITE_*` values — Vite reads them at startup. Hard-refresh (Ctrl+Shift+R) |
-| `npm ci` fails on native/build errors | Node version below 22.12, or a partially deleted `node_modules`. Check `node --version`, delete `node_modules`, run `npm ci` again |
+| `npm ci` fails on native/build errors | Node version below 22.12, or a partially deleted `node_modules`. Check `node --version`, then re-run the starter with `-CleanInstall` |
+| `npm ci` stalls / hangs with no progress | First: let the starter handle it — it shows a heartbeat, times out a stalled install after 15 min, and falls back to `npm install`. Manual checks, in order: 1) `npm ping` — registry reachable? Try another network, disconnect VPN, check proxy: `npm config get proxy` / `npm config get https-proxy` / `npm config get registry` (default `https://registry.npmjs.org/`; a corporate/filtering proxy is the usual stall cause — `npm config delete proxy` + `npm config delete https-proxy` if they should not be set). 2) `npm cache verify`, then `npm cache clean --force` for a corrupt cache. 3) Antivirus real-time scanning of `node_modules` (thousands of small files) — add the checkout folder as an exclusion. 4) Checkout inside a OneDrive-synced folder — move it to e.g. `C:\dev\FixHub24`. 5) Re-run with `-CleanInstall`. Slow-but-working downloads: raise `-InstallTimeoutMinutes 30` |
+| `'tsc' is not recognized` / `concurrently` not found / `build:api` or `npm run dev` fails immediately | Incomplete install: `node_modules` exists but devDependencies are missing (stalled install, or `NODE_ENV=production` / `omit=dev` config skipping them). Do not install them globally. Re-run the starter with `-CleanInstall` (forces `--include=dev` and verifies `node_modules\.bin\tsc.cmd` + `concurrently.cmd` before building). Manual equivalent: `npm ci --no-audit --no-fund --include=dev` |
 | Bootstrap refuses `subject_not_found` | You have not signed in once with that exact email yet (step 7.1), or the email differs. Bootstrap refuses `admin_exists` if any admin already exists — by design |
 | Merchant offer never appears | Merchant not yet admin-verified, service/coverage mismatch with the booking, or offer expired (15 min) and re-dispatched. Verify the merchant, align service + coverage area, place a fresh booking |
 | Migrations error on boot | Database from an older/partial run. Reset the local database (section 10) — migrations are forward-only, there are no down-migrations |
