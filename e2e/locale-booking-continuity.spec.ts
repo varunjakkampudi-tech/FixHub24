@@ -106,9 +106,12 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await expect(page).toHaveURL(/\/customer\/book\/review$/);
 
   const summary = main.locator("form");
-  const consent = summary.getByRole("checkbox", {
-    name: /I understand this is a demonstration|ఇది నమూనా అని/,
-  });
+  // The review form has exactly one checkbox (the acknowledgment). Locate it
+  // structurally: a name-based locator re-resolves after the locale switch,
+  // so any wording change in either locale silently breaks the match.
+  // The accessible name itself is asserted explicitly in both locales below.
+  const consent = summary.getByRole("checkbox");
+  await expect(consent).toHaveCount(1);
   await expect(consent).toHaveAccessibleName(/^I understand this is a demonstration/);
   await expect(consent).not.toBeChecked();
   await consent.check();
@@ -116,7 +119,7 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await expect(te).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "te");
   await expect(page).toHaveURL(/\/customer\/book\/review$/);
-  await expect(consent).toHaveAccessibleName(/\p{Script=Telugu}/u);
+  await expect(consent).toHaveAccessibleName(/^ఇది నమూనా.*నాకు తెలుసు\.?$/u);
   await expect(consent).toBeChecked();
   await expect(summary.getByText(problem, { exact: false })).toBeVisible();
   await expect(summary.getByText(street, { exact: false })).toBeVisible();
