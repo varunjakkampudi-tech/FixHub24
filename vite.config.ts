@@ -8,9 +8,33 @@ import { defineConfig } from "vitest/config";
 // keep base "/" and full SSR — unchanged unless those env vars are set.
 const basePath = process.env.VITE_BASE_PATH ?? "/";
 
-export default defineConfig({
+// Demo/production separation: in a non-fixture production build, alias
+// every demo-only module to demo-stub.ts so SAMPLE personas/data/copy are
+// excluded from the shipped bundle entirely. Fixture builds (Pages
+// preview, Playwright), dev and tests keep the real demo modules.
+// demo-mode.ts itself is never stubbed: DEMO_MODE_ENABLED must fold to
+// false at build time.
+const DEMO_MODULE =
+  /(?:^|\/)(?:demo-(?!mode(?:\.|$)|stub(?:\.|$))[\w-]+|communications-(?:copy|model|ui)|location-(?:copy|model|ui)|registry-admin|app-screens)(?:\/[\w-]+)?(?:\.[tj]sx?)?$/;
+const demoStubPlugin = {
+  name: "fixhub24-demo-stub",
+  enforce: "pre" as const,
+  resolveId(source: string) {
+    if (DEMO_MODULE.test(source)) {
+      return new URL("./src/features/fixhub24/demo-stub.ts", import.meta.url).pathname;
+    }
+    return null;
+  },
+};
+
+export default defineConfig(({ command, mode }) => ({
   base: basePath,
-  plugins: [tanstackStart(), react(), tailwindcss()],
+  plugins: [
+    ...(command === "build" && mode !== "fixture" ? [demoStubPlugin] : []),
+    tanstackStart(),
+    react(),
+    tailwindcss(),
+  ],
   server: {
     proxy: {
       "/api": "http://127.0.0.1:4000",
@@ -79,4 +103,4 @@ export default defineConfig({
       thresholds: { lines: 86, functions: 76, branches: 74, statements: 84 }, // measured 2026-12-18 Workshop Precision: lines 87.52, statements 85.95, functions 77.74, branches 75.17
     },
   },
-});
+}));

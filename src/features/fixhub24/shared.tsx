@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
 import { useOptionalDemo } from "./demo-context";
+import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { useDialogFocusReturn } from "./dialog-focus";
 
 // Demo-only surfaces are lazy-loaded so production visitors never download
@@ -240,7 +241,7 @@ export function Header({
                     ? authState === "signed-in"
                       ? t("bookings")
                       : t("signin")
-                    : demo?.persona
+                    : DEMO_MODE_ENABLED && demo?.persona
                       ? "SAMPLE"
                       : t("signin")}
                 </Link>
