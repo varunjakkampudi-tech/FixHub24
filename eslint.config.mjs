@@ -62,6 +62,23 @@ export default tseslint.config(
     },
   },
   {
+    // Playwright page.evaluate/addInitScript callbacks execute in the
+    // browser, so browser globals are defined there (not in Node).
+    files: [
+      "scripts/capture-screenshots.mjs",
+      "scripts/interaction-crawl.mjs",
+      "scripts/responsive-check.mjs",
+    ],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        localStorage: "readonly",
+        sessionStorage: "readonly",
+        getComputedStyle: "readonly",
+      },
+    },
+  },
+  {
     // Cleanup failures in the proof script must surface, not be swallowed.
     files: [
       "scripts/notification-outbox-postgres-proof.mjs",
