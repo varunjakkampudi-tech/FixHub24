@@ -30,7 +30,7 @@ jobs:
       - run: npm ci
       - name: Build demo frontend for /FixHub24/ (incl. SPA 404 fallback)
         run: node scripts/build-pages.mjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist-pages/client
   deploy:
