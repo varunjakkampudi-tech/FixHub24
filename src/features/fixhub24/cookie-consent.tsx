@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 
@@ -79,25 +80,29 @@ export function CookieConsentBanner() {
     setDismissed(true);
   };
   return (
-    <section
-      aria-label={t("cookieBannerTitle")}
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg max-[820px]:bottom-16"
-    >
-      <div className="wrap flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-sm font-bold">{t("cookieBannerTitle")}</h2>
-          <p className="text-sm text-muted-foreground">
-            {t("cookieBannerDesc")}{" "}
-            <Link to="/cookies" className="text-link">
-              {t("cookies")}
-            </Link>
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="outline" onClick={() => choose(false)}>
+    <section aria-label={t("cookieBannerTitle")} className="cookie-banner">
+      <div className="cookie-banner-inner">
+        <p className="cookie-banner-text">
+          <strong>{t("cookieBannerTitle")}.</strong> {t("cookieBannerDesc")}{" "}
+          <Link to="/cookies" className="cookie-banner-link">
+            {t("cookies")}
+          </Link>
+        </p>
+        <div className="cookie-banner-actions">
+          <Button variant="outline" size="sm" onClick={() => choose(false)}>
             {t("cookieEssentialOnly")}
           </Button>
-          <Button onClick={() => choose(true)}>{t("cookieAccept")}</Button>
+          <Button size="sm" onClick={() => choose(true)}>
+            {t("cookieAccept")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("close")}
+            onClick={() => setDismissed(true)}
+          >
+            <X aria-hidden="true" />
+          </Button>
         </div>
       </div>
     </section>

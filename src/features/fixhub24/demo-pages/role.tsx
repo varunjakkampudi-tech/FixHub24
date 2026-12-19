@@ -7,7 +7,7 @@ import { dt, type DemoKey, categoryLabel } from "../demo-copy";
 import { PriceBreakdown } from "../demo-price";
 import { calculate, categoriesDemo, type Role } from "../demo-model";
 import { rolePath } from "../demo-controls";
-import { RoleGate } from "./shared";
+import { DemoWorkspace, RoleGate } from "./shared";
 import { DemoNotifications } from "./notifications";
 import { BookingList } from "./bookings-list";
 import { PricingPanel, AvailabilityPanel, AuditPanel } from "./panels";
@@ -21,7 +21,7 @@ export function DemoRolePage({ role, page = "overview" }: { role: Role; page?: s
   const profile = page.includes("profile") || page.includes("settings");
   return (
     <PageShell role={role}>
-      <main id="main" className="wrap pb-10">
+      <DemoWorkspace role={role}>
         <RoleGate role={role}>
           {page === "notifications" ? (
             <DemoNotifications />
@@ -114,7 +114,7 @@ export function DemoRolePage({ role, page = "overview" }: { role: Role; page?: s
             </>
           )}
         </RoleGate>
-      </main>
+      </DemoWorkspace>
     </PageShell>
   );
 }

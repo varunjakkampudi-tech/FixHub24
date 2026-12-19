@@ -283,7 +283,9 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
             {offers.map((offer) => (
               <article key={offer.offer_id} className="summary-panel space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="status">{te ? "కొత్త అభ్యర్థన" : "New offer"}</span>
+                  <span className="status" data-status="new">
+                    {te ? "కొత్త అభ్యర్థన" : "New offer"}
+                  </span>
                   {offer.expires_at && (
                     <span className="text-xs text-muted-foreground">
                       {te ? "గడువు" : "Expires"}: {dateLabel(offer.expires_at, locale, "—")}
@@ -307,7 +309,9 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">{te ? "సందర్శన రుసుము" : "Visit charge"}</dt>
+                    <dt className="text-muted-foreground">
+                      {te ? "సందర్శన రుసుము" : "Visit charge"}
+                    </dt>
                     <dd>{money(offer.visit_estimate_paise, locale)}</dd>
                   </div>
                   <div>
@@ -359,7 +363,9 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
             <article key={job.id} className="summary-panel space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold">{job.service_name}</h2>
-                <span className="status">{job.status}</span>
+                <span className="status" data-status={job.status}>
+                  {job.status}
+                </span>
               </div>
               <p className="text-sm">
                 {job.address_label} · {job.locality}

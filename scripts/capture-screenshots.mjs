@@ -8,23 +8,32 @@ import { chromium, devices } from "@playwright/test";
 
 const PORT = 5199;
 const BASE = `http://127.0.0.1:${PORT}`;
-const OUT = "docs/images";
+const OUT = process.env.SCREENSHOT_OUT ?? "docs/images";
+const desktop = { viewport: { width: 1440, height: 900 } };
+const mobile = devices["Pixel 5"];
 
+// One representative route per route group, desktop + mobile.
+// Fixture personas are seeded so workspace rails render with sample data.
+const groups = [
+  { name: "home", path: "/", showCookie: true },
+  { name: "services", path: "/services" },
+  { name: "pricing", path: "/pricing" },
+  { name: "help", path: "/help" },
+  { name: "sign-in", path: "/sign-in" },
+  { name: "customer", path: "/customer/bookings", persona: "sample-c1" },
+  { name: "merchant", path: "/merchant/requests", persona: "sample-m1" },
+  { name: "technician", path: "/technician/jobs", persona: "sample-t1" },
+  { name: "admin", path: "/admin", persona: "sample-admin" },
+  { name: "demo", path: "/demo", persona: "sample-c1" },
+  { name: "app", path: "/app/home", persona: "sample-c1" },
+];
 const shots = [
-  { name: "home-desktop", path: "/", device: { viewport: { width: 1440, height: 900 } } },
-  { name: "home-mobile", path: "/", device: devices["Pixel 5"] },
-  {
-    name: "services-desktop",
-    path: "/services",
-    device: { viewport: { width: 1440, height: 900 } },
-  },
-  { name: "booking-mobile", path: "/customer/book/new", device: devices["Pixel 5"] },
-  {
-    name: "merchant-desktop",
-    path: "/merchant/requests",
-    device: { viewport: { width: 1440, height: 900 } },
-  },
-  { name: "admin-desktop", path: "/admin", device: { viewport: { width: 1440, height: 900 } } },
+  ...groups.flatMap((g) => [
+    { ...g, name: `${g.name}-desktop`, device: desktop },
+    { ...g, name: `${g.name}-mobile`, device: mobile },
+  ]),
+  { name: "booking-mobile", path: "/customer/book/new", persona: "sample-c1", device: mobile },
+  { name: "home-tablet", path: "/", device: { viewport: { width: 768, height: 1024 } } },
 ];
 
 const server = spawn(
@@ -63,6 +72,22 @@ try {
   const browser = await chromium.launch();
   for (const shot of shots) {
     const context = await browser.newContext(shot.device);
+    await context.addInitScript(
+      ({ persona, showCookie }) => {
+        localStorage.setItem("fixhub24-locale", "en-IN");
+        if (!showCookie)
+          localStorage.setItem(
+            "fixhub24-cookie-consent-v1",
+            JSON.stringify({
+              essential: true,
+              analytics: false,
+              savedAt: "2026-12-19T00:00:00.000Z",
+            }),
+          );
+        if (persona) sessionStorage.setItem("fixhub24-demo-persona", persona);
+      },
+      { persona: shot.persona ?? "", showCookie: Boolean(shot.showCookie) },
+    );
     const page = await context.newPage();
     await page.goto(`${BASE}${shot.path}`, { waitUntil: "domcontentloaded" });
     await page.locator("h1").first().waitFor({ state: "visible", timeout: 45000 });

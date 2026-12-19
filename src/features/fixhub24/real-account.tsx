@@ -114,7 +114,7 @@ export function NotificationsInbox() {
         <h2 id="notifications-inbox-title" className="text-lg font-semibold">
           {t("notificationsInbox")}
           {unreadCount > 0 && (
-            <span className="ml-2 rounded-full border px-2 py-0.5 text-xs font-medium">
+            <span className="ml-2 rounded border px-2 py-0.5 text-xs font-medium">
               {unreadCount} {t("unread")}
             </span>
           )}

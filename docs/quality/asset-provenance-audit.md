@@ -30,7 +30,7 @@ labelling stays honest (illustrative, not real FixHub24 people).
 
 | Asset                                                                                        | Origin evidence                                                                                                      | Labelling                                                                                                  |
 | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `docs/images/*.png` (6 screenshots: home desktop/mobile, services, booking, merchant, admin) | Captured from the demo/fixture build 2026-12-17 (`15702c7`, screenshot tooling in `scripts/capture-screenshots.mjs`) | README alt text marks every one "demo"; data shown is fictional demo data, never real customers/merchants. |
+| `docs/images/*.png` (24 screenshots: every route group desktop/mobile + booking mobile + home tablet) | Captured from the demo/fixture build, refreshed 2026-12-19 (screenshot tooling in `scripts/capture-screenshots.mjs`) | README alt text marks every one "demo"; data shown is fictional demo data, never real customers/merchants. |
 | `docs/design/concept-board.svg` + `concept-board.png`                                        | Locally authored vector + local render; hashes and limitations recorded in `docs/design/asset-provenance.json`       | Proposal only, owner approval pending; not a logo, not production UI.                                      |
 
 ## Fonts

@@ -39,7 +39,9 @@
     "test:coverage": "vitest run --coverage",
     "test:secret-scan": "node scripts/secret-scan.mjs",
     "test:lighthouse": "npx --yes @lhci/cli@0.15.x autorun",
-    "sbom": "npm sbom --sbom-format cyclonedx > sbom.cdx.json"
+    "sbom": "npm sbom --sbom-format cyclonedx > sbom.cdx.json",
+    "test:responsive": "node scripts/responsive-check.mjs",
+    "test:responsive:sample": "node scripts/responsive-check.mjs --sample"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

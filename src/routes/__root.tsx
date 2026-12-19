@@ -31,14 +31,15 @@ function NotFoundComponent() {
   const { t } = useFixHub24();
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
+      <div className="error-panel w-full max-w-md">
+        <p className="error-code">404 · FixHub24</p>
+        <h1 className="mt-2 text-4xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">{t("pageNotFoundTitle")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("pageNotFoundDesc")}</p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center min-h-11 rounded border border-foreground bg-cta px-4 py-2 text-sm font-bold text-cta-foreground transition-colors hover:bg-foreground hover:text-background"
           >
             {t("goHome")}
           </Link>
@@ -55,24 +56,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+      <div className="error-panel w-full max-w-md">
+        <p className="error-code">500 · FixHub24</p>
+        <h1 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
           {t("pageLoadErrorTitle")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("pageLoadErrorDesc")}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center min-h-11 rounded border border-foreground bg-cta px-4 py-2 text-sm font-bold text-cta-foreground transition-colors hover:bg-foreground hover:text-background"
           >
             {t("retry")}
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex items-center justify-center min-h-11 rounded border border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted"
           >
             {t("goHome")}
           </a>
@@ -106,9 +108,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "FixHub24" },
-      { property: "og:image", content: "/icon-512.png" },
+      { property: "og:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/icon-512.png" },
+      { name: "twitter:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
     ],
     links: [
       {
@@ -124,9 +126,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/icon-192.png" },
+      { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
+      { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
+      { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}icon-192.png` },
     ],
   }),
   shellComponent: RootShell,

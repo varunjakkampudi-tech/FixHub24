@@ -28,10 +28,11 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. ~82% overall** (100% = all roadmap phases
-> complete + production-ready EN/TE wording + code cleanup done +
-> deployment-ready; engineering/deployment alone is ~95% — see the
-> production checklist for the dated breakdown). Theme: Muse Theme 2
+> **Pre-launch. Not live. ~70% progress toward deployment-ready; 0% launch-ready / NO-GO**
+> (100% = all roadmap phases complete + production-ready EN/TE wording
+> + code cleanup done + deployment-ready; engineering ~90%,
+> deployment/ops 30–40%, gates 0/6, phase exits 1/18 — see the
+> production checklist readiness verification of 2026-12-19). Theme: Muse Theme 2
 > "Workshop Precision", owner-selected and applied to all screens
 > 2026-12-18 (off-white/charcoal/safety orange, Swiss grid, monospace
 > price labels); screenshots, axe, coverage, visual baselines and
@@ -65,7 +66,7 @@ a real database.
 
 Captured from the local demo build with fictional data (labelled DEMO MODE
 in-frame); they do not show real merchants, prices or bookings.
-**Workshop Precision theme, refreshed 2026-12-18.**
+**Workshop Precision theme, refreshed 2026-12-19** (24 shots: every route group, desktop + mobile, plus home tablet).
 Regenerate with `node scripts/capture-screenshots.mjs`.
 
 | Home (desktop)                                      | Home (mobile)                                     | Services                                            |

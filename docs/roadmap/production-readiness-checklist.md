@@ -1,6 +1,6 @@
 # FixHub24 production-readiness checklist
 
-Current status is maintained in the [production readiness register](../../PRODUCTION_READINESS_CHECKLIST.md) and the [production checklist](../PRODUCTION_CHECKLIST.md) (~78% overall at 2026-12-18); per-phase/gate evidence levels are mapped in the [phase/gate evidence map](phase-gate-evidence-map.md). This file preserves the dated planning snapshot — its phase/gate dispositions below are historical and must not be read as current status.
+Current status is maintained in the [production readiness register](../../PRODUCTION_READINESS_CHECKLIST.md) and the [production checklist](../PRODUCTION_CHECKLIST.md) (~70% progress toward deployment-ready; 0% launch-ready / NO-GO at 2026-12-19); per-phase/gate evidence levels are mapped in the [phase/gate evidence map](phase-gate-evidence-map.md). This file preserves the dated planning snapshot — its phase/gate dispositions below are historical and must not be read as current status.
 
 **Decision: NO-GO for public production.** This checklist tracks work and evidence; it does not grant permission to start a phase, change scope, sign off a gate, merge a draft, or deploy. Snapshot: **2026-12-09**, main `94d0f3d00426dc9b3870bda99c66b3f183eb9ef6`. Hosted evidence from drafts is identified separately and does not describe main.
 

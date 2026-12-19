@@ -36,46 +36,42 @@ export function RegistryAdminShell({
   t: (k: LocationKey) => string;
   children: ReactNode;
 }) {
+  const visibleLinks = links.filter(
+    ([, k]) =>
+      admin || ["dashboard", "leads", "dispatch", "support", "notifications", "audit"].includes(k),
+  );
   return (
     <PageShell role="admin">
-      <main id="main" className="wrap pb-10">
-        <PageTop
-          title={`${locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"} · ${lt((currentPage in { ...Object.fromEntries(links.map(([, k]) => [k, true])) } ? currentPage : "dashboard") as LocationKey, locale)}`}
-          desc={t("terms")}
-        />
-        {!allowed ? (
-          <Notice warning>
-            {locale === "te-IN"
-              ? "ఈ డెమో పాత్రకు అనుమతి లేదు. పాత్రను మార్చండి."
-              : "This demo role cannot open this screen. Switch persona."}
-          </Notice>
-        ) : (
-          <div className="grid min-w-0 gap-6 md:grid-cols-[150px_minmax(0,1fr)] lg:grid-cols-[190px_minmax(0,1fr)]">
-            <nav className="flex flex-wrap md:flex-col gap-2" aria-label={t("dashboard")}>
-              {links
-                .filter(
-                  ([, k]) =>
-                    admin ||
-                    [
-                      "dashboard",
-                      "leads",
-                      "dispatch",
-                      "support",
-                      "notifications",
-                      "audit",
-                    ].includes(k),
-                )
-                .map(([to, k]) => (
-                  <Button
-                    key={`${to}:${k}`}
-                    asChild
-                    variant={currentPage === k ? "secondary" : "ghost"}
-                    className="justify-start h-auto min-h-11 whitespace-normal"
-                  >
-                    <Link to={to}>{t(k)}</Link>
-                  </Button>
-                ))}
-            </nav>
+      <main id="main" className="workspace">
+        <aside className="workspace-rail">
+          <h2>{locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"}</h2>
+          <nav aria-label={t("dashboard")}>
+            {visibleLinks.map(([to, k]) => (
+              <Link
+                key={`${to}:${k}`}
+                to={to}
+                title={t(k)}
+                aria-label={t(k)}
+                aria-current={currentPage === k ? "page" : undefined}
+                className={currentPage === k ? "active" : ""}
+              >
+                <span>{t(k)}</span>
+              </Link>
+            ))}
+          </nav>
+        </aside>
+        <div className="workspace-main">
+          <PageTop
+            title={`${locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"} · ${lt((currentPage in { ...Object.fromEntries(links.map(([, k]) => [k, true])) } ? currentPage : "dashboard") as LocationKey, locale)}`}
+            desc={t("terms")}
+          />
+          {!allowed ? (
+            <Notice warning>
+              {locale === "te-IN"
+                ? "ఈ డెమో పాత్రకు అనుమతి లేదు. పాత్రను మార్చండి."
+                : "This demo role cannot open this screen. Switch persona."}
+            </Notice>
+          ) : (
             <div className="min-w-0">
               <label className="form-label">
                 {t("searchRecords")}
@@ -104,9 +100,9 @@ export function RegistryAdminShell({
                 </p>
               )}
             </div>
-          </div>
-        )}
-        {children}
+          )}
+          {children}
+        </div>
       </main>
     </PageShell>
   );

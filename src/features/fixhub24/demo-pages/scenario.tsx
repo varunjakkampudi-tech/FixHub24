@@ -57,10 +57,7 @@ function DemoPageInner() {
                   id: "sample-m1",
                   name: locale === "te-IN" ? "వ్యాపారి" : "Merchant",
                   role: "merchant" as const,
-                  desc:
-                    locale === "te-IN"
-                      ? "పని ఆఫర్‌లను స్వీకరించండి"
-                      : "Accept leads & manage jobs",
+                  desc: locale === "te-IN" ? "పని ఆఫర్‌లను స్వీకరించండి" : "Accept leads & manage jobs",
                 },
                 {
                   id: "sample-admin",
@@ -111,10 +108,8 @@ function DemoPageInner() {
                 <Link to="/admin/cities">{lt("cities", locale)}</Link>
               </Button>
               <Button asChild variant="outline">
-                <a href="/fixhub24-demo-guide.md" download>
-                  {locale === "te-IN"
-                    ? "డెమో మార్గదర్శిని, పరీక్షల నివేదిక"
-                    : "Demo guide and test report"}
+                <a href={`${import.meta.env.BASE_URL}fixhub24-demo-guide.md`} download>
+                  {locale === "te-IN" ? "డెమో మార్గదర్శిని, పరీక్షల నివేదిక" : "Demo guide and test report"}
                 </a>
               </Button>
             </div>
@@ -145,8 +140,7 @@ function DemoPageInner() {
                 rates: demo.state.policy[c],
               })),
               {
-                label:
-                  locale === "te-IN" ? "ప్లంబింగ్ · డెమో తగ్గింపు" : "Plumbing · demo discount",
+                label: locale === "te-IN" ? "ప్లంబింగ్ · డెమో తగ్గింపు" : "Plumbing · demo discount",
                 rates: fifthExample,
               },
             ].map((p, i) => (

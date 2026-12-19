@@ -181,7 +181,9 @@ export function AdminApplications() {
                     <h2 className="text-lg font-semibold">
                       {field(item, "business_name", "businessName")}
                     </h2>
-                    <span className="status">{itemStatus}</span>
+                    <span className="status" data-status={itemStatus}>
+                      {itemStatus}
+                    </span>
                   </div>
                   <dl className="grid gap-2 text-sm sm:grid-cols-2">
                     <div>
@@ -302,7 +304,9 @@ export function AdminMerchants() {
                     <h2 className="text-lg font-semibold">
                       {field(item, "business_name", "businessName", "name") || id}
                     </h2>
-                    <span className="status">{verification}</span>
+                    <span className="status" data-status={verification}>
+                      {verification}
+                    </span>
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {field(item, "locality")} · {t("acceptingJobs")}:{" "}
@@ -555,7 +559,9 @@ export function AdminBookings({ exceptionsOnly = false }: { exceptionsOnly?: boo
                       {field(item, "service_name", "serviceName", "service") || field(item, "id")}
                     </td>
                     <td className="p-3">
-                      <span className="status">{field(item, "status")}</span>
+                      <span className="status" data-status={field(item, "status")}>
+                        {field(item, "status")}
+                      </span>
                     </td>
                     <td className="p-3">
                       {field(item, "business_name", "businessName", "merchant_name") || "—"}
@@ -664,7 +670,9 @@ export function AdminDisputes() {
                     <h2 className="font-semibold">
                       {field(item, "category") || t("disputesTitle")}
                     </h2>
-                    <span className="status">{itemStatus}</span>
+                    <span className="status" data-status={itemStatus}>
+                      {itemStatus}
+                    </span>
                   </div>
                   <p className="text-sm">{field(item, "description")}</p>
                   <p className="text-xs text-muted-foreground">

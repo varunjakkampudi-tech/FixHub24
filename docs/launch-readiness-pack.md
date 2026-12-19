@@ -5,7 +5,7 @@ the owner's decision delegation — every legitimately decidable item is
 decided with rationale in
 [governance/decision-delegation-2026-12-18.md](governance/decision-delegation-2026-12-18.md).
 This is the complete list of decisions and external actions that stand
-between the current pre-launch state (~82% on the
+between the current pre-launch state (~70% progress toward deployment-ready; 0% launch-ready / NO-GO; ~82% was the superseded figure on the
 [production checklist](PRODUCTION_CHECKLIST.md) definition) and a
 public Tanuku web/PWA + cash-on-completion launch. Closed: D-01 theme,
 D-03 image rights (replaced), D-12 repo remote steps. Decided, with

@@ -215,7 +215,7 @@ export function DisputesPanel({ role }: { role: DisputeRole }) {
                     <h3 className="font-semibold">
                       {categoryKeys[itemCategory] ? t(categoryKeys[itemCategory]) : itemCategory}
                     </h3>
-                    <span className="rounded-full border px-3 py-1 text-xs font-medium">
+                    <span className="rounded border px-3 py-1 text-xs font-medium">
                       {statusKeys[status] ? t(statusKeys[status]) : status}
                     </span>
                   </div>

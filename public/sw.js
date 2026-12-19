@@ -3,7 +3,9 @@
  * API responses, account pages, or booking data. Navigations are
  * network-first and fall back to the offline page when disconnected. */
 const CACHE = "fixhub24-shell-v1";
-const SHELL = ["/offline.html", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
+const SHELL = ["offline.html", "manifest.webmanifest", "favicon.svg", "icon-192.png"].map(
+  (path) => new URL(path, self.registration.scope).toString(),
+);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -31,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/offline.html")));
+    event.respondWith(fetch(request).catch(() => caches.match(new URL("offline.html", self.registration.scope).toString())));
     return;
   }
   if (SHELL.includes(url.pathname)) {

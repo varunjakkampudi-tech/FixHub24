@@ -10,7 +10,7 @@ function AppTrackDemo({ id }: { id: string }) {
   if (!b)
     return (
       <AppShell>
-        <Top />
+        <Top title={tr("Service status", "సేవ స్థితి")} />
         <p className="app-empty">{tr("Booking not found.", "బుకింగ్ కనబడలేదు.")}</p>
       </AppShell>
     );
@@ -46,9 +46,7 @@ function AppTrackDemo({ id }: { id: string }) {
             <span className="min-w-0">
               <strong>{m.name}</strong>
               <span className="app-muted">
-                {tech
-                  ? tech.name
-                  : tr("Technician not assigned yet", "నిపుణుడిని ఇంకా కేటాయించలేదు")}
+                {tech ? tech.name : tr("Technician not assigned yet", "నిపుణుడిని ఇంకా కేటాయించలేదు")}
               </span>
             </span>
             <Link
@@ -63,10 +61,7 @@ function AppTrackDemo({ id }: { id: string }) {
         <div
           className="app-map-demo"
           role="img"
-          aria-label={tr(
-            "DEMO map placeholder — no live tracking",
-            "DEMO మ్యాప్ — ప్రత్యక్ష ట్రాకింగ్ లేదు",
-          )}
+          aria-label={tr("DEMO map placeholder — no live tracking", "DEMO మ్యాప్ — ప్రత్యక్ష ట్రాకింగ్ లేదు")}
         >
           <MapPin aria-hidden="true" />
           <span>
@@ -95,10 +90,7 @@ function AppTrackDemo({ id }: { id: string }) {
             {tr("Cancel request", "అభ్యర్థనను రద్దు చేయండి")}
           </Link>
           <Link to="/demo" className="text-link">
-            {tr(
-              "Advance as merchant/technician (Demo Center)",
-              "వ్యాపారి/నిపుణుడిగా కొనసాగండి (డెమో సెంటర్)",
-            )}
+            {tr("Advance as merchant/technician (Demo Center)", "వ్యాపారి/నిపుణుడిగా కొనసాగండి (డెమో సెంటర్)")}
           </Link>
         </div>
       </section>

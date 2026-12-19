@@ -40,17 +40,6 @@ export function HomePage() {
     <PageShell>
       <main id="main">
         <section className="hero">
-          <img
-            className="hero-photo"
-            src={technicianImage960}
-            srcSet={`${technicianImage640} 640w, ${technicianImage960} 960w, ${technicianImage1024} 1024w, ${technicianImage1280} 1280w`}
-            sizes="(max-width: 640px) 54vw, 74vw"
-            alt="A local service technician with tools in an Andhra Pradesh neighbourhood"
-            width={1536}
-            height={1024}
-            fetchPriority="high"
-            decoding="async"
-          />
           <div className="wrap hero-inner">
             <div className="hero-copy">
               <span className="eyebrow">
@@ -93,11 +82,23 @@ export function HomePage() {
                 </span>
               </div>
             </div>
-          </div>
-          <div className="hero-note" lang="te">
-            మీ ఇంటి సేవలు
-            <br />
-            ఇప్పుడు మరింత సులభం.
+            <figure className="hero-frame">
+              <img
+                className="hero-photo"
+                src={technicianImage960}
+                srcSet={`${technicianImage640} 640w, ${technicianImage960} 960w, ${technicianImage1024} 1024w, ${technicianImage1280} 1280w`}
+                sizes="(max-width: 820px) calc(100vw - 32px), 560px"
+                alt="A local service technician with tools in an Andhra Pradesh neighbourhood"
+                width={1536}
+                height={1024}
+                fetchPriority="high"
+                decoding="async"
+              />
+              <figcaption className="hero-caption">
+                <span lang="te">మీ ఇంటి సేవలు ఇప్పుడు మరింత సులభం</span>
+                <span aria-hidden="true">TANUKU</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
         <section className="wrap section">
@@ -167,7 +168,7 @@ export function HomePage() {
               <h2>{t("appTitle")}</h2>
               <p>{t("appDesc")}</p>
               <div className="flex flex-wrap items-center gap-4">
-                <span className="status">
+                <span className="status" data-status="pending">
                   <Smartphone size={15} />
                   {t("coming")}
                 </span>

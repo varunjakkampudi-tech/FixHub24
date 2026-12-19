@@ -1,5 +1,5 @@
 @custom-variant dark (&:is(.dark *));
-/* Workshop Precision (Varun-selected 2026-12-18): off-white paper,
+/* Workshop Precision (selected 2026-12-18): off-white paper,
    charcoal ink/nav, safety orange action, steel secondary, 1px lines.
    Flat only — no gradients, glass or neon. Radius 4/8 only. */
 :root {
@@ -18,26 +18,31 @@
   --secondary-foreground: #1a1d21;
   --muted: #efede8;
   --muted-foreground: #4f5761;
-  --accent: #f6e8df;
+  --accent: #efede8;
   --accent-foreground: #1a1d21;
   --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --border: #ddd9d0;
-  --input: #a8a294;
+  --border: #e6e4de;
+  --input: #6b7280;
+  --steel: #6b7280;
+  --cta: #ff5a1f;
+  --cta-foreground: #1a1d21;
   --ring: #9a3412;
   --orange: #ff5a1f;
   --orange-soft: #fdeee7;
   --orange-ink: #9a2e05;
-  --mint: #e7efe7;
-  --sky: #e8ecef;
+  /* Pastel category tints removed: neutral steel/paper only.
+     --mint/--sky/--lilac kept as names for legacy selectors. */
+  --mint: #fdeee7;
+  --sky: #efede8;
   --rose: #f6e8e4;
-  --lilac: #ece9e2;
+  --lilac: #efede8;
   --footer: #1a1d21;
   --footer-text: #f7f6f3;
   --footer-muted: #c9cdd3;
   --overlay: rgb(26 29 33 / 0.55);
   --shadow-soft: none;
-  --hero-fade: linear-gradient(90deg, var(--background) 0%, rgb(247 246 243 / 0.92) 30%, rgb(247 246 243 / 0.25) 60%, transparent 78%);
+  --hero-fade: none;
   --sidebar: #1a1d21;
   --sidebar-foreground: #f7f6f3;
   --sidebar-primary: var(--orange);
@@ -74,6 +79,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-steel: var(--steel);
   --color-orange: var(--orange);
   --color-orange-soft: var(--orange-soft);
   --color-orange-ink: var(--orange-ink);
@@ -85,10 +93,22 @@
   --color-footer-text: var(--footer-text);
   --color-footer-muted: var(--footer-muted);
   --color-overlay: var(--overlay);
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.5rem;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
+  /* Flat system: shadow scale zeroed everywhere. */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+  --shadow-inner: none;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

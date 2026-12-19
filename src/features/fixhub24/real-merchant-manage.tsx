@@ -121,7 +121,9 @@ export function MerchantApplicationForm() {
               <h2 className="text-lg font-semibold">{t("applicationStatusTitle")}</h2>
               <p>
                 {field(application, "business_name", "businessName")} ·{" "}
-                <span className="status">{status}</span>
+                <span className="status" data-status={status}>
+                  {status}
+                </span>
               </p>
               {field(application, "review_note", "reviewNote") && (
                 <p className="text-sm">{field(application, "review_note", "reviewNote")}</p>
@@ -391,7 +393,9 @@ export function MerchantVerificationStatus() {
       <div className="space-y-2 rounded-xl border p-4" role="status">
         <p>
           {field(data?.profile ?? {}, "business_name", "businessName")} ·{" "}
-          <span className="status">{verification || t("pending")}</span>
+          <span className="status" data-status={verification || "pending"}>
+            {verification || t("pending")}
+          </span>
         </p>
         <p className="text-sm">
           {t("acceptingJobs")}: {accepting === true ? t("activeLabel") : t("inactiveLabel")} ·{" "}
@@ -592,7 +596,10 @@ export function MerchantServicesPricing() {
                   {t("labourFromField")}:{" "}
                   {money(service.labor_from_paise ?? service.laborFromPaise, locale)}
                 </p>
-                <span className="status">
+                <span
+                  className="status"
+                  data-status={service.active === false ? "inactive" : "active"}
+                >
                   {service.active === false ? t("inactiveLabel") : t("activeLabel")}
                 </span>
               </li>
@@ -698,7 +705,7 @@ export function MerchantTeam() {
                     <h2 className="font-semibold">
                       {field(item, "display_name", "displayName", "name")}
                     </h2>
-                    <span className="status">
+                    <span className="status" data-status={isActive ? "active" : "inactive"}>
                       {isActive ? t("activeLabel") : t("inactiveLabel")}
                     </span>
                   </div>

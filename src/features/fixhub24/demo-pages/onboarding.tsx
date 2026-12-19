@@ -7,7 +7,7 @@ import { useFixHub24 } from "../context";
 import { dt, type DemoKey, categoryLabel } from "../demo-copy";
 import { PriceBreakdown } from "../demo-price";
 import { calculate, categoriesDemo } from "../demo-model";
-import { RoleGate } from "./shared";
+import { DemoWorkspace, RoleGate } from "./shared";
 
 export function DemoOnboarding({ step = 0 }: { step?: number }) {
   const demo = useDemo();
@@ -43,7 +43,7 @@ export function DemoOnboarding({ step = 0 }: { step?: number }) {
   const [done, setDone] = useState(false);
   return (
     <PageShell role="merchant">
-      <main id="main" className="wrap pb-10">
+      <DemoWorkspace role="merchant">
         <RoleGate role="merchant">
           <PageTop title={d("onboard")} desc={d("registrationNotice")} />
           <div className="content-grid">
@@ -168,7 +168,7 @@ export function DemoOnboarding({ step = 0 }: { step?: number }) {
             </aside>
           </div>
         </RoleGate>
-      </main>
+      </DemoWorkspace>
     </PageShell>
   );
 }

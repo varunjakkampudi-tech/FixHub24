@@ -20,3 +20,4 @@ sbom.cdx.json
 playwright-report/
 dist-fixture/
 .lighthouseci/
+dist-pages/

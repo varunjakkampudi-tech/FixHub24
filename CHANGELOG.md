@@ -9,6 +9,34 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Fixed (UI fidelity + responsive verification, 2026-12-19)
+
+- Workshop Precision fidelity across all 213 routes via shared
+  tokens/components: safety-orange CTA (`--cta #ff5a1f`, charcoal text),
+  charcoal secondary/rail everywhere (incl. fixture customer/merchant/
+  technician/admin), footer/legal link spacing, compact cookie bar,
+  framed hero photo (no gradient), radius 4/8 + zeroed shadows,
+  per-state status badges, mono price/time/ID/KPI, 56px header with
+  typographic wordmark only, Mobile1-style category tiles (4-col
+  mobile, charcoal 1.75-stroke line icons, orange active), square
+  skeletons, 1.75-stroke icons, reduced-motion-safe transitions,
+  themed 404/500 panels.
+- Responsive sweep (`scripts/responsive-check.mjs`, `--sample` for CI):
+  213 routes x 360/390/768/1024/1440, fixture personas + prod
+  public/auth = 1,285 checks; overflow/clipping/horizontal-scroll/
+  touch-target failures fixed (checkbox label targets, app H1s).
+  Interaction crawl (`scripts/interaction-crawl.mjs`): 470 page crawls,
+  13,244 links, 4,749 buttons, 1,806 safe clicks all responded, no
+  dead `#` links. Axe 138 passed, visual baselines regenerated (10),
+  Vitest 762 passed / 3 skipped, Lighthouse performance 100 x4,
+  accessibility 98-100.
+- GitHub Pages frontend preview workflow (`.github/workflows/pages.yml`
+  + `scripts/build-pages.mjs`): demo/fixture build at `/FixHub24/`
+  with SPA 404 fallback; fictional data only, backend stays VPS-later.
+- Readiness figures corrected: **~70% progress toward
+  deployment-ready; 0% launch-ready / NO-GO** (gates 0/6, phase exits
+  1/18). Earlier ~82%/~78% figures are superseded history.
+
 ### Fixed (feature/docs excellence audit, 2026-12-18)
 
 - Service search now matches category names, EN/TE descriptions and

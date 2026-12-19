@@ -104,7 +104,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   return (
     <PageShell functionalPreview authState="signed-out">
       <main id="main" className="wrap">
-        <section className="mx-auto max-w-lg pb-10">
+        <section className="auth-panel mx-auto max-w-lg">
           <PageTop
             title={
               stage === "code"
@@ -239,7 +239,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
               </div>
             )}
           </form>
-          <p className="mt-5 text-xs text-muted-foreground">
+          <p className="legal-links mt-5 text-xs text-muted-foreground">
             {te ? "కొనసాగడానికి ముందు " : "Before continuing, review the "}
             <Link className="underline" to="/terms">
               {te ? "నిబంధనలు" : "Terms"}

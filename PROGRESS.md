@@ -7,8 +7,8 @@
 > suite, decision delegation closing/deciding D-01–D-13 items,
 > runbooks/playbooks with drills NOT RUN) is reconciled in
 > [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), which is
-> the current status register (~82% overall
-> coordinator reconciliation, 2026-12-18). Phase 01 exit remains open — zero
+> the current status register (~70% progress toward deployment-ready; 0% launch-ready / NO-GO,
+> readiness verification 2026-12-19; earlier ~82% superseded). Phase 01 exit remains open — zero
 > customer/merchant interviews claimed — and external blockers are
 > unchanged. Sections below are preserved history.
 

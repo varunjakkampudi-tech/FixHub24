@@ -8,7 +8,7 @@ import { dt, categoryLabel, statusLabel } from "../demo-copy";
 import { money, type Role } from "../demo-model";
 import { offerState, placeLabel } from "../location-model";
 import { lt } from "../location-copy";
-import { RoleGate } from "./shared";
+import { DemoWorkspace, RoleGate } from "./shared";
 import { DemoBookingDetail } from "./booking-detail";
 
 export function DemoBookings({
@@ -26,7 +26,7 @@ export function DemoBookings({
   const b = demo.state.bookings.find((b) => b.id === (id === "demo" ? demo.lastBookingId : id));
   return (
     <PageShell role={role}>
-      <main id="main" className="wrap pb-10">
+      <DemoWorkspace role={role}>
         <RoleGate role={role}>
           <PageTop title={dt("bookings", locale)} />
           {detail ? (
@@ -44,7 +44,7 @@ export function DemoBookings({
             </>
           )}
         </RoleGate>
-      </main>
+      </DemoWorkspace>
     </PageShell>
   );
 }

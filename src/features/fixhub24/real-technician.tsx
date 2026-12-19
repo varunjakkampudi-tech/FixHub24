@@ -188,7 +188,9 @@ export function TechnicianJobs({ upcomingOnly = false }: { upcomingOnly?: boolea
                     <h2 className="text-lg font-semibold">
                       {field(job, "service_name", "serviceName", "service") || t("services")}
                     </h2>
-                    <span className="status">{status}</span>
+                    <span className="status" data-status={status}>
+                      {status}
+                    </span>
                   </div>
                   {field(job, "business_name", "businessName") && (
                     <p className="text-sm text-muted-foreground">

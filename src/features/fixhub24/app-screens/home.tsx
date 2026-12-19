@@ -25,7 +25,9 @@ function AppWelcomeDemo() {
     <AppShell nav={false}>
       <section className="app-welcome">
         <div className="app-welcome-brand">
-          <Brand />
+          <h1>
+            <Brand />
+          </h1>
           <p>
             {tr("Home services in", "ఇంటి సేవలు")} {city?.names[locale] ?? "Tanuku"}
           </p>
@@ -34,6 +36,7 @@ function AppWelcomeDemo() {
           src={servicePhoto("ac")}
           alt=""
           className="app-welcome-photo"
+          decoding="async"
           width={944}
           height={704}
         />
@@ -150,10 +153,7 @@ function AppHomeDemo() {
       )}
       {services.length === 0 ? (
         <p className="app-empty">
-          {tr(
-            "No verified providers in your location yet.",
-            "మీ ప్రాంతంలో ధృవీకరించిన నిపుణులు ఇంకా లేరు.",
-          )}
+          {tr("No verified providers in your location yet.", "మీ ప్రాంతంలో ధృవీకరించిన నిపుణులు ఇంకా లేరు.")}
         </p>
       ) : (
         <div className="app-tiles">
@@ -175,10 +175,7 @@ function AppHomeDemo() {
         <span>
           <strong>{tr("Need help?", "సహాయం కావాలా?")}</strong>
           <br />
-          {tr(
-            "Tell us the problem and we’ll suggest a service.",
-            "సమస్య చెప్పండి, సరైన సేవను సూచిస్తాం.",
-          )}
+          {tr("Tell us the problem and we’ll suggest a service.", "సమస్య చెప్పండి, సరైన సేవను సూచిస్తాం.")}
         </span>
         <ChevronRight aria-hidden="true" />
       </Link>
@@ -202,6 +199,7 @@ function AppHomeDemo() {
                 src={servicePhoto(s.categoryId)}
                 alt=""
                 loading="lazy"
+                decoding="async"
                 width={944}
                 height={704}
               />

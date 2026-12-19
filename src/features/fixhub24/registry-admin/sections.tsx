@@ -216,7 +216,7 @@ export function DashboardSection({ state, locale, t }: Omit<SectionProps, "query
           ] as const
         ).map(([k, n]) => (
           <article key={k} className="service-card">
-            <strong className="text-3xl">{new Intl.NumberFormat(locale).format(n)}</strong>
+            <strong className="text-3xl font-mono tabular-nums">{new Intl.NumberFormat(locale).format(n)}</strong>
             <h2>{t(k)}</h2>
           </article>
         ))}

@@ -7,6 +7,7 @@ import { dt, type DemoKey, categoryLabel, eventLabel, statusLabel } from "../dem
 import { PriceBreakdown } from "../demo-price";
 import { money, type Booking, type Command, type Status } from "../demo-model";
 import { DemoOnly } from "../not-available";
+import { DemoWorkspace } from "./shared";
 import { formattedAddress, offerState } from "../location-model";
 import { lt } from "../location-copy";
 import { canOpenAssignedDirections, googleMapsDirectionsUrl } from "../map-adapter";
@@ -55,7 +56,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
   return (
     <div className="content-grid demo-booking-detail">
       <section>
-        <span className="status">
+        <span className="status" data-status={booking.status}>
           {offered && !myMerchant
             ? lt(
                 offerState(booking, demo.persona?.merchantId ?? "") as
@@ -404,14 +405,16 @@ function DemoBookingRouteInner({ id }: { id: string }) {
     <PageShell
       role={demo.persona?.role === "operations" ? "admin" : (demo.persona?.role ?? "customer")}
     >
-      <main id="main" className="wrap pb-10">
+      <DemoWorkspace
+        role={demo.persona?.role === "operations" ? "admin" : (demo.persona?.role ?? "customer")}
+      >
         <PageTop title={dt("bookings", locale)} desc={dt("boundary", locale)} />
         {b ? (
           <DemoBookingDetail key={b.id} booking={b} />
         ) : (
           <Notice>{dt("notFound", locale)}</Notice>
         )}
-      </main>
+      </DemoWorkspace>
     </PageShell>
   );
 }

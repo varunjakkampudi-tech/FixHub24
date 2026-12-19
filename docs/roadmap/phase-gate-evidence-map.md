@@ -1,7 +1,11 @@
 # FixHub24 — roadmap phase/gate evidence map (phase 10C)
 
 Final evidence mapping for roadmap phases 00–19 and gates G0–G5,
-prepared 2026-12-18 on `develop` (base `a3e4e3f`, overall ~78% where
+prepared 2026-12-18 on `develop` (base `a3e4e3f`); readiness
+re-verified 2026-12-19: **~70% progress toward deployment-ready; 0% launch-ready / NO-GO**; gates G0–G5 0/6,
+phase exits 1/18 (denominator excludes superseded Phase 07 and
+post-launch Phase 16; Phase 00 closed planning-only, Phase 01 open
+with 10/10 scoped desk criteria only). Earlier overall ~78% where
 100% = all phases/gates complete + production EN/TE wording + cleanup +
 repo standard + deployment-ready). This document maps evidence; it
 **closes no phase and passes no gate**. The honest status register

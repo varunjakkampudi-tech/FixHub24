@@ -79,12 +79,10 @@ export const icons = [
   Grid2X2,
 ];
 export function Brand() {
+  // Typographic wordmark only — no invented symbol (brand decision).
   return (
     <span className="brand">
-      <span className="brand-mark">
-        <Home aria-hidden="true" />
-      </span>
-      FixHub24
+      FixHub<em>24</em>
     </span>
   );
 }
@@ -130,7 +128,7 @@ export function Modal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
-        <Dialog.Content className="fixed z-50 bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto rounded-t-xl bg-background p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-lg sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:right-auto sm:w-[min(480px,calc(100%-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+        <Dialog.Content className="fixed z-50 bottom-0 left-0 right-0 max-h-[85dvh] overflow-y-auto rounded-t-lg border border-foreground bg-background p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-none sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:right-auto sm:w-[min(480px,calc(100%-32px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
           <Dialog.Title className="pr-10 text-xl font-bold">{title}</Dialog.Title>
           <Dialog.Description className="mb-6 mt-3 text-sm text-muted-foreground">
             {description}
@@ -218,27 +216,31 @@ export function Header({
               </Button>
             )}
             <LocaleControl />
-            <Button asChild className="header-signin">
-              <Link
-                to={
-                  functionalPreview
+            {!/\/(sign-in|register|forgot-password|reset-password|otp|email-verification|phone-verification)/.test(
+              path,
+            ) && (
+              <Button asChild className="header-signin">
+                <Link
+                  to={
+                    functionalPreview
+                      ? authState === "signed-in"
+                        ? "/customer/bookings"
+                        : "/sign-in"
+                      : demo?.persona
+                        ? "/demo"
+                        : "/sign-in"
+                  }
+                >
+                  {functionalPreview
                     ? authState === "signed-in"
-                      ? "/customer/bookings"
-                      : "/sign-in"
+                      ? t("bookings")
+                      : t("signin")
                     : demo?.persona
-                      ? "/demo"
-                      : "/sign-in"
-                }
-              >
-                {functionalPreview
-                  ? authState === "signed-in"
-                    ? t("bookings")
-                    : t("signin")
-                  : demo?.persona
-                    ? "SAMPLE"
-                    : t("signin")}
-              </Link>
-            </Button>
+                      ? "SAMPLE"
+                      : t("signin")}
+                </Link>
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -368,7 +370,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
     <footer className="footer">
       <div className="wrap">
         <div className="footer-grid">
-          <div>
+          <div className="footer-brand-col">
             <Link to="/" aria-label="FixHub24">
               <Brand />
             </Link>
@@ -379,16 +381,16 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
             </p>
           </div>
           {groups.map(([title, links]) => (
-            <div key={title}>
+            <nav key={title} className="footer-col" aria-label={t(title)}>
               <h3>{t(title)}</h3>
               {links.map(([to, key]) => (
                 <Link key={to} to={to ?? "/"}>
                   {t(key)}
                 </Link>
               ))}
-            </div>
+            </nav>
           ))}
-          <div>
+          <div className="footer-col">
             <h3>{t("language")}</h3>
             <LocaleControl />
             {functionalPreview ? (
@@ -481,7 +483,7 @@ export function BottomNav({
             }
           >
             <I aria-hidden="true" />
-            <span>{t(key as MessageKey)}</span>
+            <span className="bottom-nav-label">{t(key as MessageKey)}</span>
           </Link>
         );
       })}

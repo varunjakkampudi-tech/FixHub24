@@ -32,7 +32,7 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
   return (
     <PageShell>
       <main id="main" className="wrap">
-        <div className="mx-auto max-w-lg pb-10">
+        <div className="auth-panel mx-auto max-w-lg">
           <PageTop
             title={d(
               denied
@@ -122,7 +122,7 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                         onClick={() => setSelected(roleChoice.id)}
                         className={`flex flex-col items-center justify-center p-3 rounded-lg border text-center transition-all ${
                           selected === roleChoice.id
-                            ? "border-primary bg-primary/10 text-primary font-bold shadow-sm"
+                            ? "border-foreground bg-orange-soft text-orange-ink font-bold shadow-none"
                             : "border-border hover:bg-muted/50 text-foreground"
                         }`}
                       >
