@@ -8,3 +8,5 @@ docs/engineering/validation/dispatch/*.sql text eol=lf
 docs/engineering/validation/dispatch/*.mjs text eol=lf
 scripts/*.mjs text eol=lf
 docs/design/*.svg text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

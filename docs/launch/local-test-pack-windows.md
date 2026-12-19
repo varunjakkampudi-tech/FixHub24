@@ -28,6 +28,59 @@ exists.
 
 ---
 
+## 0. One-click start (recommended)
+
+Prerequisites below still apply (Node 22.12+, Git, Docker Desktop for
+full mode). Then either double-click
+`scripts\windows\start-fixhub24.bat`, or in PowerShell from the repo root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1
+# Demo UI only (no Docker, no database, no Resend key):
+powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1 -Demo
+# Use the local copy as-is (no git pull):
+powershell -ExecutionPolicy Bypass -File scripts\windows\start-fixhub24.ps1 -SkipPull
+```
+
+What it does, in order: checks Git / Node ≥ 22.12 / Docker running →
+clones `develop` into `%USERPROFILE%\FixHub24` if run outside a checkout,
+otherwise fast-forward pulls `develop` (skips the pull, never overwrites,
+if you have local changes) → `npm ci` when `node_modules` is missing or
+older than the lockfile → creates `.env` once with a generated local
+`AUTH_HMAC_SECRET` and prompts for the Resend key (full mode only;
+existing `.env` is never overwritten) → starts/creates the
+`fixhub24-postgres` Docker container and waits for `pg_isready` →
+builds the API and applies migrations → starts API + web in their own
+windows → waits for `http://127.0.0.1:4000/health/live` and
+`http://localhost:5173` → opens the browser. Ports 5173/4000 must be
+free; the script stops with a clear message instead of guessing.
+
+The manual steps 1–6 below remain the reference for what the script
+automates and for troubleshooting.
+
+### Branch sync rule (main / develop)
+
+Only two branches exist: `main` (production/deployment, protected,
+synced only with verified work) and `develop` (all work and local
+testing). Local testing always uses `develop` — the one-click script
+never checks out `main`. To confirm both are in sync after a promotion:
+
+```powershell
+git fetch origin
+git rev-list --left-right --count origin/main...origin/develop
+# "0  0" = identical. A small left count after a merge is the merge
+# commit itself; compare trees with: git diff origin/main origin/develop
+```
+
+Delete any other local branch you may have created (Dependabot branches
+are deleted automatically when their PRs merge):
+
+```powershell
+git branch            # list local branches
+git branch -D <name>  # delete an old local branch (not main/develop)
+git fetch --prune     # drop stale remote-tracking branches
+```
+
 ## 1. Prerequisites
 
 | Tool | Version | Why / source |

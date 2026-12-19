@@ -660,3 +660,31 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
 label:has(input[type="checkbox"]), label:has(input[type="radio"]) { min-height: 44px; }
 .legal-links { display: block; line-height: 1.6; }
 .legal-links a { display: inline; padding: 12px 2px; }
+
+/* Final inch-by-inch audit refinements (2026-12-19 screenshot review) */
+/* Prose pages (help/pricing/legal): centre the measure on desktop instead
+   of leaving a wide empty right column. */
+@media (min-width: 821px) {
+  .prose-content { margin-inline: auto; }
+  .auth-panel { margin-block: 40px 56px; }
+  /* App bottom nav: keep the 4 actions grouped/centred on desktop. */
+  .app-nav { grid-template-columns: repeat(4, minmax(0, 180px)); justify-content: center; }
+}
+/* Metric/stat cards: denser, no oversized empty cards on mobile. */
+.metric { padding: 14px 16px; }
+@media (max-width: 820px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric { padding: 12px; }
+  .metric strong { font-size: 20px; }
+  /* Cookie bar: compact two-row layout, actions on one row, capped height
+     so first-visit mobile home is not a quarter cookie banner. */
+  .cookie-banner { max-height: 32dvh; }
+  .cookie-banner-inner { display: grid; gap: 4px; }
+  .cookie-banner-text { font-size: 11px; line-height: 1.35; }
+  .cookie-banner-link { min-height: 44px; }
+  .cookie-banner-actions { flex-wrap: nowrap; margin-left: 0; }
+  .cookie-banner-actions button { flex: 1 1 auto; min-height: 44px; padding-inline: 10px; white-space: nowrap; }
+  .cookie-banner-actions button:last-child { flex: 0 0 44px; }
+  /* Workspace quick-action rows: even wrap, no ragged orphan widths. */
+  .workspace-main .tab-row button, .workspace-main .quick-actions button { flex: 1 1 40%; }
+}
