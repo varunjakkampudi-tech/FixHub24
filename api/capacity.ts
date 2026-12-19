@@ -28,8 +28,6 @@ import { inTransaction } from "./database.js";
 
 /** Service days are reckoned in the marketplace's local timezone. */
 export const CAPACITY_TIME_ZONE = "Asia/Kolkata";
-export const DEFAULT_MAX_CONCURRENT_BOOKINGS = 3;
-export const DEFAULT_MAX_DAILY_BOOKINGS = 10;
 export const MAX_CONCURRENT_BOOKINGS_LIMIT = 50;
 export const MAX_DAILY_BOOKINGS_LIMIT = 200;
 

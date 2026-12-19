@@ -249,10 +249,10 @@ export function PushSettingsPanel() {
         {text.title}
       </h2>
       <p>{text.description}</p>
-      {phase === "loading" ? (
-        <p aria-live="polite">{text.loading}</p>
-      ) : hydrated && !supported ? (
+      {hydrated && !supported ? (
         <p>{text.unsupported}</p>
+      ) : phase === "loading" ? (
+        <p aria-live="polite">{text.loading}</p>
       ) : phase === "unavailable" ? (
         <p>{text.unavailable}</p>
       ) : phase === "not-ready" ? (

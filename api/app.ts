@@ -401,7 +401,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
         limit: 5,
         standardHeaders: "draft-8",
         legacyHeaders: false,
-        handler(req, res) {
+        handler(_req, res) {
           res.status(429).json({
             error: {
               code: "RATE_LIMITED",

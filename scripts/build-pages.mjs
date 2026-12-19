@@ -12,7 +12,6 @@ const env = {
   ...process.env,
   VITE_FIXHUB24_DEMO_MODE: "true",
   VITE_BASE_PATH: "/FixHub24/",
-  FIXHUB24_PAGES: "true",
 };
 const run = (args, extraEnv = env) =>
   new Promise((resolve, reject) => {

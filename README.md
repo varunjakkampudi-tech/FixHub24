@@ -4,7 +4,7 @@
 A Viswatra product: discover a service, request it, get matched to a
 verified local provider, approve the quote, and pay cash on completion.
 
-[![CI](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml/badge.svg)](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml)
+[![CI](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml)
 [![Licence: Proprietary](https://img.shields.io/badge/licence-proprietary-red.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen.svg)](package.json)
 [![Status: Pre-launch](https://img.shields.io/badge/status-pre--launch-orange.svg)](docs/PRODUCTION_CHECKLIST.md)
@@ -87,11 +87,11 @@ Figures below are the post-theme re-verification run.
 
 | Check                        | Recorded result                                                                                                       | Caveat                                                         |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Vitest coverage              | 87.52% lines / 85.95% statements / 77.74% functions / 75.17% branches (thresholds 86/84/76/74); 751 passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
+| Vitest coverage              | 89.57% lines / 87.72% statements / 80.76% functions / 77.23% branches (thresholds 86/84/76/74); 945 passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
 | Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)             | Authenticated journeys use a mock API                          |
 | Axe accessibility            | 28 public + 41 authenticated routes                                                                                   | Manual keyboard/screen-reader/zoom review pending              |
 | Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                               | Local run, error-level budgets (perf ≥85)                      |
-| API errors                   | Catalogue of 62 codes; 83/83 operations documented                                                                    | See [error catalogue](docs/engineering/api-error-catalogue.md) |
+| API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                                                    | See [error catalogue](docs/engineering/api-error-catalogue.md) |
 | Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch               | Drills NOT RUN — no staging host yet                           |
 
 ## What FixHub24 does
@@ -103,7 +103,13 @@ Figures below are the post-theme re-verification run.
 | Atomic dispatch              | Offer broadcast with first-valid-acceptance wins; no double assignment | Web/PWA             |
 | Quote consent                | Itemised on-site quote approved by the customer before work proceeds   | Web/PWA             |
 | Cash on completion           | Pay in cash when the job is done; no online payment at launch          | Web/PWA             |
-| Reviews                      | Private customer rating after completion (public display not yet live) | Web/PWA             |
+| Reviews & provider profiles  | Customer rating after completion; public provider profiles with aggregated ratings | Web/PWA |
+| Booking chat & photos        | In-booking messaging and photo evidence upload (private storage)       | Web/PWA             |
+| Web push                     | Browser push notifications when VAPID keys are configured              | Web/PWA             |
+| Slot capacity                | Merchant per-slot capacity checked during dispatch                     | Web/PWA             |
+| Rebook & favourites          | One-tap rebook of past jobs; favourite providers                       | Web/PWA             |
+| Data export                  | Customer downloads their account data                                  | Web/PWA             |
+| Earnings & CSV exports       | Merchant earnings ledger; CSV exports for merchant/admin               | Web/PWA             |
 | Support & disputes           | Private support requests with staff replies and dispute handling       | Web/PWA             |
 | Merchant verification        | Onboarding and verification before a merchant can accept jobs          | Web/PWA             |
 | WhatsApp updates             | Booking notifications after provider/template approval and consent     | Blocked on provider |
@@ -113,10 +119,10 @@ Figures below are the post-theme re-verification run.
 
 | Role       | Who                                | Core workspace                                                                     |
 | ---------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
-| Customer   | Tanuku households booking services | Discovery, booking, tracking, quote approval, cash on completion, reviews, support |
-| Merchant   | Verified local service business    | Offers, jobs, technicians, services, coverage, payment records                     |
-| Technician | Merchant's field staff             | Assigned jobs, status progression, on-site quote, completion                       |
-| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, configuration                   |
+| Customer   | Tanuku households booking services | Discovery, booking, chat/photos, tracking, quote approval, cash on completion, reviews, rebook, favourites, data export, support |
+| Merchant   | Verified local service business    | Offers, jobs, chat/photos, technicians, services, coverage, slot capacity, earnings ledger, CSV exports                     |
+| Technician | Merchant's field staff             | Assigned jobs, chat/photos, status progression, on-site quote, completion                       |
+| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, CSV exports, configuration                   |
 
 ## Architecture
 
@@ -129,6 +135,8 @@ flowchart LR
   API -.->|"Email OTP, when configured"| Email["Resend"]
   API -.->|"WhatsApp, flags + approval required"| WA["Twilio WhatsApp"]
   API --> Outbox["Notification outbox in PostgreSQL"]
+  API --> Photos[("Private photo storage (volume)")]
+  API -.->|"Web push, VAPID-gated"| Push["Browser push services"]
 ```
 
 Production runs one real stack: the PostgreSQL-backed API. Demo personas
@@ -142,7 +150,7 @@ production build; auth/API failure must fail closed. See the
 ```mermaid
 flowchart TD
   A["Customer creates booking request"] --> B["Request validated and stored"]
-  B --> C["Offer broadcast to eligible verified merchants"]
+  B --> C["Offer broadcast to eligible verified merchants with slot capacity"]
   C --> D{"First valid acceptance?"}
   D -->|"Yes, atomically"| E["Merchant assigned, others notified offer closed"]
   D -->|"No acceptance before expiry"| F["Re-dispatch or customer informed"]
@@ -270,6 +278,10 @@ Booking notifications remain disabled by default. Before separately authorised a
   otherwise. In-app address search remains outstanding.
 - Support routes record private requests and staff replies; they do not
   promise response times or send external notifications.
+- Booking photos need `FIXHUB24_PHOTO_STORAGE_DIR` (private, backed-up
+  disk; Compose provides the `fixhub24-photos` volume). Web push needs
+  all three `FIXHUB24_VAPID_*` keys. Both features fail closed when
+  unset. See [environment variables](docs/engineering/environment-variables.md).
 
 ## Deployment
 
@@ -288,6 +300,10 @@ blockers — see the [production checklist](docs/PRODUCTION_CHECKLIST.md).
 - [Production checklist](docs/PRODUCTION_CHECKLIST.md) — honest launch status
 - [Wording standard and Telugu native-review list](docs/quality/wording-and-telugu-review.md)
 - [API error catalogue and OpenAPI audit](docs/engineering/api-error-catalogue.md)
+- [Environment variables](docs/engineering/environment-variables.md) ·
+  [Feature completeness audit](docs/quality/feature-completeness-audit.md) ·
+  [Launch readiness pack](docs/launch-readiness-pack.md)
+- Frontend preview (demo data only): https://varunjakkampudi-tech.github.io/FixHub24/
 - [Owner production decision, 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md)
 - [Documentation index](docs/README.md) — product, architecture, journeys, governance
 - [Master roadmap V4.1](docs/roadmap/master-roadmap.md) — governing planning history

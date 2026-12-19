@@ -164,63 +164,6 @@ type WhatsAppContact = {
   verificationPending?: boolean;
 };
 
-export function WhatsAppPreferencesGate({ role = "customer" }: { role?: "customer" | "merchant" }) {
-  const { locale } = useFixHub24();
-  const [mode, setMode] = useState<"checking" | ApiSessionMode>("checking");
-  useEffect(() => {
-    let active = true;
-    void resolveApiSessionMode().then((result) => {
-      if (active) setMode(result);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  if (mode === "checking")
-    return (
-      <PageShell functionalPreview>
-        <main id="main" className="wrap">
-          <p role="status">
-            {locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading notification preferences…"}
-          </p>
-        </main>
-      </PageShell>
-    );
-  if (mode === "demo") return <DemoRolePage role={role} page="notifications" />;
-  if (mode !== "authenticated")
-    return (
-      <PageShell role={role} functionalPreview>
-        <main id="main" className="wrap">
-          <PageTop title={locale === "te-IN" ? "సందేశ ఎంపికలు" : "Messaging preferences"} />
-          <Notice warning>
-            {mode === "unauthenticated" ? (
-              <Link to="/sign-in">
-                {locale === "te-IN" ? "సైన్ ఇన్ చేసి కొనసాగండి" : "Sign in to manage your preferences"}
-              </Link>
-            ) : locale === "te-IN" ? (
-              "సందేశాల సేవ తాత్కాలికంగా అందుబాటులో లేదు."
-            ) : (
-              "The messaging service is temporarily unavailable."
-            )}
-          </Notice>
-        </main>
-      </PageShell>
-    );
-  return <LiveWhatsAppPreferences role={role} />;
-}
-
-function LiveWhatsAppPreferences({ role }: { role: "customer" | "merchant" }) {
-  const { t } = useFixHub24();
-  return (
-    <PageShell role={role} functionalPreview authState="signed-in">
-      <main id="main" className="wrap pb-10">
-        <PageTop title={t("notificationPrefsTitle")} />
-        <WhatsAppPreferencesSection role={role} />
-      </main>
-    </PageShell>
-  );
-}
-
 export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merchant" }) {
   void role;
   const { locale } = useFixHub24();

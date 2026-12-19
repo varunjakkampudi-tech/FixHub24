@@ -326,7 +326,7 @@ export function createBookingChatHandlers(
   }
 
   /** Total unread across every booking the actor participates in (badges). */
-  async function getChatUnreadCount(request: Request, response: Response) {
+  async function getChatUnreadCount(_request: Request, response: Response) {
     const actor = actorOf(response);
     if (!actor) return authRequired(response);
     const client = await pool.connect();

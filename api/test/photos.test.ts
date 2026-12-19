@@ -14,6 +14,7 @@ import {
   MAX_PHOTO_BYTES,
   MAX_PHOTOS_PER_BOOKING,
   photoStorageFromEnvironment,
+  stripPhotoMetadata,
   PHOTO_STORAGE_DIR_ENV,
   type PhotoStorage,
 } from "../photos";
@@ -335,5 +336,58 @@ describe("booking photos", () => {
     expect(sql).toContain("byte_size BETWEEN 1 AND 5242880");
     expect(MAX_PHOTO_BYTES).toBe(5242880);
     expect(sql).toContain("'image/jpeg', 'image/png', 'image/webp'");
+  });
+});
+
+describe("stripPhotoMetadata", () => {
+  it("removes JPEG APP1 EXIF but keeps image segments and scan data", () => {
+    const app0 = Buffer.concat([Buffer.from([0xff, 0xe0, 0x00, 0x04]), Buffer.from("JF")]);
+    const exifPayload = Buffer.from("Exif\0\0GPSDATA");
+    const app1 = Buffer.concat([
+      Buffer.from([0xff, 0xe1, 0x00, exifPayload.length + 2]),
+      exifPayload,
+    ]);
+    const sos = Buffer.concat([Buffer.from([0xff, 0xda, 0x00, 0x02]), Buffer.from("scandata")]);
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), app0, app1, sos]);
+    const clean = stripPhotoMetadata(jpeg, "image/jpeg");
+    expect(clean.includes(Buffer.from("GPSDATA"))).toBe(false);
+    expect(clean.includes(Buffer.from("scandata"))).toBe(true);
+    expect(clean.includes(Buffer.from("JF"))).toBe(true);
+  });
+  it("removes PNG text/eXIf chunks", () => {
+    const chunk = (kind: string, data: string) => {
+      const body = Buffer.from(data);
+      const head = Buffer.alloc(8);
+      head.writeUInt32BE(body.length, 0);
+      head.write(kind, 4, "ascii");
+      return Buffer.concat([head, body, Buffer.alloc(4)]);
+    };
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk("IHDR", "1234567890123"),
+      chunk("tEXt", "GPS=secret"),
+      chunk("IDAT", "imagedata"),
+      chunk("IEND", ""),
+    ]);
+    const clean = stripPhotoMetadata(png, "image/png");
+    expect(clean.includes(Buffer.from("GPS=secret"))).toBe(false);
+    expect(clean.includes(Buffer.from("imagedata"))).toBe(true);
+  });
+  it("removes WebP EXIF chunk and fixes RIFF size", () => {
+    const chunk = (kind: string, data: string) => {
+      const body = Buffer.from(data);
+      const head = Buffer.alloc(8);
+      head.write(kind, 0, "ascii");
+      head.writeUInt32LE(body.length, 4);
+      return Buffer.concat([head, body, body.length % 2 ? Buffer.alloc(1) : Buffer.alloc(0)]);
+    };
+    const body = Buffer.concat([chunk("VP8 ", "imagedata!"), chunk("EXIF", "gpssecret")]);
+    const header = Buffer.alloc(12);
+    header.write("RIFF", 0, "ascii");
+    header.writeUInt32LE(4 + body.length, 4);
+    header.write("WEBP", 8, "ascii");
+    const clean = stripPhotoMetadata(Buffer.concat([header, body]), "image/webp");
+    expect(clean.includes(Buffer.from("gpssecret"))).toBe(false);
+    expect(clean.readUInt32LE(4)).toBe(clean.length - 8);
   });
 });

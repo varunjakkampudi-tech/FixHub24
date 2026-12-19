@@ -7,11 +7,6 @@ import { Notice } from "./shared";
 
 /** Loose record from an API list endpoint (snake_case or camelCase). */
 export type ApiRecord = Record<string, unknown>;
-export type Paged<T> = {
-  items: T[];
-  pagination?: { limit: number; offset: number; total: number };
-};
-
 export function asRecord(value: unknown): ApiRecord {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as ApiRecord) : {};
 }

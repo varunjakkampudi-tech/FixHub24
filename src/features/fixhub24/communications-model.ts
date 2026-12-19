@@ -459,20 +459,3 @@ export function whatsappAllowed(c: CommState, m: Message, now: number) {
   );
   return { ok: !!t?.approved, reason: t?.approved ? "template" : "template_required" };
 }
-export interface MessagingProvider {
-  startPhoneVerification(input: {
-    phone: string;
-    channel: "sms" | "whatsapp";
-  }): Promise<{ status: "pending" | "blocked" }>;
-  checkPhoneVerification(input: {
-    phone: string;
-    code: string;
-  }): Promise<{ status: "approved" | "blocked" }>;
-  sendSms(input: { to: string; body: string }): Promise<{ status: "blocked" }>;
-  sendWhatsAppTemplate(input: { to: string; contentSid: string }): Promise<{ status: "blocked" }>;
-  sendWhatsAppSessionReply(input: { to: string; body: string }): Promise<{ status: "blocked" }>;
-  handleInboundWhatsApp(input: unknown): Promise<{ status: "blocked" }>;
-  handleTwilioStatusCallback(input: unknown): Promise<{ status: "blocked" }>;
-  getMessageStatus(id: string): Promise<{ status: "blocked" }>;
-  estimateMessageCost(text: string): ReturnType<typeof smsSegments>;
-}

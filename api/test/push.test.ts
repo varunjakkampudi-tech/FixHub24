@@ -22,6 +22,7 @@ import {
   dispatchPushToSubject,
   encryptPushPayload,
   generateVapidKeys,
+  parsePushEndpoint,
   parsePushSubscriptionInput,
   pushConfigFromEnvironment,
   sendPushNotification,
@@ -693,5 +694,25 @@ describe("migration 017", () => {
     expect(sql).toContain("endpoint_hash bytea NOT NULL UNIQUE");
     expect(sql).toContain("CHECK (endpoint LIKE 'https://%')");
     expect(sql).toContain("push_subscription_subject_idx");
+  });
+});
+
+describe("push endpoint allowlist (SSRF boundary)", () => {
+  it("accepts real push services", () => {
+    for (const url of [
+      "https://fcm.googleapis.com/fcm/send/abc",
+      "https://updates.push.services.mozilla.com/wpush/v2/abc",
+      "https://web.push.apple.com/abc",
+      "https://db5p.notify.windows.com/?token=abc",
+    ])
+      expect(parsePushEndpoint(url)).not.toBeNull();
+  });
+  it("rejects arbitrary public hosts that could rebind to private IPs", () => {
+    for (const url of [
+      "https://attacker.example/push",
+      "https://fcm.googleapis.com.evil.example/push",
+      "https://evilpush.services.mozilla.com.attacker.example/push",
+    ])
+      expect(parsePushEndpoint(url)).toBeNull();
   });
 });

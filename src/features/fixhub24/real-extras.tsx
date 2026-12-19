@@ -103,7 +103,13 @@ export function FavouritesPanel() {
       {merchants.loading || services.loading ? (
         <LoadingState />
       ) : merchants.error || services.error ? (
-        <ErrorState error={merchants.error || services.error} onRetry={merchants.reload} />
+        <ErrorState
+          error={merchants.error || services.error}
+          onRetry={() => {
+            merchants.reload();
+            services.reload();
+          }}
+        />
       ) : merchantItems.length + serviceItems.length === 0 ? (
         <p>{t("favouritesEmpty")}</p>
       ) : (

@@ -254,6 +254,15 @@ export function parsePushEndpoint(raw: unknown): URL | null {
   if (/\.(local|internal|home|lan|intranet|corp)$/.test(host)) return null;
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return null; // IPv4 literal
   if (host.includes(":") || host.startsWith("[")) return null; // IPv6 literal
+  // Allowlist real push services only: a public-looking hostname can still
+  // resolve to a private address (DNS rebinding), so anything else is an
+  // SSRF surface at dispatch time.
+  const allowed =
+    host === "fcm.googleapis.com" ||
+    host === "web.push.apple.com" ||
+    host.endsWith(".push.services.mozilla.com") ||
+    host.endsWith(".notify.windows.com");
+  if (!allowed) return null;
   return url;
 }
 
@@ -471,7 +480,25 @@ export async function sendPushNotification(
   }
   // Drain the body so the connection can be reused; content is not trusted
   // or surfaced (push services return provider-specific text).
-  await response.arrayBuffer().catch(() => undefined);
+  // Drain with a hard cap: a hostile endpoint must not stream unbounded
+  // data into memory inside the timeout window.
+  try {
+    const reader = response.body?.getReader();
+    if (reader) {
+      let drained = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        drained += value?.byteLength ?? 0;
+        if (drained > 65_536) {
+          await reader.cancel().catch(() => undefined);
+          break;
+        }
+      }
+    }
+  } catch {
+    // Body content is never trusted or surfaced.
+  }
   if (response.status >= 200 && response.status < 300)
     return { outcome: "delivered", statusCode: response.status };
   if (response.status === 404 || response.status === 410)

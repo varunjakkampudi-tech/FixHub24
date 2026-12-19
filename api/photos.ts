@@ -161,6 +161,60 @@ export function detectPhotoType(bytes: Buffer): PhotoContentType | null {
   return null;
 }
 
+/**
+ * Strip embedded metadata (EXIF GPS/device, XMP, text chunks) before
+ * storage: home-issue photos routinely carry GPS coordinates and every
+ * booking participant can download the stored file. JPEG APP1 segments,
+ * PNG eXIf/tEXt/iTXt/zTXt chunks and WebP EXIF/XMP chunks are removed;
+ * image data is untouched. Malformed containers return the original
+ * bytes only when no metadata segment was found intact.
+ */
+export function stripPhotoMetadata(bytes: Buffer, type: PhotoContentType): Buffer {
+  if (type === "image/jpeg") {
+    const parts: Buffer[] = [bytes.subarray(0, 2)];
+    let offset = 2;
+    while (offset + 4 <= bytes.length && bytes[offset] === 0xff) {
+      const marker = bytes[offset + 1];
+      if (marker === 0xda) break; // SOS: scan data follows verbatim
+      const length = bytes.readUInt16BE(offset + 2);
+      if (length < 2 || offset + 2 + length > bytes.length) return bytes;
+      if (marker !== 0xe1) parts.push(bytes.subarray(offset, offset + 2 + length));
+      offset += 2 + length;
+    }
+    parts.push(bytes.subarray(offset));
+    return Buffer.concat(parts);
+  }
+  if (type === "image/png") {
+    const drop = new Set(["eXIf", "tEXt", "iTXt", "zTXt"]);
+    const parts: Buffer[] = [bytes.subarray(0, 8)];
+    let offset = 8;
+    while (offset + 12 <= bytes.length) {
+      const length = bytes.readUInt32BE(offset);
+      const kind = bytes.toString("ascii", offset + 4, offset + 8);
+      if (offset + 12 + length > bytes.length) return bytes;
+      if (!drop.has(kind)) parts.push(bytes.subarray(offset, offset + 12 + length));
+      offset += 12 + length;
+      if (kind === "IEND") break;
+    }
+    return Buffer.concat(parts);
+  }
+  // WebP: RIFF chunks, drop EXIF/XMP, fix RIFF size.
+  const parts: Buffer[] = [];
+  let offset = 12;
+  while (offset + 8 <= bytes.length) {
+    const kind = bytes.toString("ascii", offset, offset + 4);
+    const length = bytes.readUInt32LE(offset + 4);
+    const total = 8 + length + (length % 2);
+    if (offset + total > bytes.length) return bytes;
+    if (kind !== "EXIF" && kind !== "XMP ") parts.push(bytes.subarray(offset, offset + total));
+    offset += total;
+  }
+  const body = Buffer.concat(parts);
+  const header = Buffer.from(bytes.subarray(0, 12));
+  header.writeUInt32LE(4 + body.length, 4);
+  return Buffer.concat([header, body]);
+}
+
 const idInput = z.string().uuid();
 const uploadInput = z
   .object({
@@ -337,9 +391,10 @@ export function createBookingPhotoHandlers(
     if (declaredType && declaredType !== detectedType)
       return invalidInput(response, "The photo type does not match the uploaded file.");
 
+    const cleanBytes = stripPhotoMetadata(decoded.bytes, detectedType);
     const photoId = randomUUID();
     const storageKey = `${bookingId.data}/${photoId}.${EXTENSION_BY_TYPE[detectedType]}`;
-    const sha256 = createHash("sha256").update(decoded.bytes).digest("hex");
+    const sha256 = createHash("sha256").update(cleanBytes).digest("hex");
     const fileName = sanitizedFileName(parsed.data.fileName);
 
     type UploadResult =
@@ -365,7 +420,7 @@ export function createBookingPhotoHandlers(
         // Bytes first, row second, both inside the booking row lock: if the
         // insert or commit fails, the catch below removes the file, so a
         // stored file without a row never survives a failed upload.
-        await storage.put(storageKey, decoded.bytes);
+        await storage.put(storageKey, cleanBytes);
         stored = true;
         const inserted = await client.query<PhotoRow>(
           `INSERT INTO booking_photo
@@ -378,7 +433,7 @@ export function createBookingPhotoHandlers(
             actor.subjectId,
             storageKey,
             detectedType,
-            decoded.bytes.length,
+            cleanBytes.length,
             sha256,
             fileName,
           ],
@@ -392,7 +447,7 @@ export function createBookingPhotoHandlers(
           metadata: {
             bookingId: bookingId.data,
             contentType: detectedType,
-            byteSize: decoded.bytes.length,
+            byteSize: cleanBytes.length,
           },
         });
         return { status: 201, photo: inserted.rows[0] };

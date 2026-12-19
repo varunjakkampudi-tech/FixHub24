@@ -3,7 +3,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// GitHub Pages preview (FIXHUB24_PAGES=true, VITE_BASE_PATH=/FixHub24/):
+// GitHub Pages preview (VITE_BASE_PATH=/FixHub24/):
 // static SPA shell under the repo subpath. Local dev and the VPS build
 // keep base "/" and full SSR — unchanged unless those env vars are set.
 const basePath = process.env.VITE_BASE_PATH ?? "/";

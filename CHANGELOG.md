@@ -9,6 +9,17 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Added (feature completion + rc.1 polish, 2026-12-19)
+
+- Data export, rebook, public provider profiles/ratings, favourites,
+  merchant earnings ledger, CSV exports; booking chat, photo evidence,
+  web push (VAPID-gated), merchant slot-capacity dispatch.
+- Compose photo volume + VAPID/photo env pass-through; env docs
+  completed; dead Pages flag removed; `license: UNLICENSED`;
+  version `1.0.0-rc.1`; release notes draft
+  `docs/releases/v1.0.0-rc.1.md`.
+- Vitest 843 passed / 3 skipped (real-PostgreSQL suite CI-only).
+
 ### Fixed (UI fidelity + responsive verification, 2026-12-19)
 
 - Workshop Precision fidelity across all 213 routes via shared
