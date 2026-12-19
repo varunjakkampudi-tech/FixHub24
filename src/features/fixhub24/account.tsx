@@ -16,6 +16,7 @@ import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { NotAvailablePage } from "./not-available";
 import { CustomerAddresses, CustomerProfileForm, NotificationsPanel } from "./real-account";
 import { CustomerDisputes } from "./real-disputes";
+import { DataExportPanel, FavouritesPanel } from "./real-extras";
 
 export function AccountPage({ page = "profile" }: { page?: string }) {
   const { t, locale, setLocale } = useFixHub24();
@@ -116,6 +117,8 @@ export function AccountPage({ page = "profile" }: { page?: string }) {
             <Link to="/customer/notifications">{t("notifications")}</Link>
           </Button>
         </nav>
+        <DataExportPanel />
+        <FavouritesPanel />
       </section>
     );
   } else if (["overview", "profile", "settings"].includes(page)) {

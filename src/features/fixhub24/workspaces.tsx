@@ -48,6 +48,7 @@ import {
 } from "./real-merchant-manage";
 import { CustomerProfileForm, NotificationsPanel } from "./real-account";
 import { MerchantDisputes } from "./real-disputes";
+import { AdminCsvExportsPanel, MerchantEarningsPanel } from "./real-extras";
 
 const merchantNav: [string, MessageKey, typeof LayoutDashboard][] = [
   ["/merchant", "overview", LayoutDashboard],
@@ -248,7 +249,12 @@ export function MerchantPage({ page = "overview" }: { page?: string }) {
   } else if (page === "overview") {
     content = <MerchantOverview />;
   } else if (page === "analytics") {
-    content = <MerchantAnalytics />;
+    content = (
+      <div className="space-y-8">
+        <MerchantAnalytics />
+        <MerchantEarningsPanel />
+      </div>
+    );
   } else if (page === "availability") {
     content = <MerchantAvailability />;
   } else if (page === "verification") {
@@ -386,7 +392,12 @@ export function AdminPage({ page = "overview" }: { page?: string }) {
 
   let content: ReactNode;
   if (["overview", "dashboard", "analytics", "reports"].includes(page)) {
-    content = <AdminOverview />;
+    content = (
+      <div className="space-y-8">
+        <AdminOverview />
+        <AdminCsvExportsPanel />
+      </div>
+    );
   } else if (page === "health") {
     content = (
       <section className="space-y-5">

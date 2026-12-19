@@ -548,7 +548,7 @@ export const messages = {
   ],
   legalTerms1: [
     'FixHub24 (by Viswatra) is operated by [Proprietor legal name], trading as [Trade name, if any], a sole proprietorship with its address at [Address] ("FixHub24", "we"). FixHub24 is a marketplace and technology intermediary: it lets you request local services, shows merchant information, records quotes and consent, and supports communication and disputes. The repair or other service itself is provided by the independent merchant (and its technician) who accepts your booking, and your service contract for that work is with that merchant. Merchants are not our employees, partners or agents, and we do not ourselves perform electrical, plumbing, AC or appliance work. Nothing in these terms claims any statutory intermediary exemption; our role is described so you know who is responsible for what.',
-    "FixHub24 (by Viswatra)ను [Proprietor legal name], [Trade name, if any] పేరుతో వ్యాపారం చేసే ఏకస్వామ్య సంస్థ నిర్వహిస్తుంది; చిరునామా [Address] (\"FixHub24\", \"మేము\"). FixHub24 ఒక మార్కెట్‌ప్లేస్, సాంకేతిక మధ్యవర్తి: స్థానిక సేవల కోసం అభ్యర్థించడానికి, వ్యాపారి వివరాలు చూడడానికి, కోట్‌లు, ఆమోదం నమోదు చేయడానికి, సంప్రదింపు, వివాద పరిష్కారానికి ఇది సహాయపడుతుంది. మరమ్మతు లేదా ఇతర సేవను మీ బుకింగ్‌ను అంగీకరించిన స్వతంత్ర వ్యాపారి, వారి నిపుణుడు అందిస్తారు; ఆ పనికి సంబంధించిన సేవా ఒప్పందం ఆ వ్యాపారితోనే. వ్యాపారులు మా ఉద్యోగులు, భాగస్వాములు లేదా ఏజెంట్లు కాదు; ఎలక్ట్రికల్, ప్లంబింగ్, ఏసీ లేదా గృహోపకరణాల పనిని మేము స్వయంగా చేయము. చట్టపరమైన మధ్యవర్తి మినహాయింపు ఉన్నట్లు ఈ నిబంధనలు చెప్పవు; ఎవరు దేనికి బాధ్యులో మీకు తెలియడానికే మా పాత్రను వివరించాం.",
+    'FixHub24 (by Viswatra)ను [Proprietor legal name], [Trade name, if any] పేరుతో వ్యాపారం చేసే ఏకస్వామ్య సంస్థ నిర్వహిస్తుంది; చిరునామా [Address] ("FixHub24", "మేము"). FixHub24 ఒక మార్కెట్‌ప్లేస్, సాంకేతిక మధ్యవర్తి: స్థానిక సేవల కోసం అభ్యర్థించడానికి, వ్యాపారి వివరాలు చూడడానికి, కోట్‌లు, ఆమోదం నమోదు చేయడానికి, సంప్రదింపు, వివాద పరిష్కారానికి ఇది సహాయపడుతుంది. మరమ్మతు లేదా ఇతర సేవను మీ బుకింగ్‌ను అంగీకరించిన స్వతంత్ర వ్యాపారి, వారి నిపుణుడు అందిస్తారు; ఆ పనికి సంబంధించిన సేవా ఒప్పందం ఆ వ్యాపారితోనే. వ్యాపారులు మా ఉద్యోగులు, భాగస్వాములు లేదా ఏజెంట్లు కాదు; ఎలక్ట్రికల్, ప్లంబింగ్, ఏసీ లేదా గృహోపకరణాల పనిని మేము స్వయంగా చేయము. చట్టపరమైన మధ్యవర్తి మినహాయింపు ఉన్నట్లు ఈ నిబంధనలు చెప్పవు; ఎవరు దేనికి బాధ్యులో మీకు తెలియడానికే మా పాత్రను వివరించాం.',
   ],
   legalTerms2Title: ["2. Eligibility and your account", "2. అర్హత, మీ ఖాతా"],
   legalTerms2: [
@@ -591,7 +591,7 @@ export const messages = {
   legalPrivacy1Title: ["1. Who is responsible for your data", "1. మీ డేటాకు బాధ్యులు ఎవరు"],
   legalPrivacy1: [
     'This policy explains how [Proprietor legal name], trading as [Trade name, if any], [Address] ("FixHub24"), handles personal data as data fiduciary under India\'s Digital Personal Data Protection Act, 2023 (DPDP Act) for the FixHub24 marketplace. It covers customers, merchants, technicians and support or admin users. Questions and rights requests go to [Support email]; grievances go to our grievance officer, [Grievance officer name], at [Grievance email].',
-    "ఈ విధానం [Proprietor legal name], [Trade name, if any] పేరుతో వ్యాపారం చేసే సంస్థ, [Address] (\"FixHub24\") భారత డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 (DPDP చట్టం) ప్రకారం డేటా ఫిడ్యూషరీగా FixHub24 మార్కెట్‌ప్లేస్ కోసం వ్యక్తిగత డేటాను ఎలా నిర్వహిస్తుందో వివరిస్తుంది. ఇది కస్టమర్లు, వ్యాపారులు, నిపుణులు, సహాయ లేదా నిర్వహణ సిబ్బందికి వర్తిస్తుంది. ప్రశ్నలు, హక్కుల అభ్యర్థనలు [Support email]కు; ఫిర్యాదులు మా ఫిర్యాదుల అధికారి [Grievance officer name], [Grievance email]కు పంపండి.",
+    'ఈ విధానం [Proprietor legal name], [Trade name, if any] పేరుతో వ్యాపారం చేసే సంస్థ, [Address] ("FixHub24") భారత డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 (DPDP చట్టం) ప్రకారం డేటా ఫిడ్యూషరీగా FixHub24 మార్కెట్‌ప్లేస్ కోసం వ్యక్తిగత డేటాను ఎలా నిర్వహిస్తుందో వివరిస్తుంది. ఇది కస్టమర్లు, వ్యాపారులు, నిపుణులు, సహాయ లేదా నిర్వహణ సిబ్బందికి వర్తిస్తుంది. ప్రశ్నలు, హక్కుల అభ్యర్థనలు [Support email]కు; ఫిర్యాదులు మా ఫిర్యాదుల అధికారి [Grievance officer name], [Grievance email]కు పంపండి.',
   ],
   legalPrivacy2Title: ["2. What data we collect", "2. మేము సేకరించే డేటా"],
   legalPrivacy2: [
@@ -715,7 +715,7 @@ export const messages = {
   legalMerchant2Title: ["2. Verification and KYC", "2. ధృవీకరణ, KYC"],
   legalMerchant2: [
     'Before accepting work you must complete verification and keep it current: owner or authorised signatory identity and authority, business name and address, working phone and email, service categories and area, technician names, phone numbers and categories, and category licences or qualifications where applicable, especially for electrical work. Provide your GSTIN if you are GST-registered, or a truthful declaration if you are not; update us if your status changes. Background or reference checks, where used, will be lawful, proportionate and consent-based. We may sight originals and retain only copies needed for verification, safety, tax or legal records. False, expired or misleading information may lead to rejection, suspension or removal. "Verified" means checks were completed at onboarding; it is not a guarantee of future conduct, and you must maintain the standard checked.',
-    "పని స్వీకరించే ముందు ధృవీకరణ పూర్తి చేసి తాజాగా ఉంచాలి: యజమాని లేదా అధికార సంతకందారు గుర్తింపు, అధికారం, వ్యాపార పేరు, చిరునామా, పనిచేసే ఫోన్, ఇమెయిల్, సేవా వర్గాలు, ప్రాంతం, నిపుణుల పేర్లు, ఫోన్ నంబర్లు, సేవా వర్గాలు, వర్తించే చోట వర్గ లైసెన్సులు లేదా అర్హతలు, ముఖ్యంగా ఎలక్ట్రికల్ పనికి. మీరు GST నమోదు చేసుకుని ఉంటే GSTIN ఇవ్వండి, లేకపోతే నిజమైన ప్రకటన ఇవ్వండి; మీ హోదా మారితే మాకు తెలియజేయండి. నేపథ్య లేదా సూచన తనిఖీలు వాడితే, అవి చట్టబద్ధంగా, నిష్పత్తికి అనుగుణంగా, సమ్మతితో చేస్తాం. అసలు పత్రాలను చూడవచ్చు; ధృవీకరణ, భద్రత, పన్ను లేదా చట్ట రికార్డులకు అవసరమైన కాపీలు మాత్రమే ఉంచుతాం. తప్పుడు, గడువు ముగిసిన లేదా తప్పుదోవ పట్టించే వివరాలకు తిరస్కరణ, నిలిపివేత లేదా తొలగింపు ఉండవచ్చు. \"ధృవీకరించబడింది\" అంటే నమోదు సమయంలో తనిఖీలు పూర్తయ్యాయని అర్థం; భవిష్యత్తు ప్రవర్తనకు హామీ కాదు, తనిఖీ చేసిన ప్రమాణాన్ని మీరు కొనసాగించాలి.",
+    'పని స్వీకరించే ముందు ధృవీకరణ పూర్తి చేసి తాజాగా ఉంచాలి: యజమాని లేదా అధికార సంతకందారు గుర్తింపు, అధికారం, వ్యాపార పేరు, చిరునామా, పనిచేసే ఫోన్, ఇమెయిల్, సేవా వర్గాలు, ప్రాంతం, నిపుణుల పేర్లు, ఫోన్ నంబర్లు, సేవా వర్గాలు, వర్తించే చోట వర్గ లైసెన్సులు లేదా అర్హతలు, ముఖ్యంగా ఎలక్ట్రికల్ పనికి. మీరు GST నమోదు చేసుకుని ఉంటే GSTIN ఇవ్వండి, లేకపోతే నిజమైన ప్రకటన ఇవ్వండి; మీ హోదా మారితే మాకు తెలియజేయండి. నేపథ్య లేదా సూచన తనిఖీలు వాడితే, అవి చట్టబద్ధంగా, నిష్పత్తికి అనుగుణంగా, సమ్మతితో చేస్తాం. అసలు పత్రాలను చూడవచ్చు; ధృవీకరణ, భద్రత, పన్ను లేదా చట్ట రికార్డులకు అవసరమైన కాపీలు మాత్రమే ఉంచుతాం. తప్పుడు, గడువు ముగిసిన లేదా తప్పుదోవ పట్టించే వివరాలకు తిరస్కరణ, నిలిపివేత లేదా తొలగింపు ఉండవచ్చు. "ధృవీకరించబడింది" అంటే నమోదు సమయంలో తనిఖీలు పూర్తయ్యాయని అర్థం; భవిష్యత్తు ప్రవర్తనకు హామీ కాదు, తనిఖీ చేసిన ప్రమాణాన్ని మీరు కొనసాగించాలి.',
   ],
   legalMerchant3Title: ["3. Listing accuracy and fair pricing", "3. జాబితా ఖచ్చితత్వం, న్యాయమైన ధరలు"],
   legalMerchant3: [
@@ -830,6 +830,27 @@ export const messages = {
   refreshData: ["Refresh", "రిఫ్రెష్ చేయండి"],
   savingData: ["Saving…", "సేవ్ చేస్తున్నాం…"],
   savedData: ["Saved.", "సేవ్ అయింది."],
+  dataExportTitle: ["Download my data", "నా డేటాను డౌన్‌లోడ్ చేయండి"],
+  dataExportDesc: [
+    "Profile, addresses, bookings, reviews and support history as JSON.",
+    "ప్రొఫైల్, చిరునామాలు, బుకింగ్‌లు, సమీక్షలు, సహాయ చరిత్ర JSONగా.",
+  ],
+  rebook: ["Book again", "మళ్లీ బుక్ చేయండి"],
+  rebookDone: ["New request created.", "కొత్త అభ్యర్థన సృష్టించబడింది."],
+  favouritesTitle: ["Saved providers & services", "సేవ్ చేసిన నిపుణులు & సేవలు"],
+  favouritesEmpty: ["Nothing saved yet.", "ఇంకా ఏదీ సేవ్ చేయలేదు."],
+  removeFavourite: ["Remove", "తీసివేయండి"],
+  providersTitle: ["Verified local providers", "ధృవీకరించిన స్థానిక నిపుణులు"],
+  providersEmpty: [
+    "No verified providers yet. Ratings appear after real completed jobs.",
+    "ఇంకా ధృవీకరించిన నిపుణులు లేరు. నిజమైన పనుల తర్వాత రేటింగ్‌లు కనిపిస్తాయి.",
+  ],
+  noRatingYet: ["No ratings yet", "ఇంకా రేటింగ్‌లు లేవు"],
+  earningsTitle: ["Earnings ledger", "ఆదాయ లెడ్జర్"],
+  earningsDesc: ["Cash-confirmed jobs. Pilot commission 0%.", "నగదు నిర్ధారించిన పనులు. పైలట్ కమిషన్ 0%."],
+  earningsEmpty: ["No cash-confirmed jobs yet.", "ఇంకా నగదు నిర్ధారించిన పనులు లేవు."],
+  csvExportsTitle: ["CSV exports", "CSV ఎగుమతులు"],
+  downloadCsv: ["Download CSV", "CSV డౌన్‌లోడ్ చేయండి"],
   actionFailed: [
     "That action could not be completed. Please try again.",
     "ఆ చర్య పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.",

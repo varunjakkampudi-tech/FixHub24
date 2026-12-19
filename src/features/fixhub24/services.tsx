@@ -8,6 +8,7 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { useOptionalDemo } from "./demo-context";
 import { categories } from "./locales";
 import type { enabledServices } from "./location-model";
+import { ProviderProfilesPanel } from "./real-extras";
 
 // Demo-only price/provider/location surfaces load on demand so the public
 // services page does not download them (or the zod-backed location model).
@@ -209,6 +210,11 @@ export function ServicesPage({
                 </Link>
               </aside>
             )}
+          </div>
+        )}
+        {!demo && (
+          <div className="mt-10">
+            <ProviderProfilesPanel />
           </div>
         )}
       </main>

@@ -39,6 +39,12 @@ this file records the comparison and the remaining internal backlog.
   pack D-01/D-02/D-03/D-08/D-10/D-13 decision states and sequence,
   `PROGRESS.md` evidence banner, sitemap domain note.
 
+## Implemented 2026-12-19 (internal completion batch)
+Customer data export, rebook (full dispatch parity), public provider
+profiles with aggregated real ratings, favourites (migration 014),
+merchant earnings ledger (cash-confirmed, 0% pilot commission) and
+admin/merchant CSV exports — API + UI + EN/TE + OpenAPI + tests.
+
 ## Missing useful features — internal-only backlog (not yet built)
 
 Ordered by customer value; each is buildable without spend, legal

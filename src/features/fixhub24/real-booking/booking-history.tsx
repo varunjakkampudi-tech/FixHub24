@@ -9,6 +9,7 @@ import { bookingStatusLabel, bookingText, rupees } from "./helpers";
 import { BookingLoadingState } from "./loading";
 import { serviceRecordDownload } from "./service-record";
 import type { Booking } from "./types";
+import { RebookButton } from "../real-extras";
 
 export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?: string }) {
   const { locale, t } = useFixHub24();
@@ -499,6 +500,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                 <Button asChild>
                   <Link to="/customer/book/new">{t("bookingRequestAnotherService")}</Link>
                 </Button>
+                <RebookButton bookingId={booking.id} status={booking.status} />
               </div>
             </article>
           ) : (

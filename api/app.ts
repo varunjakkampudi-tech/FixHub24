@@ -14,13 +14,18 @@ import type { Pool } from "pg";
 
 import { createAdminHandlers } from "./admin.js";
 import { createAuthHandlers, type AuthConfig, type EmailSender } from "./auth.js";
+import { createCsvExportHandlers } from "./csv-exports.js";
 import { createCustomerHandlers } from "./customer.js";
+import { createCustomerDataHandlers } from "./customer-data.js";
+import { createEarningsHandlers } from "./earnings.js";
+import { createFavouriteHandlers } from "./favourites.js";
 import { parseWebOrigins, type ApiEnvironment } from "./config.js";
 import { createLifecycleHandlers } from "./lifecycle.js";
 import { createMarketplaceHandlers } from "./marketplace.js";
 import { createMerchantHandlers } from "./merchant.js";
 import { createNotificationHandlers } from "./notifications.js";
 import { createOnboardingHandlers } from "./onboarding.js";
+import { createProviderProfileHandlers } from "./provider-profiles.js";
 import { openApiDocument } from "./openapi.js";
 import { createSupportHandlers } from "./support.js";
 import {
@@ -803,6 +808,99 @@ export function createApiApp(options: ApiAppOptions = {}) {
         auth.requireSession,
         technicianRole,
         lifecycle.technicianCompleteJob,
+      );
+      const customerData = createCustomerDataHandlers(options.marketplacePool, {
+        offerTtlMinutes: options.offerTtlMinutes,
+      });
+      app.get(
+        "/api/v1/customer/data-export",
+        auth.requireSession,
+        customerRole,
+        customerData.exportData,
+      );
+      app.post(
+        "/api/v1/customer/bookings/:id/rebook",
+        auth.requireSession,
+        customerRole,
+        customerData.rebook,
+      );
+      const favourites = createFavouriteHandlers(options.marketplacePool);
+      app.get(
+        "/api/v1/customer/favourites",
+        auth.requireSession,
+        customerRole,
+        favourites.listFavourites,
+      );
+      app.put(
+        "/api/v1/customer/favourites/merchants/:merchantId",
+        auth.requireSession,
+        customerRole,
+        favourites.addFavouriteMerchant,
+      );
+      app.delete(
+        "/api/v1/customer/favourites/merchants/:merchantId",
+        auth.requireSession,
+        customerRole,
+        favourites.removeFavouriteMerchant,
+      );
+      app.put(
+        "/api/v1/customer/favourites/services/:serviceId",
+        auth.requireSession,
+        customerRole,
+        favourites.addFavouriteService,
+      );
+      app.delete(
+        "/api/v1/customer/favourites/services/:serviceId",
+        auth.requireSession,
+        customerRole,
+        favourites.removeFavouriteService,
+      );
+      const providers = createProviderProfileHandlers(options.marketplacePool);
+      app.get("/api/v1/providers", providers.listProviderProfiles);
+      app.get("/api/v1/providers/:merchantId", providers.getProviderProfile);
+      const earnings = createEarningsHandlers(options.marketplacePool);
+      app.get(
+        "/api/v1/merchant/earnings",
+        auth.requireSession,
+        merchantRole,
+        earnings.listMerchantEarnings,
+      );
+      const csvExports = createCsvExportHandlers(options.marketplacePool);
+      app.get(
+        "/api/v1/admin/exports/bookings.csv",
+        auth.requireSession,
+        adminRole,
+        csvExports.exportAdminBookingsCsv,
+      );
+      app.get(
+        "/api/v1/admin/exports/merchants.csv",
+        auth.requireSession,
+        adminRole,
+        csvExports.exportAdminMerchantsCsv,
+      );
+      app.get(
+        "/api/v1/admin/exports/disputes.csv",
+        auth.requireSession,
+        adminRole,
+        csvExports.exportAdminDisputesCsv,
+      );
+      app.get(
+        "/api/v1/admin/exports/audit-log.csv",
+        auth.requireSession,
+        adminRole,
+        csvExports.exportAdminAuditLogCsv,
+      );
+      app.get(
+        "/api/v1/merchant/exports/bookings.csv",
+        auth.requireSession,
+        merchantRole,
+        csvExports.exportMerchantBookingsCsv,
+      );
+      app.get(
+        "/api/v1/merchant/exports/earnings.csv",
+        auth.requireSession,
+        merchantRole,
+        csvExports.exportMerchantEarningsCsv,
       );
       const admin = createAdminHandlers(options.marketplacePool);
       app.get("/api/v1/admin/bookings", auth.requireSession, adminRole, admin.listBookings);

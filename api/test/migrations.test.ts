@@ -20,6 +20,7 @@ const migrations = [
   "011_customer_account_notifications.sql",
   "012_data_integrity_indexes.sql",
   "013_privacy_legal_hold.sql",
+  "014_customer_favourites.sql",
 ];
 
 function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: string) => void) {
@@ -73,6 +74,8 @@ function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: st
       executed.push("012_data_integrity_indexes.sql");
     if (normalized.includes("CREATE TABLE privacy_legal_hold"))
       executed.push("013_privacy_legal_hold.sql");
+    if (normalized.includes("CREATE TABLE customer_favourite_merchant"))
+      executed.push("014_customer_favourites.sql");
     return { rows: [] };
   });
   const release = vi.fn<(destroy?: boolean) => void>();
@@ -86,9 +89,9 @@ describe("database migrations", () => {
     const fixture = migrationPool();
     expect(await applyMigrations(fixture.pool)).toEqual(migrations);
     expect(fixture.executed).toEqual(migrations);
-    expect(fixture.rows.size).toBe(13);
+    expect(fixture.rows.size).toBe(14);
     expect(await applyMigrations(fixture.pool)).toEqual([]);
-    expect(fixture.executed).toHaveLength(13);
+    expect(fixture.executed).toHaveLength(14);
   });
 
   it.each([false, true])(

@@ -1616,6 +1616,196 @@ const baseDocument = {
         },
       },
     },
+    "/api/v1/customer/data-export": {
+      get: {
+        summary: "Download own data export (profile, addresses, bookings, reviews, support)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/customer/bookings/{id}/rebook": {
+      post: {
+        summary: "Rebook a completed or cancelled booking",
+        responses: {
+          "201": { description: "OK." },
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+          "409": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/customer/favourites": {
+      get: {
+        summary: "List own favourite merchants or services",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/customer/favourites/merchants/{merchantId}": {
+      put: {
+        summary: "Add favourite merchant",
+        responses: {
+          "200": { description: "OK." },
+          "201": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+      delete: {
+        summary: "Remove favourite merchant",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/customer/favourites/services/{serviceId}": {
+      put: {
+        summary: "Add favourite service",
+        responses: {
+          "200": { description: "OK." },
+          "201": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+      delete: {
+        summary: "Remove favourite service",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/providers": {
+      get: {
+        summary: "List verified public provider profiles with aggregated ratings",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/providers/{merchantId}": {
+      get: {
+        summary: "Get a verified public provider profile",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/merchant/earnings": {
+      get: {
+        summary: "Merchant earnings ledger (cash-confirmed, 0% pilot commission)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/admin/exports/bookings.csv": {
+      get: {
+        summary: "Export bookings CSV (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/admin/exports/merchants.csv": {
+      get: {
+        summary: "Export merchants CSV (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/admin/exports/disputes.csv": {
+      get: {
+        summary: "Export disputes CSV (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/admin/exports/audit-log.csv": {
+      get: {
+        summary: "Export audit log CSV (admin)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/merchant/exports/bookings.csv": {
+      get: {
+        summary: "Export own bookings CSV (merchant)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
+    "/api/v1/merchant/exports/earnings.csv": {
+      get: {
+        summary: "Export own earnings CSV (merchant)",
+        responses: {
+          "200": { description: "OK." },
+          "400": { description: "Error." },
+          "401": { description: "Error." },
+          "403": { description: "Error." },
+          "404": { description: "Error." },
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {
@@ -1648,6 +1838,14 @@ const baseDocument = {
       },
     },
     schemas: {
+      CustomerDataExport: { type: "object", additionalProperties: true },
+      RebookResponse: { type: "object", additionalProperties: true },
+      FavouritePage: { type: "object", additionalProperties: true },
+      FavouriteMutationResponse: { type: "object", additionalProperties: true },
+      ProviderProfilePage: { type: "object", additionalProperties: true },
+      ProviderProfileResponse: { type: "object", additionalProperties: true },
+      MerchantEarningsResponse: { type: "object", additionalProperties: true },
+      CsvExport: { type: "string" },
       SupportRequestInput: {
         type: "object",
         additionalProperties: false,
@@ -3811,6 +4009,32 @@ const typedOperations: Record<string, { request?: string; responses?: Record<str
   },
   "GET /api/v1/admin/bookings": { responses: { "200": "AdminBookingPage" } },
   "GET /api/v1/admin/merchants": { responses: { "200": "AdminMerchantPage" } },
+  "GET /api/v1/customer/data-export": { responses: { "200": "CustomerDataExport" } },
+  "POST /api/v1/customer/bookings/{id}/rebook": {
+    responses: { "201": "RebookResponse", "200": "RebookResponse" },
+  },
+  "GET /api/v1/customer/favourites": { responses: { "200": "FavouritePage" } },
+  "PUT /api/v1/customer/favourites/merchants/{merchantId}": {
+    responses: { "200": "FavouriteMutationResponse", "201": "FavouriteMutationResponse" },
+  },
+  "DELETE /api/v1/customer/favourites/merchants/{merchantId}": {
+    responses: { "200": "FavouriteMutationResponse" },
+  },
+  "PUT /api/v1/customer/favourites/services/{serviceId}": {
+    responses: { "200": "FavouriteMutationResponse", "201": "FavouriteMutationResponse" },
+  },
+  "DELETE /api/v1/customer/favourites/services/{serviceId}": {
+    responses: { "200": "FavouriteMutationResponse" },
+  },
+  "GET /api/v1/providers": { responses: { "200": "ProviderProfilePage" } },
+  "GET /api/v1/providers/{merchantId}": { responses: { "200": "ProviderProfileResponse" } },
+  "GET /api/v1/merchant/earnings": { responses: { "200": "MerchantEarningsResponse" } },
+  "GET /api/v1/admin/exports/bookings.csv": { responses: { "200": "CsvExport" } },
+  "GET /api/v1/admin/exports/merchants.csv": { responses: { "200": "CsvExport" } },
+  "GET /api/v1/admin/exports/disputes.csv": { responses: { "200": "CsvExport" } },
+  "GET /api/v1/admin/exports/audit-log.csv": { responses: { "200": "CsvExport" } },
+  "GET /api/v1/merchant/exports/bookings.csv": { responses: { "200": "CsvExport" } },
+  "GET /api/v1/merchant/exports/earnings.csv": { responses: { "200": "CsvExport" } },
 };
 
 /**
@@ -3904,6 +4128,22 @@ const operationIds: Record<string, string> = {
   "POST /api/v1/technician/jobs/{id}/accept": "acceptTechnicianJob",
   "POST /api/v1/technician/jobs/{id}/quote": "submitTechnicianQuote",
   "POST /api/v1/technician/jobs/{id}/complete": "completeTechnicianJob",
+  "GET /api/v1/customer/data-export": "exportCustomerData",
+  "POST /api/v1/customer/bookings/{id}/rebook": "rebookCustomerBooking",
+  "GET /api/v1/customer/favourites": "listCustomerFavourites",
+  "PUT /api/v1/customer/favourites/merchants/{merchantId}": "addFavouriteMerchant",
+  "DELETE /api/v1/customer/favourites/merchants/{merchantId}": "removeFavouriteMerchant",
+  "PUT /api/v1/customer/favourites/services/{serviceId}": "addFavouriteService",
+  "DELETE /api/v1/customer/favourites/services/{serviceId}": "removeFavouriteService",
+  "GET /api/v1/providers": "listProviderProfiles",
+  "GET /api/v1/providers/{merchantId}": "getProviderProfile",
+  "GET /api/v1/merchant/earnings": "listMerchantEarnings",
+  "GET /api/v1/admin/exports/bookings.csv": "exportAdminBookingsCsv",
+  "GET /api/v1/admin/exports/merchants.csv": "exportAdminMerchantsCsv",
+  "GET /api/v1/admin/exports/disputes.csv": "exportAdminDisputesCsv",
+  "GET /api/v1/admin/exports/audit-log.csv": "exportAdminAuditLogCsv",
+  "GET /api/v1/merchant/exports/bookings.csv": "exportMerchantBookingsCsv",
+  "GET /api/v1/merchant/exports/earnings.csv": "exportMerchantEarningsCsv",
 };
 
 /**
@@ -3919,6 +4159,8 @@ const publicOperations = new Set([
   "POST /api/v1/auth/code",
   "POST /api/v1/auth/verify",
   "GET /api/v1/services",
+  "GET /api/v1/providers",
+  "GET /api/v1/providers/{merchantId}",
 ]);
 
 const httpMethods = ["get", "post", "put", "patch", "delete"] as const;

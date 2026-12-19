@@ -4,7 +4,7 @@ Single honest launch-status register for the Tanuku web/PWA +
 cash-on-completion launch approved in the
 [owner production decision of 2026-12-17](governance/owner-production-decision-2026-12-17.md).
 **Readiness verification 2026-12-19 (supersedes every earlier
-percentage in this file): ~70% progress toward deployment-ready; 0% launch-ready / NO-GO.** Phase 00 is closed
+percentage in this file): internal app ~94% (features/UI/tests/security/docs; remaining internal: in-app chat, photo upload, web push, slot capacity, device/staging proof); ~72% progress toward deployment-ready overall; 0% launch-ready / NO-GO.** External gates (GST/merchants/domain/legal/VPS/pilot) are owner-handled and excluded from the internal %. Phase 00 is closed
 planning-only; Phase 01 is open (10/10 scoped desk criteria only, no
 field evidence); gates G0–G5 **0/6** passed; phase exits **1/18**
 (Phase 00 only; denominator excludes superseded Phase 07 and

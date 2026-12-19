@@ -206,6 +206,10 @@ function seedFor(path: string, role: string): unknown {
     };
   if (path === "/api/v1/merchant/analytics")
     return { analytics: { totalJobs: 3, completedJobs: 2, openJobs: 1 } };
+  if (path === "/api/v1/customer/favourites") return { items: [], pagination };
+  if (path === "/api/v1/providers") return { items: [], pagination };
+  if (path === "/api/v1/merchant/earnings")
+    return { items: [], totals: { entries: 0, grossPaise: 0, commissionPaise: 0, netPaise: 0 }, pagination };
   if (path === "/api/v1/merchant-application") return { application: null };
   if (path === "/api/v1/admin/merchant-applications")
     return {
