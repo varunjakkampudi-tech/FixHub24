@@ -895,7 +895,7 @@ aside.summary-panel {
 @media(min-width:600px){.hero-booking{margin-top:10px;}}
 
 
-h2.faq-heading {
+.prose-content h2.faq-heading, h2.faq-heading {
   margin: 0;
   font-size: inherit;
 }
