@@ -359,6 +359,9 @@ const screens: Array<[string, string, string]> = [
 
 for (const [name, role, route] of screens) {
   test(`visual new screen: ${name} (${route})`, async ({ page }) => {
+    // Fixed clock: screens render live relative times (e.g. merchant
+    // requests "Updated HH:MM"), which otherwise change screenshot height.
+    await page.clock.setFixedTime(new Date("2026-12-17T10:00:00.000Z"));
     const unseeded = await installSeed(page, role);
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
