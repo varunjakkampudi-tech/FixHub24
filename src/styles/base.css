@@ -612,7 +612,7 @@
 .page-top {
   padding-block: 35px 24px;
 }
-.page-top h1 {
+.page-top :is(h1, h2) {
   font-size: 32px;
   margin: 10px 0 8px;
 }
