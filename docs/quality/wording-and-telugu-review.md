@@ -107,33 +107,35 @@ consent and safety items first — these block launch (I18N-02).
 - Safety: `check2` (isolate power), `safetyDesc`, support warning in
   `src/features/fixhub24/support.tsx` ("not an emergency service…").
 
-### P1 — Telugu that does not match the English (meaning drift)
+### P1 — Telugu/English meaning drift (reconciled 2026-12-20)
 
-These were spotted by comparing EN/TE pairs; the Telugu is not a
-faithful rendering and needs a native rewrite, not a tweak:
+Checked against `src/features/fixhub24/locales.ts` on 2026-12-20:
+all ten entries below now match the English in source. Native-speaker
 
-- `bookingOnlyVerifiedProvidersAcceptingWorkInYour` — Telugu talks
-  about prices/availability instead of verified-only eligibility.
-- `bookingAProviderConfirmsTheInspectionAndFinal` — Telugu drops
-  "unknown costs are not treated as zero".
-- `bookingCashPaidDirectlyToTheProviderAfter` — Telugu truncated to
-  "cash after completion"; "directly to the provider" is missing.
-- `bookingNoOnlinePaymentIsCollectedYouMust` — Telugu rephrases the
-  consent requirement; check it still says no online payment is
-  collected.
-- `bookingYourReviewIsStoredPrivatelyPublicDisplay` — Telugu says the
-  review shows only in the account; "stored privately / moderation not
-  available" is missing.
-- `bookingPricePreviewIsTemporarilyUnavailableTheProvider` — Telugu
-  says approval "before the request"; English says before work begins.
-- `bookingCouldNotLoadServicesAndSavedAddresses` — Telugu omits saved
-  addresses.
-- `bookingLocationIsNotAvailableInThisBrowser` — Telugu says "this
-  device", English says browser.
-- `bookingRequestAHomeService` — Telugu says "book a service";
-  booking is a request until a provider accepts.
-- `bookingThisIsARequestOnlyNotA` — Telugu "ధృవీకరించిన సమయం" for
-  "confirmed appointment" reads as verified time.
+sign-off is still pending (I18N-02); source agreement is not approval.
+  - `bookingOnlyVerifiedProvidersAcceptingWorkInYour` — fixed in
+  source; previously Telugu talked about prices/availability instead
+    of verified-only eligibility.
+- `bookingAProviderConfirmsTheInspectionAndFinal` — fixed in source;
+    previously Telugu dropped "unknown costs are not treated as zero".
+- `bookingNoOnlinePaymentIsCollectedYouMust` — fixed in source;
+    previously Telugu rephrased the consent requirement; it now states
+  no online payment is collected.
+- `bookingYourReviewIsStoredPrivatelyPublicDisplay` — fixed in
+    source; previously Telugu said the review shows only in the account
+    and omitted private storage / unavailable moderation.
+- `bookingPricePreviewIsTemporarilyUnavailableTheProvider` — fixed
+    in source; previously Telugu said approval "before the request".
+- `bookingCouldNotLoadServicesAndSavedAddresses` — fixed in source;
+  previously Telugu omitted saved addresses.
+- `bookingLocationIsNotAvailableInThisBrowser` — fixed in source;
+  previously Telugu said "this device", English says browser.
+- `bookingRequestAHomeService` — fixed in source (2026-12-20);
+  previously Telugu said "book a service"; a booking is a request
+- `bookingThisIsARequestOnlyNotA` — fixed in source; previously
+  Telugu for "confirmed appointment" read as verified time.
+
+- `bookingCashPaidDirectlyToTheProviderAfter` — fixed in source;  previously Telugu was truncated and omitted "directly to the provider".  provider".
 
 ### P2 — terminology and register consistency
 
@@ -211,8 +213,9 @@ re-deciding scope:
    localised copy keyed by `error.code`, never the raw English
    `message`, in Telugu mode.
 2. **Sitting 2 (meaning drift):** the P1 list verbatim. Each item is
-   a rewrite, not a tweak; reviewer should re-translate from the
-   English and ignore the current Telugu.
+2. **Sitting 2 (meaning drift):** the P1 list above, reconciled
+   against source on 2026-12-20 (all ten now match the English); the
+   reviewer confirms or rewrites each item from the English.
 3. **Sitting 3 (consistency):** P2 terminology/register, ending with
    one chosen customer-facing word each for provider, technician,
    support and quote, applied everywhere in the same commit.

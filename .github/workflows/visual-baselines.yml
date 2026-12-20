@@ -1,0 +1,59 @@
+name: Visual baselines
+
+# Regenerates Playwright visual baselines on develop in CI when a visual
+# spec changes (the same environment that verifies them) and commits the
+# snapshot PNGs back to develop. Review the resulting commit before
+# promoting develop to main; never edit snapshot PNGs by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - "e2e/visual-*.spec.ts"
+      - ".github/workflows/visual-baselines.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-baselines-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-baselines:
+    name: update-baselines
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build production bundle
+        run: npm run build && VITE_FIXHUB24_DEMO_MODE=true npm run build -- --mode fixture --outDir dist-fixture
+      - name: Update visual baselines
+        run: >-
+          npx playwright test e2e/visual-regression.spec.ts
+          e2e/visual-new-screens.spec.ts
+          e2e/visual-expanded-routes.spec.ts --update-snapshots
+      - name: Commit updated baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e/visual-regression.spec.ts-snapshots e2e/visual-new-screens.spec.ts-snapshots e2e/visual-expanded-routes.spec.ts-snapshots
+          if git diff --cached --quiet; then
+            echo "Visual baselines already up to date."
+            exit 0
+          fi
+          git commit -m "test: update visual baselines from CI"
+          git push origin HEAD:develop
