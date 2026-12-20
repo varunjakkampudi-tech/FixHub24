@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
+  test.beforeEach(async ({ page }) => {
+    // Stored English choice: assertions below match English copy; the
+    // first-visit Telugu default is covered in locale-booking-continuity.
+    await page.addInitScript(() => localStorage.setItem("fixhub24-locale", "en-IN"));
+  });
   test("loads homepage without runtime exceptions or unexpected console errors (CR-01 Gate)", async ({
     page,
   }) => {
@@ -85,6 +90,8 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
 
   test("technician workspace fails closed without a technician session", async ({ page }) => {
     await page.goto("/technician/jobs");
+    // SSR first paint is the Telugu default; stored English applies on hydration.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.waitForLoadState("domcontentloaded");
     await page
       .locator("h1, main, #main, .notice")
@@ -97,6 +104,8 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
 
   test("merchant workspace enforces role gate or demo boundary", async ({ page }) => {
     await page.goto("/merchant");
+    // SSR first paint is the Telugu default; stored English applies on hydration.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.waitForLoadState("domcontentloaded");
     await page
       .locator("h1, main, #main, [role='status'], .notice")
@@ -112,6 +121,8 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     page,
   }) => {
     await page.goto("/admin");
+    // SSR first paint is the Telugu default; stored English applies on hydration.
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.waitForLoadState("domcontentloaded");
     await page
       .locator("h1, main, #main, .notice")

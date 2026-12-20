@@ -1,6 +1,6 @@
 # FixHub24
 
-**Trusted local help, at your door.** Local home services for Tanuku — in English and Telugu.
+**Trusted local help, at your door.** Local home services for Tanuku — Telugu-first, with English one tap away.
 A Viswatra product: discover a service, request it, get matched to a
 verified local provider, approve the quote, and pay cash on completion.
 

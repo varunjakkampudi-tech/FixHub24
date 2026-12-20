@@ -142,7 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
     registerServiceWorker();
   }, []);
   return (
-    <html lang="en">
+    <html lang="te">
       <head>
         <HeadContent />
       </head>

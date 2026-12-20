@@ -25,6 +25,7 @@ const migrations = [
   "016_booking_photos.sql",
   "017_push_subscriptions.sql",
   "018_merchant_capacity.sql",
+  "019_telugu_first_locale_default.sql",
 ];
 
 function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: string) => void) {
@@ -86,6 +87,8 @@ function migrationPool(seed: Record<string, string> = {}, onStatement?: (sql: st
     if (normalized.includes("CREATE TABLE push_subscription"))
       executed.push("017_push_subscriptions.sql");
     if (normalized.includes("max_concurrent_bookings")) executed.push("018_merchant_capacity.sql");
+    if (normalized.includes("ALTER COLUMN locale SET DEFAULT"))
+      executed.push("019_telugu_first_locale_default.sql");
     return { rows: [] };
   });
   const release = vi.fn<(destroy?: boolean) => void>();
@@ -99,9 +102,9 @@ describe("database migrations", () => {
     const fixture = migrationPool();
     expect(await applyMigrations(fixture.pool)).toEqual(migrations);
     expect(fixture.executed).toEqual(migrations);
-    expect(fixture.rows.size).toBe(18);
+    expect(fixture.rows.size).toBe(19);
     expect(await applyMigrations(fixture.pool)).toEqual([]);
-    expect(fixture.executed).toHaveLength(18);
+    expect(fixture.executed).toHaveLength(19);
   });
 
   it.each([false, true])(

@@ -223,6 +223,7 @@ function LocaleProbe() {
 
 describe("locale profile sync", () => {
   it("adopts the signed-in customer's profile locale and PATCHes toggles", async () => {
+    localStorage.removeItem("fixhub24-locale"); // no device preference yet
     document.cookie = "fixhub24_csrf=test-token; path=/";
     mockFetch((url, method) => {
       if (url === "/api/v1/auth/me") return { json: { authenticated: true, roles: ["customer"] } };
@@ -276,6 +277,21 @@ describe("locale profile sync", () => {
         true,
       ),
     );
+  });
+
+  it("keeps a stored device choice over a different profile locale", async () => {
+    localStorage.setItem("fixhub24-locale", "en-IN");
+    document.cookie = "fixhub24_csrf=test-token; path=/";
+    mockFetch((url) => {
+      if (url === "/api/v1/auth/me") return { json: { authenticated: true, roles: ["customer"] } };
+      if (url === "/api/v1/profile")
+        return { json: { profile: { id: "c1", email: "a@example.com", locale: "te-IN" } } };
+      return { status: 404, json: {} };
+    });
+    ui(<LocaleProbe />);
+    await waitFor(() => expect(calls.some((call) => call.url === "/api/v1/profile")).toBe(true));
+    expect(screen.getByTestId("locale")).toHaveTextContent("en-IN");
+    expect(localStorage.getItem("fixhub24-locale")).toBe("en-IN");
   });
 });
 

@@ -15,6 +15,11 @@ test("hydrates the local demo and completes a fixture reset without browser erro
   });
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
+  await page.addInitScript(() => {
+    // Stored English choice: these specs assert English copy; the
+    // first-visit Telugu default is covered in locale-booking-continuity.
+    localStorage.setItem("fixhub24-locale", "en-IN");
+  });
   const response = await page.goto("/demo");
   expect(response?.ok()).toBe(true);
   await expect(page.getByRole("heading", { name: "End-to-End Demo", exact: true })).toBeVisible();

@@ -15,10 +15,18 @@ import { DEMO_MODE_ENABLED } from "./demo-mode";
 const LOCALE_STORAGE_KEY = "fixhub24-locale";
 
 /**
+ * Telugu-first: a first visit with no stored preference starts in Telugu
+ * (Tanuku launch audience). Any stored en-IN/te-IN choice — local or, for
+ * signed-in users with no local choice, their saved profile locale — is
+ * respected and never overridden by this default.
+ */
+export const DEFAULT_LOCALE: Locale = "te-IN";
+
+/**
  * Locale lives in localStorage (an external store) so guests keep their
  * choice and signed-in customers additionally sync it to their profile.
- * useSyncExternalStore reads it without a setState-in-effect and keeps the
- * server snapshot at en-IN, matching the previous first-render behaviour.
+ * useSyncExternalStore reads it without a setState-in-effect; the server
+ * snapshot is the Telugu default so first paint matches a first visit.
  */
 const localeListeners = new Set<() => void>();
 let memoryLocale: Locale | null = null;
@@ -27,12 +35,13 @@ function storedLocale(): Locale {
   if (memoryLocale) return memoryLocale;
   try {
     const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
-    // Only English/Telugu are supported; anything else falls back to English.
+    // Only English/Telugu are supported; a stored choice wins, anything
+    // else (including no preference on first visit) uses the default.
     if (saved === "te-IN" || saved === "en-IN") return saved;
   } catch {
-    // Storage can be unavailable (private mode); fall back to English.
+    // Storage can be unavailable (private mode); use the default.
   }
-  return "en-IN";
+  return DEFAULT_LOCALE;
 }
 
 function subscribeLocale(listener: () => void): () => void {
@@ -113,7 +122,7 @@ export async function loadProfileLocale(): Promise<ProfileLocale | null> {
 }
 
 export function FixHub24Provider({ children }: { children: ReactNode }) {
-  const locale = useSyncExternalStore(subscribeLocale, storedLocale, () => "en-IN" as Locale);
+  const locale = useSyncExternalStore(subscribeLocale, storedLocale, () => DEFAULT_LOCALE);
   const userChoseLocale = useRef(false);
   const [draft, setDraft] = useState<Draft>({
     service: "electrician",
@@ -128,13 +137,27 @@ export function FixHub24Provider({ children }: { children: ReactNode }) {
   const [submitted, setSubmitted] = useState(false);
   const [cancelled, setCancelled] = useState(false);
 
-  // Adopt the signed-in user's saved profile locale on load, unless the
-  // user already toggled language in this session (their choice wins and is
-  // PATCHed instead). Guests keep the local choice.
+  // Adopt the signed-in user's saved profile locale on load only when this
+  // device has no stored preference of its own, and never after the user
+  // toggled language in this session (their choice wins and is PATCHed
+  // instead). Guests keep the local choice / Telugu default.
   useEffect(() => {
     let active = true;
     void loadProfileLocale().then((profileLocale) => {
-      if (active && profileLocale && !userChoseLocale.current && profileLocale !== storedLocale())
+      let hasStoredPreference: boolean;
+      try {
+        const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+        hasStoredPreference = saved === "en-IN" || saved === "te-IN";
+      } catch {
+        hasStoredPreference = memoryLocale !== null;
+      }
+      if (
+        active &&
+        profileLocale &&
+        !userChoseLocale.current &&
+        !hasStoredPreference &&
+        profileLocale !== storedLocale()
+      )
         writeLocale(profileLocale);
     });
     return () => {
@@ -146,12 +169,12 @@ export function FixHub24Provider({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale === "te-IN" ? "te" : "en";
   }, [locale]);
 
-  // Normalize an unsupported stored value (e.g. hi-IN) back to en-IN.
+  // Normalize an unsupported stored value (e.g. hi-IN) to the default.
   useEffect(() => {
     try {
       const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
       if (saved !== null && saved !== "en-IN" && saved !== "te-IN")
-        localStorage.setItem(LOCALE_STORAGE_KEY, "en-IN");
+        localStorage.setItem(LOCALE_STORAGE_KEY, DEFAULT_LOCALE);
     } catch {
       // Storage unavailable; the in-memory fallback already applies.
     }

@@ -301,7 +301,7 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
         className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto pr-1"
       >
         {loading && !messages.length ? (
-          <li role="status" className="flex min-h-11 items-center gap-2 text-muted-foreground">
+          <li className="flex min-h-11 items-center gap-2 text-muted-foreground">
             <LoaderCircle aria-hidden="true" className="animate-spin" />
             {t.loading}
           </li>

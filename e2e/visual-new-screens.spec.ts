@@ -247,6 +247,7 @@ for (const [name, role, route] of screens) {
   test(`visual new screen: ${name} (${route})`, async ({ page }) => {
     const unseeded = await installSeed(page, role);
     await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.waitForLoadState("domcontentloaded");
     await page.locator("main, #main").first().waitFor({ state: "visible", timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);

@@ -7,6 +7,12 @@ test("demo analytics uses booked sample quotes and does not infer real revenue",
   expect(baseURL, "The fictional demo must be served on loopback").toMatch(
     /^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/,
   );
+  await page.addInitScript(() => {
+    // Stored English choice for the English assertions below; the spec
+    // switches to Telugu explicitly at the end.
+    if (!localStorage.getItem("fixhub24-locale"))
+      localStorage.setItem("fixhub24-locale", "en-IN");
+  });
   await page.goto("/demo");
   await page.getByRole("link", { name: /Admin \(Me\)/ }).click();
   await expect(page).toHaveURL(/\/admin\/dashboard$/);

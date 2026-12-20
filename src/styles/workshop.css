@@ -660,3 +660,241 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
 label:has(input[type="checkbox"]), label:has(input[type="radio"]) { min-height: 44px; }
 .legal-links { display: block; line-height: 1.6; }
 .legal-links a { display: inline; padding: 12px 2px; }
+
+/* Final inch-by-inch audit refinements (2026-12-19 screenshot review) */
+/* Prose pages (help/pricing/legal): centre the measure on desktop instead
+   of leaving a wide empty right column. */
+@media (min-width: 821px) {
+  .prose-content { margin-inline: auto; }
+  .auth-panel { margin-block: 40px 56px; }
+  /* App bottom nav: keep the 4 actions grouped/centred on desktop. */
+  .app-nav { grid-template-columns: repeat(4, minmax(0, 180px)); justify-content: center; }
+}
+/* Metric/stat cards: denser, no oversized empty cards on mobile. */
+.metric { padding: 14px 16px; }
+@media (max-width: 820px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric { padding: 12px; }
+  .metric strong { font-size: 20px; }
+  /* Cookie bar: compact two-row layout, actions on one row, capped height
+     so first-visit mobile home is not a quarter cookie banner. */
+  .cookie-banner { max-height: 32dvh; }
+  .cookie-banner-inner { display: grid; gap: 4px; }
+  .cookie-banner-text { font-size: 11px; line-height: 1.35; }
+  .cookie-banner-link { min-height: 44px; }
+  .cookie-banner-actions { flex-wrap: nowrap; margin-left: 0; }
+  .cookie-banner-actions button { flex: 1 1 auto; min-height: 44px; padding-inline: 10px; white-space: nowrap; }
+  .cookie-banner-actions button:last-child { flex: 0 0 44px; }
+  /* Workspace quick-action rows: even wrap, no ragged orphan widths. */
+  .workspace-main .tab-row button, .workspace-main .quick-actions button { flex: 1 1 40%; }
+}
+
+/* ============================================================
+   Premium rework (2026-12-19 owner feedback: UI not good)
+   Same Workshop Precision identity — charcoal / safety orange /
+   off-white paper / Swiss grid — executed at top-SaaS polish:
+   real depth, tighter hierarchy, larger imagery, denser rhythm.
+   ============================================================ */
+:root {
+  --background: #f6f4ef;
+  --border: #e4dfd3;
+  --muted: #efece4;
+  --shadow-card: 0 1px 2px rgb(26 29 33 / 0.05), 0 8px 24px -12px rgb(26 29 33 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(26 29 33 / 0.06), 0 16px 32px -12px rgb(26 29 33 / 0.28);
+}
+body { font-size: 15.5px; line-height: 1.6; }
+.wrap { width: min(1240px, calc(100% - 48px)); }
+
+/* Header: white, confident, one clear active state */
+.site-header { background: #fffdf9; border-bottom: 1px solid var(--border); box-shadow: 0 1px 0 rgb(26 29 33 / 0.04); }
+.header-main { height: 64px; min-height: 64px; }
+.brand { font-size: 24px; letter-spacing: -0.03em; }
+.header-links { gap: 2px; font-size: 14px; font-weight: 650; }
+.header-links a { border-radius: 8px; padding-inline: 14px; color: #343a42; }
+.header-links a:hover { background: var(--muted); color: var(--foreground); }
+.header-links a.active { background: var(--foreground); color: #fff; }
+.header-signin { border-radius: 8px !important; font-weight: 750; box-shadow: 0 6px 16px -6px rgb(255 90 31 / 0.7); }
+.locale-control { border-radius: 8px; border-color: var(--border); background: var(--muted); }
+.locale-control button { border-radius: 6px; }
+.locale-control button[aria-pressed="true"] { background: var(--foreground); }
+.preview-strip { padding: 6px 16px; font-size: 11.5px; border-bottom: 2px solid var(--orange); }
+.demo-toolbar { padding-block: 6px; font-size: 12.5px; }
+
+/* Hero: Swiss grid paper, decisive type, offset-frame photo */
+.hero {
+  background:
+    linear-gradient(to right, rgb(26 29 33 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(26 29 33 / 0.045) 1px, transparent 1px),
+    radial-gradient(720px 420px at 88% -10%, rgb(255 90 31 / 0.14), transparent 65%),
+    var(--background);
+  background-size: 56px 56px, 56px 56px, auto, auto;
+  border-bottom: 1px solid var(--border);
+}
+.hero-inner { gap: 48px; padding-block: 52px 56px; align-items: center; }
+.eyebrow {
+  background: var(--orange-soft); border: 1px solid rgb(255 90 31 / 0.35);
+  border-radius: 999px; padding: 6px 14px; font-size: 11.5px;
+}
+.hero-copy h1, .hero h1 {
+  font-size: clamp(2.6rem, 5.2vw, 4rem); line-height: 1.04;
+  letter-spacing: -0.035em; font-weight: 850; margin: 18px 0 14px;
+}
+.hero-description { font-size: 17px; line-height: 1.55; color: #4f5761; margin-bottom: 22px; }
+.search-box {
+  border: 1.5px solid var(--foreground); border-radius: 12px; padding: 6px;
+  box-shadow: 6px 6px 0 var(--orange); max-width: 580px;
+}
+.search-box input { min-height: 50px; font-size: 15.5px; padding-inline: 10px; }
+.search-box button { border-radius: 8px !important; min-height: 50px; padding-inline: 26px; font-weight: 750; font-size: 15px; }
+.hero-booking { margin-top: 16px; font-weight: 700; }
+.hero-booking a { color: var(--orange-ink); }
+.hero-assurances { margin-top: 20px; gap: 8px; }
+.hero-assurances span {
+  background: #fff; border: 1px solid var(--border); border-radius: 999px;
+  padding: 7px 14px; font-size: 12.5px; box-shadow: var(--shadow-card);
+}
+.hero-frame {
+  border: 1.5px solid var(--foreground); border-radius: 16px;
+  box-shadow: 10px 10px 0 rgb(26 29 33 / 0.92);
+}
+.hero-caption { padding: 10px 16px; font-size: 11.5px; background: #fff; }
+
+/* Section rhythm + headings with orange tick */
+.section { padding-block: 48px; }
+.section-heading, .center-heading { margin-bottom: 24px; }
+.section-heading h2, .center-heading h2 {
+  font-size: clamp(1.65rem, 3.2vw, 2.25rem); letter-spacing: -0.025em; font-weight: 850;
+}
+.section-heading h2::before {
+  content: ""; display: inline-block; width: 10px; height: 10px;
+  background: var(--orange); margin-right: 12px; vertical-align: baseline;
+}
+.page-top { padding-block: 36px 20px; }
+.page-top h1 { font-size: clamp(2rem, 4.4vw, 3rem); letter-spacing: -0.03em; font-weight: 850; }
+.page-top p { font-size: 16px; }
+.breadcrumb { font-size: 13px; }
+
+/* Category tiles: tactile, icon-forward */
+.category-grid { gap: 12px; }
+.category-link {
+  border-radius: 14px; padding: 18px 10px 14px; min-height: 118px; gap: 10px;
+  box-shadow: var(--shadow-card); transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.category-link .category-icon, .category-icon {
+  width: 54px; height: 54px; border-radius: 14px; background: var(--orange-soft); color: var(--orange-ink);
+}
+.category-icon svg { width: 28px; height: 28px; }
+.category-link > span:last-child { font-size: 13px; font-weight: 750; }
+.category-link:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); border-color: var(--orange); }
+
+/* Service cards: big imagery, price as chip (never a full bar) */
+.svc-rows { gap: 14px; }
+.svc-row {
+  border-radius: 16px; padding: 14px; gap: 18px;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  box-shadow: var(--shadow-card);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+.svc-row:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: var(--foreground); }
+.svc-thumb { width: 132px; height: 100px; border-radius: 12px; overflow: hidden; }
+.svc-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.svc-text strong { font-size: 17.5px; letter-spacing: -0.01em; }
+.svc-text p, .svc-text span { font-size: 14px; color: var(--muted-foreground); }
+.svc-price {
+  width: fit-content; max-width: fit-content; align-self: flex-start;
+  background: var(--orange-soft); color: var(--orange-ink); border: 1px solid rgb(255 90 31 / 0.4);
+  border-radius: 999px; padding: 4px 12px; font-size: 12px; margin-top: 8px;
+}
+
+/* Cards, metrics, banners: depth + orange accent discipline */
+.service-card, .summary-panel, .diff-card, .step-item, .metric, .job-item, .job-detail {
+  border-radius: 16px; box-shadow: var(--shadow-card); padding: 20px;
+}
+.metric { border-top: 3px solid var(--orange); }
+.metric strong { font-size: 30px; letter-spacing: -0.02em; }
+.diff-card { border-left: 4px solid var(--orange); }
+.specific-banner, .partner-band, .safety-band {
+  border-radius: 16px; box-shadow: var(--shadow-card); padding: 28px;
+  background: linear-gradient(120deg, #fff 55%, var(--orange-soft));
+}
+.step-number { width: 38px; height: 38px; border-radius: 10px; font-size: 15px; }
+.trust-item { border-radius: 999px; padding: 10px 16px; font-size: 13px; box-shadow: var(--shadow-card); }
+.notice { border-radius: 12px; padding: 14px 16px; }
+.empty-state { border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); }
+.status { border-radius: 999px; padding: 4px 12px; }
+
+/* Forms + auth: calm, premium panel */
+.form-input {
+  border-radius: 10px; min-height: 52px; padding: 12px 14px; font-size: 15.5px;
+  border-color: #c9c2b2; transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.form-input:focus-visible { outline: none; border-color: var(--orange); box-shadow: 0 0 0 4px rgb(255 90 31 / 0.18); }
+.auth-panel {
+  border: 1.5px solid var(--foreground); border-radius: 20px; padding: 36px;
+  box-shadow: 10px 10px 0 rgb(26 29 33 / 0.92); max-width: 520px;
+}
+.auth-panel h1 { font-size: 34px; letter-spacing: -0.03em; }
+button { border-radius: 10px; font-weight: 700; }
+
+/* Workspaces: dashboard-grade rail + content cards */
+.workspace { gap: 20px; padding-block: 24px 48px; }
+.workspace-rail { border-radius: 16px; padding: 16px 12px; box-shadow: var(--shadow-lift); }
+.workspace-rail nav a { border-radius: 10px; font-size: 14px; padding: 10px 12px; }
+.workspace-rail nav a.active { background: #2b3038; }
+.workspace-main .page-top h1 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+.job-item { transition: transform 140ms ease, box-shadow 140ms ease; }
+.job-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+table { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+th { background: var(--muted); padding: 12px 14px; }
+td { padding: 13px 14px; }
+
+/* Cookie: floating card, not a full-width slab */
+.cookie-banner {
+  inset-inline: 16px; bottom: 16px; border: 1.5px solid var(--foreground);
+  border-radius: 16px; box-shadow: var(--shadow-lift); max-height: 40dvh;
+  padding: 16px 20px;
+}
+.cookie-banner-text { font-size: 13px; }
+
+/* Footer + bottom nav */
+.footer { margin-top: 64px; border-top: 3px solid var(--orange); padding: 48px 0 24px; }
+.bottom-nav { background: #fffdf9; box-shadow: 0 -8px 24px -12px rgb(26 29 33 / 0.25); border-top: 1px solid var(--border); }
+.bottom-nav a.active { color: var(--orange-ink); }
+.bottom-nav a.active svg { color: var(--orange-ink); }
+
+@media (max-width: 820px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-main { height: 58px; min-height: 58px; }
+  .hero-inner { gap: 24px; padding-block: 28px 32px; }
+  .hero-copy h1, .hero h1 { font-size: clamp(2.15rem, 9.5vw, 2.7rem); }
+  .hero-description { font-size: 15.5px; }
+  .search-box { box-shadow: 4px 4px 0 var(--orange); }
+  .search-box button { padding-inline: 18px; }
+  .hero-frame { box-shadow: 6px 6px 0 rgb(26 29 33 / 0.92); border-radius: 14px; }
+  .section { padding-block: 32px; }
+  .category-grid { gap: 10px; }
+  .category-link { min-height: 100px; padding: 14px 4px 12px; border-radius: 12px; }
+  .category-link .category-icon { width: 48px; height: 48px; border-radius: 12px; }
+  .svc-row { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 14px; padding: 12px; border-radius: 14px; }
+  .svc-thumb { width: 96px; height: 80px; }
+  .svc-text strong { font-size: 16px; }
+  .auth-panel { padding: 24px 20px; border-radius: 16px; box-shadow: 6px 6px 0 rgb(26 29 33 / 0.92); }
+  .cookie-banner { inset-inline: 10px; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 12px 14px; }
+  .preview-strip { font-size: 11px; line-height: 1.45; }
+}
+@media (max-width: 820px) {
+  .cookie-banner { max-height: 30dvh; overflow-y: auto; }
+  .cookie-banner-text { font-size: 11.5px; line-height: 1.4; }
+  .cookie-banner-actions button { min-height: 44px; font-size: 12.5px; padding-inline: 8px; }
+}
+
+/* Anchor/focus/scroll-into-view clearance: sticky header (top) and
+   fixed mobile bottom-nav must never cover the scrolled-to control
+   (merchant "Start job" was landing under the header on mobile). */
+html { scroll-padding-top: 76px; }
+@media (max-width: 820px) {
+  html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+button, a, input, select, textarea, [tabindex] {
+  scroll-margin-block: 84px;
+}

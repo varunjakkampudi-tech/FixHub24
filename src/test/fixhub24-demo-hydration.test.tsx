@@ -24,14 +24,15 @@ afterEach(() => {
 
 describe("demo startup hydration", () => {
   it("keeps the loading announcement outside the busy region and hides placeholder graphics", () => {
-    render(<DemoHydration locale="en-IN" />);
+    render(<DemoHydration />);
 
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Getting your service preview ready");
+    expect(status).toHaveTextContent("మీ సేవా ప్రివ్యూను సిద్ధం చేస్తున్నాం");
     expect(status.closest('[aria-busy="true"]')).toBeNull();
     const main = screen.getByRole("main");
     expect(main).toHaveAttribute("aria-busy", "true");
-    const visibleMessage = within(main).getByText("Getting your service preview ready");
+    const visibleMessage = within(main).getByText(/Getting your service preview ready/);
     expect(visibleMessage.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
@@ -47,7 +48,7 @@ describe("demo startup hydration", () => {
     );
 
     expect(await screen.findByText("sample-m1")).toBeInTheDocument();
-    expect(screen.queryByText("Getting your service preview ready")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Getting your service preview ready/)).not.toBeInTheDocument();
   });
 
   it("leaves the loading state and explains when browser storage cannot initialize", async () => {
@@ -67,6 +68,6 @@ describe("demo startup hydration", () => {
     expect(
       screen.getByText("Browser storage is unavailable. Changes may not be saved in this preview."),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Getting your service preview ready")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Getting your service preview ready/)).not.toBeInTheDocument();
   });
 });

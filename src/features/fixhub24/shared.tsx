@@ -91,23 +91,25 @@ export function Brand() {
 export function LocaleControl() {
   const { locale, setLocale } = useFixHub24();
   return (
-    <div className="locale-control" role="group" aria-label="Language / భాష">
-      <Button
-        variant="ghost"
-        lang="en"
-        aria-pressed={locale === "en-IN"}
-        onClick={() => setLocale("en-IN")}
-      >
-        EN
-      </Button>
-      <span aria-hidden="true">|</span>
+    <div className="locale-control" role="group" aria-label="భాష / Language">
       <Button
         variant="ghost"
         lang="te"
+        aria-label="తెలుగు"
         aria-pressed={locale === "te-IN"}
         onClick={() => setLocale("te-IN")}
       >
         తెలుగు
+      </Button>
+      <span aria-hidden="true">|</span>
+      <Button
+        variant="ghost"
+        lang="en"
+        aria-label="English"
+        aria-pressed={locale === "en-IN"}
+        onClick={() => setLocale("en-IN")}
+      >
+        English
       </Button>
     </div>
   );
