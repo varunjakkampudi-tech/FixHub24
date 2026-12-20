@@ -35,6 +35,44 @@ const booking = {
   business_name: "Sample Electricals",
   customer_quote_accepted: true,
 };
+const address = {
+  id: "22222222-2222-4222-8222-222222222222",
+  label: "Home",
+  address: "12 Sample Street",
+  locality: "Tanuku",
+  latitude: 16.75,
+  longitude: 81.68,
+};
+const dispute = {
+  id: "77777777-7777-4777-8777-777777777777",
+  booking_id: BOOKING_ID,
+  category: "service_quality",
+  description: "Sample dispute description for visual checks.",
+  status: "open",
+  created_at: "2026-12-17T10:00:00.000Z",
+};
+const ticket = {
+  id: "88888888-8888-4888-8888-888888888888",
+  booking_id: null,
+  subject: "Sample support subject",
+  description: "Sample support description.",
+  status: "open",
+  response_text: null,
+  version: 1,
+  created_at: "2026-12-17T10:00:00.000Z",
+  updated_at: "2026-12-17T10:00:00.000Z",
+};
+const application = {
+  id: "99999999-9999-4999-8999-999999999999",
+  business_name: "Sample Electricals",
+  owner_name: "Sample Owner",
+  phone: "+919999999999",
+  category: "electrician",
+  locality: "Tanuku",
+  status: "pending",
+  documents: [],
+  created_at: "2026-12-17T10:00:00.000Z",
+};
 const service = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "Electrician visit",
@@ -202,6 +240,67 @@ function seedFor(path: string, role: string, query = ""): unknown {
     return { bookingId: BOOKING_ID, readAt: "2026-12-18T11:01:00.000Z", unreadCount: 0 };
   if (/^\/api\/v1\/bookings\/[^/]+\/photos$/.test(path))
     return { items: [], maxPhotosPerBooking: 10, maxPhotoBytes: 5242880 };
+  if (path === "/api/v1/customer/addresses") return { items: [address], pagination };
+  if (path === "/api/v1/disputes") return { items: [dispute], pagination };
+  if (path === "/api/v1/technician/jobs") return { items: [booking], pagination };
+  if (path === "/api/v1/merchant/services") return { items: [service], pagination };
+  if (path === "/api/v1/merchant/technicians")
+    return {
+      items: [
+        {
+          id: "55555555-5555-4555-8555-555555555555",
+          display_name: "Sample Technician",
+          phone: "+919999999999",
+          status: "active",
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/merchant-application") return { application: null };
+  if (path === "/api/v1/admin/merchant-applications")
+    return {
+      items: [
+        {
+          ...application,
+          contact_phone: application.phone,
+          service_categories: [application.category],
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/admin/merchants")
+    return {
+      items: [
+        {
+          id: MERCHANT_ID,
+          business_name: "Sample Electricals",
+          category: "electrician",
+          locality: "Tanuku",
+          verification_status: "verified",
+          accepting_jobs: true,
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/admin/bookings") return { items: [booking], pagination };
+  if (path === "/api/v1/admin/audit-log")
+    return {
+      items: [
+        {
+          id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          actor_role: "admin",
+          actor_id: "sample-admin",
+          action: "merchant.approved",
+          entity_type: "merchant",
+          entity_id: MERCHANT_ID,
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/support/requests" || path === "/api/v1/support/inbox")
+    return { items: [ticket], nextCursor: null };
   if (path.startsWith("/api/v1/admin/")) return { items: [], pagination };
   if (path === "/api/v1/account/whatsapp") return { contact: null };
   return undefined;
@@ -241,6 +340,21 @@ const screens: Array<[string, string, string]> = [
   ["merchant-capacity", "merchant", "/merchant/availability"],
   ["merchant-push", "merchant", "/merchant/notifications"],
   ["admin-csv", "admin", "/admin/reports"],
+  ["customer-addresses", "customer", "/customer/addresses"],
+  ["customer-profile", "customer", "/customer/profile"],
+  ["customer-notifications", "customer", "/customer/notifications"],
+  ["customer-disputes", "customer", "/customer/disputes"],
+  ["merchant-dashboard", "merchant", "/merchant"],
+  ["merchant-requests", "merchant", "/merchant/requests"],
+  ["merchant-jobs", "merchant", "/merchant/jobs"],
+  ["merchant-technicians", "merchant", "/merchant/technicians"],
+  ["merchant-profile", "merchant", "/merchant/profile"],
+  ["technician-dashboard", "technician", "/technician"],
+  ["technician-upcoming", "technician", "/technician/upcoming"],
+  ["admin-dashboard", "admin", "/admin"],
+  ["admin-bookings", "admin", "/admin/bookings"],
+  ["admin-merchants", "admin", "/admin/merchants"],
+  ["admin-audit", "admin", "/admin/audit"],
 ];
 
 for (const [name, role, route] of screens) {
