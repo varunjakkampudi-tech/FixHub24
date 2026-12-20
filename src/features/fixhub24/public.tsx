@@ -21,7 +21,7 @@ export function FAQ() {
       {[1, 2, 3, 4].map((i) => (
         <Accordion.Item key={i} value={String(i)} className="border-b">
           <Accordion.Header asChild>
-            <h2>
+            <h2 className="faq-heading">
               <Accordion.Trigger className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-bold">
                 {t(`faq${i}` as MessageKey)}
                 <span aria-hidden="true">+</span>
