@@ -241,7 +241,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
   if (/^\/api\/v1\/bookings\/[^/]+\/photos$/.test(path))
     return { items: [], maxPhotosPerBooking: 10, maxPhotoBytes: 5242880 };
   if (path === "/api/v1/customer/addresses") return { items: [address], pagination };
-  if (path === "/api/v1/disputes") return { items: [dispute], pagination };
+  if (path === "/api/v1/disputes" || path === "/api/v1/customer/disputes") return { items: [dispute], pagination };
   if (path === "/api/v1/technician/jobs") return { items: [booking], pagination };
   if (path === "/api/v1/merchant/services") return { items: [service], pagination };
   if (path === "/api/v1/merchant/technicians")
