@@ -40,7 +40,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Build production bundle
-        run: npm run build
+        run: npm run build && VITE_FIXHUB24_DEMO_MODE=true npm run build -- --mode fixture --outDir dist-fixture
       - name: Update visual baselines
         run: >-
           npx playwright test e2e/visual-regression.spec.ts
