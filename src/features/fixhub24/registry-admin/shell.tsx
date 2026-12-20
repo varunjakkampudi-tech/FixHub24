@@ -45,7 +45,9 @@ export function RegistryAdminShell({
     <PageShell role="admin">
       <main id="main" className="workspace">
         <aside className="workspace-rail">
-          <h2>{locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"}</h2>
+          <p className="workspace-rail-title">
+            {locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"}
+          </p>
           <nav aria-label={t("dashboard")}>
             {visibleLinks.map(([to, k]) => (
               <Link
