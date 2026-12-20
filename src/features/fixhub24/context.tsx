@@ -144,7 +144,7 @@ export function FixHub24Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     void loadProfileLocale().then((profileLocale) => {
-      let hasStoredPreference = false;
+      let hasStoredPreference: boolean;
       try {
         const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
         hasStoredPreference = saved === "en-IN" || saved === "te-IN";
