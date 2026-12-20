@@ -27,7 +27,7 @@ export const messages = {
     "ఏ సేవ కావాలి? ఏసీ మరమ్మతు, ప్లంబింగ్…",
   ],
   search: ["Search", "వెతకండి"],
-  book: ["Request a service", "సేవను బుక్ చేయండి"],
+  book: ["Request a service", "సేవను అభ్యర్థించండి"],
   popular: ["Popular services in Tanuku", "తణుకులో ఎక్కువగా కోరే సేవలు"],
   allServices: ["View all services", "అన్ని సేవలు చూడండి"],
   specific: ["Need something specific?", "ప్రత్యేకమైన సేవ కావాలా?"],
@@ -1139,7 +1139,7 @@ export const messages = {
     "No verified service provider is currently available for this service and location.",
     "ఈ సేవకు, ఈ ప్రాంతానికి ప్రస్తుతం ధృవీకరించిన నిపుణులు అందుబాటులో లేరు.",
   ],
-  bookingRequestAHomeService: ["Request a home service", "సేవను బుక్ చేయండి"],
+  bookingRequestAHomeService: ["Request a home service", "ఇంటి సేవను అభ్యర్థించండి"],
   bookingOnlyVerifiedProvidersAcceptingWorkInYour: [
     "Only verified providers accepting work in your service area can receive your request.",
     "మీ ప్రాంతంలో పని స్వీకరించే ధృవీకరించిన నిపుణులకే మీ అభ్యర్థన వెళుతుంది.",
