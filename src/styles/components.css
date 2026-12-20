@@ -109,7 +109,7 @@ aside.summary-panel {
   border-right: 1px solid var(--border);
   padding: 24px 15px;
 }
-.workspace-rail h2 {
+.workspace-rail-title {
   font-size: 11px;
   color: var(--muted-foreground);
   padding: 0 12px;
@@ -338,7 +338,7 @@ aside.summary-panel {
     justify-content: center;
   }
   .workspace-rail span,
-  .workspace-rail h2 {
+  .workspace-rail-title {
     display: none;
   }
   .workspace-main {
@@ -717,7 +717,7 @@ aside.summary-panel {
   .page-top {
     padding: 24px 0 22px;
   }
-  .page-top h1 {
+  .page-top :is(h1, h2) {
     font-size: 27px;
   }
   .page-top p {
@@ -877,7 +877,7 @@ aside.summary-panel {
     grid-template-columns: 76px minmax(0, 1fr);
   }
   .rail-collapsed .workspace-rail span,
-  .rail-collapsed .workspace-rail h2 {
+  .rail-collapsed .workspace-rail-title {
     display: none;
   }
   .rail-collapsed .workspace-rail a {
