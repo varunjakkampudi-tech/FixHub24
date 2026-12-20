@@ -664,7 +664,7 @@ export function Notice({
     </div>
   );
 }
-export function PageTop({ title, desc }: { title: string; desc?: string }) {
+export function PageTop({ title, desc, as }: { title: string; desc?: string; as?: "h2" }) {
   const { t } = useFixHub24();
   return (
     <div className="page-top">
@@ -677,7 +677,7 @@ export function PageTop({ title, desc }: { title: string; desc?: string }) {
           <li aria-current="page">{title}</li>
         </ol>
       </nav>
-      <h1>{title}</h1>
+      {as === "h2" ? <h2>{title}</h2> : <h1>{title}</h1>}
       {desc && <p>{desc}</p>}
     </div>
   );
