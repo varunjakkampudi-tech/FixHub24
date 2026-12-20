@@ -6,7 +6,7 @@ import { test, expect, type Page } from "@playwright/test";
 // approach as accessibility.spec.ts: real production UI, every /api/v1/**
 // response seeded via page.route with fictional sample data. This proves
 // rendered layout only — not the real API/DB. Baselines per project
-// (chromium + mobile-chromium); regenerate after intentional UI change:
+// (chromium + mobile-chromium + tablet-chromium at 834px); regenerate after intentional UI change:
 //   npm run build && npx playwright test e2e/visual-new-screens.spec.ts --update-snapshots
 
 const BOOKING_ID = "33333333-3333-4333-8333-333333333333";
