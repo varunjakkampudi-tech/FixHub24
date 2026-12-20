@@ -31,7 +31,9 @@ export default defineConfig({
     },
     {
       name: "tablet-chromium",
-      testMatch: [/visual-.*\.spec\.ts/],
+      // Visual coverage plus document-semantics checks at tablet width;
+      // other specs keep their desktop/mobile project coverage only.
+      testMatch: [/visual-.*\.spec\.ts/, /accessibility-semantics\.spec\.ts/],
       use: { ...devices["Desktop Chrome"], viewport: { width: 834, height: 1112 }, baseURL: "http://127.0.0.1:5173" },
     },
     {
