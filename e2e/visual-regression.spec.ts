@@ -3,8 +3,8 @@ import { test, expect } from "@playwright/test";
 // Visual-regression baselines for key public routes on the production
 // build (fail-closed shell, no demo data). Baselines live beside this
 // spec in visual-regression.spec.ts-snapshots/ per project
-// (chromium + mobile-chromium). Regenerate only after an intentional UI
-// change, against a fresh production build:
+// (chromium + mobile-chromium + tablet-chromium at 834px). Regenerate
+// only after an intentional UI change, against a fresh production build:
 //   npm run build && npx playwright test e2e/visual-regression.spec.ts --update-snapshots
 // Animations/caret and the diff tolerance are set in playwright.config.ts.
 const routes: Array<[string, string]> = [
@@ -17,11 +17,11 @@ const routes: Array<[string, string]> = [
 
 for (const [name, route] of routes) {
   test(`visual: ${name} (${route})`, async ({ page }) => {
-  await page.addInitScript(() => {
-    // Stored English choice: these specs assert English copy; the
-    // first-visit Telugu default is covered in locale-booking-continuity.
-    localStorage.setItem("fixhub24-locale", "en-IN");
-  });
+    await page.addInitScript(() => {
+      // Stored English choice: these specs assert English copy; the
+      // first-visit Telugu default is covered in locale-booking-continuity.
+      localStorage.setItem("fixhub24-locale", "en-IN");
+    });
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.waitForLoadState("domcontentloaded");

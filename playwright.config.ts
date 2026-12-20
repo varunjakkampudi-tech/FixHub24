@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
+
 // Pre-build first (npm run test:playwright does): production dist/ + fixture dist-fixture/.
 // Two servers: production build (fail-closed shell, axe) on 5173 and an
 // explicit fixture/demo build (fictional data, demo-only specs) on 5174.
@@ -27,6 +28,11 @@ export default defineConfig({
       name: "mobile-chromium",
       testIgnore: [/demo-.*\.spec\.ts/, /locale-booking-continuity\.spec\.ts/],
       use: { ...devices["Pixel 5"], baseURL: "http://127.0.0.1:5173" },
+    },
+    {
+      name: "tablet-chromium",
+      testMatch: [/visual-.*\.spec\.ts/],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 834, height: 1112 }, baseURL: "http://127.0.0.1:5173" },
     },
     {
       name: "demo-fixture",
