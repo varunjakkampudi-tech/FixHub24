@@ -31,7 +31,7 @@ async function seed(page: Page, locale = "en-IN") {
 async function gotoReady(page: Page, route: string) {
   await page.goto(route);
   await page.waitForLoadState("domcontentloaded");
-  await page.locator("main").first().waitFor({ state: "visible", timeout: 15000 });
+  await expect(page.locator("main")).toHaveCount(1, { timeout: 15000 });
   await page.locator("main h1").first().waitFor({ state: "visible", timeout: 15000 });
 }
 
