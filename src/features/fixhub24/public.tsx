@@ -20,12 +20,14 @@ export function FAQ() {
     <Accordion.Root type="single" collapsible className="mb-8">
       {[1, 2, 3, 4].map((i) => (
         <Accordion.Item key={i} value={String(i)} className="border-b">
-          <Accordion.Header>
-            <Accordion.Trigger className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-bold">
-              {t(`faq${i}` as MessageKey)}
-              <span aria-hidden="true">+</span>
-            </Accordion.Trigger>
-          </Accordion.Header>
+          <Accordion.Header asChild>
+            <h2>
+              <Accordion.Trigger className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-bold">
+                {t(`faq${i}` as MessageKey)}
+                <span aria-hidden="true">+</span>
+              </Accordion.Trigger>
+              </h2>
+        </Accordion.Header>
           <Accordion.Content className="pb-5 text-sm text-muted-foreground">
             {t(`faq${i}A` as MessageKey)}
           </Accordion.Content>
