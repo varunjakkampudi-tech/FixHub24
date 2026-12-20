@@ -213,6 +213,7 @@ re-deciding scope:
    localised copy keyed by `error.code`, never the raw English
    `message`, in Telugu mode.
 2. **Sitting 2 (meaning drift):** the P1 list verbatim. Each item is
+2. **Sitting 2 (meaning drift):** the P1 list above, reconciled
    against source on 2026-12-20 (all ten now match the English); the
    reviewer confirms or rewrites each item from the English.
 3. **Sitting 3 (consistency):** P2 terminology/register, ending with
