@@ -1,11 +1,16 @@
 name: Visual baselines
 
-# Manually dispatched only. Regenerates Playwright visual baselines on
-# develop in CI (the same environment that verifies them) and commits the
+# Regenerates Playwright visual baselines on develop in CI when a visual
+# spec changes (the same environment that verifies them) and commits the
 # snapshot PNGs back to develop. Review the resulting commit before
 # promoting develop to main; never edit snapshot PNGs by hand.
 on:
   workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - "e2e/visual-*.spec.ts"
+      - ".github/workflows/visual-baselines.yml"
 
 permissions:
   contents: write
