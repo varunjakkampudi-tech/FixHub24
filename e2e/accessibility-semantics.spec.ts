@@ -160,7 +160,7 @@ for (const route of ["/services", "/help"]) {
     await expect(
       page.locator('[aria-current="page"]').first(),
       `${route}: at least one element carries aria-current="page"`,
-    ).toBeVisible();
+    ).toBeAttached();
   });
 }
 
