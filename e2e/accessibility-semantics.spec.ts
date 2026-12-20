@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Automated document-semantics evidence for key public routes: heading
+// Automated document-semantics evidence for key public routes and for
+// authenticated customer, merchant, technician and admin routes: heading
 // order, landmarks, current-page marking, document language, duplicate
 // ids, positive tabindex values, and tabbable elements hidden from
 // assistive technology. This complements the axe checks in
@@ -110,42 +111,56 @@ async function collectSemantics(page: Page): Promise<Semantics> {
   });
 }
 
+async function expectSemantics(
+  page: Page,
+  route: string,
+  options: { ariaCurrent?: boolean } = {},
+) {
+  const semantics = await collectSemantics(page);
+
+  expect(semantics.lang, `${route}: document lang`).toMatch(/^en/i);
+  expect(semantics.mainCount, `${route}: exactly one main landmark`).toBe(1);
+  expect(semantics.visibleH1Count, `${route}: exactly one visible h1 in main`).toBe(1);
+  expect(semantics.headingLevels[0], `${route}: first heading in main is the h1`).toBe(1);
+  for (let i = 1; i < semantics.headingLevels.length; i += 1) {
+    const previous = semantics.headingLevels[i - 1];
+    const current = semantics.headingLevels[i];
+    expect(
+      current - previous,
+      `${route}: heading level jumps h${previous} -> h${current} at position ${i} ` +
+        `in [${semantics.headingLevels.join(", ")}]`,
+    ).toBeLessThanOrEqual(1);
+  }
+  if (semantics.navNames.length > 1) {
+    expect(
+      semantics.navNames.filter((name) => name.length === 0),
+      `${route}: every navigation landmark needs an accessible name ` +
+        `(found ${JSON.stringify(semantics.navNames)})`,
+    ).toEqual([]);
+  }
+  expect(semantics.duplicateIds, `${route}: duplicate id attributes`).toEqual([]);
+  expect(semantics.positiveTabindex, `${route}: tabindex greater than 0`).toEqual([]);
+  expect(
+    semantics.tabbableInAriaHidden,
+    `${route}: tabbable elements inside aria-hidden subtrees`,
+  ).toEqual([]);
+  if (options.ariaCurrent) {
+    await expect(
+      page.locator('[aria-current="page"]').first(),
+      `${route}: at least one element carries aria-current="page"`,
+    ).toBeAttached();
+  }
+}
+
 for (const route of routes) {
   test(`semantics: heading order, landmarks and ids on ${route}`, async ({ page }, testInfo) => {
     test.skip(
       testInfo.project.name === "demo-fixture",
-      "Production routes only; the demo fixture build is covered separately.",
+      "Production build only; the fixture build is covered separately.",
     );
     await seed(page);
     await gotoReady(page, route);
-    const semantics = await collectSemantics(page);
-
-    expect(semantics.lang, `${route}: document lang`).toMatch(/^en/i);
-    expect(semantics.mainCount, `${route}: exactly one main landmark`).toBe(1);
-    expect(semantics.visibleH1Count, `${route}: exactly one visible h1 in main`).toBe(1);
-    expect(semantics.headingLevels[0], `${route}: first heading in main is the h1`).toBe(1);
-    for (let i = 1; i < semantics.headingLevels.length; i += 1) {
-      const previous = semantics.headingLevels[i - 1];
-      const current = semantics.headingLevels[i];
-      expect(
-        current - previous,
-        `${route}: heading level jumps h${previous} -> h${current} at position ${i} ` +
-          `in [${semantics.headingLevels.join(", ")}]`,
-      ).toBeLessThanOrEqual(1);
-    }
-    if (semantics.navNames.length > 1) {
-      expect(
-        semantics.navNames.filter((name) => name.length === 0),
-        `${route}: every navigation landmark needs an accessible name ` +
-          `(found ${JSON.stringify(semantics.navNames)})`,
-      ).toEqual([]);
-    }
-    expect(semantics.duplicateIds, `${route}: duplicate id attributes`).toEqual([]);
-    expect(semantics.positiveTabindex, `${route}: tabindex greater than 0`).toEqual([]);
-    expect(
-      semantics.tabbableInAriaHidden,
-      `${route}: tabbable elements inside aria-hidden subtrees`,
-    ).toEqual([]);
+    await expectSemantics(page, route);
   });
 }
 
@@ -153,21 +168,18 @@ for (const route of ["/services", "/help"]) {
   test(`semantics: current page is marked on ${route}`, async ({ page }, testInfo) => {
     test.skip(
       testInfo.project.name === "demo-fixture",
-      "Production routes only; the demo fixture build is covered separately.",
+      "Production build only; the fixture build is covered separately.",
     );
     await seed(page);
     await gotoReady(page, route);
-    await expect(
-      page.locator('[aria-current="page"]').first(),
-      `${route}: at least one element carries aria-current="page"`,
-    ).toBeAttached();
+    await expectSemantics(page, route, { ariaCurrent: true });
   });
 }
 
 test("semantics: Telugu locale sets document language on /", async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name === "demo-fixture",
-    "Production routes only; the demo fixture build is covered separately.",
+    "Production build only; the fixture build is covered separately.",
   );
   await seed(page, "te-IN");
   await gotoReady(page, "/");
@@ -175,3 +187,357 @@ test("semantics: Telugu locale sets document language on /", async ({ page }, te
   expect(lang, "document lang for the te-IN locale").toMatch(/^te/i);
   await expect(page.locator("main h1").first()).toBeVisible();
 });
+
+/**
+ * Authenticated routes, same seeded-API approach as the authenticated axe
+ * checks in e2e/accessibility.spec.ts and the role screens in the visual
+ * specs: the real production UI in a real browser, every /api/v1/**
+ * response seeded via page.route (fail-closed: an unseeded call is
+ * recorded and fails the test, so the semantics checks never silently run
+ * on an error or empty shell instead of the populated authenticated
+ * surface). This proves the rendered UI only, not the real API, database
+ * or session. The route list mirrors the authenticated axe list so both
+ * suites cover the same customer, merchant, technician and admin screens;
+ * ariaCurrent is asserted only where the route is a navigation destination
+ * (or a detail route beneath one).
+ */
+const SERVICE_ID = "11111111-1111-4111-8111-111111111111";
+const ADDRESS_ID = "22222222-2222-4222-8222-222222222222";
+const BOOKING_ID = "33333333-3333-4333-8333-333333333333";
+const pagination = { limit: 20, offset: 0, total: 1 };
+const service = {
+  id: SERVICE_ID,
+  service_id: SERVICE_ID,
+  name: "Electrician visit",
+  category: "electrician",
+  description: "Wiring and fault repair",
+  visit_price_paise: 40000,
+  labor_estimate_paise: 45000,
+  parts_estimate_paise: null,
+  active: true,
+};
+const address = {
+  id: ADDRESS_ID,
+  label: "Home",
+  address: "12 Sample Street",
+  locality: "Tanuku",
+  latitude: 16.75,
+  longitude: 81.68,
+};
+const booking = {
+  id: BOOKING_ID,
+  booking_id: BOOKING_ID,
+  offer_id: "44444444-4444-4444-8444-444444444444",
+  status: "accepted",
+  scheduled_at: "2026-12-20T10:00:00.000Z",
+  created_at: "2026-12-17T10:00:00.000Z",
+  expires_at: null,
+  visit_price_paise: 40000,
+  labor_estimate_paise: 45000,
+  parts_estimate_paise: null,
+  visit_estimate_paise: 40000,
+  currency: "INR",
+  payment_method: "cash_on_completion",
+  service_name: "Electrician visit",
+  category: "electrician",
+  address_label: "Home",
+  address_text: "12 Sample Street",
+  locality: "Tanuku",
+  latitude: 16.75,
+  longitude: 81.68,
+  business_name: "Sample Electricals",
+  customer_quote_accepted: true,
+};
+const dispute = {
+  id: "77777777-7777-4777-8777-777777777777",
+  booking_id: BOOKING_ID,
+  category: "service_quality",
+  description: "Sample dispute description for accessibility checks.",
+  status: "open",
+  created_at: "2026-12-17T10:00:00.000Z",
+};
+const ticket = {
+  id: "88888888-8888-4888-8888-888888888888",
+  booking_id: null,
+  subject: "Sample support subject",
+  description: "Sample support description.",
+  status: "open",
+  response_text: null,
+  version: 1,
+  created_at: "2026-12-17T10:00:00.000Z",
+};
+
+function seedFor(path: string, role: string): unknown {
+  if (path === "/api/v1/auth/me") return { authenticated: true, roles: [role] };
+  if (path === "/api/v1/services") return { items: [service], pagination };
+  if (path === "/api/v1/customer/addresses") return { items: [address], pagination };
+  if (path === "/api/v1/customer/pricing-preview")
+    return {
+      available: true,
+      currency: "INR",
+      paymentMethod: "cash_on_completion",
+      minTotalPaise: 85000,
+      maxTotalPaise: 85000,
+      partsIncluded: false,
+    };
+  if (path === "/api/v1/customer/bookings") return { items: [booking], pagination };
+  if (path === `/api/v1/customer/bookings/${BOOKING_ID}`) return { booking };
+  if (path === "/api/v1/profile")
+    return {
+      profile: {
+        displayName: "Sample Customer",
+        email: "customer@example.test",
+        phone: "+919999999999",
+        locale: "en-IN",
+      },
+    };
+  if (path === "/api/v1/notifications")
+    return {
+      items: [
+        {
+          id: "99999999-9999-4999-8999-999999999999",
+          title: "Booking update",
+          body: "Your sample booking was accepted.",
+          read: false,
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
+      ],
+      unreadCount: 1,
+      pagination,
+    };
+  if (path === "/api/v1/notification-preferences")
+    return { preferences: { emailEnabled: true, whatsappEnabled: false } };
+  if (path === "/api/v1/account/whatsapp") return { contact: null };
+  if (
+    path === "/api/v1/customer/disputes" ||
+    path === "/api/v1/merchant/disputes" ||
+    path === "/api/v1/admin/disputes"
+  )
+    return { items: [dispute], pagination };
+  if (path === "/api/v1/merchant/offers" || path === "/api/v1/merchant/jobs")
+    return { items: [booking], pagination };
+  if (path === "/api/v1/technician/jobs") return { items: [booking], pagination };
+  if (path === "/api/v1/merchant/profile")
+    return {
+      profile: {
+        business_name: "Sample Electricals",
+        public_phone: "+919999999999",
+        service_radius_km: 5,
+        latitude: 16.75,
+        longitude: 81.68,
+        verification_status: "verified",
+        accepting_jobs: true,
+      },
+      services: [service],
+    };
+  if (path === "/api/v1/merchant/services") return { items: [service], pagination };
+  if (path === "/api/v1/merchant/technicians")
+    return {
+      items: [
+        {
+          id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          display_name: "Sample Technician",
+          phone: "+919999999998",
+          email: "technician@example.test",
+          status: "active",
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/merchant/analytics")
+    return { analytics: { totalJobs: 3, completedJobs: 2, openJobs: 1 } };
+  if (path === "/api/v1/customer/favourites") return { items: [], pagination };
+  if (path === "/api/v1/providers") return { items: [], pagination };
+  if (path === "/api/v1/merchant/earnings")
+    return {
+      items: [],
+      totals: { entries: 0, grossPaise: 0, commissionPaise: 0, netPaise: 0 },
+      pagination,
+    };
+  if (/^\/api\/v1\/bookings\/[^/]+\/chat\/messages$/.test(path))
+    return { items: [], pagination, bookingStatus: "accepted", canSend: true };
+  if (/^\/api\/v1\/bookings\/[^/]+\/chat\/read$/.test(path)) return { unreadCount: 0 };
+  if (path.includes("/chat/unread-count")) return { unreadCount: 0 };
+  if (/^\/api\/v1\/bookings\/[^/]+\/photos$/.test(path))
+    return { items: [], maxPhotosPerBooking: 10, maxPhotoBytes: 5242880 };
+  if (path === "/api/v1/push/status") return { enabled: false, publicKey: null };
+  if (path === "/api/v1/push/subscriptions") return { items: [] };
+  if (path === "/api/v1/merchant/capacity")
+    return {
+      capacity: {
+        maxConcurrentBookings: 3,
+        maxDailyBookings: 10,
+        activeBookings: 1,
+        dayBookings: 1,
+        remainingConcurrent: 2,
+        remainingDaily: 9,
+        hasCapacity: true,
+      },
+    };
+  if (path === "/api/v1/merchant-application") return { application: null };
+  if (path === "/api/v1/admin/merchant-applications")
+    return {
+      items: [
+        {
+          id: "55555555-5555-4555-8555-555555555555",
+          business_name: "Sample Electricals",
+          locality: "Tanuku",
+          contact_phone: "+919999999999",
+          service_categories: ["electrician"],
+          status: "pending",
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/admin/merchants")
+    return {
+      items: [
+        {
+          id: "66666666-6666-4666-8666-666666666666",
+          business_name: "Sample Electricals",
+          locality: "Tanuku",
+          verification_status: "verified",
+          accepting_jobs: true,
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/admin/bookings") return { items: [booking], pagination };
+  if (path === "/api/v1/admin/audit-log")
+    return {
+      items: [
+        {
+          id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          actor_role: "admin",
+          actor_id: "sample-admin",
+          action: "merchant.approved",
+          entity_type: "merchant",
+          entity_id: "66666666-6666-4666-8666-666666666666",
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
+      ],
+      pagination,
+    };
+  if (path === "/api/v1/support/requests" || path === "/api/v1/support/inbox")
+    return { items: [ticket], nextCursor: null };
+  return undefined;
+}
+
+type AuthenticatedRoute = { path: string; ariaCurrent?: boolean };
+
+const authenticatedRoutes: { role: string; routes: AuthenticatedRoute[] }[] = [
+  {
+    role: "customer",
+    routes: [
+      { path: "/customer/book/new" },
+      { path: "/customer/bookings", ariaCurrent: true },
+      { path: `/customer/bookings/${BOOKING_ID}`, ariaCurrent: true },
+      { path: "/customer/addresses", ariaCurrent: true },
+      { path: "/customer/addresses/new", ariaCurrent: true },
+      { path: "/customer/profile", ariaCurrent: true },
+      { path: "/customer/notifications", ariaCurrent: true },
+      { path: "/customer/disputes" },
+      { path: "/customer/settings/language" },
+      { path: "/customer/settings/privacy" },
+      { path: "/customer/settings/delete-account" },
+      { path: "/customer/support", ariaCurrent: true },
+      { path: "/merchant/onboarding" },
+    ],
+  },
+  {
+    role: "merchant",
+    routes: [
+      { path: "/merchant", ariaCurrent: true },
+      { path: "/merchant/requests", ariaCurrent: true },
+      { path: "/merchant/jobs", ariaCurrent: true },
+      { path: "/merchant/technicians", ariaCurrent: true },
+      { path: "/merchant/availability", ariaCurrent: true },
+      { path: "/merchant/verification", ariaCurrent: true },
+      { path: "/merchant/pricing", ariaCurrent: true },
+      { path: "/merchant/analytics", ariaCurrent: true },
+      { path: "/merchant/disputes", ariaCurrent: true },
+      { path: "/merchant/notifications", ariaCurrent: true },
+      { path: "/merchant/profile", ariaCurrent: true },
+      { path: "/merchant/support", ariaCurrent: true },
+    ],
+  },
+  {
+    role: "technician",
+    routes: [
+      { path: "/technician", ariaCurrent: true },
+      { path: "/technician/upcoming", ariaCurrent: true },
+      { path: "/technician/notifications", ariaCurrent: true },
+      { path: "/technician/profile", ariaCurrent: true },
+      { path: "/technician/support", ariaCurrent: true },
+    ],
+  },
+  {
+    role: "admin",
+    routes: [
+      { path: "/admin", ariaCurrent: true },
+      { path: "/admin/bookings", ariaCurrent: true },
+      { path: "/admin/merchants", ariaCurrent: true },
+      { path: "/admin/verification", ariaCurrent: true },
+      { path: "/admin/complaints", ariaCurrent: true },
+      { path: "/admin/access/roles", ariaCurrent: true },
+      { path: "/admin/audit", ariaCurrent: true },
+      { path: "/admin/health", ariaCurrent: true },
+      { path: "/admin/notifications", ariaCurrent: true },
+      { path: "/admin/settings", ariaCurrent: true },
+      { path: "/admin/support", ariaCurrent: true },
+    ],
+  },
+];
+
+for (const { role, routes: roleRoutes } of authenticatedRoutes) {
+  for (const { path: route, ariaCurrent } of roleRoutes) {
+    test(`semantics: heading order, landmarks and ids on authenticated ${role} ${route}`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        testInfo.project.name === "demo-fixture",
+        "Production build only; the fixture build is covered separately.",
+      );
+      const unseeded: string[] = [];
+      // Deterministic sampling: no colour or opacity transitions mid-flight.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript(() => {
+        localStorage.setItem("fixhub24-locale", "en-IN");
+        localStorage.setItem(
+          "fixhub24-cookie-consent-v1",
+          JSON.stringify({
+            essential: true,
+            analytics: false,
+            savedAt: "2026-12-17T00:00:00.000Z",
+          }),
+        );
+      });
+      await page.route("**/api/v1/**", async (routeHandler) => {
+        const path = new URL(routeHandler.request().url()).pathname;
+        const seed = seedFor(path, role);
+        if (seed === undefined) {
+          unseeded.push(`${routeHandler.request().method()} ${path}`);
+          return routeHandler.fulfill({
+            status: 404,
+            json: { error: { code: "MOCK_NOT_SEEDED", message: `No mock seeded for ${path}` } },
+          });
+        }
+        return routeHandler.fulfill({ status: 200, json: seed as Record<string, unknown> });
+      });
+      await page.route("**/health/**", (routeHandler) =>
+        routeHandler.fulfill({ status: 200, json: { status: "ok" } }),
+      );
+
+      await gotoReady(page, route);
+      // Settled, populated surface: session check done, no loading state,
+      // no error alert, and every API call was seeded above.
+      await expect(page.getByText("Checking access…")).toHaveCount(0);
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+      await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
+      expect(unseeded, `unseeded API calls on ${route}`).toEqual([]);
+
+      await expectSemantics(page, route, { ariaCurrent });
+    });
+  }
+}
