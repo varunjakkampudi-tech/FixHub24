@@ -126,7 +126,7 @@ h2 { letter-spacing: -0.015em; }
 
 /* Page top, notices, empty states */
 .page-top { padding-block: clamp(1.6rem, 4vw, 2.6rem) 1.2rem; }
-.page-top :is(h1, h2) { font-size: clamp(1.9rem, 4.5vw, 2.9rem); }
+.page-top :is(h1, h2) { font-size: clamp(1.9rem, 4.5vw, 2.9rem); letter-spacing: -0.02em; }
 .page-top p { color: var(--muted-foreground); max-width: 44rem; }
 .breadcrumb { display: flex; gap: 0.5rem; font-size: 0.88rem; color: var(--muted-foreground); font-weight: 600; }
 .notice {
