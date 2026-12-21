@@ -242,7 +242,7 @@ export function RealBookingPage() {
       setAddressId(result.item.id);
       setSavedAddress(true);
       setIdempotencyKey("");
-    } catch (cause) {
+    } catch {
       setError(t("bookingTheAddressCouldNotBeSaved"));
     } finally {
       setBusy(false);
