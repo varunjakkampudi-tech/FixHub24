@@ -1,29 +1,5 @@
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 
-/** Public API origin for split deployments (Pages frontend + API host).
- * Empty = same-origin /api (local proxy / single-host). HTTPS required
- * except loopback dev. Invalid values fail closed to same-origin. */
-export function normalizeApiBaseUrl(raw: string | undefined): string {
-  if (!raw?.trim()) return "";
-  try {
-    const url = new URL(raw.trim());
-    const loopback = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-    if ((url.protocol !== "https:" && !loopback) || url.username || url.password) return "";
-    return url.origin + url.pathname.replace(/\/+$/, "");
-  } catch { return ""; }
-}
-export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_FIXHUB24_API_BASE_URL);
-export function apiUrl(path: string): string {
-  return API_BASE_URL && path.startsWith("/api/") ? `${API_BASE_URL}${path}` : path;
-}
-let memoryCsrfToken: string | undefined;
-function captureCsrf(body: unknown) {
-  if (body && typeof body === "object" && "csrfToken" in body) {
-    const v = (body as {csrfToken?: unknown}).csrfToken;
-    if (typeof v === "string" && v) memoryCsrfToken = v;
-  }
-}
-
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -78,7 +54,6 @@ async function fetchWithTimeout(
 }
 
 function csrfToken(): string | undefined {
-  if (memoryCsrfToken) return memoryCsrfToken;
   if (typeof document === "undefined") return undefined;
   const value = document.cookie
     .split(";")
@@ -100,7 +75,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const csrf = csrfToken();
   if (csrf && init.method && init.method.toUpperCase() !== "GET") headers.set("x-csrf-token", csrf);
   const response = await fetchWithTimeout(
-    apiUrl(path),
+    path,
     { ...init, headers, credentials: "include" },
     API_REQUEST_TIMEOUT_MS,
   );
@@ -144,7 +119,6 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       "INVALID_RESPONSE",
       "The service returned an unexpected response. Please try again.",
     );
-  captureCsrf(body);
   return body as T;
 }
 
@@ -156,7 +130,7 @@ export async function resolveApiSession(): Promise<ApiSession> {
   if (DEMO_MODE_ENABLED) return { mode: "demo", roles: [] };
   try {
     const response = await fetchWithTimeout(
-      apiUrl("/api/v1/auth/me"),
+      "/api/v1/auth/me",
       {
         credentials: "include",
         headers: { accept: "application/json" },
@@ -168,7 +142,6 @@ export async function resolveApiSession(): Promise<ApiSession> {
     if (response.status === 401) return { mode: "unauthenticated", roles: [] };
     if (!response.ok) return { mode: "unavailable", roles: [] };
     const result = (await response.json()) as { authenticated?: unknown; roles?: unknown };
-    captureCsrf(result);
     const roles = Array.isArray(result.roles)
       ? result.roles.filter((role): role is string => typeof role === "string")
       : [];

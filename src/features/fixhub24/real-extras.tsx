@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { apiRequest, apiUrl } from "./api-client";
+import { apiRequest } from "./api-client";
 import { useFixHub24 } from "./context";
 import {
   ActionStatus,
@@ -15,7 +15,7 @@ import {
 
 function download(path: string) {
   const a = document.createElement("a");
-  a.href = apiUrl(path);
+  a.href = path;
   a.rel = "noopener";
   document.body.appendChild(a);
   a.click();

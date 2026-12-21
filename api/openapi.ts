@@ -2151,14 +2151,14 @@ const baseDocument = {
         in: "cookie",
         name: "__Host-fixhub24_session",
         description:
-          "HttpOnly session cookie set by POST /api/v1/auth/verify (SameSite=Lax (None for approved cross-site frontend), Path=/, 14-day Max-Age; Secure in production). Production uses the __Host- prefixed name shown here; non-production uses fixhub24_session. Both this cookie and csrfCookie must be presented on every authenticated request.",
+          "HttpOnly session cookie set by POST /api/v1/auth/verify (SameSite=Lax, Path=/, 14-day Max-Age; Secure in production). Production uses the __Host- prefixed name shown here; non-production uses fixhub24_session. Both this cookie and csrfCookie must be presented on every authenticated request.",
       },
       csrfCookie: {
         type: "apiKey",
         in: "cookie",
         name: "__Host-fixhub24_csrf",
         description:
-          "CSRF cookie set alongside the session cookie (not HttpOnly, SameSite=Lax (None for approved cross-site frontend), Path=/, 14-day Max-Age; Secure in production). Production uses the __Host- prefixed name shown here; non-production uses fixhub24_csrf. Required on every authenticated request, including safe methods.",
+          "CSRF cookie set alongside the session cookie (not HttpOnly, SameSite=Lax, Path=/, 14-day Max-Age; Secure in production). Production uses the __Host- prefixed name shown here; non-production uses fixhub24_csrf. Required on every authenticated request, including safe methods.",
       },
       csrfHeader: {
         type: "apiKey",
@@ -3191,7 +3191,7 @@ const baseDocument = {
       },
       AuthenticatedSession: {
         type: "object",
-        required: ["authenticated", "subjectId", "roles", "csrfToken"],
+        required: ["authenticated", "subjectId", "roles"],
         properties: {
           authenticated: { const: true },
           subjectId: { type: "string", format: "uuid" },
@@ -3199,7 +3199,6 @@ const baseDocument = {
             type: "array",
             items: { $ref: "#/components/schemas/Role" },
           },
-          csrfToken: { type: "string" },
         },
       },
       CustomerAddressInput: {
@@ -3299,9 +3298,8 @@ const baseDocument = {
         properties: {
           authenticated: { const: true },
           roles: { type: "array", items: { $ref: "#/components/schemas/Role" } },
-          csrfToken: { type: "string" },
         },
-        required: ["authenticated", "roles", "csrfToken"],
+        required: ["authenticated", "roles"],
       },
       AccountDeletionAccepted: {
         type: "object",

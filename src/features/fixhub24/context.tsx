@@ -9,7 +9,7 @@ import {
 } from "react";
 import { messages, type MessageKey, type Locale } from "./locales";
 import { StoreContext, type Draft } from "./store-context";
-import { API_BASE_URL, apiRequest, resolveApiSession } from "./api-client";
+import { apiRequest, resolveApiSession } from "./api-client";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { bilingualMetaTitle, metaTitleTe } from "./meta-titles";
 import { absoluteUrl, jsonLdScript, siteUrl } from "./seo";
@@ -77,9 +77,8 @@ function writeLocale(next: Locale) {
   for (const listener of localeListeners) listener();
 }
 
-/** Same-origin guests skip API calls; cross-origin cookie is unreadable, so probe session. */
+/** The CSRF cookie is only issued with a session, so guests skip API calls. */
 function hasSessionCookie(): boolean {
-  if (API_BASE_URL) return true;
   return document.cookie.split(";").some((part) => {
     const name = part.trim().split("=")[0];
     return name === "fixhub24_csrf" || name === "__Host-fixhub24_csrf";
