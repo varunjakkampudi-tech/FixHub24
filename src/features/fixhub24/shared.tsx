@@ -476,6 +476,10 @@ export function BottomNav({
                 [CircleHelp, "/help", "help"],
                 [UserRound, "/customer/profile", "profile"],
               ];
+  const activeDest = items
+    .map(([, to]) => to as string)
+    .filter((dest) => (dest === "/" ? path === "/" : path === dest || path.startsWith(`${dest}/`)))
+    .sort((a, b) => b.length - a.length)[0];
   return (
     <nav className="bottom-nav" aria-label={t("primaryNav")}>
       {items.map(([Icon, to, key]) => {
@@ -485,10 +489,8 @@ export function BottomNav({
           <Link
             key={dest}
             to={dest}
-            className={(dest === "/" ? path === "/" : path.startsWith(dest)) ? "active" : ""}
-            aria-current={
-              (dest === "/" ? path === "/" : path.startsWith(dest)) ? "page" : undefined
-            }
+            className={dest === activeDest ? "active" : ""}
+            aria-current={dest === activeDest ? "page" : undefined}
           >
             <I aria-hidden="true" />
             <span className="bottom-nav-label">{t(key as MessageKey)}</span>
@@ -533,17 +535,19 @@ export function CategoryGrid() {
   // Production: static service catalogue only; no fictional providers.
   const staticGrid = (
     <div className="category-grid">
-      {categories.map((c) => (
-        <Link
-          to="/services/$category"
-          params={{ category: c.id }}
-          className="category-link"
-          key={c.id}
-        >
-          <CategoryIcon id={c.id} />
-          <span>{locale === "te-IN" ? c.te : c.en}</span>
-        </Link>
-      ))}
+      {categories
+        .filter((c) => ["electrician", "plumbing", "ac", "appliances"].includes(c.id))
+        .map((c) => (
+          <Link
+            to="/services/$category"
+            params={{ category: c.id }}
+            className="category-link"
+            key={c.id}
+          >
+            <CategoryIcon id={c.id} />
+            <span>{locale === "te-IN" ? c.te : c.en}</span>
+          </Link>
+        ))}
     </div>
   );
   if (!demo) return staticGrid;

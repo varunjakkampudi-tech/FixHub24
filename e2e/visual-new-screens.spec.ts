@@ -241,7 +241,8 @@ function seedFor(path: string, role: string, query = ""): unknown {
   if (/^\/api\/v1\/bookings\/[^/]+\/photos$/.test(path))
     return { items: [], maxPhotosPerBooking: 10, maxPhotoBytes: 5242880 };
   if (path === "/api/v1/customer/addresses") return { items: [address], pagination };
-  if (path === "/api/v1/disputes" || path === "/api/v1/customer/disputes") return { items: [dispute], pagination };
+  if (path === "/api/v1/disputes" || path === "/api/v1/customer/disputes")
+    return { items: [dispute], pagination };
   if (path === "/api/v1/technician/jobs") return { items: [booking], pagination };
   if (path === "/api/v1/merchant/services") return { items: [service], pagination };
   if (path === "/api/v1/merchant/technicians")
@@ -368,7 +369,10 @@ for (const [name, role, route] of screens) {
     await page.waitForLoadState("domcontentloaded");
     await page.locator("main, #main").first().waitFor({ state: "visible", timeout: 15000 });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(800);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() =>
+      Promise.all(Array.from(document.images, (img) => img.decode().catch(() => undefined))),
+    );
     expect(unseeded, `unseeded API calls on ${route}`).toEqual([]);
     await expect(page.getByRole("heading", { name: /did not load/i })).toHaveCount(0);
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });

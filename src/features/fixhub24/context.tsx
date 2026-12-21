@@ -11,6 +11,7 @@ import { messages, type MessageKey, type Locale } from "./locales";
 import { StoreContext, type Draft } from "./store-context";
 import { apiRequest, resolveApiSession } from "./api-client";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { bilingualMetaTitle, metaTitleTe } from "./meta-titles";
 
 const LOCALE_STORAGE_KEY = "fixhub24-locale";
 
@@ -213,16 +214,19 @@ export function useFixHub24() {
 const siteUrl = (import.meta.env.VITE_FIXHUB24_SITE_URL as string | undefined)?.replace(/\/$/, "");
 
 export function meta(title: string, privatePage = false, path?: string) {
-  const description = `${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
+  const pageTitle = bilingualMetaTitle(title);
+  const description = `${metaTitleTe(title)} · తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. ${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
   const canonical = siteUrl && path ? `${siteUrl}${path}` : undefined;
   return {
     meta: [
-      { title: `${title} | FixHub24` },
+      { title: pageTitle },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} | FixHub24` },
+      { property: "og:title", content: pageTitle },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "FixHub24" },
+      { property: "og:locale", content: "te_IN" },
+      { property: "og:locale:alternate", content: "en_IN" },
       {
         property: "og:image",
         content: siteUrl ? `${siteUrl}/icon-512.png` : "/icon-512.png",

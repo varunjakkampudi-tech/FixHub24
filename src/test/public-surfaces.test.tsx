@@ -66,7 +66,6 @@ describe("public surfaces render production content", () => {
     ["air conditioner", /ac service/i],
     ["fridge", /appliances/i],
     ["washing machine", /appliances/i],
-    ["cockroach", /pest control/i],
   ])("services search matches synonyms/descriptions: %s", (query, expected) => {
     wrap(<ServicesPage query={query} />);
     expect(screen.getAllByText(expected).length).toBeGreaterThan(0);

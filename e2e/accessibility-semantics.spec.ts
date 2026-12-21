@@ -25,7 +25,10 @@ const routes = [
 async function seed(page: Page, locale = "en-IN") {
   await page.addInitScript((value) => {
     window.localStorage.setItem("fixhub24-locale", value);
-    window.localStorage.setItem("fixhub24-cookie-consent-v1", "essential");
+    window.localStorage.setItem(
+      "fixhub24-cookie-consent-v1",
+      JSON.stringify({ essential: true, analytics: false, savedAt: "2026-12-17T00:00:00.000Z" }),
+    );
   }, locale);
 }
 
@@ -55,8 +58,7 @@ async function collectSemantics(page: Page): Promise<Semantics> {
         style.display !== "none" && style.visibility !== "hidden" && el.getClientRects().length > 0
       );
     };
-    const describe = (el: Element) =>
-      `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`;
+    const describe = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`;
     const mains = new Set(document.querySelectorAll('main, [role="main"]'));
     const main = document.querySelector("main");
     const headings = main
@@ -111,11 +113,7 @@ async function collectSemantics(page: Page): Promise<Semantics> {
   });
 }
 
-async function expectSemantics(
-  page: Page,
-  route: string,
-  options: { ariaCurrent?: boolean } = {},
-) {
+async function expectSemantics(page: Page, route: string, options: { ariaCurrent?: boolean } = {}) {
   const semantics = await collectSemantics(page);
 
   expect(semantics.lang, `${route}: document lang`).toMatch(/^en/i);

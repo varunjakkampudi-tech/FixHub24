@@ -94,12 +94,10 @@ export function RealBookingPage() {
           setSavedAddress(true);
         }
       })
-      .catch((cause: unknown) => {
+      .catch(() => {
         if (active)
           setError(
-            cause instanceof Error
-              ? cause.message
-              : bookingText("bookingCouldNotLoadServicesAndSavedAddresses", te ? "te-IN" : "en-IN"),
+            bookingText("bookingCouldNotLoadServicesAndSavedAddresses", te ? "te-IN" : "en-IN"),
           );
       })
       .finally(() => {
@@ -244,8 +242,8 @@ export function RealBookingPage() {
       setAddressId(result.item.id);
       setSavedAddress(true);
       setIdempotencyKey("");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("bookingTheAddressCouldNotBeSaved"));
+    } catch {
+      setError(t("bookingTheAddressCouldNotBeSaved"));
     } finally {
       setBusy(false);
     }

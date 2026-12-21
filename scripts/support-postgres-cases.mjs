@@ -1,6 +1,6 @@
 // Called only by the isolated synthetic PostgreSQL proof runner. No external email/provider calls.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import request from "supertest";
 import { createApiApp } from "../api/app.ts";
 
@@ -11,7 +11,7 @@ export async function verifySupportRequests(pool, foreignBookingId) {
     databasePool: pool,
     marketplacePool: pool,
     authConfig: {
-      hmacSecret: "isolated-support-proof-only-secret-over-32-bytes",
+      hmacSecret: randomBytes(32).toString("hex"),
       production: false,
       webOrigins: [],
     },

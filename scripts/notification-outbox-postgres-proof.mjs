@@ -5,7 +5,7 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { access, mkdtemp, realpath, rm } from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
@@ -227,7 +227,7 @@ async function runProof() {
   assert.match(statusConstraint.rows[0]?.definition ?? "", /uncertain/);
 
   const key = Buffer.alloc(32, 71);
-  const hmacSecret = "temporary-proof-only-secret-material";
+  const hmacSecret = randomBytes(32).toString("hex");
   const customerId = "00000000-0000-4000-8000-000000000101";
   const merchantId = "00000000-0000-4000-8000-000000000102";
   const bookingId = "00000000-0000-4000-8000-000000000103";

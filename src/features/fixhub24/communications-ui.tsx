@@ -519,7 +519,12 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                     : "No account connected. Both WhatsApp sandbox sends and production sends remain disabled."}
                 </p>
                 <Button asChild variant="outline">
-                  <a href={`${import.meta.env.BASE_URL}fixhub24-communications-guide.md`} download>
+                  <a
+                    href={
+                      "https://github.com/varunjakkampudi-tech/FixHub24/blob/develop/docs/fixhub24-communications-guide.md"
+                    }
+                    download
+                  >
                     {t("guide")}
                   </a>
                 </Button>

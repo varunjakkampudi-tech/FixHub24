@@ -196,7 +196,9 @@ describe("demo booking wizard steps", () => {
     expect(document.body.textContent).toMatch(/SAMPLE 1/);
 
     fireEvent.click(screen.getByRole("button", { name: /submit demo request/i }));
-    expect(await screen.findByText(/acknowledge the preview/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/please acknowledge this before continuing/i),
+    ).toBeInTheDocument();
     expect(navigate).not.toHaveBeenCalled();
 
     const consent = screen

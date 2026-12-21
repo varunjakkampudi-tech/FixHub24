@@ -108,25 +108,24 @@ function AppCompleteDemo({ id }: { id: string }) {
           >
             <fieldset>
               <legend className="app-h2">{tr("Rate your experience", "మీ అనుభవాన్ని రేట్ చేయండి")}</legend>
-              <div
-                className="app-stars"
-                role="radiogroup"
-                aria-label={tr("Star rating", "స్టార్ రేటింగ్")}
-              >
+              <div className="app-stars">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    type="button"
-                    key={n}
-                    role="radio"
-                    aria-checked={stars === n}
-                    aria-label={tr(
-                      `${n} ${n === 1 ? "star" : "stars"}`,
-                      `${n} ${n === 1 ? "స్టార్" : "స్టార్‌లు"}`,
-                    )}
-                    onClick={() => setStars(n)}
-                  >
-                    <Star className={stars >= n ? "on" : ""} />
-                  </button>
+                  <label key={n}>
+                    <span className="sr-only">
+                      {tr(
+                        `${n} ${n === 1 ? "star" : "stars"}`,
+                        `${n} ${n === 1 ? "స్టార్" : "స్టార్‌లు"}`,
+                      )}
+                    </span>
+                    <input
+                      type="radio"
+                      name="star-rating"
+                      className="sr-only"
+                      checked={stars === n}
+                      onChange={() => setStars(n)}
+                    />
+                    <Star aria-hidden="true" className={stars >= n ? "on" : ""} />
+                  </label>
                 ))}
               </div>
             </fieldset>

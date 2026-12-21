@@ -57,13 +57,8 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
           setLastUpdated(new Date());
         } else setItems((result as { items: Booking[] }).items);
       })
-      .catch((cause: unknown) => {
-        if (active)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : bookingText("bookingCouldNotLoadBookings", te ? "te-IN" : "en-IN"),
-          );
+      .catch(() => {
+        if (active) setError(bookingText("bookingCouldNotLoadBookings", te ? "te-IN" : "en-IN"));
       })
       .finally(() => {
         if (active) setLoadedKey(loadKey);
@@ -91,9 +86,9 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
         setBooking(result.booking);
         setLastUpdated(new Date());
       }
-    } catch (cause) {
+    } catch {
       if (currentBookingId.current === requestedId) {
-        setError(cause instanceof Error ? cause.message : t("bookingWeCouldNotRefreshThisBooking"));
+        setError(t("bookingWeCouldNotRefreshThisBooking"));
       }
     } finally {
       setRefreshing(false);
@@ -145,10 +140,8 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       setBooking({ ...booking, status: "completed" });
       setActionMessage(t("bookingCompletionConfirmedYouCanNowRateThe"));
       setConfirmComplete(false);
-    } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("bookingCompletionCouldNotBeSavedPleaseRetry"),
-      );
+    } catch {
+      setActionError(t("bookingCompletionCouldNotBeSavedPleaseRetry"));
     } finally {
       setActionBusy(false);
     }
@@ -174,10 +167,8 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       setBooking({ ...booking, customer_quote_accepted: true });
       setActionMessage(t("bookingYouApprovedTheDisplayedCashPrice"));
       setConfirmQuote(false);
-    } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("bookingQuoteApprovalCouldNotBeSavedPlease"),
-      );
+    } catch {
+      setActionError(t("bookingQuoteApprovalCouldNotBeSavedPlease"));
     } finally {
       setActionBusy(false);
     }
@@ -206,10 +197,8 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
         customer_review: result.review.comment,
       });
       setActionMessage(t("bookingThankYouYourRatingHasBeenRecorded"));
-    } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("bookingYourRatingCouldNotBeSavedPlease"),
-      );
+    } catch {
+      setActionError(t("bookingYourRatingCouldNotBeSavedPlease"));
     } finally {
       setActionBusy(false);
     }

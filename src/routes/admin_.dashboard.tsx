@@ -4,7 +4,7 @@ import { AdminPage } from "@/features/fixhub24/workspaces";
 import { DEMO_MODE_ENABLED } from "@/features/fixhub24/demo-mode";
 import { meta } from "@/features/fixhub24/context";
 export const Route = createFileRoute("/admin_/dashboard")({
-  head: () => meta("FixHub24 demo dashboard", true),
+  head: () => meta("Admin · Dashboard", true),
   component: Screen,
 });
 function Screen() {

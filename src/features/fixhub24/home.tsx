@@ -88,15 +88,15 @@ export function HomePage() {
                 src={technicianImage960}
                 srcSet={`${technicianImage640} 640w, ${technicianImage960} 960w, ${technicianImage1024} 1024w, ${technicianImage1280} 1280w`}
                 sizes="(max-width: 820px) calc(100vw - 32px), 560px"
-                alt="A local service technician with tools in an Andhra Pradesh neighbourhood"
+                alt={t("heroAlt")}
                 width={1536}
                 height={1024}
                 fetchPriority="high"
                 decoding="async"
               />
               <figcaption className="hero-caption">
-                <span lang="te">మీ ఇంటి సేవలు ఇప్పుడు మరింత సులభం</span>
-                <span aria-hidden="true">TANUKU</span>
+                <span>{t("heroCaption")}</span>
+                <span>{t("photosIllustrative")}</span>
               </figcaption>
             </figure>
           </div>

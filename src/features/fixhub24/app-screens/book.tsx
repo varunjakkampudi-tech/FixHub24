@@ -161,28 +161,41 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
             </Link>
           </div>
         )}
-        <h2 className="app-h2">{tr("Preferred date", "అనుకూల తేదీ")}</h2>
-        <div className="app-chips" role="radiogroup">
-          {days.map((d) => (
-            <button
-              key={d.iso}
-              role="radio"
-              aria-checked={date === d.iso}
-              onClick={() => setDate(d.iso)}
-            >
-              <span>{d.week}</span>
-              {d.label}
-            </button>
-          ))}
-        </div>
-        <h2 className="app-h2">{tr("Preferred time", "అనుకూల సమయం")}</h2>
-        <div className="app-chips" role="radiogroup">
-          {slots.map(([k, en, te]) => (
-            <button key={k} role="radio" aria-checked={slot === k} onClick={() => setSlot(k)}>
-              {L(locale, en, te)}
-            </button>
-          ))}
-        </div>
+        <fieldset className="app-chips-fieldset">
+          <legend className="app-h2">{tr("Preferred date", "అనుకూల తేదీ")}</legend>
+          <div className="app-chips">
+            {days.map((d) => (
+              <label key={d.iso} className={date === d.iso ? "on" : ""}>
+                <input
+                  type="radio"
+                  name="booking-date"
+                  className="sr-only"
+                  checked={date === d.iso}
+                  onChange={() => setDate(d.iso)}
+                />
+                <span>{d.week}</span>
+                {d.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="app-chips-fieldset">
+          <legend className="app-h2">{tr("Preferred time", "అనుకూల సమయం")}</legend>
+          <div className="app-chips">
+            {slots.map(([k, en, te]) => (
+              <label key={k} className={slot === k ? "on" : ""}>
+                <input
+                  type="radio"
+                  name="booking-time"
+                  className="sr-only"
+                  checked={slot === k}
+                  onChange={() => setSlot(k)}
+                />
+                {L(locale, en, te)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="app-h2 block" htmlFor="notes">
           {tr("Additional notes (optional)", "అదనపు వివరాలు (ఐచ్ఛికం)")}
         </label>

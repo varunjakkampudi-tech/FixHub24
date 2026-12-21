@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -74,13 +74,40 @@ export function CookieConsentBanner() {
     () => false,
   );
   const [dismissed, setDismissed] = useState(false);
-  if (!needsConsent || dismissed) return null;
+  const bannerRef = useRef<HTMLElement | null>(null);
+  const visible = needsConsent && !dismissed;
+  // Focus-not-obscured reserve (WCAG 2.4.11): publish the banner's real
+  // footprint (height + bottom offset, any locale/zoom/width) so CSS can
+  // keep scrolled-to and end-of-page controls clear of it. Removed as
+  // soon as a choice is made or the banner unmounts.
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!visible || !el) return;
+    const root = document.documentElement;
+    const publish = () => {
+      const rect = el.getBoundingClientRect();
+      root.style.setProperty(
+        "--cookie-banner-offset",
+        `${Math.max(0, Math.ceil(window.innerHeight - rect.top))}px`,
+      );
+    };
+    publish();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(publish) : null;
+    observer?.observe(el);
+    window.addEventListener("resize", publish);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", publish);
+      root.style.removeProperty("--cookie-banner-offset");
+    };
+  }, [visible]);
+  if (!visible) return null;
   const choose = (analytics: boolean) => {
     saveCookieConsent(analytics);
     setDismissed(true);
   };
   return (
-    <section aria-label={t("cookieBannerTitle")} className="cookie-banner">
+    <section ref={bannerRef} aria-label={t("cookieBannerTitle")} className="cookie-banner">
       <div className="cookie-banner-inner">
         <p className="cookie-banner-text">
           <strong>{t("cookieBannerTitle")}.</strong> {t("cookieBannerDesc")}{" "}

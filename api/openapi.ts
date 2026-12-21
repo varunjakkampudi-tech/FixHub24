@@ -257,7 +257,10 @@ const baseDocument = {
               schema: {
                 type: "object",
                 required: ["email"],
-                properties: { email: { type: "string", format: "email" } },
+                properties: {
+                  email: { type: "string", format: "email" },
+                  locale: { type: "string", enum: ["en-IN", "te-IN"] },
+                },
                 additionalProperties: false,
               },
             },

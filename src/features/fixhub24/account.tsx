@@ -192,7 +192,7 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
         if (active) {
           setStage(cause instanceof ApiError && cause.status === 404 ? "unavailable" : "ready");
           if (!(cause instanceof ApiError && cause.status === 404))
-            setError(cause instanceof Error ? cause.message : "Request failed");
+            setError(te ? "అభ్యర్థన విఫలమైంది." : "Request failed. Please try again.");
         }
       });
     return () => {
@@ -219,14 +219,8 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
       setMessage(
         result.message ?? (te ? "ఈ నంబర్ ఇప్పటికే ధృవీకరించబడింది." : "This number is already verified."),
       );
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : te
-            ? "కోడ్ పంపలేకపోయాం."
-            : "We could not request a verification code.",
-      );
+    } catch {
+      setError(te ? "కోడ్ పంపలేకపోయాం." : "We could not request a verification code.");
     } finally {
       setBusy(false);
     }
@@ -248,14 +242,8 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
       setCode("");
       setConsent(false);
       setMessage(te ? "WhatsApp నంబర్ ధృవీకరించబడింది." : "Your WhatsApp number is verified.");
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : te
-            ? "కోడ్ ధృవీకరించలేకపోయాం."
-            : "We could not verify that code.",
-      );
+    } catch {
+      setError(te ? "కోడ్ ధృవీకరించలేకపోయాం." : "We could not verify that code.");
     } finally {
       setBusy(false);
     }
@@ -274,14 +262,8 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
       setContact((current) => (current ? { ...current, consented: false } : current));
       setStage("ready");
       setMessage(te ? "WhatsApp సమ్మతి ఉపసంహరించబడింది." : "WhatsApp consent has been withdrawn.");
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : te
-            ? "సమ్మతిని ఉపసంహరించలేకపోయాం."
-            : "We could not withdraw consent.",
-      );
+    } catch {
+      setError(te ? "సమ్మతిని ఉపసంహరించలేకపోయాం." : "We could not withdraw consent.");
     } finally {
       setBusy(false);
     }
@@ -482,14 +464,8 @@ function LiveDeletionRequest() {
         body: JSON.stringify({ confirm: true }),
       });
       setRequestId(result.requestId);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : te
-            ? "అభ్యర్థన నమోదు కాలేదు."
-            : "The request could not be recorded.",
-      );
+    } catch {
+      setError(te ? "అభ్యర్థన నమోదు కాలేదు." : "The request could not be recorded.");
     } finally {
       setBusy(false);
     }

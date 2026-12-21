@@ -28,7 +28,10 @@ const routes: Array<{ name: string; path: string }> = [
 async function prepare(page: Page, path: string): Promise<void> {
   await page.addInitScript(() => {
     window.localStorage.setItem("fixhub24-locale", "en-IN");
-    window.localStorage.setItem("fixhub24-cookie-choice", "essential");
+    window.localStorage.setItem(
+      "fixhub24-cookie-consent-v1",
+      JSON.stringify({ essential: true, analytics: false, savedAt: "2026-12-17T00:00:00.000Z" }),
+    );
   });
   await page.goto(path);
   await page.evaluate(() => document.fonts.ready);

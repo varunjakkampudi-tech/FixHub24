@@ -453,10 +453,16 @@ export function createBookingPhotoHandlers(
         return { status: 201, photo: inserted.rows[0] };
       });
     } catch (error) {
-      if (stored) await storage.delete(storageKey).catch(() => undefined);
+      if (stored)
+        await storage
+          .delete(storageKey)
+          .catch(() => console.warn("photo storage cleanup failed", { storageKey }));
       throw error;
     }
-    if (result.status !== 201 && stored) await storage.delete(storageKey).catch(() => undefined);
+    if (result.status !== 201 && stored)
+      await storage
+        .delete(storageKey)
+        .catch(() => console.warn("photo storage cleanup failed", { storageKey }));
 
     response.setHeader("Cache-Control", "no-store");
     if (result.status === 404) return bookingNotFound(response);
@@ -592,7 +598,9 @@ export function createBookingPhotoHandlers(
     // Row first, file second: if file removal fails the photo is already
     // unreachable through the API and the orphan is a storage sweep's job,
     // never a visible photo whose bytes vanished underneath it.
-    await storage.delete(result.storageKey).catch(() => undefined);
+    await storage
+      .delete(result.storageKey)
+      .catch(() => console.warn("photo storage cleanup failed", { storageKey: result.storageKey }));
     return response
       .status(200)
       .json({ item: { id: photoId.data, bookingId: bookingId.data, deleted: true } });

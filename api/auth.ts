@@ -23,7 +23,27 @@ export type AuthConfig = {
   webOrigins: string[];
 };
 
-export type EmailSender = (email: string, code: string) => Promise<void>;
+export type EmailLocale = "en-IN" | "te-IN";
+export type EmailSender = (email: string, code: string, locale?: EmailLocale) => Promise<void>;
+
+const authMessages = {
+  invalidEmail: {
+    "en-IN": "Enter a valid email address.",
+    "te-IN": "సరైన ఇమెయిల్ చిరునామా నమోదు చేయండి.",
+  },
+  rateLimited: {
+    "en-IN": "Too many sign-in attempts. Please try again later.",
+    "te-IN": "సైన్-ఇన్ ప్రయత్నాలు ఎక్కువయ్యాయి. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+  },
+  delivery: {
+    "en-IN": "Sign-in email could not be sent. Please try again later.",
+    "te-IN": "సైన్-ఇన్ ఇమెయిల్ పంపలేకపోయాం. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+  },
+  sent: {
+    "en-IN": "If this address can receive sign-in messages, a code has been sent.",
+    "te-IN": "ఈ చిరునామాకు సైన్-ఇన్ సందేశాలు అందగలిగితే, కోడ్ పంపాం.",
+  },
+} as const;
 
 export function authConfigFromEnvironment(environment: NodeJS.ProcessEnv): AuthConfig | null {
   const secret = environment.AUTH_HMAC_SECRET;
@@ -102,11 +122,17 @@ export function createAuthHandlers(
   sendEmail: EmailSender,
 ) {
   async function requestCode(request: Request, response: Response) {
-    const parsed = z.object({ email: emailSchema }).strict().safeParse(request.body);
+    const parsed = z
+      .object({ email: emailSchema, locale: z.enum(["en-IN", "te-IN"]).optional() })
+      .strict()
+      .safeParse(request.body);
+    // Locale only selects message/email language; it never changes
+    // status, timing or account-existence behaviour.
+    const locale: EmailLocale = parsed.success && parsed.data.locale ? parsed.data.locale : "te-IN";
     if (!parsed.success)
-      return response
-        .status(400)
-        .json({ error: { code: "INVALID_INPUT", message: "Enter a valid email address." } });
+      return response.status(400).json({
+        error: { code: "INVALID_INPUT", message: authMessages.invalidEmail[locale] },
+      });
 
     const email = parsed.data.email;
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -155,12 +181,12 @@ export function createAuthHandlers(
       return response.status(429).json({
         error: {
           code: "RATE_LIMITED",
-          message: "Too many sign-in attempts. Please try again later.",
+          message: authMessages.rateLimited[locale],
         },
       });
 
     try {
-      await sendEmail(email, code);
+      await sendEmail(email, code, parsed.data.locale);
     } catch {
       await pool.connect().then(async (client) => {
         try {
@@ -175,13 +201,13 @@ export function createAuthHandlers(
       return response.status(503).json({
         error: {
           code: "DELIVERY_UNAVAILABLE",
-          message: "Sign-in email could not be sent. Please try again later.",
+          message: authMessages.delivery[locale],
         },
       });
     }
     return response
       .status(202)
-      .json({ message: "If this address can receive sign-in messages, a code has been sent." });
+      .json({ message: authMessages.sent[locale] });
   }
 
   async function verifyCode(request: Request, response: Response) {

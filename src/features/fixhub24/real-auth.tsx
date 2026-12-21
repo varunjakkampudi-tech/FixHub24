@@ -22,7 +22,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   async function requestEmailCode(emailAddress: string = email) {
     const result = await apiRequest<{ message: string }>("/api/v1/auth/code", {
       method: "POST",
-      body: JSON.stringify({ email: emailAddress }),
+      body: JSON.stringify({ email: emailAddress, locale: te ? "te-IN" : "en-IN" }),
     });
     setMessage(result.message);
   }
