@@ -94,7 +94,7 @@ export function RealBookingPage() {
           setSavedAddress(true);
         }
       })
-      .catch((cause: unknown) => {
+      .catch(() => {
         if (active)
           setError(
             bookingText("bookingCouldNotLoadServicesAndSavedAddresses", te ? "te-IN" : "en-IN"),
