@@ -132,7 +132,7 @@ describe("technician workspace", () => {
       json: { error: { code: "NOT_FOUND", message: "missing" } },
     }));
     ui(<TechnicianJobs />);
-    expect(await screen.findByText(/not available on the server yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/not available yet/)).toBeInTheDocument();
   });
 
   it("gates the workspace on the technician role", async () => {
@@ -553,7 +553,7 @@ describe("customer account", () => {
         <CustomerProfileForm />
       </>,
     );
-    expect((await screen.findAllByText(/not available on the server yet/)).length).toBeGreaterThan(
+    expect((await screen.findAllByText(/not available yet/)).length).toBeGreaterThan(
       0,
     );
   });
