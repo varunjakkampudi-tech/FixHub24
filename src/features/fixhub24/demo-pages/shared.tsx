@@ -157,7 +157,9 @@ export function DemoWorkspace({ role, children }: { role: Role; children: React.
   return (
     <main id="main" className="workspace">
       <aside className="workspace-rail">
-        <h2>{dt(role === "operations" ? "operations" : role, locale)}</h2>
+        <p className="workspace-rail-title">
+          {dt(role === "operations" ? "operations" : role, locale)}
+        </p>
         <nav aria-label={dt(role === "operations" ? "operations" : role, locale)}>
           {list.map(([to, key, Icon]) => {
             const active =

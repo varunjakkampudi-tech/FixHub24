@@ -823,14 +823,14 @@ export function MerchantTeam() {
 
 /* ---------------- Analytics + overview ---------------- */
 
-export function MerchantAnalytics() {
+export function MerchantAnalytics({ as }: { as?: "h2" } = {}) {
   const { t } = useFixHub24();
   const { data, loading, error, reload } = useLoad(() =>
     apiRequest<unknown>("/api/v1/merchant/analytics"),
   );
   return (
     <section className="space-y-5">
-      <PageTop title={t("analyticsTitle")} />
+      <PageTop title={t("analyticsTitle")} as={as} />
       {loading ? (
         <LoadingState />
       ) : error ? (
@@ -847,7 +847,7 @@ export function MerchantOverview() {
   return (
     <div className="space-y-8">
       <MerchantVerificationStatus />
-      <MerchantAnalytics />
+      <MerchantAnalytics as="h2" />
       <p className="text-sm text-muted-foreground">{t("acceptingJobsDesc")}</p>
     </div>
   );

@@ -252,7 +252,7 @@ export function AdminApplications() {
 
 /* ---------------- Merchants list + verification ---------------- */
 
-export function AdminMerchants() {
+export function AdminMerchants({ as }: { as?: "h2" } = {}) {
   const { t } = useFixHub24();
   const [offset, setOffset] = useState(0);
   const action = useAction();
@@ -278,7 +278,7 @@ export function AdminMerchants() {
 
   return (
     <section className="space-y-5">
-      <PageTop title={t("merchantsListTitle")} />
+      <PageTop title={t("merchantsListTitle")} as={as} />
       <ActionStatus message={action.message} error={action.error} />
       {loading ? (
         <LoadingState />

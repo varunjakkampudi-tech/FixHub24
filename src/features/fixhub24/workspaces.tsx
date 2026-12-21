@@ -117,7 +117,7 @@ function Workspace({
           >
             {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
-          <h2>{t(role as MessageKey)}</h2>
+          <p className="workspace-rail-title">{t(role as MessageKey)}</p>
           <nav aria-label={t("primaryNav")}>
             {list.map(([to, key, Icon]) => (
               <Link
@@ -422,7 +422,7 @@ export function AdminPage({ page = "overview" }: { page?: string }) {
     content = (
       <div className="space-y-10">
         <AdminApplications />
-        <AdminMerchants />
+        <AdminMerchants as="h2" />
       </div>
     );
   } else if (page === "merchants" || page === "merchants/$id") {
