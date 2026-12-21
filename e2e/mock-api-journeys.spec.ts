@@ -124,7 +124,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     expect(requests.filter((r) => r.method === "POST")).toEqual([
       expect.objectContaining({
         path: "/api/v1/auth/code",
-        body: { email: "customer@example.test" },
+        body: { email: "customer@example.test", locale: "en-IN" },
       }),
       expect.objectContaining({
         path: "/api/v1/auth/verify",
