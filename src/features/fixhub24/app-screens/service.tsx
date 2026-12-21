@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, IndianRupee, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,21 @@ function AppServiceDemo({ id }: { id: string }) {
   const category = catOf(id);
   const svc = enabledServices(state, cityId).find((s) => s.categoryId === category);
   const price = usePrice(category);
-  const [tab, setTab] = useState<"overview" | "included" | "faq">("overview");
+  const tabs = ["overview", "included", "faq"] as const;
+  const [tab, setTab] = useState<(typeof tabs)[number]>("overview");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  // APG tabs pattern: roving tabindex, Arrow/Home/End move + activate.
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number | null = null;
+    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabs.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    setTab(tabs[next]!);
+    tabRefs.current[next]?.focus();
+  };
   const name = svc?.names[locale] ?? category;
   return (
     <AppShell nav={false}>
@@ -46,9 +60,26 @@ function AppServiceDemo({ id }: { id: string }) {
             {tr("You approve quotes", "కోట్‌కు మీ ఆమోదం అవసరం")}
           </span>
         </div>
-        <div className="app-tabs" role="tablist">
-          {(["overview", "included", "faq"] as const).map((k) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+        <div
+          className="app-tabs"
+          role="tablist"
+          aria-label={tr("Service details", "సేవా వివరాలు")}
+        >
+          {tabs.map((k, index) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              id={`service-tab-${k}`}
+              aria-controls="service-panel"
+              aria-selected={tab === k}
+              tabIndex={tab === k ? 0 : -1}
+              ref={(el) => {
+                tabRefs.current[index] = el;
+              }}
+              onKeyDown={(event) => onTabKeyDown(event, index)}
+              onClick={() => setTab(k)}
+            >
               {k === "overview"
                 ? tr("Overview", "సారాంశం")
                 : k === "included"
@@ -57,6 +88,12 @@ function AppServiceDemo({ id }: { id: string }) {
             </button>
           ))}
         </div>
+        <div
+          role="tabpanel"
+          id="service-panel"
+          aria-labelledby={`service-tab-${tab}`}
+          tabIndex={0}
+        >
         {tab === "overview" && (
           <p className="app-muted">
             {tr(
@@ -89,6 +126,7 @@ function AppServiceDemo({ id }: { id: string }) {
             </dd>
           </dl>
         )}
+        </div>
         <div className="app-price-box">
           <div>
             <span>{tr("Illustrative inspection fee", "సూచన కోసం తనిఖీ రుసుము")}</span>

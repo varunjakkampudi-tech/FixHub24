@@ -67,7 +67,7 @@ describe("passwordless email sign-in", () => {
       "/api/v1/auth/code",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ email: "person@example.test" }),
+        body: JSON.stringify({ email: "person@example.test", locale: "en-IN" }),
       }),
     );
 
@@ -78,7 +78,7 @@ describe("passwordless email sign-in", () => {
       "/api/v1/auth/code",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ email: "person@example.test" }),
+        body: JSON.stringify({ email: "person@example.test", locale: "en-IN" }),
       }),
     );
     expect(screen.getByLabelText("Six-digit code")).toBeInTheDocument();

@@ -906,3 +906,14 @@ button, a, input, select, textarea, [tabindex] {
 @media (prefers-reduced-motion: reduce) {
   .category-tile:hover, .svc-row:hover, .job-card:hover { transform: none; }
 }
+
+/* Cookie-banner focus reserve: --cookie-banner-offset is measured by
+   CookieConsentBanner while visible (0 when absent). Scroll padding
+   keeps focused controls clear mid-page; body padding gives end-of-page
+   controls scroll room so the fixed banner cannot cover them. */
+html { scroll-padding-bottom: calc(var(--cookie-banner-offset, 0px) + 16px); }
+body { padding-bottom: var(--cookie-banner-offset, 0px); }
+@media (max-width: 820px) {
+  html { scroll-padding-bottom: calc(max(84px + env(safe-area-inset-bottom), var(--cookie-banner-offset, 0px)) + 16px); }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom) + var(--cookie-banner-offset, 0px)); }
+}

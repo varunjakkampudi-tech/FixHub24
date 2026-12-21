@@ -36,8 +36,11 @@ describe("Resend adapter", () => {
     expect(JSON.parse(String(options.body))).toMatchObject({
       from: "FixHub24 <noreply@example.test>",
       to: ["customer@example.test"],
-      subject: "Your FixHub24 sign-in code",
+      subject: "మీ FixHub24 సైన్-ఇన్ కోడ్ · Your FixHub24 sign-in code",
     });
+    const body = JSON.parse(String(options.body)) as { text: string };
+    expect(body.text).toContain("మీ FixHub24 సైన్-ఇన్ కోడ్: 012345");
+    expect(body.text).toContain("Your FixHub24 sign-in code is 012345");
     expect(JSON.stringify(options)).not.toContain("re_test");
   });
 

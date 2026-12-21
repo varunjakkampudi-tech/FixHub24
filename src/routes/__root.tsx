@@ -93,21 +93,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "FixHub24" },
-      { title: "FixHub24 · Local services in Tanuku" },
+      { title: "FixHub24 · తణుకులో స్థానిక సేవలు · Local services in Tanuku" },
       {
         name: "description",
         content:
-          "FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.",
+          "తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.",
       },
       { name: "author", content: "Viswatra" },
-      { property: "og:title", content: "FixHub24 · Local services in Tanuku" },
+      { property: "og:title", content: "FixHub24 · తణుకులో స్థానిక సేవలు · Local services in Tanuku" },
       {
         property: "og:description",
         content:
-          "English and Telugu local household services in Tanuku, preparing to launch with verified providers.",
+          "తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలు. English and Telugu local household services in Tanuku, preparing to launch with verified providers.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "FixHub24" },
+      { property: "og:locale", content: "te_IN" },
+      { property: "og:locale:alternate", content: "en_IN" },
       { property: "og:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: `${import.meta.env.BASE_URL}icon-512.png` },

@@ -22,6 +22,14 @@ export const messages = {
     "A helping hand for your home and everyday needs. Find the right service, right here in your neighbourhood.",
     "ఇంటి అవసరాలకు మీకు తోడుగా. మీ పరిసరాల్లోనే మీకు కావాల్సిన సేవను కనుగొనండి.",
   ],
+  heroAlt: [
+    "Illustrative image of a service technician with tools in a residential neighbourhood",
+    "నివాస ప్రాంతంలో పరికరాలతో ఉన్న సేవా నిపుణుడి సూచన చిత్రం",
+  ],
+  heroCaption: [
+    "Home services, now simpler",
+    "మీ ఇంటి సేవలు ఇప్పుడు మరింత సులభం",
+  ],
   searchPlaceholder: [
     "What needs fixing? Try AC repair, plumbing…",
     "ఏ సేవ కావాలి? ఏసీ మరమ్మతు, ప్లంబింగ్…",
@@ -165,7 +173,7 @@ export const messages = {
   viewBooking: ["View demo booking", "నమూనా బుకింగ్ చూడండి"],
   required: ["Please complete this field to continue.", "కొనసాగించడానికి ఈ వివరం నమోదు చేయండి."],
   consentRequired: [
-    "Please acknowledge the preview before continuing.",
+    "Please acknowledge this before continuing.",
     "కొనసాగించడానికి ముందు దీన్ని అంగీకరించండి.",
   ],
   fileError: [
@@ -263,7 +271,7 @@ export const messages = {
   techTitle: ["A clear plan for your day", "మీ రోజుకు స్పష్టమైన ప్రణాళిక"],
   techDesc: [
     "Assigned work only. These sample jobs are not real assignments.",
-    "కేటాయించిన పనులు మాత్రమే. ఇవి నిజమైన కేటాయింపులు కాదు.",
+    "కేటాయించిన పనులు మాత్రమే. ఇవి నమూనా పనులు; నిజమైన కేటాయింపులు కాదు.",
   ],
   todaysJobs: ["Today’s jobs", "ఈరోజు పనులు"],
   upcoming: ["Upcoming jobs", "రాబోయే పనులు"],

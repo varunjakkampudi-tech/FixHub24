@@ -2,6 +2,20 @@ import { z } from "zod";
 
 const resendResponse = z.object({ id: z.string().min(1) }).passthrough();
 
+export type EmailLocale = "en-IN" | "te-IN";
+
+/** Sign-in email copy. No locale = bilingual Telugu-first. */
+export function signInEmail(code: string, locale?: EmailLocale): { subject: string; text: string } {
+  const te = `మీ FixHub24 సైన్-ఇన్ కోడ్: ${code}. ఈ కోడ్ 10 నిమిషాల్లో గడువు ముగుస్తుంది. మీరు ఈ కోడ్‌ను అడగకపోతే, ఈ సందేశాన్ని పట్టించుకోకండి. ఈ కోడ్‌ను ఎవరితోనూ పంచుకోకండి.`;
+  const en = `Your FixHub24 sign-in code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this message. Never share this code with anyone.`;
+  if (locale === "te-IN") return { subject: "మీ FixHub24 సైన్-ఇన్ కోడ్", text: te };
+  if (locale === "en-IN") return { subject: "Your FixHub24 sign-in code", text: en };
+  return {
+    subject: "మీ FixHub24 సైన్-ఇన్ కోడ్ · Your FixHub24 sign-in code",
+    text: `${te}\n\n${en}`,
+  };
+}
+
 export type ResendConfig = { apiKey: string; from: string; apiBaseUrl?: string };
 
 export function resendConfigFromEnvironment(environment: NodeJS.ProcessEnv): ResendConfig | null {
@@ -41,7 +55,7 @@ export function createResendEmailSender(config: ResendConfig, fetchImpl: typeof 
   if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost")
     throw new Error("Resend endpoint must use HTTPS");
 
-  return async (recipient: string, code: string): Promise<void> => {
+  return async (recipient: string, code: string, locale?: EmailLocale): Promise<void> => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8_000);
     try {
@@ -52,8 +66,7 @@ export function createResendEmailSender(config: ResendConfig, fetchImpl: typeof 
         body: JSON.stringify({
           from: config.from,
           to: [recipient],
-          subject: "Your FixHub24 sign-in code",
-          text: `Your FixHub24 sign-in code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this message.`,
+          ...signInEmail(code, locale),
           tags: [{ name: "purpose", value: "sign-in" }],
         }),
       });

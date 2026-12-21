@@ -458,3 +458,64 @@ describe("map adapter and service worker registration", () => {
     await waitFor(() => expect(register).toHaveBeenCalledWith("/sw.js"));
   });
 });
+
+describe("ARIA keyboard patterns and handler coverage", () => {
+  it("service tabs follow the APG pattern: roving tabindex, arrows, Home/End, panel link", () => {
+    wrap(<AppService id="electrician" />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[0]).toHaveAttribute("tabindex", "0");
+    expect(tabs[1]).toHaveAttribute("tabindex", "-1");
+    tabs[0]!.focus();
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowRight" });
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(document.activeElement).toBe(tabs[1]);
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveAttribute("aria-labelledby", tabs[1]!.id);
+    expect(tabs[1]).toHaveAttribute("aria-controls", panel.id);
+    fireEvent.keyDown(tabs[1]!, { key: "End" });
+    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[2]!, { key: "ArrowRight" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowLeft" });
+    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[2]!, { key: "Home" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("date and time chips are native radios in labelled groups", () => {
+    wrap(<AppBookAddress search={{ category: "plumbing", merchant: "sample-m1", date: "" }} />);
+    const groups = screen.getAllByRole("group");
+    expect(groups.length).toBeGreaterThanOrEqual(2);
+    const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+    expect(radios.length).toBeGreaterThan(2);
+    expect(radios.every((radio) => radio.type === "radio")).toBe(true);
+    const unchecked = radios.find((radio) => !radio.checked && radio.name === "booking-time");
+    expect(unchecked).toBeTruthy();
+    fireEvent.click(unchecked!);
+    expect(unchecked!.checked).toBe(true);
+  });
+
+  it("phone verification: wrong code is rejected, demo code verifies", () => {
+    wrap(<PhoneVerification />);
+    fireEvent.click(screen.getByRole("button", { name: /request|resend/i }));
+    const codeInput = screen.getByLabelText(/code/i);
+    fireEvent.change(codeInput, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: /check|verify/i }));
+    expect(document.body.textContent).toMatch(/incorrect|wrong|invalid/i);
+    fireEvent.change(screen.getByLabelText(/code/i), { target: { value: "000000" } });
+    fireEvent.click(screen.getByRole("button", { name: /check|verify/i }));
+    expect(document.body.textContent).toMatch(/code matched/i);
+    expect(screen.getByRole("link", { name: /continue/i })).toBeInTheDocument();
+  });
+
+  it("registry cities edit requires a reason, then confirms through the modal", async () => {
+    wrap(<RegistryAdmin page="cities" />, "sample-admin");
+    const editButtons = screen.getAllByRole("button", { name: /edit/i });
+    fireEvent.click(editButtons[0]!);
+    const save = await screen.findByRole("button", { name: /save/i });
+    fireEvent.click(save);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+});

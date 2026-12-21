@@ -19,19 +19,24 @@ function AppProvidersDemo({ id }: { id: string }) {
     <AppShell nav={false}>
       <Top title={tr("Available professionals", "అందుబాటులో ఉన్న నిపుణులు")} />
       <section className="app-body">
-        <div className="app-chips" role="radiogroup" aria-label={tr("Date", "తేదీ")}>
-          {days.map((d) => (
-            <button
-              key={d.iso}
-              role="radio"
-              aria-checked={day === d.iso}
-              onClick={() => setDay(d.iso)}
-            >
-              <span>{d.week}</span>
-              {d.label}
-            </button>
-          ))}
-        </div>
+        <fieldset className="app-chips-fieldset">
+          <legend className="sr-only">{tr("Date", "తేదీ")}</legend>
+          <div className="app-chips">
+            {days.map((d) => (
+              <label key={d.iso} className={day === d.iso ? "on" : ""}>
+                <input
+                  type="radio"
+                  name="provider-date"
+                  className="sr-only"
+                  checked={day === d.iso}
+                  onChange={() => setDay(d.iso)}
+                />
+                <span>{d.week}</span>
+                {d.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {list.length === 0 ? (
           <p className="app-empty">
             {tr(
