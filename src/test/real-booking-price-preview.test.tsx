@@ -188,7 +188,9 @@ describe("customer booking price preview", () => {
     // One tap saved the address and booked; the saved card is now selected.
     await waitFor(() =>
       expect(
-        screen.getAllByRole("radio", { name: /Home/ }).some((radio) => radio.checked),
+        screen
+          .getAllByRole("radio", { name: /Home/ })
+          .some((radio) => (radio as HTMLInputElement).checked),
       ).toBe(true),
     );
     expect(mocks.request).toHaveBeenCalledWith(
