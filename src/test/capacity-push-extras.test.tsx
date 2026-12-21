@@ -730,7 +730,7 @@ describe("RebookButton", () => {
   });
 
   it.each([
-    ["a 404", new ApiError(404, "NOT_FOUND", "gone"), /not available on the server yet/],
+    ["a 404", new ApiError(404, "NOT_FOUND", "gone"), /not available yet/],
     ["a 403", new ApiError(403, "ROLE_REQUIRED", "nope"), /does not have access/],
     ["a server message", new Error("Booking cannot be rebooked"), /Booking cannot be rebooked/],
   ])("shows an honest error on %s", async (_label, failure, expected) => {
@@ -884,7 +884,7 @@ describe("ProviderProfilesPanel", () => {
       return { items: [{ id: "p1", businessName: "Rated Co", rating: { average: 4, count: 2 } }] };
     });
     renderInProvider(<ProviderProfilesPanel />);
-    expect(await screen.findByText(/not available on the server yet/)).toBeTruthy();
+    expect(await screen.findByText(/not available yet/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("★ 4.0 (2)")).toBeTruthy();
   });
