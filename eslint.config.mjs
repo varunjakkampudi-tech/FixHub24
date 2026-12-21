@@ -33,6 +33,10 @@ export default tseslint.config(
       "no-unexpected-multiline": "off", // Prettier owns line breaks
       "no-control-regex": "off", // intentional control-char sanitisation in API validators
       "no-useless-assignment": "warn",
+      // Exhaustive deps is an error: a missing dependency is a stale-
+      // closure bug (locale/identity changes silently not re-running an
+      // effect), not a style warning. No disable comments for it.
+      "react-hooks/exhaustive-deps": "error",
       // react-hooks v7 strict compiler-era rules: warn until refactored;
       // rules-of-hooks remains an error via the recommended preset.
       "react-hooks/set-state-in-effect": "warn",

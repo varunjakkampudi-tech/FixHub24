@@ -152,29 +152,37 @@ export function BookingPhotos({
   const [reloadNonce, setReloadNonce] = useState(0);
   const loadKey = `${bookingId}:${locale}#${reloadNonce}`;
   const loading = loadedKey !== loadKey && loadError === null;
+  // Latest copy/callback via refs: the load effect re-runs on
+  // booking/locale/nonce (loadKey) only, never because a parent passed a
+  // new onChanged identity, and never reads a stale closure.
+  const loadFailedRef = useRef(t.loadFailed);
+  const onChangedRef = useRef(onChanged);
+  useEffect(() => {
+    loadFailedRef.current = t.loadFailed;
+    onChangedRef.current = onChanged;
+  }, [t.loadFailed, onChanged]);
   useEffect(() => {
     let active = true;
     apiRequest<PhotoListResponse>(`/api/v1/bookings/${encodeURIComponent(bookingId)}/photos`)
       .then((result) => {
         if (!active) return;
-        setPhotos(Array.isArray(result.items) ? result.items : []);
+        const items = Array.isArray(result.items) ? result.items : [];
+        setPhotos(items);
         setMaxPhotos(result.maxPhotosPerBooking || DEFAULT_MAX_PHOTOS);
         setMaxBytes(result.maxPhotoBytes || DEFAULT_MAX_BYTES);
         setLoadError(null);
         setLoadedKey(loadKey);
-        onChanged?.(Array.isArray(result.items) ? result.items : []);
+        onChangedRef.current?.(items);
       })
       .catch(() => {
         if (!active) return;
-        setLoadError(t.loadFailed);
+        setLoadError(loadFailedRef.current);
         setLoadedKey(loadKey);
       });
     return () => {
       active = false;
     };
-    // t and onChanged are read latest via closure; reload on booking/locale/nonce.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadKey]);
+  }, [bookingId, loadKey]);
 
   // Preview object URLs must not outlive the component.
   useEffect(
