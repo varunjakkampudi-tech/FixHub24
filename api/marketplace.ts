@@ -577,6 +577,7 @@ export function createMarketplaceHandlers(
         `SELECT b.id, b.status, b.scheduled_at, b.customer_note, b.visit_price_paise, b.labor_estimate_paise,
                 b.parts_estimate_paise, b.currency, b.payment_method, b.created_at, s.name AS service_name,
                 a.label AS address_label, a.address_text, a.locality, a.latitude, a.longitude, m.business_name,
+                (m.verification_status = 'verified') AS merchant_verified, tp.display_name AS technician_name,
                 b.customer_quote_accepted_at, b.customer_accepted_quote_hash,
                 b.technician_id, b.cancelled_at, b.cancellation_reason, b.reschedule_count,
                 b.no_show_reported_at, b.completed_at,
@@ -586,6 +587,7 @@ export function createMarketplaceHandlers(
          JOIN customer_address a ON a.id = b.address_id AND a.customer_id = b.customer_id
          LEFT JOIN merchant_profile m ON m.subject_id = b.merchant_id
          LEFT JOIN booking_review r ON r.booking_id = b.id AND r.customer_id = b.customer_id
+         LEFT JOIN technician_profile tp ON tp.id = b.technician_id
          WHERE b.id = $1 AND b.customer_id = $2`,
         [id.data, customerId],
       );

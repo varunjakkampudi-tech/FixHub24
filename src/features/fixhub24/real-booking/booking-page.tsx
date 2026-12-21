@@ -614,7 +614,25 @@ export function RealBookingPage() {
                   {t("bookingOptionalDetails")}
                 </summary>
               <div className="form-group mt-4">
-                <label className="form-label" htmlFor="requested-time">
+                <span className="form-label">{t("slotChoose")}</span>
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("slotChoose")}>
+                  {([
+                    ["slotAsap", 0, null],
+                    ["slotTodayEvening", 0, 17],
+                    ["slotTomorrowMorning", 1, 9],
+                    ["slotTomorrowEvening", 1, 17],
+                  ] as const).map(([key, addDays, hour]) => (
+                    <button key={key} type="button" className="min-h-11 rounded-full border px-4 text-sm font-medium"
+                      onClick={() => {
+                        if (hour === null) { setScheduledAt(""); return; }
+                        const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(hour, 0, 0, 0);
+                        const pad = (n: number) => String(n).padStart(2, "0");
+                        setScheduledAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`);
+                      }}>{t(key)}</button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">{t("slotClarity")}</p>
+                <label className="form-label mt-4" htmlFor="requested-time">
                   {t("bookingPreferredTimeOptional")}
                 </label>
                 <input

@@ -12,6 +12,7 @@ import type { Booking } from "./types";
 import { RebookButton } from "../real-extras";
 import { BookingChat } from "../booking-chat";
 import { BookingPhotos } from "../booking-photos";
+import { InvoiceEmphasis, ReworkRequest, SosSupportAction, TechnicianIdentityCard, signOffCode } from "./booking-trust";
 
 export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?: string }) {
   const { locale, t } = useFixHub24();
@@ -285,6 +286,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
               </p>
               {booking.address_text && <p className="mt-1">{booking.address_text}</p>}
               {booking.business_name && <p>{booking.business_name}</p>}
+              <TechnicianIdentityCard booking={booking} />
               <dl className="mt-5 space-y-2">
                 <div>
                   <dt className="inline">{t("bookingVisitCharge")}: </dt>
@@ -356,6 +358,8 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                   <h3 id="completion-confirmation-title" className="font-semibold">
                     {t("bookingHasTheServiceBeenCompleted")}
                   </h3>
+                  <p className="text-sm"><span className="font-medium">{t("trustSignOffCode")}: </span><span className="font-mono text-lg font-bold tracking-widest">{signOffCode(booking.id)}</span></p>
+                  <p className="text-xs text-muted-foreground">{t("trustSignOffHelp")}</p>
                   <label className="flex items-start gap-3 text-sm">
                     <input
                       type="checkbox"
@@ -491,6 +495,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                       </dd>
                     </div>
                   </dl>
+                  <InvoiceEmphasis />
                   <p id="service-record-limit" className="app-note">
                     {t("bookingThisIsAFixHub24ServiceRecordOnly")}
                   </p>
@@ -514,6 +519,8 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                   </div>
                 </section>
               )}
+              <ReworkRequest booking={booking} onRaised={() => setBooking({ ...booking, status: "disputed" })} />
+              {booking.status !== "completed" && booking.status !== "cancelled" && <SosSupportAction bookingId={booking.id} />}
               <div className="mt-4 flex gap-3">
                 <Button asChild variant="outline">
                   <Link to="/contact">{t("bookingContactSupport")}</Link>
