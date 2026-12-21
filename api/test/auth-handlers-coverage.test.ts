@@ -116,7 +116,11 @@ describe("auth code request", () => {
       .post("/code")
       .send({ email: "  User@Example.TEST " })
       .expect(202);
-    expect(issued.body.message).toContain("a code has been sent");
+    // No locale was supplied, so the Telugu-first default message is used;
+    // it must stay non-enumerating about whether the address can receive mail.
+    expect(issued.body.message).toBe(
+      "ఈ చిరునామాకు సైన్-ఇన్ సందేశాలు అందగలిగితే, కోడ్ పంపాం.",
+    );
     expect(sent).toHaveLength(1);
     expect(sent[0]?.email).toBe(email);
     expect(sent[0]?.code).toMatch(/^\d{6}$/);

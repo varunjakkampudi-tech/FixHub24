@@ -32,9 +32,10 @@ describe("phase 6A security hardening", () => {
       .send({ email: "not-an-email" })
       .expect(400);
     expect(Object.keys(invalid.body).sort()).toEqual(["error", "requestId"]);
+    // No locale was supplied, so the Telugu-first default message is used.
     expect(invalid.body.error).toEqual({
       code: "INVALID_INPUT",
-      message: "Enter a valid email address.",
+      message: "సరైన ఇమెయిల్ చిరునామా నమోదు చేయండి.",
     });
     expect(invalid.body.requestId).toBe(invalid.headers["x-request-id"]);
 
