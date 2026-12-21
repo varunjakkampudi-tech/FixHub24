@@ -63,6 +63,8 @@ function setupPricePreview(available: boolean) {
           },
         ],
       };
+    if (path === "/api/v1/customer/bookings" && options?.method === "POST")
+      return { booking: { id: "40000000-0000-4000-8000-000000000001" } };
     if (path.startsWith("/api/v1/customer/pricing-preview?"))
       return {
         available,
@@ -101,13 +103,13 @@ describe("customer booking price preview", () => {
     });
     try {
       setupPricePreview(true);
-      fireEvent.change(await screen.findByLabelText("Saved addresses"), { target: { value: "" } });
+      fireEvent.click(await screen.findByRole("button", { name: "Add a new address" }));
       fireEvent.change(screen.getByLabelText("Full address"), {
         target: { value: "12 Synthetic Street" },
       });
       fireEvent.change(screen.getByLabelText("Latitude"), { target: { value: "16.75" } });
       fireEvent.change(screen.getByLabelText("Longitude"), { target: { value: "81.68" } });
-      const save = screen.getByRole("button", { name: "Save address and location" });
+      const save = screen.getByRole("button", { name: "Book now" });
       expect(save).toBeEnabled();
       fireEvent.click(screen.getByRole("button", { name: "Use my current location" }));
       expect(save).toBeDisabled();
@@ -134,12 +136,10 @@ describe("customer booking price preview", () => {
     });
     try {
       setupPricePreview(true);
-      fireEvent.change(await screen.findByLabelText("Saved addresses"), {
-        target: { value: addressId },
-      });
-      fireEvent.change(screen.getByLabelText("Service"), { target: { value: serviceId } });
-      const submit = screen.getByRole("button", { name: "Find eligible providers" });
+      expect(await screen.findByRole("radio", { name: /Home/ })).toBeChecked();
+      const submit = screen.getByRole("button", { name: "Book now" });
       expect(submit).toBeEnabled();
+      fireEvent.click(screen.getByRole("button", { name: "Add a new address" }));
       fireEvent.click(screen.getByRole("button", { name: "Use my current location" }));
       expect(submit).toBeDisabled();
       expect(
@@ -153,7 +153,7 @@ describe("customer booking price preview", () => {
 
   it("keeps address inputs fixed until a pending save finishes", async () => {
     setupPricePreview(true);
-    fireEvent.change(await screen.findByLabelText("Saved addresses"), { target: { value: "" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Add a new address" }));
     fireEvent.change(screen.getByLabelText("Full address"), {
       target: { value: "12 Synthetic Street" },
     });
@@ -168,17 +168,11 @@ describe("customer booking price preview", () => {
           })
         : implementation(path, options),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Save address and location" }));
-    for (const name of [
-      "Full address",
-      "Address label",
-      "Locality / town",
-      "Saved addresses",
-      "Latitude",
-      "Longitude",
-    ]) {
+    fireEvent.click(screen.getByRole("button", { name: "Book now" }));
+    for (const name of ["Full address", "Address label", "Locality / town", "Latitude", "Longitude"]) {
       expect(screen.getByLabelText(name)).toBeDisabled();
     }
+    expect(screen.getByRole("radio", { name: /Home/ })).toBeDisabled();
     await act(async () =>
       finish({
         item: {
@@ -191,9 +185,15 @@ describe("customer booking price preview", () => {
         },
       }),
     );
-    expect(screen.getByLabelText("Full address")).toBeEnabled();
-    expect(screen.getByLabelText("Saved addresses")).toHaveValue(
-      "30000000-0000-4000-8000-000000000001",
+    // One tap saved the address and booked; the saved card is now selected.
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("radio", { name: /Home/ }).some((radio) => radio.checked),
+      ).toBe(true),
+    );
+    expect(mocks.request).toHaveBeenCalledWith(
+      "/api/v1/customer/bookings",
+      expect.objectContaining({ method: "POST" }),
     );
   });
 
@@ -245,7 +245,7 @@ describe("customer booking price preview", () => {
       "aria-busy",
       "true",
     );
-    expect(screen.queryByRole("combobox", { name: "Service" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Electrical repair" })).not.toBeInTheDocument();
 
     await act(async () => {
       resolveServices({
@@ -272,7 +272,7 @@ describe("customer booking price preview", () => {
       });
     });
 
-    expect(await screen.findByRole("combobox", { name: "Service" })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "Electrical repair" })).toBeChecked();
     expect(screen.queryByRole("status", { name: "Loading services" })).not.toBeInTheDocument();
     expect(
       screen.queryByRole("status", { name: "Loading saved addresses" }),
@@ -362,17 +362,12 @@ describe("customer booking price preview", () => {
         <RealBookingPage />
       </FixHub24Provider>,
     );
-    const submit = await screen.findByRole("button", { name: "Find eligible providers" });
-    expect(screen.getByLabelText("Full address")).toHaveValue("Private address");
-    expect(screen.getByLabelText("Locality / town")).toHaveValue("Tanuku");
-    expect(screen.getByLabelText("Latitude")).toHaveValue(16.75);
-    fireEvent.change(screen.getByLabelText("Saved addresses"), {
-      target: { value: alternateAddressId },
-    });
-    expect(screen.getByLabelText("Full address")).toHaveValue("Second private address");
-    expect(screen.getByLabelText("Locality / town")).toHaveValue("Velpur");
-    expect(screen.getByLabelText("Longitude")).toHaveValue(81.69);
-    expect(screen.getByRole("button", { name: "Address saved" })).toBeDisabled();
+    const submit = await screen.findByRole("button", { name: "Book now" });
+    // Saved address is one tap; the long form stays hidden.
+    expect(screen.queryByLabelText("Full address")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: /Work/ }));
+    expect(screen.getByRole("radio", { name: /Work/ })).toBeChecked();
+    expect(screen.getByText("Address saved")).toBeInTheDocument();
     fireEvent.click(submit);
 
     const progress = await screen.findByRole("status");
@@ -406,15 +401,18 @@ describe("customer booking price preview", () => {
 
     try {
       setupPricePreview(true);
-      const savedAddress = await screen.findByLabelText("Saved addresses");
-      expect(savedAddress).toHaveValue(addressId);
-
+      expect(await screen.findByRole("radio", { name: /Home/ })).toBeChecked();
+      fireEvent.click(screen.getByRole("button", { name: "Add a new address" }));
+      fireEvent.change(screen.getByLabelText("Full address"), {
+        target: { value: "12 Test Street" },
+      });
       fireEvent.click(screen.getByRole("button", { name: "Use my current location" }));
       expect(
         await screen.findByText("Location pin set for this service request"),
       ).toBeInTheDocument();
-      expect(savedAddress).toHaveValue("");
-      expect(screen.getByRole("button", { name: "Find eligible providers" })).toBeDisabled();
+      expect(screen.getByRole("radio", { name: /Home/ })).not.toBeChecked();
+      // Address text + GPS pin are enough: Book now auto-saves, no save step.
+      expect(screen.getByRole("button", { name: "Book now" })).toBeEnabled();
 
       fireEvent.change(screen.getByLabelText("Full address"), {
         target: { value: "A different service address" },
@@ -425,7 +423,7 @@ describe("customer booking price preview", () => {
       expect(
         await screen.findByText(/Address changed\. Share its location again/i),
       ).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Find eligible providers" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Book now" })).toBeDisabled();
     } finally {
       if (originalGeolocation) Object.defineProperty(navigator, "geolocation", originalGeolocation);
       else Reflect.deleteProperty(navigator, "geolocation");
@@ -447,13 +445,13 @@ describe("customer booking price preview", () => {
 
     try {
       setupPricePreview(true);
-      await screen.findByLabelText("Saved addresses");
+      fireEvent.click(await screen.findByRole("button", { name: "Add a new address" }));
       const locationButton = screen.getByRole("button", { name: "Use my current location" });
       fireEvent.click(locationButton);
 
       expect(await screen.findByRole("button", { name: "Finding your location…" })).toBeDisabled();
       expect(screen.getByRole("status")).toHaveTextContent(
-        "Your location is not saved unless you choose “Save address and location.”",
+        "Your location is saved only when you tap “Book now.”",
       );
 
       fireEvent.change(screen.getByLabelText("Full address"), {
@@ -496,14 +494,14 @@ describe("customer booking price preview", () => {
 
     try {
       setupPricePreview(true);
-      const savedAddress = await screen.findByLabelText("Saved addresses");
+      fireEvent.click(await screen.findByRole("button", { name: "Add a new address" }));
       fireEvent.change(screen.getByLabelText("Full address"), {
         target: { value: "12 Test Street" },
       });
       fireEvent.click(screen.getByRole("button", { name: "Use my current location" }));
       expect(await screen.findByText(/Location permission was not granted/i)).toBeInTheDocument();
 
-      const saveButton = screen.getByRole("button", { name: "Save address and location" });
+      const saveButton = screen.getByRole("button", { name: "Book now" });
       expect(saveButton).toBeDisabled();
       fireEvent.change(screen.getByLabelText("Latitude"), { target: { value: "91" } });
       fireEvent.change(screen.getByLabelText("Longitude"), { target: { value: "81.68" } });
@@ -527,7 +525,15 @@ describe("customer booking price preview", () => {
           }),
         ),
       );
-      await waitFor(() => expect(savedAddress).toHaveValue("30000000-0000-4000-8000-000000000001"));
+      await waitFor(() =>
+        expect(mocks.request).toHaveBeenCalledWith(
+          "/api/v1/customer/bookings",
+          expect.objectContaining({
+            method: "POST",
+            body: expect.stringContaining("30000000-0000-4000-8000-000000000001"),
+          }),
+        ),
+      );
     } finally {
       if (originalGeolocation) Object.defineProperty(navigator, "geolocation", originalGeolocation);
       else Reflect.deleteProperty(navigator, "geolocation");

@@ -62,10 +62,12 @@ export function HomePage() {
                     <ArrowRight size={15} />
                   </Link>
                 )}
-                <Link className="text-link" to="/customer/book/new">
-                  {t("book")}
-                  <ArrowRight size={15} />
-                </Link>
+                <Button asChild className="hero-book-button">
+                  <Link to="/customer/book/new">
+                    {t("bookingBookNow")}
+                    <ArrowRight size={18} />
+                  </Link>
+                </Button>
               </div>
               <div className="hero-assurances">
                 <span>

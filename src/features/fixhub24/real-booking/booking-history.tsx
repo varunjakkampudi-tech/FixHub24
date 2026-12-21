@@ -247,6 +247,36 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
               <p className="mt-2">
                 {t("status")}: {bookingStatusLabel(booking.status, locale)}
               </p>
+              {booking.status !== "cancelled" && booking.status !== "disputed" && (
+                <ol className="status-timeline" aria-label={t("bookingTrackingTitle")}>
+                  {(
+                    [
+                      ["bookingRequestReceived", 0],
+                      ["bookingProviderAccepted", 1],
+                      ["work", 2],
+                      ["completed", 3],
+                    ] as const
+                  ).map(([key, step]) => {
+                    const current =
+                      booking.status === "completed"
+                        ? 3
+                        : booking.status === "in_progress"
+                          ? 2
+                          : booking.status === "accepted" || booking.status === "scheduled"
+                            ? 1
+                            : 0;
+                    return (
+                      <li
+                        key={key}
+                        data-state={step < current ? "done" : step === current ? "current" : "todo"}
+                        aria-current={step === current ? "step" : undefined}
+                      >
+                        {t(key)}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
               {(booking.status === "requested" || booking.status === "offered") && (
                 <Notice warning>{t("bookingYourRequestIsSavedNotificationsToEligible")}</Notice>
               )}

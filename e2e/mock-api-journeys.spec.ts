@@ -231,18 +231,19 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
 
     await page.goto("/customer/book/new");
     await expect(page.getByRole("heading", { name: "Request a home service" })).toBeVisible();
-    await expect(page.getByLabel("Service", { exact: true })).toHaveValue(SERVICE_ID);
-    await expect(page.getByLabel("Saved addresses")).toHaveValue(ADDRESS_ID);
+    await expect(page.getByRole("radio", { name: /Electrician/ })).toBeChecked();
+    await expect(page.getByRole("radio", { name: /Home/ })).toBeChecked();
     // Indicative in-area price from the seeded preview (₹850), cash-on-completion copy.
     await expect(page.getByText(/₹\s?850/)).toBeVisible();
     await expect(page.getByText(/not a guaranteed quote/)).toBeVisible();
 
+    await page.getByText("Time & issue details (optional)").click();
     await page
       .getByLabel("Describe the issue (optional)")
       .fill("Sample: ceiling fan stopped working");
     // Pointer click (regression guard: form .summary-panel sections must
     // not be sticky or they stack over and intercept this button).
-    await page.getByRole("button", { name: "Find eligible providers" }).click();
+    await page.getByRole("button", { name: "Book now" }).click();
 
     await expect(page).toHaveURL(new RegExp(`/customer/bookings/${BOOKING_ID}$`));
     await expect(page.getByRole("heading", { name: "Electrician visit" })).toBeVisible();

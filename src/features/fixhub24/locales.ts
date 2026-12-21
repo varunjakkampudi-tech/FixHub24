@@ -1173,8 +1173,8 @@ export const messages = {
   bookingFindingYourLocation: ["Finding your location…", "స్థానాన్ని కనుగొంటున్నాం…"],
   bookingUseMyCurrentLocation: ["Use my current location", "నా ప్రస్తుత స్థానాన్ని ఉపయోగించండి"],
   bookingWaitingForYourDeviceSLocationPermission: [
-    "Waiting for your device’s location permission. Your location is not saved unless you choose “Save address and location.”",
-    "మీ పరికరం స్థాన అనుమతి కోసం వేచి చూస్తున్నాం. మీరు “చిరునామా, స్థానాన్ని సేవ్ చేయండి” ఎంచుకునే వరకు మీ స్థానం సేవ్ కాదు.",
+    "Waiting for your device’s location permission. Your location is saved only when you tap “Book now.”",
+    "మీ పరికరం స్థాన అనుమతి కోసం వేచి చూస్తున్నాం. మీరు “ఇప్పుడే బుక్ చేయండి” నొక్కినప్పుడే మీ స్థానం సేవ్ అవుతుంది.",
   ],
   bookingIfYouCannotGrantLocationPermissionEnter: [
     "If you cannot grant location permission, enter the matching pin's latitude and longitude from a map app of your choice.",
@@ -1235,6 +1235,15 @@ export const messages = {
   bookingRequestInProgress: ["Request in progress", "అభ్యర్థన పంపుతున్నాం"],
   bookingSendingRequest: ["Sending request…", "అభ్యర్థన పంపుతోంది…"],
   bookingFindEligibleProviders: ["Find eligible providers", "అర్హత గల నిపుణులను వెతకండి"],
+  bookingBookNow: ["Book now", "ఇప్పుడే బుక్ చేయండి"],
+  bookingAddNewAddress: ["Add a new address", "కొత్త చిరునామా జోడించండి"],
+  bookingOptionalDetails: ["Time & issue details (optional)", "సమయం, సమస్య వివరాలు (ఐచ్ఛికం)"],
+  bookingExactPinOptional: ["Exact map pin (optional)", "ఖచ్చితమైన మ్యాప్ పిన్ (ఐచ్ఛికం)"],
+  bookingPayCashAfterWork: ["Pay cash after the work", "పని తర్వాత నగదు చెల్లించండి"],
+  bookingStepService: ["1 · Service", "1 · సేవ"],
+  bookingStepAddress: ["2 · Address", "2 · చిరునామా"],
+  bookingStepConfirm: ["3 · Confirm", "3 · ఖరారు చేయండి"],
+  bookingTrackingTitle: ["Track your booking", "మీ బుకింగ్‌ను గమనించండి"],
   bookingCashPaidDirectlyToTheProviderAfter: [
     "Cash paid directly to the provider after service completion.",
     "సేవ పూర్తయ్యాక నిపుణుడికి నేరుగా నగదు చెల్లించండి.",
