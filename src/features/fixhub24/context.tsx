@@ -12,6 +12,7 @@ import { StoreContext, type Draft } from "./store-context";
 import { apiRequest, resolveApiSession } from "./api-client";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { bilingualMetaTitle, metaTitleTe } from "./meta-titles";
+import { absoluteUrl, jsonLdScript, siteUrl } from "./seo";
 
 const LOCALE_STORAGE_KEY = "fixhub24-locale";
 
@@ -211,12 +212,18 @@ export function useFixHub24() {
   if (!context) throw new Error("FixHub24Provider is required");
   return context;
 }
-const siteUrl = (import.meta.env.VITE_FIXHUB24_SITE_URL as string | undefined)?.replace(/\/$/, "");
-
-export function meta(title: string, privatePage = false, path?: string) {
+export function meta(
+  title: string,
+  privatePage = false,
+  path?: string,
+  options?: { description?: string; schema?: (object | undefined)[] },
+) {
   const pageTitle = bilingualMetaTitle(title);
-  const description = `${metaTitleTe(title)} · తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. ${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
-  const canonical = siteUrl && path ? `${siteUrl}${path}` : undefined;
+  const description =
+    options?.description ??
+    `${metaTitleTe(title)} · తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. ${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
+  const canonical = path ? absoluteUrl(path) : undefined;
+  const schemas = (options?.schema ?? []).filter((entry): entry is object => Boolean(entry));
   return {
     meta: [
       { title: pageTitle },
@@ -231,8 +238,13 @@ export function meta(title: string, privatePage = false, path?: string) {
         property: "og:image",
         content: siteUrl ? `${siteUrl}/icon-512.png` : "/icon-512.png",
       },
+      { property: "og:image:alt", content: "FixHub24 · Local services in Tanuku" },
+      { property: "og:image:width", content: "512" },
+      { property: "og:image:height", content: "512" },
       ...(canonical ? [{ property: "og:url", content: canonical }] : []),
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: pageTitle },
+      { name: "twitter:description", content: description },
       {
         name: "twitter:image",
         content: siteUrl ? `${siteUrl}/icon-512.png` : "/icon-512.png",
@@ -242,5 +254,6 @@ export function meta(title: string, privatePage = false, path?: string) {
     // Canonical is emitted only once an approved production domain is
     // configured via VITE_FIXHUB24_SITE_URL; the domain is still open.
     ...(canonical ? { links: [{ rel: "canonical", href: canonical }] } : {}),
+    ...(schemas.length ? { scripts: schemas.map(jsonLdScript) } : {}),
   };
 }

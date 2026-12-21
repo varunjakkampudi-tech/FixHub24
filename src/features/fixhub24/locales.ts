@@ -1356,6 +1356,27 @@ export const messages = {
   bookingRequestAnotherService: ["Request another service", "మరొక సేవను అభ్యర్థించండి"],
   bookingThisBookingWasNotFound: ["This booking was not found.", "ఈ బుకింగ్ దొరకలేదు."],
   bookingRequestAService: ["Request a service", "సేవను అభ్యర్థించండి"],
+  seoTanukuServiceTitle: ["in Tanuku", "తణుకులో"],
+  seoTanukuServiceDesc: [
+    "Preparing to launch in Tanuku with verified providers. You approve the quote before work begins and pay cash only after the service is complete.",
+    "ధృవీకరించిన నిపుణులతో తణుకులో ప్రారంభానికి సిద్ధమవుతున్నాం. పని మొదలయ్యే ముందు ధరను మీరు ఆమోదిస్తారు; సేవ పూర్తయ్యాకే నగదు చెల్లిస్తారు.",
+  ],
+  seoHowBookingWorks: ["How booking will work", "బుకింగ్ ఎలా పనిచేస్తుంది"],
+  seoTrustTitle: ["Trust, without invented claims", "నమ్మకం — కల్పిత వాదనలు లేకుండా"],
+  seoTrustDesc: [
+    "Providers are shown as verified only after identity and business checks. Ratings appear only from completed bookings. No fixed price is promised before a provider quotes your job.",
+    "గుర్తింపు, వ్యాపార తనిఖీల తర్వాతే నిపుణులు ధృవీకరించినవారిగా కనిపిస్తారు. పూర్తయిన బుకింగ్‌ల నుంచే రేటింగ్‌లు వస్తాయి. మీ పనికి నిపుణుడు కోట్ ఇచ్చే ముందు ఖరారు ధర హామీ లేదు.",
+  ],
+  seoWhatsAppTitle: ["WhatsApp-first updates, honestly", "WhatsApp అప్‌డేట్‌లు — నిజాయితీగా"],
+  seoWhatsAppDesc: [
+    "WhatsApp booking updates will start only after WhatsApp Business approval and your consent. Until then, your account booking status and email are the source of truth — we do not publish a WhatsApp number that is not active.",
+    "WhatsApp Business ఆమోదం, మీ అనుమతి తర్వాతే WhatsApp బుకింగ్ అప్‌డేట్‌లు మొదలవుతాయి. అప్పటివరకు మీ ఖాతాలోని బుకింగ్ స్థితి, ఇమెయిలే ఆధారం — పనిచేయని WhatsApp నంబర్‌ను మేము ప్రచురించం.",
+  ],
+  seoPricingStepsTitle: ["Pricing you control", "మీ నియంత్రణలో ధర"],
+  seoPricingStep1: ["Provider confirms inspection charge, materials and scope", "నిపుణుడు తనిఖీ రుసుము, సామగ్రి, పని వివరాలు నిర్ధారిస్తారు"],
+  seoPricingStep2: ["You approve or decline the final quote before work", "పనికి ముందు తుది ధరను మీరు ఆమోదించవచ్చు లేదా తిరస్కరించవచ్చు"],
+  seoPricingStep3: ["Cash on completion — no online payment needed at launch", "సేవ పూర్తయ్యాక నగదు — ప్రారంభంలో ఆన్‌లైన్ చెల్లింపు అవసరం లేదు"],
+  seoAreaServicesTitle: ["Launch services in Tanuku", "తణుకులో ప్రారంభ సేవలు"],
   bookingPartsQuotedSeparatelyIfNeededCash: [
     "Parts quoted separately if needed · Cash",
     "అవసరమైతే విడిభాగాలకు విడిగా కోట్ · నగదు చెల్లింపు",

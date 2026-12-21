@@ -1,0 +1,73 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { meta } from "@/features/fixhub24/context";
+import {
+  LAUNCH_SERVICE_IDS,
+  breadcrumbSchema,
+  launchService,
+  localBusinessSchema,
+  organizationSchema,
+  serviceSchema,
+} from "@/features/fixhub24/seo";
+
+describe("SEO prep (canonical-ready, honest pre-launch)", () => {
+  it("only launch categories are SEO service pages", () => {
+    expect(LAUNCH_SERVICE_IDS).toEqual(["electrician", "plumbing", "ac", "appliances"]);
+    expect(launchService("painting")).toBeUndefined();
+    expect(serviceSchema("painting", "/locations/tanuku/painting")).toBeUndefined();
+  });
+
+  it("LocalBusiness/Service schema invents no address, phone, rating or price", () => {
+    const text = JSON.stringify([
+      organizationSchema(),
+      localBusinessSchema(),
+      serviceSchema("ac", "/locations/tanuku/ac"),
+    ]);
+    for (const banned of [
+      "aggregateRating",
+      "reviewCount",
+      "telephone",
+      "streetAddress",
+      "openingHours",
+      '"price"',
+    ])
+      expect(text).not.toContain(banned);
+    expect(text).toContain("Tanuku");
+    expect(text).toContain("Cash on completion");
+    expect(text).toContain("PreOrder");
+  });
+
+  it("meta syncs OG/Twitter and emits JSON-LD scripts", () => {
+    const head = meta("Electrician · Tanuku", false, "/locations/tanuku/electrician", {
+      schema: [
+        serviceSchema("electrician", "/locations/tanuku/electrician"),
+        breadcrumbSchema([{ name: "Tanuku", path: "/locations/tanuku" }]),
+      ],
+    }) as unknown as {
+      meta: Record<string, string>[];
+      scripts?: { type: string; children: string }[];
+    };
+    const byKey = new Map(
+      head.meta.map((e) => [e.name ?? e.property ?? "title", e.content ?? e.title]),
+    );
+    expect(byKey.get("twitter:title")).toBe(byKey.get("og:title"));
+    expect(byKey.get("twitter:description")).toBe(byKey.get("og:description"));
+    expect(byKey.get("og:image:alt")).toContain("FixHub24");
+    expect(head.scripts).toHaveLength(2);
+    expect(JSON.parse(head.scripts![0]!.children)["@type"]).toBe("Service");
+  });
+
+  it("sitemap lists service + Tanuku area pages; robots blocks private/search", () => {
+    const sitemap = readFileSync(join(process.cwd(), "public/sitemap.xml"), "utf8");
+    for (const id of LAUNCH_SERVICE_IDS) {
+      expect(sitemap).toContain(`/services/${id}`);
+      expect(sitemap).toContain(`/locations/tanuku/${id}`);
+    }
+    const robots = readFileSync(join(process.cwd(), "public/robots.txt"), "utf8");
+    for (const blocked of ["/admin", "/customer", "/merchant", "/search", "/api/"])
+      expect(robots).toContain(`Disallow: ${blocked}`);
+    expect(robots).toContain("Sitemap:");
+  });
+});

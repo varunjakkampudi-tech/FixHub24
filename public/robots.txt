@@ -14,8 +14,10 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /email-verification
 Disallow: /phone-verification
+Disallow: /search
 Disallow: /api/
 Disallow: /docs
 
-# Replace with the absolute sitemap URL once the production domain is approved.
+# Canonical-ready: replace with the absolute sitemap URL on the approved
+# production domain at launch (see docs/launch/seo-search-console-pack.md).
 Sitemap: /sitemap.xml

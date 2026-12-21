@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { type MessageKey } from "./locales";
 import { PageShell, PageTop, Steps, Trust, Notice, Empty, LocaleControl } from "./shared";
+import { LAUNCH_SERVICE_IDS, launchService } from "./seo";
+import { categories } from "./locales";
 export function FAQ() {
   const { t } = useFixHub24();
   return (
@@ -26,8 +28,8 @@ export function FAQ() {
                 {t(`faq${i}` as MessageKey)}
                 <span aria-hidden="true">+</span>
               </Accordion.Trigger>
-              </h2>
-        </Accordion.Header>
+            </h2>
+          </Accordion.Header>
           <Accordion.Content className="pb-5 text-sm text-muted-foreground">
             {t(`faq${i}A` as MessageKey)}
           </Accordion.Content>
@@ -222,15 +224,27 @@ export function PublicPage({ page }: { page: string }) {
                 <Notice>
                   {t("quoteBeforeWork")} · {t("cashOnCompletion")}
                 </Notice>
+                <h2>{t("seoPricingStepsTitle")}</h2>
+                <ol>
+                  <li>{t("seoPricingStep1")}</li>
+                  <li>{t("seoPricingStep2")}</li>
+                  <li>{t("seoPricingStep3")}</li>
+                </ol>
+                <h2>{t("seoTrustTitle")}</h2>
+                <p>{t("seoTrustDesc")}</p>
                 <p>{t("serviceInfo")}</p>
                 <Button asChild>
                   <Link to="/services">{t("services")}</Link>
                 </Button>
               </>
             ) : page === "contact" ? (
-              <Button asChild>
-                <Link to="/customer/support">{t("help")}</Link>
-              </Button>
+              <>
+                <h2>{t("seoWhatsAppTitle")}</h2>
+                <p>{t("seoWhatsAppDesc")}</p>
+                <Button asChild>
+                  <Link to="/customer/support">{t("help")}</Link>
+                </Button>
+              </>
             ) : page === "download" ? (
               <>
                 <h2>{t("appTitle")}</h2>
@@ -269,6 +283,25 @@ export function PublicPage({ page }: { page: string }) {
                 <h2>
                   {t("location")} · {t("state")}
                 </h2>
+                <h2>{t("seoAreaServicesTitle")}</h2>
+                <ul>
+                  {LAUNCH_SERVICE_IDS.map((id) => {
+                    const service = categories.find((c) => c.id === id)!;
+                    return (
+                      <li key={id}>
+                        <Link
+                          className="text-link"
+                          to="/locations/tanuku/$service"
+                          params={{ service: id }}
+                        >
+                          {t("seoTanukuServiceTitle")} · {service.en} / {service.te}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <h2>{t("seoTrustTitle")}</h2>
+                <p>{t("seoTrustDesc")}</p>
                 <Button asChild>
                   <Link to="/services">{t("services")}</Link>
                 </Button>
@@ -340,5 +373,66 @@ export function AuthPage({ mode = "sign-in" }: { mode?: string }) {
     <Suspense fallback={null}>
       <DemoAuth mode={mode} />
     </Suspense>
+  );
+}
+
+export function TanukuServicePage({ serviceId }: { serviceId: string }) {
+  const { t, locale } = useFixHub24();
+  const service = launchService(serviceId);
+  if (!service)
+    return (
+      <PageShell>
+        <main id="main" className="wrap">
+          <Empty
+            title="unavailableTitle"
+            desc="unavailableDesc"
+            action={
+              <Button asChild>
+                <Link to="/locations/tanuku">{t("location")}</Link>
+              </Button>
+            }
+          />
+        </main>
+      </PageShell>
+    );
+  const name = locale === "te-IN" ? service.te : service.en;
+  return (
+    <PageShell>
+      <main id="main">
+        <div className="wrap">
+          <PageTop
+            title={`${name} · ${t("seoTanukuServiceTitle")}`}
+            desc={t("seoTanukuServiceDesc")}
+          />
+        </div>
+        <div className="wrap prose-content">
+          <Notice>{t("preLaunchStrip")}</Notice>
+          <h2>{t("seoHowBookingWorks")}</h2>
+          <ol>
+            <li>{t("seoPricingStep1")}</li>
+            <li>{t("seoPricingStep2")}</li>
+            <li>{t("seoPricingStep3")}</li>
+          </ol>
+          <h2>{t("seoTrustTitle")}</h2>
+          <p>{t("seoTrustDesc")}</p>
+          <h2>{t("seoWhatsAppTitle")}</h2>
+          <p>{t("seoWhatsAppDesc")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <Link to="/services/$category" params={{ category: service.id }}>
+                {name}
+                <ArrowRight />
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/pricing">{t("price")}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/locations/tanuku">{t("location")}</Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+    </PageShell>
   );
 }

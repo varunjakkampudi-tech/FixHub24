@@ -18,13 +18,13 @@ manual screen-reader or launch readiness.
 
 ## Summary
 
-- Routes: **213** (admin 53, auth 13, communications 5, customer 37, customer-app 11, demo-fixture 2, provider 60, public 32)
+- Routes: **214** (admin 53, auth 13, communications 5, customer 37, customer-app 11, demo-fixture 2, provider 60, public 33)
 - Direct visual-baseline reference: **39**
 - Direct accessibility-spec reference: **71**
 - Direct browser-journey / preview-smoke reference: **14**
-- Direct unit/component-test reference: **18**
-- At least one direct reference beyond the responsive sweep: **83**
-- Responsive sweep only (no direct reference): **130**
+- Direct unit/component-test reference: **23**
+- At least one direct reference beyond the responsive sweep: **85**
+- Responsive sweep only (no direct reference): **129**
 
 ## Matrix
 
@@ -109,7 +109,7 @@ manual screen-reader or launch readiness.
 | `/consent` | communications | `src/routes/consent.tsx` | fixture | — | — | — | — |
 | `/contact` | public | `src/routes/contact.tsx` | fixture+prod | yes | yes | — | — |
 | `/cookies` | public | `src/routes/cookies.tsx` | fixture+prod | — | yes | — | — |
-| `/customer` | customer | `src/routes/customer.tsx` | fixture | — | yes | — | — |
+| `/customer` | customer | `src/routes/customer.tsx` | fixture | — | yes | — | yes |
 | `/customer/addresses` | customer | `src/routes/customer_.addresses.tsx` | fixture | yes | yes | — | — |
 | `/customer/addresses/new` | customer | `src/routes/customer_.addresses_.new.tsx` | fixture | — | yes | — | — |
 | `/customer/book/assignment` | customer | `src/routes/customer_.book_.assignment.tsx` | fixture | — | — | — | — |
@@ -155,9 +155,10 @@ manual screen-reader or launch readiness.
 | `/forgot-password` | auth | `src/routes/forgot-password.tsx` | fixture+prod | — | yes | — | — |
 | `/help` | public | `src/routes/help.tsx` | fixture+prod | yes | yes | — | — |
 | `/how-it-works` | public | `src/routes/how-it-works.tsx` | fixture+prod | yes | yes | — | — |
-| `/locations/tanuku` | public | `src/routes/locations_.tanuku.tsx` | fixture+prod | — | yes | — | — |
+| `/locations/tanuku` | public | `src/routes/locations_.tanuku.tsx` | fixture+prod | — | yes | — | yes |
+| `/locations/tanuku/$service` | public | `src/routes/locations_.tanuku_.$service.tsx` | fixture+prod | — | — | — | yes |
 | `/maintenance` | public | `src/routes/maintenance.tsx` | fixture+prod | — | — | — | — |
-| `/merchant` | provider | `src/routes/merchant.tsx` | fixture | yes | yes | yes | — |
+| `/merchant` | provider | `src/routes/merchant.tsx` | fixture | yes | yes | yes | yes |
 | `/merchant-terms` | public | `src/routes/merchant-terms.tsx` | fixture+prod | — | yes | — | — |
 | `/merchant/analytics` | provider | `src/routes/merchant_.analytics.tsx` | fixture | yes | yes | — | — |
 | `/merchant/availability` | provider | `src/routes/merchant_.availability.tsx` | fixture | yes | yes | — | — |
@@ -214,7 +215,7 @@ manual screen-reader or launch readiness.
 | `/service-areas` | public | `src/routes/service-areas.tsx` | fixture+prod | yes | yes | — | — |
 | `/service-unavailable` | public | `src/routes/service-unavailable.tsx` | fixture+prod | — | — | — | — |
 | `/services` | public | `src/routes/services.tsx` | fixture+prod | yes | yes | — | yes |
-| `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | — | — |
+| `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | — | yes |
 | `/services/$category/$service` | public | `src/routes/services_.$category_.$service.tsx` | fixture+prod | — | — | — | — |
 | `/session-expired` | auth | `src/routes/session-expired.tsx` | fixture+prod | — | — | — | — |
 | `/sign-in` | auth | `src/routes/sign-in.tsx` | fixture+prod | yes | yes | yes | yes |

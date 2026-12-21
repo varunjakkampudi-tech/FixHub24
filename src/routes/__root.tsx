@@ -16,6 +16,7 @@ import { FixHub24Provider, useFixHub24 } from "../features/fixhub24/context";
 import { DEMO_MODE_ENABLED } from "../features/fixhub24/demo-mode";
 import { CookieConsentBanner } from "../features/fixhub24/cookie-consent";
 import { registerServiceWorker } from "../features/fixhub24/pwa";
+import { jsonLdScript, localBusinessSchema, organizationSchema } from "../features/fixhub24/seo";
 import { Suspense, lazy, useEffect } from "react";
 
 // Toasts are never needed for first paint; load sonner after hydration so it
@@ -111,7 +112,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale", content: "te_IN" },
       { property: "og:locale:alternate", content: "en_IN" },
       { property: "og:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
+      { property: "og:image:alt", content: "FixHub24 · Local services in Tanuku" },
+      { property: "og:image:width", content: "512" },
+      { property: "og:image:height", content: "512" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "FixHub24 · తణుకులో స్థానిక సేవలు · Local services in Tanuku" },
+      {
+        name: "twitter:description",
+        content:
+          "తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలు. English and Telugu local household services in Tanuku, preparing to launch with verified providers.",
+      },
       { name: "twitter:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
     ],
     links: [
@@ -132,6 +142,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: `${import.meta.env.BASE_URL}manifest.webmanifest` },
       { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}icon-192.png` },
     ],
+    scripts: [jsonLdScript(organizationSchema()), jsonLdScript(localBusinessSchema())],
   }),
   shellComponent: RootShell,
   component: RootComponent,
