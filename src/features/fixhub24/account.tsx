@@ -198,7 +198,7 @@ export function WhatsAppPreferencesSection({ role }: { role: "customer" | "merch
     return () => {
       active = false;
     };
-  }, []);
+  }, [te]);
 
   async function requestVerification(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
