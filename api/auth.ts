@@ -21,6 +21,7 @@ export type AuthConfig = {
   hmacSecret: string;
   production: boolean;
   webOrigins: string[];
+  cookieSameSite?: "lax" | "none";
 };
 
 export type EmailLocale = "en-IN" | "te-IN";
@@ -60,7 +61,13 @@ export function authConfigFromEnvironment(environment: NodeJS.ProcessEnv): AuthC
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
-  return { hmacSecret: secret, production: environment.NODE_ENV === "production", webOrigins };
+  const sameSiteRaw = environment.FIXHUB24_COOKIE_SAME_SITE?.trim().toLowerCase() || "lax";
+  if (sameSiteRaw !== "lax" && sameSiteRaw !== "none")
+    throw new Error('FIXHUB24_COOKIE_SAME_SITE must be "lax" or "none"');
+  const production = environment.NODE_ENV === "production";
+  if (sameSiteRaw === "none" && !production)
+    throw new Error("FIXHUB24_COOKIE_SAME_SITE=none requires production (Secure cookies)");
+  return { hmacSecret: secret, production, webOrigins, cookieSameSite: sameSiteRaw };
 }
 
 function digest(secret: string, purpose: string, value: string): Buffer {
@@ -91,29 +98,32 @@ function setAuthCookies(
   sessionToken: string,
   csrfToken: string,
   production: boolean,
+  cookieSameSite: "lax" | "none" = "lax",
 ) {
   const secure = production ? "; Secure" : "";
+  const sameSite = cookieSameSite === "none" ? "None" : "Lax";
   const sessionName = production ? `__Host-${cookieName}` : cookieName;
   const csrfName = production ? `__Host-${csrfCookieName}` : csrfCookieName;
   response.append(
     "Set-Cookie",
-    `${sessionName}=${encodeURIComponent(sessionToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${sessionLifetimeSeconds}${secure}`,
+    `${sessionName}=${encodeURIComponent(sessionToken)}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${sessionLifetimeSeconds}${secure}`,
   );
   response.append(
     "Set-Cookie",
-    `${csrfName}=${encodeURIComponent(csrfToken)}; Path=/; SameSite=Lax; Max-Age=${sessionLifetimeSeconds}${secure}`,
+    `${csrfName}=${encodeURIComponent(csrfToken)}; Path=/; SameSite=${sameSite}; Max-Age=${sessionLifetimeSeconds}${secure}`,
   );
 }
 
-function clearAuthCookies(response: Response, production: boolean) {
+function clearAuthCookies(response: Response, production: boolean, cookieSameSite: "lax" | "none" = "lax") {
   const secure = production ? "; Secure" : "";
+  const sameSite = cookieSameSite === "none" ? "None" : "Lax";
   const sessionName = production ? `__Host-${cookieName}` : cookieName;
   const csrfName = production ? `__Host-${csrfCookieName}` : csrfCookieName;
   response.append(
     "Set-Cookie",
-    `${sessionName}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`,
+    `${sessionName}=; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=0${secure}`,
   );
-  response.append("Set-Cookie", `${csrfName}=; Path=/; SameSite=Lax; Max-Age=0${secure}`);
+  response.append("Set-Cookie", `${csrfName}=; Path=/; SameSite=${sameSite}; Max-Age=0${secure}`);
 }
 
 export function createAuthHandlers(
@@ -338,8 +348,8 @@ export function createAuthHandlers(
       if (!released) client.release();
     }
 
-    setAuthCookies(response, token!, csrf!, config.production);
-    return response.status(200).json({ authenticated: true, roles });
+    setAuthCookies(response, token!, csrf!, config.production, config.cookieSameSite);
+    return response.status(200).json({ authenticated: true, roles, csrfToken: csrf });
   }
 
   const requireSession: RequestHandler = async (request, response, next) => {
@@ -374,7 +384,7 @@ export function createAuthHandlers(
         ],
       );
       if (!result.rows.length) {
-        clearAuthCookies(response, config.production);
+        clearAuthCookies(response, config.production, config.cookieSameSite);
         return response
           .status(401)
           .json({ error: { code: "AUTH_REQUIRED", message: "Sign in to continue." } });
@@ -394,7 +404,7 @@ export function createAuthHandlers(
           });
         }
       }
-      response.locals.auth = { subjectId: result.rows[0].subject_id, roles: result.rows[0].roles };
+      response.locals.auth = { subjectId: result.rows[0].subject_id, roles: result.rows[0].roles, csrfToken: csrfCookie };
       next();
     } catch (error) {
       next(error);
@@ -430,7 +440,7 @@ export function createAuthHandlers(
         client.release();
       }
     }
-    clearAuthCookies(response, config.production);
+    clearAuthCookies(response, config.production, config.cookieSameSite);
     return response.status(204).end();
   }
 
@@ -486,7 +496,7 @@ export function createAuthHandlers(
       );
       return { id: requestId, status: existing.rows[0]?.status ?? "requested" };
     });
-    clearAuthCookies(response, config.production);
+    clearAuthCookies(response, config.production, config.cookieSameSite);
     return response.status(202).json({
       requestId: privacyRequest.id,
       status: privacyRequest.status,

@@ -1,16 +1,14 @@
 #!/usr/bin/env node
-// GitHub Pages frontend preview build.
-// Builds the demo/fixture frontend with base /FixHub24/, renders the app
-// shell once through the preview server, and writes it as index.html +
-// 404.html (SPA fallback for deep links) into dist-pages/client.
-// Demo mode is ON: fictional sample data only, labelled in the UI.
-// No real backend/accounts/payments; the real stack deploys to VPS later.
+// GitHub Pages frontend build: production (demo OFF, demo modules stubbed),
+// base /FixHub24/, real API at VITE_FIXHUB24_API_BASE_URL. Renders shell
+// once, writes index.html + 404.html SPA fallback into dist-pages/client.
 import { spawn } from "node:child_process";
 import { copyFile, writeFile } from "node:fs/promises";
 
 const env = {
   ...process.env,
-  VITE_FIXHUB24_DEMO_MODE: "true",
+  VITE_FIXHUB24_DEMO_MODE: "false",
+  VITE_FIXHUB24_API_BASE_URL: process.env.VITE_FIXHUB24_API_BASE_URL ?? "https://fixhub24-api.oraone.in",
   VITE_BASE_PATH: "/FixHub24/",
 };
 const run = (args, extraEnv = env) =>
@@ -23,7 +21,7 @@ await run([
   "node_modules/vite/bin/vite.js",
   "build",
   "--mode",
-  "fixture",
+  "production",
   "--outDir",
   "dist-pages",
 ]);
@@ -35,7 +33,7 @@ const preview = spawn(
     "node_modules/vite/bin/vite.js",
     "preview",
     "--mode",
-    "fixture",
+    "production",
     "--outDir",
     "dist-pages",
     "--port",

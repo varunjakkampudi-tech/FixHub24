@@ -89,7 +89,8 @@ describe("email-code authentication", () => {
       .post("/api/v1/auth/verify")
       .send({ email: "customer@example.test", code: fixture.getSentCode() })
       .expect(200);
-    expect(verified.body).toEqual({ authenticated: true, roles: ["customer"] });
+    expect(verified.body).toMatchObject({ authenticated: true, roles: ["customer"] });
+    expect(verified.body.csrfToken).toEqual(expect.any(String));
     const cookieHeader = verified.headers["set-cookie"];
     const cookies = Array.isArray(cookieHeader) ? cookieHeader : [cookieHeader];
     expect(cookies).toHaveLength(2);
@@ -111,6 +112,7 @@ describe("email-code authentication", () => {
       authenticated: true,
       subjectId: expect.any(String),
       roles: ["customer"],
+      csrfToken: csrf,
     });
 
     // A valid session with a missing CSRF header is a 403, not a logout:

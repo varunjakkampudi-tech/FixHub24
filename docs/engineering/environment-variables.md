@@ -16,6 +16,7 @@ Production boot refuses to start without the starred keys.
 | `API_HOST`, `API_PORT` | API bind address/port |
 | `LOG_LEVEL` | Structured log level |
 | `FIXHUB24_WEB_ORIGINS`* | Exact CORS origins; HTTPS, non-loopback in production |
+| `FIXHUB24_COOKIE_SAME_SITE` | `lax` default; `none` only for cross-site frontend (Pages), production only |
 | `FIXHUB24_TRUST_PROXY` | `false`, hop count 1–5, or subnet list |
 | `FIXHUB24_RUN_MIGRATIONS_ON_BOOT` | `false` when migrations run as a deploy step |
 | `DATABASE_URL`* | PostgreSQL connection string |
@@ -40,7 +41,7 @@ Tuning with safe defaults (not required): `FIXHUB24_OFFER_TTL_MINUTES`,
 | `FIXHUB24_METRICS_TOKEN` | Unset disables `GET /metrics` |
 | `FIXHUB24_BOOTSTRAP_ADMIN_ENABLED`, `FIXHUB24_BOOTSTRAP_ADMIN_EMAIL`, `FIXHUB24_BOOTSTRAP_ADMIN_SECRET` | One-off CLI only — see [first-admin-bootstrap.md](../runbooks/first-admin-bootstrap.md); never in the API environment |
 | `FIXHUB24_RETENTION_POLICY_APPROVED`, `FIXHUB24_RETENTION_POLICY_VERSION`, `FIXHUB24_RETENTION_LOGIN_CHALLENGE_DAYS`, `FIXHUB24_RETENTION_SESSION_DAYS`, `FIXHUB24_RETENTION_IDEMPOTENCY_DAYS`, `FIXHUB24_RETENTION_OUTBOX_DAYS`, `FIXHUB24_RETENTION_NOTIFICATION_DAYS`, `FIXHUB24_RETENTION_ERASURE_GRACE_DAYS` | Retention executor, default off — see [retention-erasure.md](../runbooks/retention-erasure.md) |
-| `VITE_FIXHUB24_DEMO_MODE`, `VITE_FIXHUB24_SITE_URL` | Public web-build values only, never secrets |
+| `VITE_FIXHUB24_DEMO_MODE`, `VITE_FIXHUB24_SITE_URL`, `VITE_FIXHUB24_API_BASE_URL` | Public web-build values only, never secrets |
 
 ## Test / CI / drill only — never in production
 

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ImagePlus, LoaderCircle, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { ApiError, apiRequest } from "./api-client";
+import { ApiError, apiRequest, apiUrl } from "./api-client";
 
 /**
  * Booking issue photos: list, preview, upload, and delete-own for one
@@ -337,7 +337,7 @@ export function BookingPhotos({
             return (
               <li key={photo.id} className="space-y-2">
                 <img
-                  src={photo.downloadPath}
+                  src={apiUrl(photo.downloadPath)}
                   alt={t.photoAlt(name)}
                   loading="lazy"
                   className="aspect-square w-full rounded-lg border object-cover"

@@ -99,3 +99,13 @@ describe("cookie consent persistence", () => {
     expect(screen.queryByRole("button", { name: "Essential only" })).not.toBeInTheDocument();
   });
 });
+
+import { normalizeApiBaseUrl } from "@/features/fixhub24/api-client";
+describe("api base url", () => {
+  it("accepts https API origin, rejects insecure/credentialed", () => {
+    expect(normalizeApiBaseUrl("https://fixhub24-api.oraone.in/")).toBe("https://fixhub24-api.oraone.in");
+    expect(normalizeApiBaseUrl("http://evil.example")).toBe("");
+    expect(normalizeApiBaseUrl("https://user:pass@evil.example")).toBe("");
+    expect(normalizeApiBaseUrl("")).toBe("");
+  });
+});
