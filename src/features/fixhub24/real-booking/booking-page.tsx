@@ -97,9 +97,7 @@ export function RealBookingPage() {
       .catch((cause: unknown) => {
         if (active)
           setError(
-            cause instanceof Error
-              ? cause.message
-              : bookingText("bookingCouldNotLoadServicesAndSavedAddresses", te ? "te-IN" : "en-IN"),
+            bookingText("bookingCouldNotLoadServicesAndSavedAddresses", te ? "te-IN" : "en-IN"),
           );
       })
       .finally(() => {
@@ -245,7 +243,7 @@ export function RealBookingPage() {
       setSavedAddress(true);
       setIdempotencyKey("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("bookingTheAddressCouldNotBeSaved"));
+      setError(t("bookingTheAddressCouldNotBeSaved"));
     } finally {
       setBusy(false);
     }

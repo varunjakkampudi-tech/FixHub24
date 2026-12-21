@@ -11,13 +11,8 @@ verified local provider, approve the quote, and pay cash on completion.
 
 ![Illustrative sample image of a service technician at work](src/assets/fixhub24-technician.jpg)
 
-> Image: generated for this project 2026-12-18, shown as an
-> **illustrative SAMPLE** only — it does not depict a real FixHub24
-> merchant or technician. Brand decided 2026-12-18 under owner
-> decision delegation: FixHub24 by Viswatra, Workshop Precision
-> palette/typography, typographic wordmark, tagline above; domain
-> purchase pending (spend blocker). See
-> [decision record](docs/governance/decision-delegation-2026-12-18.md).
+> Illustrative image only — it does not depict a real FixHub24
+> merchant or technician.
 
 ## Repository standard
 
@@ -28,16 +23,13 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. ~70% progress toward deployment-ready; 0% launch-ready / NO-GO**
-> (100% = all roadmap phases complete + production-ready EN/TE wording
-> + code cleanup done + deployment-ready; engineering ~90%,
-> deployment/ops 30–40%, gates 0/6, phase exits 1/18 — see the
-> production checklist readiness verification of 2026-12-19). Theme: Muse Theme 2
-> "Workshop Precision", owner-selected and applied to all screens
-> 2026-12-18 (off-white/charcoal/safety orange, Swiss grid, monospace
-> price labels); screenshots, axe, coverage, visual baselines and
-> Lighthouse re-verified below.
-> Brand/tagline decided 2026-12-18; domain purchase pending.
+> **Pre-launch. Not live. Internal app ~99/100 by independent
+> re-review; overall ~72% toward deployment-ready; 0% launch-ready /
+> NO-GO.** Remaining gates are external: domain/hosting, GST/entity,
+> legal self-approval, verified Tanuku merchants/pricing, WhatsApp
+> Business, native Telugu sign-off, manual screen-reader pass, pilot
+> and launch GO — see the
+> [production checklist](docs/PRODUCTION_CHECKLIST.md).
 >
 > FixHub24 is being completed for a Tanuku-first web/PWA launch with cash
 > on completion, per the
@@ -85,44 +77,44 @@ proof. The real-PostgreSQL integration suite runs green in CI
 (no staging host yet).
 Figures below are the post-theme re-verification run.
 
-| Check                        | Recorded result                                                                                                       | Caveat                                                         |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Check                        | Recorded result                                                                                                        | Caveat                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Vitest coverage              | 89.74% lines / 87.90% statements / 80.97% functions / 77.25% branches (thresholds 86/84/76/74); 945+ passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
-| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)             | Authenticated journeys use a mock API                          |
-| Axe accessibility            | 28 public + 41 authenticated routes                                                                                   | Manual keyboard/screen-reader/zoom review pending              |
-| Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                               | Local run, error-level budgets (perf ≥85)                      |
-| API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                                                    | See [error catalogue](docs/engineering/api-error-catalogue.md) |
-| Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch               | Drills NOT RUN — no staging host yet                           |
+| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)              | Authenticated journeys use a mock API                          |
+| Axe accessibility            | 28 public + 41 authenticated routes                                                                                    | Manual keyboard/screen-reader/zoom review pending              |
+| Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                                | Local run, error-level budgets (perf ≥85)                      |
+| API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                             | See [error catalogue](docs/engineering/api-error-catalogue.md) |
+| Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch                | Drills NOT RUN — no staging host yet                           |
 
 ## What FixHub24 does
 
-| Capability                   | Description                                                            | Launch scope        |
-| ---------------------------- | ---------------------------------------------------------------------- | ------------------- |
-| Service discovery            | Browse local service categories for Tanuku in English/Telugu           | Web/PWA             |
-| Booking                      | Request a service with address, slot and issue description             | Web/PWA             |
-| Atomic dispatch              | Offer broadcast with first-valid-acceptance wins; no double assignment | Web/PWA             |
-| Quote consent                | Itemised on-site quote approved by the customer before work proceeds   | Web/PWA             |
-| Cash on completion           | Pay in cash when the job is done; no online payment at launch          | Web/PWA             |
-| Reviews & provider profiles  | Customer rating after completion; public provider profiles with aggregated ratings | Web/PWA |
-| Booking chat & photos        | In-booking messaging and photo evidence upload (private storage)       | Web/PWA             |
-| Web push                     | Browser push notifications when VAPID keys are configured              | Web/PWA             |
-| Slot capacity                | Merchant per-slot capacity checked during dispatch                     | Web/PWA             |
-| Rebook & favourites          | One-tap rebook of past jobs; favourite providers                       | Web/PWA             |
-| Data export                  | Customer downloads their account data                                  | Web/PWA             |
-| Earnings & CSV exports       | Merchant earnings ledger; CSV exports for merchant/admin               | Web/PWA             |
-| Support & disputes           | Private support requests with staff replies and dispute handling       | Web/PWA             |
-| Merchant verification        | Onboarding and verification before a merchant can accept jobs          | Web/PWA             |
-| WhatsApp updates             | Booking notifications after provider/template approval and consent     | Blocked on provider |
-| Native apps, online payments | Android/iOS apps and online payment/escrow                             | Post-launch         |
+| Capability                   | Description                                                                                                    | Launch scope        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Service discovery            | Browse local service categories for Tanuku in English/Telugu                                                   | Web/PWA             |
+| Booking                      | Request a service with address, slot and issue description                                                     | Web/PWA             |
+| Atomic dispatch              | Offer broadcast with first-valid-acceptance wins; no double assignment                                         | Web/PWA             |
+| Quote consent                | Itemised on-site quote approved by the customer before work proceeds                                           | Web/PWA             |
+| Cash on completion           | Pay in cash when the job is done; no online payment at launch                                                  | Web/PWA             |
+| Reviews & provider profiles  | Customer rating after completion; verified provider profiles (ratings shown only from real completed bookings) | Web/PWA             |
+| Booking chat & photos        | In-booking messaging and photo evidence upload (private storage)                                               | Web/PWA             |
+| Web push                     | Browser push notifications when VAPID keys are configured                                                      | Web/PWA             |
+| Slot capacity                | Merchant per-slot capacity checked during dispatch                                                             | Web/PWA             |
+| Rebook & favourites          | One-tap rebook of past jobs; favourite providers                                                               | Web/PWA             |
+| Data export                  | Customer downloads their account data                                                                          | Web/PWA             |
+| Earnings & CSV exports       | Merchant earnings ledger; CSV exports for merchant/admin                                                       | Web/PWA             |
+| Support & disputes           | Private support requests with staff replies and dispute handling                                               | Web/PWA             |
+| Merchant verification        | Onboarding and verification before a merchant can accept jobs                                                  | Web/PWA             |
+| WhatsApp updates             | Booking notifications after provider/template approval and consent                                             | Blocked on provider |
+| Native apps, online payments | Android/iOS apps and online payment/escrow                                                                     | Post-launch         |
 
 ## Roles
 
-| Role       | Who                                | Core workspace                                                                     |
-| ---------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
+| Role       | Who                                | Core workspace                                                                                                                   |
+| ---------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Customer   | Tanuku households booking services | Discovery, booking, chat/photos, tracking, quote approval, cash on completion, reviews, rebook, favourites, data export, support |
-| Merchant   | Verified local service business    | Offers, jobs, chat/photos, technicians, services, coverage, slot capacity, earnings ledger, CSV exports                     |
-| Technician | Merchant's field staff             | Assigned jobs, chat/photos, status progression, on-site quote, completion                       |
-| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, CSV exports, configuration                   |
+| Merchant   | Verified local service business    | Offers, jobs, chat/photos, technicians, services, coverage, slot capacity, earnings ledger, CSV exports                          |
+| Technician | Merchant's field staff             | Assigned jobs, chat/photos, status progression, on-site quote, completion                                                        |
+| Admin      | Platform operations                | Verification, dispatch oversight, disputes, audit, CSV exports, configuration                                                    |
 
 ## Architecture
 

@@ -302,9 +302,9 @@ export function CountCards({ value }: { value: unknown }) {
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {entries.map(([key, count]) => (
         <article key={key} className="rounded-xl border p-4">
-          <h2 lang="en" className="text-sm font-medium text-muted-foreground">
+          <p className="text-sm font-medium capitalize text-muted-foreground">
             {key.replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2")}
-          </h2>
+          </p>
           <p className="mt-1 text-2xl font-semibold">{count}</p>
         </article>
       ))}

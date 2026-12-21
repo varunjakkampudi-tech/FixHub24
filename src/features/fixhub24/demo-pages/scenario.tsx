@@ -114,7 +114,12 @@ function DemoPageInner() {
                 <Link to="/admin/cities">{lt("cities", locale)}</Link>
               </Button>
               <Button asChild variant="outline">
-                <a href={`${import.meta.env.BASE_URL}fixhub24-demo-guide.md`} download>
+                <a
+                  href={
+                    "https://github.com/varunjakkampudi-tech/FixHub24/blob/develop/docs/fixhub24-demo-guide.md"
+                  }
+                  download
+                >
                   {locale === "te-IN" ? "డెమో మార్గదర్శిని, పరీక్షల నివేదిక" : "Demo guide and test report"}
                 </a>
               </Button>

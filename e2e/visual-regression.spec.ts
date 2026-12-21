@@ -21,6 +21,10 @@ for (const [name, route] of routes) {
       // Stored English choice: these specs assert English copy; the
       // first-visit Telugu default is covered in locale-booking-continuity.
       localStorage.setItem("fixhub24-locale", "en-IN");
+      localStorage.setItem(
+        "fixhub24-cookie-consent-v1",
+        JSON.stringify({ essential: true, analytics: false, savedAt: "2026-12-17T00:00:00.000Z" }),
+      );
     });
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");

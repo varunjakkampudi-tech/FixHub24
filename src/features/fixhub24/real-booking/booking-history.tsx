@@ -58,12 +58,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
         } else setItems((result as { items: Booking[] }).items);
       })
       .catch((cause: unknown) => {
-        if (active)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : bookingText("bookingCouldNotLoadBookings", te ? "te-IN" : "en-IN"),
-          );
+        if (active) setError(bookingText("bookingCouldNotLoadBookings", te ? "te-IN" : "en-IN"));
       })
       .finally(() => {
         if (active) setLoadedKey(loadKey);
@@ -93,7 +88,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       }
     } catch (cause) {
       if (currentBookingId.current === requestedId) {
-        setError(cause instanceof Error ? cause.message : t("bookingWeCouldNotRefreshThisBooking"));
+        setError(t("bookingWeCouldNotRefreshThisBooking"));
       }
     } finally {
       setRefreshing(false);
@@ -146,9 +141,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       setActionMessage(t("bookingCompletionConfirmedYouCanNowRateThe"));
       setConfirmComplete(false);
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("bookingCompletionCouldNotBeSavedPleaseRetry"),
-      );
+      setActionError(t("bookingCompletionCouldNotBeSavedPleaseRetry"));
     } finally {
       setActionBusy(false);
     }
@@ -175,9 +168,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       setActionMessage(t("bookingYouApprovedTheDisplayedCashPrice"));
       setConfirmQuote(false);
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("bookingQuoteApprovalCouldNotBeSavedPlease"),
-      );
+      setActionError(t("bookingQuoteApprovalCouldNotBeSavedPlease"));
     } finally {
       setActionBusy(false);
     }
@@ -207,9 +198,7 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
       });
       setActionMessage(t("bookingThankYouYourRatingHasBeenRecorded"));
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : t("bookingYourRatingCouldNotBeSavedPlease"),
-      );
+      setActionError(t("bookingYourRatingCouldNotBeSavedPlease"));
     } finally {
       setActionBusy(false);
     }

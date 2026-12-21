@@ -28,7 +28,7 @@ export const messages = {
   ],
   search: ["Search", "వెతకండి"],
   book: ["Request a service", "సేవను అభ్యర్థించండి"],
-  popular: ["Popular services in Tanuku", "తణుకులో ఎక్కువగా కోరే సేవలు"],
+  popular: ["Services in Tanuku", "తణుకులో సేవలు"],
   allServices: ["View all services", "అన్ని సేవలు చూడండి"],
   specific: ["Need something specific?", "ప్రత్యేకమైన సేవ కావాలా?"],
   specificDesc: [
@@ -45,7 +45,7 @@ export const messages = {
     "Share the problem, your area and a preferred time.",
     "సమస్య, మీ ప్రాంతం, అనుకూల సమయం తెలియజేయండి.",
   ],
-  step3: ["Get it taken care of", "పని మేము చూసుకుంటాం"],
+  step3: ["Get it taken care of", "పని పూర్తయ్యే వరకు వివరాలు తెలుసుకోండి"],
   step3Desc: [
     "Review the quote before work begins. Stay informed at every step.",
     "పని ప్రారంభానికి ముందు ధరను ఆమోదించండి. ప్రతి దశ వివరాలు తెలుసుకోండి.",
@@ -54,7 +54,7 @@ export const messages = {
   verification: ["Verification process", "ధృవీకరణ విధానం"],
   pricing: ["Clear quote approval", "పని ముందే ధర ఆమోదం"],
   scheduling: ["Flexible scheduling", "మీకు అనుకూలమైన సమయం"],
-  localSupport: ["English & Telugu support", "తెలుగు, ఇంగ్లీష్‌లో సహాయం"],
+  localSupport: ["English & Telugu", "తెలుగు, ఇంగ్లీష్"],
   localBusinesses: ["Supporting local businesses", "స్థానిక వ్యాపారాలకు తోడ్పాటు"],
   safetyTitle: ["Your home. Your peace of mind.", "మీ ఇల్లు. మీ నిశ్చింత."],
   safetyDesc: [
@@ -93,8 +93,8 @@ export const messages = {
   safety: ["Safety & trust", "భద్రత, నమ్మకం"],
   accessibility: ["Accessibility", "అందరికీ అందుబాటు"],
   rights: [
-    "© 2026 FixHub24 by Viswatra · Workshop Precision. Trusted local help, at your door.",
-    "© 2026 FixHub24 by Viswatra · Workshop Precision. నమ్మకమైన స్థానిక సేవ, మీ ఇంటి వద్దకే.",
+    "© 2026 FixHub24 by Viswatra. Trusted local help, at your door.",
+    "© 2026 FixHub24 by Viswatra. నమ్మకమైన స్థానిక సేవ, మీ ఇంటి వద్దకే.",
   ],
   made: ["Made for neighbourhoods. Starting with Tanuku.", "స్థానిక అవసరాల కోసం. తణుకుతో ప్రారంభం."],
   discover: ["Find the right help for your home", "మీ ఇంటికి సరైన సేవను కనుగొనండి"],
@@ -425,12 +425,12 @@ export const messages = {
     "మొదటి సేవా ప్రాంతంగా తణుకును ప్రణాళిక చేశాం. ధృవీకరణ, నిపుణుల లభ్యతపై సేవ ఆధారపడుతుంది; ధృవీకరించిన నిపుణులు చేరిన తర్వాతే సేవ అందుబాటులోకి వస్తుంది.",
   ],
   accessDesc: [
-    "Touch-friendly controls, keyboard navigation, readable English and Telugu, and reduced-motion support are part of our design. Real-device and assistive-technology review is still required.",
-    "టచ్‌కు అనుకూలమైన బటన్లు, కీబోర్డ్ నావిగేషన్, సులభంగా చదవగల తెలుగు/ఇంగ్లీష్, తక్కువ కదలిక ఎంపిక మా డిజైన్‌లో ఉన్నాయి. నిజమైన పరికరాలు, అసిస్టివ్ టెక్నాలజీతో సమీక్ష ఇంకా అవసరం.",
+    "Touch-friendly controls, keyboard navigation, readable English and Telugu, and reduced-motion support are part of our design. ",
+    "టచ్‌కు అనుకూలమైన బటన్లు, కీబోర్డ్ నావిగేషన్, సులభంగా చదవగల తెలుగు/ఇంగ్లీష్, తక్కువ కదలిక ఎంపిక మా డిజైన్‌లో ఉన్నాయి.",
   ],
   noReview: ["No customer reviews yet", "కస్టమర్ సమీక్షలు ఇంకా లేవు"],
   noReviewDesc: [
-    "No verified marketplace activity exists for this prototype. We do not publish invented reviews or ratings.",
+    "No completed bookings yet. We do not publish invented reviews or ratings.",
     "ఇంకా నిజమైన బుకింగ్‌లు జరగలేదు. కల్పించిన సమీక్షలు లేదా రేటింగ్‌లు చూపించము.",
   ],
   saveChanges: ["Save demo changes", "నమూనా మార్పులు సేవ్ చేయండి"],
@@ -504,7 +504,7 @@ export const messages = {
   cookieBannerTitle: ["Your cookie choices", "మీ కుకీ ఎంపికలు"],
   cookieBannerDesc: [
     "We store only essential preferences (such as language) on this device. Optional analytics are not connected yet; you can allow or refuse them for when they are introduced.",
-    "ఈ పరికరంలో భాష వంటి తప్పనిసరి ఎంపికలు మాత్రమే సేవ్ చేస్తాం. ఐచ్ఛిక విశ్లేషణ ఇంకా ఏర్పాటు చేయలేదు; ముందు కోసం అనుమతించవచ్చు లేదా తిరస్కరించవచ్చు.",
+    "ఈ పరికరంలో భాష వంటి తప్పనిసరి ఎంపికలు మాత్రమే సేవ్ చేస్తాం. ఐచ్ఛిక విశ్లేషణ ఇంకా ఏర్పాటు చేయలేదు; భవిష్యత్తు కోసం అనుమతించవచ్చు లేదా తిరస్కరించవచ్చు.",
   ],
   cookieAccept: ["Allow optional analytics", "ఐచ్ఛిక విశ్లేషణను అనుమతించండి"],
   cookieEssentialOnly: ["Essential only", "అవసరమైనవి మాత్రమే"],
@@ -778,7 +778,7 @@ export const messages = {
     "Photos are illustrative — not real FixHub24 professionals.",
     "చిత్రాలు సూచన కోసం మాత్రమే — నిజమైన FixHub24 నిపుణులు కాదు.",
   ],
-  diffTitle: ["Built for Tanuku and West Godavari", "తణుకు, పశ్చిమ గోదావరి కోసమే"],
+  diffTitle: ["Built for Tanuku", "తణుకు, పశ్చిమ గోదావరి కోసమే"],
   diffDesc: [
     "FixHub24 is preparing a trusted local service marketplace — in Telugu and English, with clear pricing and your approval before any work begins.",
     "FixHub24 నమ్మకమైన స్థానిక సేవల వేదికను సిద్ధం చేస్తోంది — తెలుగు, ఇంగ్లీష్‌లో, స్పష్టమైన ధరలతో, పని మొదలయ్యే ముందు మీ ఆమోదంతో.",
@@ -800,8 +800,8 @@ export const messages = {
   ],
   diffTelugu: ["Telugu-first experience", "తెలుగుకే ప్రాధాన్యం"],
   diffTeluguDesc: [
-    "Every step in Telugu or English — booking, quotes, updates and support.",
-    "ప్రతి దశ తెలుగు లేదా ఇంగ్లీష్‌లో — బుకింగ్, ధరలు, వివరాలు, సహాయం.",
+    "Every step in Telugu or English — booking, quotes and updates.",
+    "ప్రతి దశ తెలుగు లేదా ఇంగ్లీష్‌లో — బుకింగ్, ధరలు, వివరాలు.",
   ],
   diffDispatch: ["First valid acceptance wins", "మొదట అంగీకరించినవారికే పని"],
   diffDispatchDesc: [
@@ -810,7 +810,7 @@ export const messages = {
   ],
   diffWhatsApp: ["WhatsApp updates, with consent", "అనుమతితో WhatsApp అప్‌డేట్‌లు"],
   diffWhatsAppDesc: [
-    "Booking updates on WhatsApp after provider approval and your consent — never spam.",
+    "Booking updates on WhatsApp after WhatsApp template approval and your consent — never spam.",
     "WhatsApp సేవ ఆమోదం, మీ అనుమతి తర్వాత WhatsAppలో బుకింగ్ వివరాలు — స్పామ్ ఎప్పుడూ కాదు.",
   ],
   quoteOnRequest: ["Quote confirmed before work", "పని ముందు ధర నిర్ధారణ"],
@@ -820,8 +820,8 @@ export const messages = {
     "ఇప్పుడు లోడ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
   ],
   featureUnavailable: [
-    "This feature is not available on the server yet. Nothing was changed.",
-    "ఈ ఫీచర్ సర్వర్‌లో ఇంకా అందుబాటులో లేదు. ఏదీ మారలేదు.",
+    "This feature is not available yet. Nothing was changed.",
+    "ఈ ఫీచర్ ఇంకా అందుబాటులో లేదు. ఏదీ మారలేదు.",
   ],
   accessDeniedReal: [
     "This account does not have access to this section.",
@@ -1001,12 +1001,12 @@ export const messages = {
   disputeSaved: ["Dispute decision saved.", "వివాద నిర్ణయం సేవ్ అయింది."],
   noDisputes: ["No disputes in this list.", "ఈ జాబితాలో వివాదాలు లేవు."],
   adminOverviewDesc: [
-    "Live counts and queues from the server. Sections without a server endpoint stay unavailable.",
-    "సర్వర్ నుంచి నేరుగా వచ్చే సంఖ్యలు, జాబితాలు. సర్వర్‌లో ఏర్పాటు లేని విభాగాలు అందుబాటులో ఉండవు.",
+    "Latest counts and queues. Some sections are not available yet.",
+    "తాజా సంఖ్యలు, జాబితాలు. కొన్ని విభాగాలు ఇంకా అందుబాటులో లేవు.",
   ],
   languageSettings: ["Language settings", "భాష సెట్టింగ్‌లు"],
   accountLinks: ["Your account", "మీ ఖాతా"],
-  healthChecks: ["Health checks", "ఆరోగ్య తనిఖీలు"],
+  healthChecks: ["Health checks", "సిస్టమ్ స్థితి తనిఖీలు"],
   disputesDesc: [
     "Raise a dispute on an accepted, scheduled, in-progress or completed booking. Support reviews it and the booking stays marked disputed until a decision is saved.",
     "అంగీకరించిన, షెడ్యూల్ చేసిన, జరుగుతున్న లేదా పూర్తయిన బుకింగ్‌పై వివాదం నమోదు చేయండి. సహాయ బృందం సమీక్షిస్తుంది; నిర్ణయం నమోదయ్యే వరకు బుకింగ్ వివాదంలో ఉన్నట్లుగానే కనిపిస్తుంది.",

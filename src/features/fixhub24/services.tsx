@@ -50,12 +50,14 @@ export function ServicesPage({
   const available =
     demo && demoServices
       ? demoServices
-      : categories.map((c) => ({
-          id: c.id,
-          names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
-          description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
-          keywords: c.keywords,
-        }));
+      : categories
+          .filter((c) => ["electrician", "plumbing", "ac", "appliances"].includes(c.id))
+          .map((c) => ({
+            id: c.id,
+            names: { "en-IN": c.en, "te-IN": c.te, "hi-IN": c.en },
+            description: { "en-IN": c.desc, "te-IN": c.teDesc, "hi-IN": c.desc },
+            keywords: c.keywords,
+          }));
   const selected = available.find(
     (c) => c.id === (category === "appliances" ? "appliance" : category),
   );
