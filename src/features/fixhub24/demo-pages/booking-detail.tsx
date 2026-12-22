@@ -93,6 +93,10 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
                       rel="noopener noreferrer"
                     >
                       {dt("openDirections", locale)}
+                      <span className="sr-only">
+                        {" "}
+                        ({locale === "te-IN" ? "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది" : "opens in a new tab"})
+                      </span>
                     </a>
                   </Button>
                   <p className="mt-2 text-xs text-muted-foreground">

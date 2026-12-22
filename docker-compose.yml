@@ -42,7 +42,8 @@ services:
       TWILIO_WHATSAPP_STATUS_CONTENT_SID: ${TWILIO_WHATSAPP_STATUS_CONTENT_SID:-}
       WHATSAPP_CONTACT_HMAC_SECRET: ${WHATSAPP_CONTACT_HMAC_SECRET:-}
       WHATSAPP_CONTACT_ENCRYPTION_KEY: ${WHATSAPP_CONTACT_ENCRYPTION_KEY:-}
-      # Runtime/tuning/ops pass-throughs (safe defaults in code).
+      # Runtime/tuning/ops pass-throughs (safe defaults in code; the API
+      # treats these blank pass-through values as unset).
       FIXHUB24_ENVIRONMENT: ${FIXHUB24_ENVIRONMENT:-production}
       FIXHUB24_TRUST_PROXY: ${FIXHUB24_TRUST_PROXY:-}
       FIXHUB24_RUN_MIGRATIONS_ON_BOOT: ${FIXHUB24_RUN_MIGRATIONS_ON_BOOT:-}

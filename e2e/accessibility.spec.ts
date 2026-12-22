@@ -1,9 +1,23 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// WCAG 2.1 A/AA automated checks on key public routes. Automated axe
-// coverage complements, and does not replace, manual keyboard/screen-reader
-// review (tracked in docs/PRODUCTION_CHECKLIST.md A11Y-01).
+// WCAG 2.1/2.2 A/AA + axe best-practice automated checks on key public
+// routes. Every violation blocks, not only serious/critical: moderate
+// best-practice findings (content outside landmarks, heading-order skips
+// in the footer) are real screen-reader defects and previously passed
+// silently. Automated axe coverage complements, and does not replace,
+// manual keyboard/screen-reader review (docs/PRODUCTION_CHECKLIST.md
+// A11Y-01 stays PARTIAL until that manual pass is done).
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+function expectNoViolations(violations: { id: string; impact?: string | null; help: string; nodes: unknown[] }[]) {
+  expect(
+    violations,
+    violations
+      .map((v) => `${v.id} (${v.impact ?? "unknown"}): ${v.help} (${v.nodes.length} nodes)`)
+      .join("\n"),
+  ).toEqual([]);
+}
 const routes = [
   "/",
   "/services",
@@ -36,22 +50,40 @@ const routes = [
 ];
 
 for (const route of routes) {
-  test(`axe: no serious/critical violations on ${route}`, async ({ page }) => {
+  test(`axe: no violations on ${route}`, async ({ page }) => {
+    // Deterministic sampling, same as the authenticated checks: settled
+    // locale, no cookie banner, no colour/opacity transitions mid-flight.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      localStorage.setItem("fixhub24-locale", "en-IN");
+      localStorage.setItem(
+        "fixhub24-cookie-consent-v1",
+        JSON.stringify({ essential: true, analytics: false, savedAt: "2026-12-17T00:00:00.000Z" }),
+      );
+    });
     await page.goto(route);
     await page.waitForLoadState("domcontentloaded");
     await page.locator("main, #main").first().waitFor({ state: "visible", timeout: 15000 });
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    const blocking = results.violations.filter(
-      (v) => v.impact === "serious" || v.impact === "critical",
-    );
-    expect(
-      blocking,
-      blocking.map((v) => `${v.id}: ${v.help} (${v.nodes.length} nodes)`).join("\n"),
-    ).toEqual([]);
+    await page.locator("main h1").first().waitFor({ state: "visible", timeout: 15000 });
+    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expectNoViolations(results.violations);
   });
 }
+
+// The seeded checks above never render the cookie banner, so its
+// contrast/labels/landmark were previously unchecked by axe.
+test("axe: no violations on / with the cookie banner showing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem("fixhub24-locale", "en-IN");
+    localStorage.removeItem("fixhub24-cookie-consent-v1");
+  });
+  await page.goto("/");
+  await page.locator("main h1").first().waitFor({ state: "visible", timeout: 15000 });
+  await expect(page.getByRole("region", { name: /cookie/i })).toBeVisible();
+  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+  expectNoViolations(results.violations);
+});
 
 /**
  * Authenticated routes, same mock-API approach as mock-api-journeys.spec.ts:
@@ -346,7 +378,7 @@ const authenticatedRoutes: { role: string; routes: string[] }[] = [
 
 for (const { role, routes: roleRoutes } of authenticatedRoutes) {
   for (const route of roleRoutes) {
-    test(`axe: no serious/critical violations on authenticated ${role} ${route}`, async ({
+    test(`axe: no violations on authenticated ${role} ${route}`, async ({
       page,
     }) => {
       const unseeded: string[] = [];
@@ -390,21 +422,11 @@ for (const { role, routes: roleRoutes } of authenticatedRoutes) {
       await expect(main.getByRole("alert")).toHaveCount(0);
       expect(unseeded, `unseeded API calls on ${route}`).toEqual([]);
 
-      const results = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        // WCAG 1.4.3 exempts inactive components; axe intermittently flags
-        // the disabled support "Send request" button (opacity-50, 3.28:1).
-        // Reported as a visual-contrast finding, not restyled here; enabled
-        // controls remain fully checked.
-        .exclude("button:disabled")
-        .analyze();
-      const blocking = results.violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical",
-      );
-      expect(
-        blocking,
-        blocking.map((v) => `${v.id}: ${v.help} (${v.nodes.length} nodes)`).join("\n"),
-      ).toEqual([]);
+      // No exclusions: the disabled-button contrast defect this suite
+      // once excluded (opacity-50, 3.28:1) is fixed in CSS (full-opacity
+      // AA label), so disabled controls are checked like enabled ones.
+      const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      expectNoViolations(results.violations);
     });
   }
 }

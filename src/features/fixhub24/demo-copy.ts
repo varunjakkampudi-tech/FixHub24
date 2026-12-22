@@ -193,8 +193,8 @@ export const demoCopy = {
   ],
   noRefund: ["No real payment · no refund promise", "నిజమైన చెల్లింపు లేదు · రీఫండ్ హామీ లేదు"],
   remaining: [
-    "Remaining verification: real-device, native Telugu editorial review, full accessibility audit.",
-    "మిగిలిన తనిఖీలు: నిజమైన పరికరాలు, స్థానిక తెలుగు సమీక్ష, పూర్తి యాక్సెసిబిలిటీ తనిఖీ.",
+    "Native Telugu sign-off and a manual screen-reader pass are still pending before launch.",
+    "ప్రారంభానికి ముందు స్థానిక తెలుగు ఆమోదం, మాన్యువల్ స్క్రీన్-రీడర్ తనిఖీ ఇంకా పెండింగ్‌లో ఉన్నాయి.",
   ],
 } as const;
 export type DemoKey = keyof typeof demoCopy;

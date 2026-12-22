@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { optionalEnvironmentValue } from "./config.js";
+
 const resendResponse = z.object({ id: z.string().min(1) }).passthrough();
 
 export type EmailLocale = "en-IN" | "te-IN";
@@ -19,14 +21,15 @@ export function signInEmail(code: string, locale?: EmailLocale): { subject: stri
 export type ResendConfig = { apiKey: string; from: string; apiBaseUrl?: string };
 
 export function resendConfigFromEnvironment(environment: NodeJS.ProcessEnv): ResendConfig | null {
-  const apiKey = environment.RESEND_API_KEY;
-  const from = environment.RESEND_FROM_EMAIL;
+  const apiKey = optionalEnvironmentValue(environment.RESEND_API_KEY);
+  const from = optionalEnvironmentValue(environment.RESEND_FROM_EMAIL);
+  const apiBaseUrl = optionalEnvironmentValue(environment.RESEND_API_BASE_URL);
   if (!apiKey && !from) return null;
   if (!apiKey || !from)
     throw new Error("RESEND_API_KEY and RESEND_FROM_EMAIL must be configured together");
   if (!/^.+<[^<>\s@]+@[^<>\s@]+>$/.test(from))
     throw new Error("RESEND_FROM_EMAIL must use the format Name <address@example.com>");
-  if (environment.NODE_ENV === "production") {
+  if (optionalEnvironmentValue(environment.NODE_ENV) === "production") {
     // Fail closed: a placeholder sender or a redirected API endpoint would
     // silently break or leak sign-in codes in production.
     const domain = from.slice(from.lastIndexOf("@") + 1, -1).toLowerCase();
@@ -40,17 +43,25 @@ export function resendConfigFromEnvironment(environment: NodeJS.ProcessEnv): Res
       throw new Error("RESEND_FROM_EMAIL must use a real verified sending domain in production");
     if (apiKey.length < 20)
       throw new Error("RESEND_API_KEY looks like a placeholder; configure the real Resend key");
-    if (environment.RESEND_API_BASE_URL) {
-      const base = new URL(environment.RESEND_API_BASE_URL);
-      if (base.protocol !== "https:" || ["localhost", "127.0.0.1", "::1"].includes(base.hostname))
-        throw new Error("RESEND_API_BASE_URL must be a non-loopback HTTPS URL in production");
-    }
   }
-  return { apiKey, from, apiBaseUrl: environment.RESEND_API_BASE_URL };
+  if (apiBaseUrl) {
+    let base: URL;
+    try {
+      base = new URL(apiBaseUrl);
+    } catch {
+      throw new Error("RESEND_API_BASE_URL must be a valid URL");
+    }
+    if (
+      optionalEnvironmentValue(environment.NODE_ENV) === "production" &&
+      (base.protocol !== "https:" || ["localhost", "127.0.0.1", "::1"].includes(base.hostname))
+    )
+      throw new Error("RESEND_API_BASE_URL must be a non-loopback HTTPS URL in production");
+  }
+  return { apiKey, from, apiBaseUrl };
 }
 
 export function createResendEmailSender(config: ResendConfig, fetchImpl: typeof fetch = fetch) {
-  const base = config.apiBaseUrl ?? "https://api.resend.com";
+  const base = optionalEnvironmentValue(config.apiBaseUrl) ?? "https://api.resend.com";
   const endpoint = new URL("/emails", base);
   if (endpoint.protocol !== "https:" && endpoint.hostname !== "localhost")
     throw new Error("Resend endpoint must use HTTPS");

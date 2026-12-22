@@ -11,6 +11,19 @@ import { z } from "zod";
 
 export type ApiEnvironment = "development" | "test" | "production";
 
+/**
+ * Normalise one environment value: blank (empty or whitespace-only) means
+ * unset. Compose and hosting panels routinely pass optional keys through as
+ * "" (for example `FIXHUB24_OFFER_TTL_MINUTES: ${...:-}`), and a blank must
+ * take the documented default instead of crashing boot. Required keys use
+ * this too and then fail closed on `undefined`; non-blank values are
+ * returned trimmed and still fully validated by their parser.
+ */
+export function optionalEnvironmentValue(raw: string | undefined): string | undefined {
+  const value = raw?.trim();
+  return value ? value : undefined;
+}
+
 export type RuntimeConfig = {
   environment: ApiEnvironment;
   production: boolean;
@@ -47,7 +60,7 @@ export function retentionPolicyGateFromEnvironment(
     environment.FIXHUB24_RETENTION_POLICY_APPROVED,
     false,
   );
-  const version = environment.FIXHUB24_RETENTION_POLICY_VERSION?.trim() || undefined;
+  const version = optionalEnvironmentValue(environment.FIXHUB24_RETENTION_POLICY_VERSION);
   if (
     version !== undefined &&
     (version.length > 64 || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(version))
@@ -99,8 +112,9 @@ const originSchema = z
   }, "Expected an origin without a path, query, or fragment");
 
 export function parseWebOrigins(raw: string | undefined): string[] {
-  const values = raw
-    ? raw
+  const normalized = optionalEnvironmentValue(raw);
+  const values = normalized
+    ? normalized
         .split(",")
         .map((value) => value.trim())
         .filter(Boolean)
@@ -114,14 +128,19 @@ export function parseWebOrigins(raw: string | undefined): string[] {
 }
 
 function parseBoolean(name: string, raw: string | undefined, fallback: boolean): boolean {
-  if (raw === undefined || raw === "") return fallback;
-  if (raw === "true") return true;
-  if (raw === "false") return false;
+  const value = optionalEnvironmentValue(raw);
+  if (value === undefined) return fallback;
+  if (value === "true") return true;
+  if (value === "false") return false;
   throw new Error(`${name} must be "true" or "false"`);
 }
 
-function parseTrustProxy(raw: string | undefined, production: boolean): boolean | number | string {
-  if (raw === undefined || raw === "" || raw === "false") return false;
+function parseTrustProxy(
+  rawValue: string | undefined,
+  production: boolean,
+): boolean | number | string {
+  const raw = optionalEnvironmentValue(rawValue);
+  if (raw === undefined || raw === "false") return false;
   if (raw === "true") {
     // Trusting every X-Forwarded-For hop lets clients spoof their IP and
     // defeat rate limiting; require an explicit hop count or subnet list.
@@ -164,11 +183,11 @@ function assertStrongSecret(name: string, value: string | undefined): void {
 export function runtimeConfigFromEnvironment(
   environment: NodeJS.ProcessEnv = process.env,
 ): RuntimeConfig {
-  const nodeEnv = environment.NODE_ENV;
+  const nodeEnv = optionalEnvironmentValue(environment.NODE_ENV);
   // Required, never defaulted: a deploy that forgets NODE_ENV must refuse
   // to boot rather than silently run with development-relaxed guards
   // (insecure cookies, docs on, plaintext DB allowed).
-  if (nodeEnv === undefined || nodeEnv === "")
+  if (nodeEnv === undefined)
     throw new Error(
       'NODE_ENV is required; set it explicitly to "development", "test", or "production"',
     );
@@ -178,7 +197,7 @@ export function runtimeConfigFromEnvironment(
   // FIXHUB24_ENVIRONMENT declares deployment intent independently of NODE_ENV
   // so a production deploy accidentally started with NODE_ENV=test (which
   // disables Secure cookies and relaxes other guards) refuses to boot.
-  const declared = environment.FIXHUB24_ENVIRONMENT;
+  const declared = optionalEnvironmentValue(environment.FIXHUB24_ENVIRONMENT);
   if (declared !== undefined && !["development", "test", "production"].includes(declared))
     throw new Error('FIXHUB24_ENVIRONMENT must be "development", "test", or "production"');
   if (declared === "production" && nodeEnv !== "production")
@@ -192,7 +211,7 @@ export function runtimeConfigFromEnvironment(
 
   const webOrigins = parseWebOrigins(environment.FIXHUB24_WEB_ORIGINS);
   if (production) {
-    if (!environment.FIXHUB24_WEB_ORIGINS)
+    if (!optionalEnvironmentValue(environment.FIXHUB24_WEB_ORIGINS))
       throw new Error("FIXHUB24_WEB_ORIGINS must be set explicitly in production");
     for (const origin of webOrigins) {
       const parsed = new URL(origin);
@@ -205,26 +224,36 @@ export function runtimeConfigFromEnvironment(
     }
 
     for (const name of legacyDemoVariables) {
-      const value = environment[name];
-      if (value !== undefined && value !== "" && value !== "false")
+      const value = optionalEnvironmentValue(environment[name]);
+      if (value !== undefined && value !== "false")
         throw new Error(
           `${name} configured the deleted in-memory demo stack and must not be set in production`,
         );
     }
 
-    if (!environment.DATABASE_URL) throw new Error("DATABASE_URL is required in production");
+    if (!optionalEnvironmentValue(environment.DATABASE_URL))
+      throw new Error("DATABASE_URL is required in production");
     assertStrongSecret("AUTH_HMAC_SECRET", environment.AUTH_HMAC_SECRET);
-    if (!environment.RESEND_API_KEY || !environment.RESEND_FROM_EMAIL)
+    if (
+      !optionalEnvironmentValue(environment.RESEND_API_KEY) ||
+      !optionalEnvironmentValue(environment.RESEND_FROM_EMAIL)
+    )
       throw new Error("RESEND_API_KEY and RESEND_FROM_EMAIL are required in production");
 
     // Secret separation: no credential may double as another purpose's secret.
     const secrets: Array<[string, string | undefined]> = [
-      ["AUTH_HMAC_SECRET", environment.AUTH_HMAC_SECRET],
-      ["WHATSAPP_CONTACT_HMAC_SECRET", environment.WHATSAPP_CONTACT_HMAC_SECRET],
-      ["WHATSAPP_CONTACT_ENCRYPTION_KEY", environment.WHATSAPP_CONTACT_ENCRYPTION_KEY],
-      ["RESEND_API_KEY", environment.RESEND_API_KEY],
-      ["TWILIO_API_KEY_SECRET", environment.TWILIO_API_KEY_SECRET],
-      ["FIXHUB24_METRICS_TOKEN", environment.FIXHUB24_METRICS_TOKEN],
+      ["AUTH_HMAC_SECRET", optionalEnvironmentValue(environment.AUTH_HMAC_SECRET)],
+      [
+        "WHATSAPP_CONTACT_HMAC_SECRET",
+        optionalEnvironmentValue(environment.WHATSAPP_CONTACT_HMAC_SECRET),
+      ],
+      [
+        "WHATSAPP_CONTACT_ENCRYPTION_KEY",
+        optionalEnvironmentValue(environment.WHATSAPP_CONTACT_ENCRYPTION_KEY),
+      ],
+      ["RESEND_API_KEY", optionalEnvironmentValue(environment.RESEND_API_KEY)],
+      ["TWILIO_API_KEY_SECRET", optionalEnvironmentValue(environment.TWILIO_API_KEY_SECRET)],
+      ["FIXHUB24_METRICS_TOKEN", optionalEnvironmentValue(environment.FIXHUB24_METRICS_TOKEN)],
     ];
     const seen = new Map<string, string>();
     for (const [name, value] of secrets) {
@@ -236,21 +265,18 @@ export function runtimeConfigFromEnvironment(
         );
       seen.set(value, name);
     }
-    if (environment.WHATSAPP_CONTACT_HMAC_SECRET)
-      assertStrongSecret("WHATSAPP_CONTACT_HMAC_SECRET", environment.WHATSAPP_CONTACT_HMAC_SECRET);
+    const whatsappHmacSecret = optionalEnvironmentValue(environment.WHATSAPP_CONTACT_HMAC_SECRET);
+    if (whatsappHmacSecret) assertStrongSecret("WHATSAPP_CONTACT_HMAC_SECRET", whatsappHmacSecret);
 
     // The first-admin bootstrap gate is a one-off CLI concern
     // (api/bootstrap-admin.ts, docs/runbooks/first-admin-bootstrap.md). It
     // must never ride along in the API's own production environment: if it
     // is still enabled here, the operator forgot to remove it after use.
-    if (environment.FIXHUB24_BOOTSTRAP_ADMIN_ENABLED === "true")
+    if (optionalEnvironmentValue(environment.FIXHUB24_BOOTSTRAP_ADMIN_ENABLED) === "true")
       throw new Error(
         "FIXHUB24_BOOTSTRAP_ADMIN_ENABLED must not be set in the production API environment; run the bootstrap CLI with one-off environment values and remove them afterwards",
       );
-    if (
-      environment.FIXHUB24_BOOTSTRAP_ADMIN_SECRET !== undefined &&
-      environment.FIXHUB24_BOOTSTRAP_ADMIN_SECRET !== ""
-    )
+    if (optionalEnvironmentValue(environment.FIXHUB24_BOOTSTRAP_ADMIN_SECRET) !== undefined)
       throw new Error(
         "FIXHUB24_BOOTSTRAP_ADMIN_SECRET must not be set in the production API environment; it belongs only to the one-off bootstrap CLI invocation",
       );
@@ -261,13 +287,13 @@ export function runtimeConfigFromEnvironment(
     .int()
     .min(1)
     .max(1440)
-    .safeParse(environment.FIXHUB24_OFFER_TTL_MINUTES ?? "15");
+    .safeParse(optionalEnvironmentValue(environment.FIXHUB24_OFFER_TTL_MINUTES) ?? "15");
   if (!offerTtl.success)
     throw new Error("FIXHUB24_OFFER_TTL_MINUTES must be an integer between 1 and 1440");
 
   // Metrics are opt-in and token-gated in every environment; a short token
   // is a configuration error, not a silently weak gate.
-  const metricsToken = environment.FIXHUB24_METRICS_TOKEN?.trim() || undefined;
+  const metricsToken = optionalEnvironmentValue(environment.FIXHUB24_METRICS_TOKEN);
   if (metricsToken !== undefined && Buffer.byteLength(metricsToken, "utf8") < 32)
     throw new Error("FIXHUB24_METRICS_TOKEN must contain at least 32 bytes when set");
 
@@ -276,7 +302,7 @@ export function runtimeConfigFromEnvironment(
     .int()
     .min(0)
     .max(3_600_000)
-    .safeParse(environment.FIXHUB24_DISPATCH_INTERVAL_MS ?? "60000");
+    .safeParse(optionalEnvironmentValue(environment.FIXHUB24_DISPATCH_INTERVAL_MS) ?? "60000");
   if (!dispatchInterval.success)
     throw new Error("FIXHUB24_DISPATCH_INTERVAL_MS must be an integer between 0 and 3600000");
 

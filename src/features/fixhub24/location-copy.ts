@@ -96,7 +96,7 @@ export const locationCopy = {
   status: ["Status", "స్థితి"],
   active: ["Active in demo", "డెమోలో అందుబాటులో ఉంది"],
   paused: ["Paused", "నిలిపివేయబడింది"],
-  comingSoon: ["Coming soon", "త్వరలో"],
+  comingSoon: ["Not launched yet", "ఇంకా ప్రారంభించలేదు"],
   archived: ["Archived", "ఆర్కైవ్ చేయబడింది"],
   radius: ["Fixture coverage radius (km)", "నమూనా సేవా వ్యాసార్థం (కి.మీ)"],
   services: ["Services", "సేవలు"],

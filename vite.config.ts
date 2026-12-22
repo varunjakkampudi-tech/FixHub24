@@ -81,6 +81,21 @@ export default defineConfig(({ command, mode }) => ({
               // radix, lucide, locales) must stay in the entry/shared chunks.
               includeDependenciesRecursively: false,
             },
+            {
+              // Bilingual message catalogue (~200 kB source, both locales
+              // in one module): pin it to its own chunk instead of letting
+              // it hoist into the shared entry chunk, so copy edits and
+              // app-code deploys stop busting each other's cache. It is a
+              // static import of the root context, so it stays in the
+              // modulepreload list — same first-load bytes, no waterfall.
+              // Splitting en/te into separate lazy chunks is not safe yet:
+              // t() is synchronous, SSR renders the default locale, and
+              // the catalogue stores [en, te] tuples in one object.
+              name: "locales",
+              test: /src\/features\/fixhub24\/locales\./,
+              priority: 10,
+              includeDependenciesRecursively: false,
+            },
           ],
         },
       },

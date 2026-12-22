@@ -6,6 +6,9 @@ import { createResendEmailSender, resendConfigFromEnvironment } from "../email";
 describe("Resend adapter", () => {
   it("requires the API key and sender to be configured together", () => {
     expect(resendConfigFromEnvironment({})).toBeNull();
+    expect(
+      resendConfigFromEnvironment({ RESEND_API_KEY: "", RESEND_FROM_EMAIL: "   " }),
+    ).toBeNull();
     expect(() => resendConfigFromEnvironment({ RESEND_API_KEY: "re_test" })).toThrow();
     expect(() =>
       resendConfigFromEnvironment({
@@ -44,6 +47,18 @@ describe("Resend adapter", () => {
     // No locale supplied: English (the default) comes first, Telugu follows.
     expect(body.text.indexOf("Your FixHub24")).toBeLessThan(body.text.indexOf("మీ FixHub24"));
     expect(JSON.stringify(options)).not.toContain("re_test");
+  });
+
+  it("treats a blank API base URL as the default Resend endpoint", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ id: "email_123" }), { status: 200 }));
+    const send = createResendEmailSender(
+      { apiKey: "test-secret", from: "FixHub24 <noreply@example.test>", apiBaseUrl: "  " },
+      fetch as unknown as typeof globalThis.fetch,
+    );
+    await send("customer@example.test", "012345");
+    expect((fetch.mock.calls[0] as [URL])[0].href).toBe("https://api.resend.com/emails");
   });
 
   it("converts provider rejection into a generic delivery failure", async () => {

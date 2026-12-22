@@ -278,20 +278,33 @@ export function Header({
         )}
       </header>
       {functionalPreview ? (
-        <div className="preview-strip">
+        <section
+          className="preview-strip"
+          aria-label={locale === "te-IN" ? "ప్రారంభ స్థితి" : "Launch status"}
+        >
           {locale === "te-IN"
             ? "ప్రారంభానికి సిద్ధం · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు ఇంకా ప్రారంభం కాలేదు."
             : "Preparing to launch · Automated assignment and online payments are not active yet."}
-        </div>
+        </section>
       ) : demo ? (
         <>
-          <div className="preview-strip">{t("preview")}</div>
+          <section
+            className="preview-strip"
+            aria-label={locale === "te-IN" ? "ప్రారంభ స్థితి" : "Launch status"}
+          >
+            {t("preview")}
+          </section>
           <Suspense fallback={null}>
             <DemoControls />
           </Suspense>
         </>
       ) : (
-        <div className="preview-strip">{t("preLaunchStrip")}</div>
+        <section
+          className="preview-strip"
+          aria-label={locale === "te-IN" ? "ప్రారంభ స్థితి" : "Launch status"}
+        >
+          {t("preLaunchStrip")}
+        </section>
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
         <nav className="flex flex-col gap-1">
@@ -396,7 +409,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
           </div>
           {groups.map(([title, links]) => (
             <nav key={title} className="footer-col" aria-label={t(title)}>
-              <h3>{t(title)}</h3>
+              <h2>{t(title)}</h2>
               {links.map(([to, key]) => (
                 <Link key={to} to={to ?? "/"}>
                   {t(key)}
@@ -405,7 +418,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
             </nav>
           ))}
           <div className="footer-col">
-            <h3>{t("language")}</h3>
+            <h2>{t("language")}</h2>
             <LocaleControl />
             {functionalPreview ? (
               <p>
@@ -711,7 +724,9 @@ export function PageTop({ title, desc, as }: { title: string; desc?: string; as?
   const { t } = useFixHub24();
   return (
     <div className="page-top">
-      <nav className="breadcrumb" aria-label={t("breadcrumbLabel")}>
+      {/* Title-qualified: pages rendering two PageTop sections would
+          otherwise expose two indistinguishable "Breadcrumb" landmarks. */}
+      <nav className="breadcrumb" aria-label={`${t("breadcrumbLabel")}: ${title}`}>
         <ol className="flex items-center gap-2">
           <li>
             <Link to="/">{t("home")}</Link>

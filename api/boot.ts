@@ -9,6 +9,7 @@ import {
   type EmailSender,
 } from "./auth.js";
 import {
+  optionalEnvironmentValue,
   runtimeConfigFromEnvironment as defaultRuntimeConfigFromEnvironment,
   type RuntimeConfig,
 } from "./config.js";
@@ -49,13 +50,13 @@ export function parseApiPort(raw: string | undefined): number {
     .int()
     .min(1)
     .max(65535)
-    .safeParse(raw ?? "4000");
+    .safeParse(optionalEnvironmentValue(raw) ?? "4000");
   if (!port.success) throw new Error("API_PORT must be an integer between 1 and 65535");
   return port.data;
 }
 
 export function apiHostFromEnvironment(environment: NodeJS.ProcessEnv): string {
-  return environment.API_HOST ?? "127.0.0.1";
+  return optionalEnvironmentValue(environment.API_HOST) ?? "127.0.0.1";
 }
 
 export type WhatsAppEnablement = {
@@ -72,17 +73,23 @@ export type WhatsAppEnablement = {
 export function whatsappEnablementFromEnvironment(
   environment: NodeJS.ProcessEnv,
 ): WhatsAppEnablement {
-  const verificationEnabled = environment.FIXHUB24_WHATSAPP_VERIFICATION_ENABLED === "true";
-  const notificationsEnabled = environment.FIXHUB24_WHATSAPP_NOTIFICATIONS_ENABLED === "true";
+  const verificationEnabled =
+    optionalEnvironmentValue(environment.FIXHUB24_WHATSAPP_VERIFICATION_ENABLED) === "true";
+  const notificationsEnabled =
+    optionalEnvironmentValue(environment.FIXHUB24_WHATSAPP_NOTIFICATIONS_ENABLED) === "true";
   const whatsappEnabled = verificationEnabled || notificationsEnabled;
   return {
     verificationEnabled,
     notificationsEnabled,
     whatsappEnabled,
-    whatsappHmacSecret: whatsappEnabled ? environment.WHATSAPP_CONTACT_HMAC_SECRET : undefined,
-    verificationContentSid: environment.TWILIO_WHATSAPP_VERIFICATION_CONTENT_SID,
-    serviceContentSid: environment.TWILIO_WHATSAPP_SERVICE_CONTENT_SID,
-    statusContentSid: environment.TWILIO_WHATSAPP_STATUS_CONTENT_SID,
+    whatsappHmacSecret: whatsappEnabled
+      ? optionalEnvironmentValue(environment.WHATSAPP_CONTACT_HMAC_SECRET)
+      : undefined,
+    verificationContentSid: optionalEnvironmentValue(
+      environment.TWILIO_WHATSAPP_VERIFICATION_CONTENT_SID,
+    ),
+    serviceContentSid: optionalEnvironmentValue(environment.TWILIO_WHATSAPP_SERVICE_CONTENT_SID),
+    statusContentSid: optionalEnvironmentValue(environment.TWILIO_WHATSAPP_STATUS_CONTENT_SID),
   };
 }
 
@@ -147,7 +154,7 @@ export function assertProductionDependencies(dependencies: {
 }
 
 export function runMigrationsOnBootFromEnvironment(environment: NodeJS.ProcessEnv): boolean {
-  return environment.FIXHUB24_RUN_MIGRATIONS_ON_BOOT !== "false";
+  return optionalEnvironmentValue(environment.FIXHUB24_RUN_MIGRATIONS_ON_BOOT) !== "false";
 }
 
 /**
@@ -322,7 +329,7 @@ export async function startApiServer(
 
   const port = parseApiPort(environment.API_PORT);
   const host = apiHostFromEnvironment(environment);
-  const logger = createLogger(environment.LOG_LEVEL ?? "info");
+  const logger = createLogger(optionalEnvironmentValue(environment.LOG_LEVEL) ?? "info");
   const databasePool = createDatabasePool(environment, (code) =>
     logger.error({ code }, "Database pool error"),
   );

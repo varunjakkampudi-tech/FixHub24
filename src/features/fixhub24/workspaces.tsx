@@ -118,7 +118,10 @@ function Workspace({
             {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
           <p className="workspace-rail-title">{t(role as MessageKey)}</p>
-          <nav aria-label={t("primaryNav")}>
+          {/* Distinct from the site header's "Primary navigation" landmark:
+              two navigation landmarks with the same name are
+              indistinguishable in a screen reader's landmark list. */}
+          <nav aria-label={`${t(role as MessageKey)} ${t("primaryNav")}`}>
             {list.map(([to, key, Icon]) => (
               <Link
                 to={to}

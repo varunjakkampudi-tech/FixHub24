@@ -3,6 +3,7 @@ import type { Request, Response, RequestHandler } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
 
+import { optionalEnvironmentValue } from "./config.js";
 import { inTransaction } from "./database.js";
 
 const emailSchema = z
@@ -46,7 +47,7 @@ const authMessages = {
 } as const;
 
 export function authConfigFromEnvironment(environment: NodeJS.ProcessEnv): AuthConfig | null {
-  const secret = environment.AUTH_HMAC_SECRET;
+  const secret = optionalEnvironmentValue(environment.AUTH_HMAC_SECRET);
   if (!secret) return null;
   if (Buffer.byteLength(secret, "utf8") < 32 || !secret.trim())
     throw new Error("AUTH_HMAC_SECRET must contain at least 32 non-whitespace bytes");
@@ -55,12 +56,17 @@ export function authConfigFromEnvironment(environment: NodeJS.ProcessEnv): AuthC
       "AUTH_HMAC_SECRET is a known weak/placeholder value; generate a unique random secret",
     );
   const webOrigins = (
-    environment.FIXHUB24_WEB_ORIGINS ?? "http://localhost:5173,http://127.0.0.1:5173"
+    optionalEnvironmentValue(environment.FIXHUB24_WEB_ORIGINS) ??
+    "http://localhost:5173,http://127.0.0.1:5173"
   )
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
-  return { hmacSecret: secret, production: environment.NODE_ENV === "production", webOrigins };
+  return {
+    hmacSecret: secret,
+    production: optionalEnvironmentValue(environment.NODE_ENV) === "production",
+    webOrigins,
+  };
 }
 
 function digest(secret: string, purpose: string, value: string): Buffer {

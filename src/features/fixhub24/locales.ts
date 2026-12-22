@@ -78,10 +78,10 @@ export const messages = {
   join: ["Become a partner", "భాగస్వామిగా చేరండి"],
   appTitle: ["FixHub24, wherever you are.", "మీరు ఎక్కడున్నా FixHub24."],
   appDesc: [
-    "Use FixHub24 in your browser today. Dedicated mobile apps are planned, but not available in app stores yet.",
-    "ప్రస్తుతం మీ బ్రౌజర్‌లోనే FixHub24 వాడండి. ప్రత్యేక మొబైల్ యాప్‌లు ప్రణాళికలో ఉన్నాయి; ఇంకా యాప్ స్టోర్‌లలో లేవు.",
+    "FixHub24 will run in your browser at launch. Dedicated mobile apps are planned, but not available in app stores yet.",
+    "ప్రారంభం తర్వాత FixHub24 మీ బ్రౌజర్‌లోనే పనిచేస్తుంది. ప్రత్యేక మొబైల్ యాప్‌లు ప్రణాళికలో ఉన్నాయి; ఇంకా యాప్ స్టోర్‌లలో లేవు.",
   ],
-  coming: ["Mobile apps · Coming soon", "మొబైల్ యాప్‌లు · త్వరలో"],
+  coming: ["Mobile apps · Planned", "మొబైల్ యాప్‌లు · ప్రణాళికలో ఉన్నాయి"],
   appMore: ["Check app availability", "యాప్ లభ్యత చూడండి"],
   footerTag: ["Local services. Thoughtful connections.", "స్థానిక సేవలు. నమ్మకమైన బంధం."],
   by: ["A Viswatra product", "Viswatra వారి ఉత్పత్తి"],
@@ -401,8 +401,8 @@ export const messages = {
   note: ["Notes", "గమనికలు"],
   password: ["New password", "కొత్త పాస్‌వర్డ్"],
   languageHelp: [
-    "Language changes keep your current page and request details. Hindi is prepared for a future release.",
-    "భాష మార్చినా ప్రస్తుత పేజీ, అభ్యర్థన వివరాలు అలాగే ఉంటాయి. హిందీ తర్వాత వస్తుంది.",
+    "Language changes keep your current page and request details. Hindi is not available yet.",
+    "భాష మార్చినా ప్రస్తుత పేజీ, అభ్యర్థన వివరాలు అలాగే ఉంటాయి. హిందీ ఇంకా అందుబాటులో లేదు.",
   ],
   fullName: ["Full name", "పూర్తి పేరు"],
   addAddress: ["Add address", "చిరునామా జోడించండి"],
@@ -425,7 +425,7 @@ export const messages = {
     "మీ అభ్యర్థనపై సందేహాలు ఉన్నాయా? ధరలు, సమయాలు, భద్రతా విధానం చూడండి.",
   ],
   aboutDesc: [
-    "FixHub24 by Viswatra is being designed to connect households and local service businesses, starting in Tanuku, Andhra Pradesh.",
+    "FixHub24 by Viswatra is being prepared to connect households and local service businesses, starting in Tanuku, Andhra Pradesh.",
     "Viswatra వారి FixHub24 ఇళ్లను, స్థానిక సేవా వ్యాపారాలను కలిపేందుకు రూపొందుతోంది. ఆంధ్రప్రదేశ్‌లోని తణుకుతోనే ప్రారంభం.",
   ],
   areasDesc: [
@@ -547,8 +547,8 @@ export const messages = {
     "పూర్తయ్యాక నగదు చెల్లింపు మాత్రమే: పని మొదలయ్యే ముందు తుది కోట్‌ను ఆమోదించి, ఆమోదించిన సేవ పూర్తయ్యాక వ్యాపారికి నగదు చెల్లిస్తారు. FixHub24 సేవా రికార్డు వ్యాపారి పన్ను ఇన్వాయిస్ లేదా నగదు రసీదు కాదు.",
   ],
   legalDisputeNote: [
-    "Disputes are raised from the booking and reviewed by support: acknowledged within 1 business day, with a resolution target of 5 business days. Safety or damage cases are escalated immediately.",
-    "బుకింగ్ నుంచి వివాదం నమోదు చేస్తే సహాయ బృందం సమీక్షిస్తుంది: 1 పని దినంలోగా స్వీకరించినట్లు తెలియజేస్తాం, 5 పని దినాల్లో పరిష్కరించడం లక్ష్యం. భద్రత లేదా నష్టం కేసులను వెంటనే ఉన్నత స్థాయికి పంపుతాం.",
+    "Draft dispute target, once this policy is approved and support is staffed: acknowledgement within 1 business day, with resolution aimed for within 5 business days. Safety or damage cases are escalated immediately.",
+    "ముసాయిదా వివాద లక్ష్యం — ఈ విధానం ఆమోదించి, సహాయ బృందం ఏర్పడిన తర్వాత: 1 పని దినంలోగా స్వీకరించినట్లు తెలియజేయడం, 5 పని దినాల్లో పరిష్కరించడం లక్ష్యం. భద్రత లేదా నష్టం కేసులను వెంటనే ఉన్నత స్థాయికి పంపుతాం.",
   ],
   legalTerms1Title: [
     "1. Who operates FixHub24 and who provides the service",
@@ -786,10 +786,10 @@ export const messages = {
     "Photos are illustrative — not real FixHub24 professionals.",
     "చిత్రాలు సూచన కోసం మాత్రమే — నిజమైన FixHub24 నిపుణులు కాదు.",
   ],
-  diffTitle: ["Built for Tanuku", "తణుకు, పశ్చిమ గోదావరి కోసమే"],
+  diffTitle: ["Built for Tanuku", "తణుకు కోసమే"],
   diffDesc: [
-    "FixHub24 is preparing a trusted local service marketplace — in Telugu and English, with clear pricing and your approval before any work begins.",
-    "FixHub24 నమ్మకమైన స్థానిక సేవల వేదికను సిద్ధం చేస్తోంది — తెలుగు, ఇంగ్లీష్‌లో, స్పష్టమైన ధరలతో, పని మొదలయ్యే ముందు మీ ఆమోదంతో.",
+    "FixHub24 is preparing a local service marketplace — in English and Telugu, with clear quote approval before any work begins.",
+    "FixHub24 స్థానిక సేవల వేదికను సిద్ధం చేస్తోంది — ఇంగ్లీష్, తెలుగులో, పని మొదలయ్యే ముందు స్పష్టమైన ధర ఆమోదంతో.",
   ],
   diffVerified: ["Verified local providers", "ధృవీకరించిన స్థానిక నిపుణులు"],
   diffVerifiedDesc: [
@@ -808,7 +808,7 @@ export const messages = {
   ],
   diffTelugu: ["English by default, Telugu one tap away", "ఇంగ్లీష్ డిఫాల్ట్, తెలుగు ఒక్క ట్యాప్ దూరంలో"],
   diffTeluguDesc: [
-    "Every step in Telugu or English — booking, quotes and updates.",
+    "Every step in English or Telugu — booking, quotes and updates.",
     "ప్రతి దశ తెలుగు లేదా ఇంగ్లీష్‌లో — బుకింగ్, ధరలు, వివరాలు.",
   ],
   diffDispatch: ["First valid acceptance wins", "మొదట అంగీకరించినవారికే పని"],
@@ -818,8 +818,8 @@ export const messages = {
   ],
   diffWhatsApp: ["WhatsApp updates, with consent", "అనుమతితో WhatsApp అప్‌డేట్‌లు"],
   diffWhatsAppDesc: [
-    "Booking updates on WhatsApp after WhatsApp template approval and your consent — never spam.",
-    "WhatsApp సేవ ఆమోదం, మీ అనుమతి తర్వాత WhatsAppలో బుకింగ్ వివరాలు — స్పామ్ ఎప్పుడూ కాదు.",
+    "Booking updates on WhatsApp after WhatsApp template approval and your consent — booking updates only.",
+    "WhatsApp సేవ ఆమోదం, మీ అనుమతి తర్వాత WhatsAppలో బుకింగ్ వివరాలు మాత్రమే.",
   ],
   quoteOnRequest: ["Quote confirmed before work", "పని ముందు ధర నిర్ధారణ"],
   loadingData: ["Loading…", "లోడ్ అవుతోంది…"],
@@ -1241,7 +1241,7 @@ export const messages = {
   trustCheckIdentity: ["Check the name before letting them in", "లోపలికి రానిచ్చే ముందు పేరు సరిచూడండి"],
   trustRefuseMismatch: ["If the person does not match these details, do not let them in and contact support.", "వచ్చిన వ్యక్తి ఈ వివరాలతో సరిపోకపోతే లోపలికి రానివ్వకండి, సహాయాన్ని సంప్రదించండి."],
   trustNeedHelpNow: ["Need help right now?", "ఇప్పుడే సహాయం కావాలా?"],
-  trustSosHonest: ["Send an urgent request tied to this booking. During the pilot, support replies in working hours — for danger, call 112 first.", "ఈ బుకింగ్‌కు సంబంధించిన అత్యవసర అభ్యర్థన పంపండి. పైలట్‌లో పని వేళల్లో సహాయం స్పందిస్తుంది — ప్రమాదం అయితే ముందు 112కు కాల్ చేయండి."],
+  trustSosHonest: ["Send an urgent request tied to this booking. Support is not an emergency service — for danger, call 112 first.", "ఈ బుకింగ్‌కు సంబంధించిన అత్యవసర అభ్యర్థన పంపండి. సహాయ సేవ అత్యవసర సేవ కాదు — ప్రమాదం అయితే ముందు 112కు కాల్ చేయండి."],
   trustRequestUrgentHelp: ["Request urgent help", "అత్యవసర సహాయం అభ్యర్థించండి"],
   trustWhatHappened: ["What happened? (at least 10 characters)", "ఏమైంది? (కనీసం 10 అక్షరాలు)"],
   trustSendToSupport: ["Send to support", "సహాయానికి పంపండి"],
@@ -1397,7 +1397,7 @@ export const messages = {
     "Providers are shown as verified only after identity and business checks. Ratings appear only from completed bookings. No fixed price is promised before a provider quotes your job.",
     "గుర్తింపు, వ్యాపార తనిఖీల తర్వాతే నిపుణులు ధృవీకరించినవారిగా కనిపిస్తారు. పూర్తయిన బుకింగ్‌ల నుంచే రేటింగ్‌లు వస్తాయి. మీ పనికి నిపుణుడు కోట్ ఇచ్చే ముందు ఖరారు ధర హామీ లేదు.",
   ],
-  seoWhatsAppTitle: ["WhatsApp-first updates, honestly", "WhatsApp అప్‌డేట్‌లు — నిజాయితీగా"],
+  seoWhatsAppTitle: ["WhatsApp updates, with consent", "అనుమతితో WhatsApp అప్‌డేట్‌లు"],
   seoWhatsAppDesc: [
     "WhatsApp booking updates will start only after WhatsApp Business approval and your consent. Until then, your account booking status and email are the source of truth — we do not publish a WhatsApp number that is not active.",
     "WhatsApp Business ఆమోదం, మీ అనుమతి తర్వాతే WhatsApp బుకింగ్ అప్‌డేట్‌లు మొదలవుతాయి. అప్పటివరకు మీ ఖాతాలోని బుకింగ్ స్థితి, ఇమెయిలే ఆధారం — పనిచేయని WhatsApp నంబర్‌ను మేము ప్రచురించం.",
