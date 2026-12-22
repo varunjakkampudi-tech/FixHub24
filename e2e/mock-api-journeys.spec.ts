@@ -234,7 +234,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     await expect(page.getByRole("radio", { name: /Electrician/ })).toBeChecked();
     await expect(page.getByRole("radio", { name: /Home/ })).toBeChecked();
     // Indicative in-area price from the seeded preview (₹850), cash-on-completion copy.
-    await expect(page.getByText(/₹\s?850/)).toBeVisible();
+    await expect(page.getByText(/₹\s?850/).first()).toBeVisible();
     await expect(page.getByText(/not a guaranteed quote/)).toBeVisible();
 
     await page.getByText("Time & issue details (optional)").click();

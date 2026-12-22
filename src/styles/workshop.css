@@ -942,4 +942,4 @@ body { padding-bottom: var(--cookie-banner-offset, 0px); }
 .status-timeline li[data-state="done"]::before { background: var(--orange-ink, #9a3412); border-color: var(--orange-ink, #9a3412); }
 .status-timeline li[data-state="done"]::after, .status-timeline li[data-state="current"]::after { background: var(--orange-ink, #9a3412); }
 .status-timeline li[data-state="current"]::before { border-color: var(--orange-ink, #9a3412); box-shadow: 0 0 0 5px #ffedd5; }
-.hero-book-button { min-height: 56px; padding-inline: 28px; font-size: 17px; font-weight: 800; border-radius: 14px; }
+.hero-booking a.hero-book-button { min-height: 56px; padding-inline: 28px; font-size: 17px; font-weight: 800; border-radius: 14px; color: #1c0f08; }
