@@ -282,7 +282,7 @@ img { border-radius: 12px; }
 .brand-tile { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--foreground); color: #fff; flex-shrink: 0; }
 .brand-tile svg { width: 20px; height: 20px; }
 .footer .brand-tile { background: var(--orange); color: var(--foreground); }
-.brand em { font-style: normal; color: var(--orange); }
+.brand em { font-style: normal; color: var(--orange-ink); }
 .footer .brand { color: var(--footer-text); }
 .footer .brand em { color: var(--orange); }
 .brand-mark { display: none; }
