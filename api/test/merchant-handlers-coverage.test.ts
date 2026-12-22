@@ -35,7 +35,7 @@ function offerApp(state: OfferState = {}) {
       return { rows: state.priorRows ?? [] };
     if (statement.includes("SELECT booking_id FROM booking_offer WHERE id"))
       return { rows: state.offerReferenceRows ?? [{ booking_id: bookingId }] };
-    if (statement.includes("SELECT id, status, merchant_id, scheduled_at FROM service_booking"))
+    if (statement.includes("SELECT id, status, merchant_id, customer_id, scheduled_at FROM service_booking"))
       return {
         rows: state.bookingRows ?? [{ id: bookingId, status: "offered", merchant_id: null }],
       };

@@ -434,10 +434,17 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
       return conflict(response, "SELF_REVOKE_DENIED", "You cannot revoke your own admin role.");
     const result = await inTransaction(pool, async (client) => {
       if (parsed.data.role === "admin") {
-        const admins = await client.query<{ count: string }>(
-          "SELECT count(*)::text AS count FROM identity_role WHERE role = 'admin'",
+        // Serialize concurrent admin revocations and lock the admin role
+        // rows: without this, two transactions could each count 2 admins,
+        // each delete a different one, and leave zero. The advisory lock
+        // also covers the count when rows are being inserted/deleted.
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+          "fixhub24-admin-role-revoke",
+        ]);
+        const admins = await client.query<{ subject_id: string }>(
+          "SELECT subject_id FROM identity_role WHERE role = 'admin' ORDER BY subject_id FOR UPDATE",
         );
-        if (Number(admins.rows[0]?.count ?? 0) <= 1) return { status: 409, code: "LAST_ADMIN" };
+        if (admins.rows.length <= 1) return { status: 409, code: "LAST_ADMIN" };
       }
       const deleted = await client.query(
         "DELETE FROM identity_role WHERE subject_id = $1 AND role = $2 RETURNING role",
@@ -589,13 +596,33 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
           input.longitude ?? null,
         ],
       );
+      // Pausing via profile update withdraws pending offers too, matching
+      // PATCH /merchant/availability, so no pause path leaves stale offers.
+      let cancelledPendingOffers = 0;
+      if (input.acceptingJobs === false) {
+        const cancelled = await client.query<{ id: string }>(
+          // SKIP LOCKED: an offer being responded to right now holds its
+          // row lock and then waits on this profile lock; cancelling it
+          // here would deadlock. It stays pending, the accept recheck sees
+          // accepting_jobs = false, and the merchant can still decline it.
+          `UPDATE booking_offer SET status = 'cancelled', responded_at = clock_timestamp()
+           WHERE id IN (
+             SELECT id FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'pending'
+             ORDER BY id FOR UPDATE SKIP LOCKED
+           )
+           RETURNING id`,
+          [actor.subjectId],
+        );
+        cancelledPendingOffers = cancelled.rows.length;
+      }
       await writeAuditLog(client, {
         actorId: actor.subjectId,
         actorRole: "merchant",
         action: "merchant.profile_updated",
         entityType: "merchant_profile",
         entityId: actor.subjectId,
-        metadata: { acceptingJobs: input.acceptingJobs ?? null },
+        metadata: { acceptingJobs: input.acceptingJobs ?? null, cancelledPendingOffers },
       });
       return { status: 200, code: "OK", profile: updated.rows[0] };
     });

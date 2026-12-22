@@ -120,8 +120,8 @@ describe("merchant onboarding and admin verification", () => {
       if (statement.includes("SELECT status FROM identity_subject"))
         return { rows: [{ status: "active" }] };
       if (statement.includes("INSERT INTO identity_role")) return { rows: [{ role: "support" }] };
-      if (statement.includes("count(*)::text AS count FROM identity_role"))
-        return { rows: [{ count: "1" }] };
+      if (statement.includes("FROM identity_role WHERE role = 'admin'"))
+        return { rows: [{ subject_id: randomUUID() }] };
       return undefined;
     });
     const session = await signIn(app, "admin@example.test");
@@ -332,6 +332,8 @@ describe("booking lifecycle", () => {
     expect(customer.sql.some((s) => s.includes("SET status = 'disputed'"))).toBe(true);
 
     const support = mockApp("support", (statement) => {
+      if (statement.includes("UPDATE service_booking SET status = $2"))
+        return { rows: [{ id: row.id }] };
       if (statement.includes("FROM booking_dispute WHERE id = $1 FOR UPDATE"))
         return {
           rows: [

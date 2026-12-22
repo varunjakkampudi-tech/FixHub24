@@ -146,9 +146,10 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
         id: string;
         status: string;
         merchant_id: string | null;
+        customer_id: string;
         scheduled_at: Date | string | null;
       }>(
-        "SELECT id, status, merchant_id, scheduled_at FROM service_booking WHERE id = $1 FOR UPDATE",
+        "SELECT id, status, merchant_id, customer_id, scheduled_at FROM service_booking WHERE id = $1 FOR UPDATE",
         [offerReference.rows[0].booking_id],
       );
       const offered = await client.query<{
@@ -184,9 +185,15 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
         "SELECT verification_status, accepting_jobs FROM merchant_profile WHERE subject_id = $1 FOR UPDATE",
         [merchantId],
       );
-      const eligible =
+      const eligibleToAccept =
         profile.rows[0]?.verification_status === "verified" &&
         profile.rows[0]?.accepting_jobs === true;
+      const selfBooking = booking.rows[0].customer_id === merchantId;
+      // Declining is always allowed for the offer's own merchant, including
+      // while paused (accepting_jobs = false) or otherwise not eligible to
+      // accept: it only removes them from consideration. Accepting requires
+      // a verified, accepting profile and is never allowed on own booking.
+      const eligible = input.data.decision === "decline" || (eligibleToAccept && !selfBooking);
       const expired = current.is_expired;
       const capacityOk =
         input.data.decision !== "accept" ||
@@ -206,12 +213,16 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
         const body = {
           error: {
             code: !eligible
-              ? "MERCHANT_NOT_ELIGIBLE"
+              ? selfBooking && input.data.decision === "accept"
+                ? "SELF_BOOKING_NOT_ALLOWED"
+                : "MERCHANT_NOT_ELIGIBLE"
               : !capacityOk
                 ? "MERCHANT_AT_CAPACITY"
                 : "OFFER_UNAVAILABLE",
             message: !eligible
-              ? "Your verified merchant profile is not currently accepting requests."
+              ? selfBooking && input.data.decision === "accept"
+                ? "You cannot accept a booking you created yourself."
+                : "Your verified merchant profile is not currently accepting requests."
               : !capacityOk
                 ? "You have reached your booking capacity for this day. Increase capacity or decline."
                 : "This offer has expired or is no longer available.",
@@ -284,7 +295,7 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
       const assigned = await client.query(
         `UPDATE service_booking SET merchant_id = $1, status = 'accepted', visit_price_paise = $3,
              labor_estimate_paise = $4, updated_at = clock_timestamp(), version = version + 1
-         WHERE id = $2 AND merchant_id IS NULL AND status = 'offered' RETURNING id`,
+         WHERE id = $2 AND merchant_id IS NULL AND status = 'offered' AND customer_id <> $1 RETURNING id`,
         [merchantId, current.booking_id, current.visit_price_paise, current.labor_price_paise],
       );
       if (!assigned.rows.length) {
@@ -711,13 +722,35 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
          WHERE subject_id = $1`,
         [actor.subjectId, parsed.data.accepting],
       );
+      // Pausing withdraws pending offers in the same transaction (profile
+      // row lock held), so customers are re-dispatched instead of waiting
+      // on a merchant who is not accepting work. Cancelled offers can be
+      // revived by re-dispatch if the merchant resumes and is eligible.
+      let cancelledPendingOffers = 0;
+      if (!parsed.data.accepting) {
+        const cancelled = await client.query<{ id: string }>(
+          // SKIP LOCKED: an offer being responded to right now holds its
+          // row lock and then waits on this profile lock; cancelling it
+          // here would deadlock. It stays pending, the accept recheck sees
+          // accepting_jobs = false, and the merchant can still decline it.
+          `UPDATE booking_offer SET status = 'cancelled', responded_at = clock_timestamp()
+           WHERE id IN (
+             SELECT id FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'pending'
+             ORDER BY id FOR UPDATE SKIP LOCKED
+           )
+           RETURNING id`,
+          [actor.subjectId],
+        );
+        cancelledPendingOffers = cancelled.rows.length;
+      }
       await writeAuditLog(client, {
         actorId: actor.subjectId,
         actorRole: "merchant",
         action: "merchant.availability_changed",
         entityType: "merchant_profile",
         entityId: actor.subjectId,
-        metadata: { accepting: parsed.data.accepting },
+        metadata: { accepting: parsed.data.accepting, cancelledPendingOffers },
       });
       return { status: 200 as const };
     });

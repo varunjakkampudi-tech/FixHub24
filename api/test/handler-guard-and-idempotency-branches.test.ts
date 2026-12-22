@@ -493,7 +493,7 @@ describe("idempotency-key reuse states conflict instead of re-executing", () => 
           return { rows: [{ idempotency_key: key }] };
         if (sql.includes("SELECT booking_id FROM booking_offer"))
           return { rows: [{ booking_id: bookingId }] };
-        if (sql.includes("SELECT id, status, merchant_id, scheduled_at FROM service_booking"))
+        if (sql.includes("SELECT id, status, merchant_id, customer_id, scheduled_at FROM service_booking"))
           return { rows: variant.bookingRows };
         if (sql.includes("FROM booking_offer WHERE id = $1 AND merchant_id = $2 FOR UPDATE"))
           return { rows: variant.offerRows };

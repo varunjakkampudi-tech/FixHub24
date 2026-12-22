@@ -46,7 +46,7 @@ function merchantApp(
       return { rows: [{ idempotency_key: values[2] }] };
     if (statement.includes("SELECT booking_id FROM booking_offer WHERE id"))
       return { rows: [{ booking_id: bookingId }] };
-    if (statement.includes("SELECT id, status, merchant_id, scheduled_at FROM service_booking"))
+    if (statement.includes("SELECT id, status, merchant_id, customer_id, scheduled_at FROM service_booking"))
       return { rows: [{ id: bookingId, status: "offered", merchant_id: null }] };
     if (statement.includes("FROM booking_offer WHERE id = $1 AND merchant_id = $2 FOR UPDATE"))
       return {

@@ -364,6 +364,8 @@ describe("lifecycle: disputes list/resolve variants", () => {
     const { app, sql, calls } = mockApp("support", (statement) => {
       if (statement.includes("FROM booking_dispute WHERE id = $1 FOR UPDATE"))
         return { rows: dispute };
+      if (statement.includes("UPDATE service_booking SET status = $2"))
+        return { rows: [{ id: bookingId }] };
       return undefined;
     });
     const session = await signIn(app, "support@example.test");
@@ -389,7 +391,10 @@ describe("lifecycle: disputes list/resolve variants", () => {
     const payment = calls.find((c) =>
       c.sql.includes("UPDATE booking_payment SET status = 'disputed'"),
     );
-    expect(payment?.values[1]).toBe(true);
+    expect(payment?.values[0]).toBe(bookingId);
+    expect(payment?.sql).toContain("merchant_confirmed_at = NULL");
+    expect(restore?.sql).toContain("cancelled_at = CASE");
+    expect(restore?.sql).toContain("RETURNING id");
 
     dispute = [
       {

@@ -358,8 +358,9 @@ export function createCustomerDataHandlers(
          JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
          ${capacityEligibleJoinSql("$2::timestamptz")}
          WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
+           AND m.subject_id <> $3
          ORDER BY m.business_name`,
-        [source.rows[0].service_id, payload.scheduledFor],
+        [source.rows[0].service_id, payload.scheduledFor, actor.subjectId],
       );
       const eligible = eligibleCandidates(
         candidates.rows,
