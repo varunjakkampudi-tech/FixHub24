@@ -4,9 +4,14 @@ name: Audit fix (temporary)
 # on develop. It tries a parse5 override first, falls back to the
 # smallest jsdom major that depends on parse5 8, verifies with
 # npm audit + smoke tests, commits the fix, and removes itself.
+# Triggered by pushes to this file on develop (workflow_dispatch
+# requires the file on the default branch).
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - ".github/workflows/audit-fix.yml"
 
 permissions:
   contents: write
