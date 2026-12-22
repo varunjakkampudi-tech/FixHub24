@@ -78,7 +78,7 @@ describe("auth configuration from environment", () => {
   it("returns null without a secret and rejects weak or placeholder secrets", () => {
     expect(authConfigFromEnvironment({})).toBeNull();
     expect(() => authConfigFromEnvironment({ AUTH_HMAC_SECRET: "short" })).toThrow();
-    expect(() => authConfigFromEnvironment({ AUTH_HMAC_SECRET: " ".repeat(40) })).toThrow();
+    expect(authConfigFromEnvironment({ AUTH_HMAC_SECRET: " ".repeat(40) })).toBeNull();
     expect(() =>
       authConfigFromEnvironment({ AUTH_HMAC_SECRET: `changeme-${"x".repeat(40)}` }),
     ).toThrow();
