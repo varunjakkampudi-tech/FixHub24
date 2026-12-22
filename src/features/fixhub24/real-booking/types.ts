@@ -31,6 +31,8 @@ export type Booking = {
   address_text?: string;
   locality: string;
   business_name?: string | null;
+  technician_name?: string | null;
+  merchant_verified?: boolean;
   quote_version?: string;
   customer_quote_accepted?: boolean;
   customer_rating?: number | null;

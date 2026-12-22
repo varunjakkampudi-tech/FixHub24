@@ -917,3 +917,29 @@ body { padding-bottom: var(--cookie-banner-offset, 0px); }
   html { scroll-padding-bottom: calc(max(84px + env(safe-area-inset-bottom), var(--cookie-banner-offset, 0px)) + 16px); }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom) + var(--cookie-banner-offset, 0px)); }
 }
+
+/* Ride-app booking: one-thumb choices, sticky price + Book bar, tracking */
+.booking-steps { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.booking-steps li { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; font-weight: 700; font-size: 13px; background: #fff; }
+.booking-steps li[aria-current="step"] { background: var(--charcoal, #1a1d21); color: #fff; border-color: transparent; }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.choice-card { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 14px 16px; border: 2px solid var(--border); border-radius: 14px; background: #fff; font-weight: 700; cursor: pointer; }
+.choice-card input { width: 22px; height: 22px; flex: none; accent-color: var(--orange-ink, #9a3412); }
+.choice-card:has(input:checked) { border-color: var(--orange-ink, #9a3412); background: #fff7ed; }
+.choice-card:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 2px; }
+.booking-cta-bar { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgb(0 0 0 / 0.16); }
+@media (min-width: 821px) { .booking-cta-bar { bottom: 16px; } }
+.booking-cta-price { display: grid; gap: 2px; }
+.booking-cta-price strong { font-size: 20px; }
+.booking-cta-price span { font-size: 12.5px; color: var(--muted-foreground, #555); }
+.booking-cta-button { min-height: 56px; min-width: 160px; font-size: 17px; font-weight: 800; border-radius: 14px; flex: none; }
+.status-timeline { display: flex; gap: 0; list-style: none; margin: 18px 0 4px; padding: 0; }
+.status-timeline li { flex: 1; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted-foreground, #666); position: relative; padding-top: 22px; }
+.status-timeline li::before { content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #cbd5e1; z-index: 1; }
+.status-timeline li::after { content: ""; position: absolute; top: 12px; left: calc(-50% + 8px); width: calc(100% - 16px); height: 3px; background: #e2e8f0; }
+.status-timeline li:first-child::after { display: none; }
+.status-timeline li[data-state="done"], .status-timeline li[data-state="current"] { color: inherit; }
+.status-timeline li[data-state="done"]::before { background: var(--orange-ink, #9a3412); border-color: var(--orange-ink, #9a3412); }
+.status-timeline li[data-state="done"]::after, .status-timeline li[data-state="current"]::after { background: var(--orange-ink, #9a3412); }
+.status-timeline li[data-state="current"]::before { border-color: var(--orange-ink, #9a3412); box-shadow: 0 0 0 5px #ffedd5; }
+.hero-booking a.hero-book-button { min-height: 56px; padding-inline: 28px; font-size: 17px; font-weight: 800; border-radius: 14px; color: #1c0f08; }

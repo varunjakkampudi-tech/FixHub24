@@ -26,7 +26,10 @@
     "test:security": "vitest run api/test/security-quarantine-fr1.test.ts",
     "test:concurrency": "vitest run src/test/critical.test.ts api/test/onboarding-lifecycle.test.ts",
     "test:l10n": "vitest run src/test/fixhub24-communications.test.ts",
-    "test:docs": "node --test scripts/documentation-validator.test.mjs",
+    "test:docs": "node --test scripts/documentation-validator.test.mjs scripts/generate-route-inventory.test.mjs && node scripts/generate-route-inventory.mjs --check",
+    "generate:route-inventory": "node scripts/generate-route-inventory.mjs",
+    "check:route-inventory": "node scripts/generate-route-inventory.mjs --check",
+    "test:preview-smoke": "npm run build && VITE_FIXHUB24_DEMO_MODE=true npm run build -- --mode fixture --outDir dist-fixture && node ./node_modules/@playwright/test/cli.js test e2e/preview-smoke.spec.ts --project=chromium --project=mobile-chromium",
     "format:check": "node ./node_modules/prettier/bin/prettier.cjs --check \"src/**/*.{ts,tsx}\" \"api/**/*.{ts,tsx}\" \"scripts/**/*.{js,mjs}\"",
     "test:all": "npm run lint && npm run test:smoke && npm run test:sanity && npm run test:critical && npm run test:regression && npm run test:journey && npm run test:security && npm test && npm run test:docs",
     "test:watch": "vitest",
@@ -101,5 +104,8 @@
     "vite": "^8.4.4",
     "vitest": "^5.0.5"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "overrides": {
+    "parse5": "^8.1.1"
+  }
 }

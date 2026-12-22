@@ -219,42 +219,14 @@ export function RealBookingPage() {
     setLocationMessage("");
   }
 
-  async function saveAddress() {
-    if (busy || locating) return;
-    if (!validCoordinates) {
-      setError(t("bookingEnterAValidLatitudeAndLongitudeBefore"));
-      return;
-    }
-    setBusy(true);
-    setError("");
-    setSavedAddress(false);
-    try {
-      const result = await apiRequest<{ item: Address }>("/api/v1/customer/addresses", {
-        method: "POST",
-        body: JSON.stringify({
-          label,
-          address: addressText,
-          locality,
-          ...(validCoordinates ? { latitude, longitude } : {}),
-        }),
-      });
-      setAddresses((current) => [result.item, ...current]);
-      setAddressId(result.item.id);
-      setSavedAddress(true);
-      setIdempotencyKey("");
-    } catch {
-      setError(t("bookingTheAddressCouldNotBeSaved"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function createBooking(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || locating) return;
     setError("");
     const chosenAddress = addresses.find((item) => item.id === addressId);
-    if (!chosenAddress || chosenAddress.latitude === null || chosenAddress.longitude === null) {
+    const needsNewAddress =
+      !chosenAddress || chosenAddress.latitude === null || chosenAddress.longitude === null;
+    if (needsNewAddress && (!addressText.trim() || !locality.trim() || !validCoordinates)) {
       setError(t("bookingShareLocationExplicitlyWhenSavingTheAddress"));
       return;
     }
@@ -262,12 +234,31 @@ export function RealBookingPage() {
     const key = idempotencyKey || crypto.randomUUID();
     setIdempotencyKey(key);
     try {
+      // Ride-app rule: one tap books. A new address is saved automatically
+      // as part of booking — never a separate "save" step for the user.
+      let effectiveAddressId = addressId;
+      if (needsNewAddress) {
+        const saved = await apiRequest<{ item: Address }>("/api/v1/customer/addresses", {
+          method: "POST",
+          body: JSON.stringify({
+            label,
+            address: addressText,
+            locality,
+            latitude,
+            longitude,
+          }),
+        });
+        effectiveAddressId = saved.item.id;
+        setAddresses((current) => [saved.item, ...current]);
+        setAddressId(saved.item.id);
+        setSavedAddress(true);
+      }
       const result = await apiRequest<{ booking: { id: string } }>("/api/v1/customer/bookings", {
         method: "POST",
         headers: { "Idempotency-Key": key },
         body: JSON.stringify({
           serviceId,
-          addressId,
+          addressId: effectiveAddressId,
           note,
           ...(scheduledAt ? { scheduledAt: new Date(scheduledAt).toISOString() } : {}),
         }),
@@ -307,6 +298,15 @@ export function RealBookingPage() {
         )}
         <div className="content-grid">
           <form className="space-y-5" onSubmit={createBooking} aria-busy={busy}>
+            <ol className="booking-steps" aria-label={t("bookingRequestAHomeService")}>
+              <li aria-current={serviceId ? undefined : "step"}>{t("bookingStepService")}</li>
+              <li aria-current={serviceId && !addressId ? "step" : undefined}>
+                {t("bookingStepAddress")}
+              </li>
+              <li aria-current={serviceId && addressId ? "step" : undefined}>
+                {t("bookingStepConfirm")}
+              </li>
+            </ol>
             <section className="summary-panel">
               <h2 className="text-lg font-semibold">{t("chooseService")}</h2>
               {initialDataLoading ? (
@@ -323,28 +323,27 @@ export function RealBookingPage() {
                   />
                 </div>
               ) : (
-                <div className="form-group mt-4">
-                  <label className="form-label" htmlFor="live-service">
-                    {t("serviceLabel")}
-                  </label>
-                  <select
-                    id="live-service"
-                    className="form-input"
-                    required
-                    value={serviceId}
-                    onChange={(event) => {
-                      setServiceId(event.target.value);
-                      setIdempotencyKey("");
-                    }}
-                  >
-                    <option value="">{t("bookingSelectAService")}</option>
+                <fieldset className="mt-4">
+                  <legend className="form-label">{t("serviceLabel")}</legend>
+                  <div className="choice-grid" role="radiogroup" aria-label={t("serviceLabel")}>
                     {services.map((service) => (
-                      <option key={service.id} value={service.id}>
-                        {service.name}
-                      </option>
+                      <label key={service.id} className="choice-card">
+                        <input
+                          type="radio"
+                          name="live-service"
+                          value={service.id}
+                          required
+                          checked={serviceId === service.id}
+                          onChange={() => {
+                            setServiceId(service.id);
+                            setIdempotencyKey("");
+                          }}
+                        />
+                        <span>{service.name}</span>
+                      </label>
                     ))}
-                  </select>
-                </div>
+                  </div>
+                </fieldset>
               )}
               <p className="text-sm text-muted-foreground">
                 {t("bookingAProviderConfirmsTheInspectionAndFinal")}
@@ -353,6 +352,9 @@ export function RealBookingPage() {
 
             <section className="summary-panel">
               <h2 className="text-lg font-semibold">{t("bookingServiceAddress")}</h2>
+              {savedAddress && addressId && (
+                <p className="mt-1 text-sm text-muted-foreground">{t("bookingAddressSaved")}</p>
+              )}
               {initialDataLoading ? (
                 <div
                   className="mt-4 space-y-3"
@@ -377,26 +379,40 @@ export function RealBookingPage() {
               ) : (
                 <>
                   {addresses.length > 0 && (
-                    <div className="form-group mt-4">
-                      <label className="form-label" htmlFor="saved-address">
-                        {t("bookingSavedAddresses")}
-                      </label>
-                      <select
-                        id="saved-address"
-                        className="form-input"
-                        value={addressId}
-                        onChange={(event) => chooseSavedAddress(event.target.value)}
-                        disabled={busy}
-                      >
-                        <option value="">{t("bookingChooseAnAddress")}</option>
+                    <fieldset className="mt-4">
+                      <legend className="form-label">{t("bookingSavedAddresses")}</legend>
+                      <div className="choice-grid">
                         {addresses.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label} · {item.locality}
-                          </option>
+                          <label key={item.id} className="choice-card">
+                            <input
+                              type="radio"
+                              name="saved-address"
+                              value={item.id}
+                              checked={addressId === item.id}
+                              disabled={busy}
+                              onChange={() => chooseSavedAddress(item.id)}
+                            />
+                            <span>
+                              {item.label} · {item.locality}
+                            </span>
+                          </label>
                         ))}
-                      </select>
-                    </div>
+                      </div>
+                      {addressId && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="mt-3 min-h-12"
+                          disabled={busy}
+                          onClick={() => chooseSavedAddress("")}
+                        >
+                          {t("bookingAddNewAddress")}
+                        </Button>
+                      )}
+                    </fieldset>
                   )}
+                  {!addressId && (
+                    <>
                   <div className="form-group mt-4">
                     <label className="form-label" htmlFor="address-label">
                       {t("bookingAddressLabel")}
@@ -463,10 +479,14 @@ export function RealBookingPage() {
                       {t("bookingWaitingForYourDeviceSLocationPermission")}
                     </p>
                   )}
-                  <p className="mt-3 text-sm">
-                    {t("bookingIfYouCannotGrantLocationPermissionEnter")}
-                  </p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <details className="mt-3">
+                    <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
+                      {t("bookingExactPinOptional")}
+                    </summary>
+                    <p className="text-sm">
+                      {t("bookingIfYouCannotGrantLocationPermissionEnter")}
+                    </p>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div className="form-group">
                       <label className="form-label" htmlFor="address-latitude">
                         {t("bookingLatitude")}
@@ -501,7 +521,8 @@ export function RealBookingPage() {
                         disabled={busy}
                       />
                     </div>
-                  </div>
+                    </div>
+                  </details>
                   {validCoordinates && (
                     <p className="mt-2 text-xs text-muted-foreground">
                       {t("bookingLocationPinSetForThisServiceRequest")}
@@ -530,22 +551,8 @@ export function RealBookingPage() {
                       {locationMessage}
                     </p>
                   )}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="mt-3 block"
-                    onClick={saveAddress}
-                    disabled={
-                      busy ||
-                      locating ||
-                      Boolean(addressId) ||
-                      !addressText.trim() ||
-                      !locality.trim() ||
-                      !validCoordinates
-                    }
-                  >
-                    {savedAddress ? t("bookingAddressSaved") : t("bookingSaveAddressAndLocation")}
-                  </Button>
+                    </>
+                  )}
                 </>
               )}
             </section>
@@ -602,9 +609,30 @@ export function RealBookingPage() {
             </section>
 
             <section className="summary-panel">
-              <h2 className="text-lg font-semibold">{t("bookingTimingAndJobDetails")}</h2>
+              <details>
+                <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">
+                  {t("bookingOptionalDetails")}
+                </summary>
               <div className="form-group mt-4">
-                <label className="form-label" htmlFor="requested-time">
+                <span className="form-label">{t("slotChoose")}</span>
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("slotChoose")}>
+                  {([
+                    ["slotAsap", 0, null],
+                    ["slotTodayEvening", 0, 17],
+                    ["slotTomorrowMorning", 1, 9],
+                    ["slotTomorrowEvening", 1, 17],
+                  ] as const).map(([key, addDays, hour]) => (
+                    <button key={key} type="button" className="min-h-11 rounded-full border px-4 text-sm font-medium"
+                      onClick={() => {
+                        if (hour === null) { setScheduledAt(""); return; }
+                        const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(hour, 0, 0, 0);
+                        const pad = (n: number) => String(n).padStart(2, "0");
+                        setScheduledAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`);
+                      }}>{t(key)}</button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">{t("slotClarity")}</p>
+                <label className="form-label mt-4" htmlFor="requested-time">
                   {t("bookingPreferredTimeOptional")}
                 </label>
                 <input
@@ -633,10 +661,33 @@ export function RealBookingPage() {
                   }}
                 />
               </div>
+              </details>
             </section>
+            <div className="booking-cta-bar">
+              <div className="booking-cta-price" aria-live="polite">
+                {pricePreviewStatus === "ready" &&
+                pricePreview?.available &&
+                pricePreview.minTotalPaise !== null &&
+                pricePreview.maxTotalPaise !== null ? (
+                  <strong className="tabular-nums">
+                    {pricePreview.minTotalPaise === pricePreview.maxTotalPaise
+                      ? rupees(pricePreview.minTotalPaise, locale)
+                      : `${rupees(pricePreview.minTotalPaise, locale)} – ${rupees(pricePreview.maxTotalPaise, locale)}`}
+                  </strong>
+                ) : (
+                  <strong>{t("bookingIndicativePriceInYourArea")}</strong>
+                )}
+                <span>{t("bookingPayCashAfterWork")}</span>
+              </div>
             <Button
               type="submit"
-              disabled={busy || locating || !serviceId || !addressId}
+              className="booking-cta-button"
+              disabled={
+                busy ||
+                locating ||
+                !serviceId ||
+                (!addressId && (!addressText.trim() || !locality.trim() || !validCoordinates))
+              }
               aria-label={busy ? t("bookingRequestInProgress") : undefined}
             >
               {busy && (
@@ -646,9 +697,10 @@ export function RealBookingPage() {
                 />
               )}
               <span aria-hidden={busy || undefined}>
-                {busy ? t("bookingSendingRequest") : t("bookingFindEligibleProviders")}
+                {busy ? t("bookingSendingRequest") : t("bookingBookNow")}
               </span>
             </Button>
+            </div>
           </form>
           <aside className="summary-panel h-fit">
             <h2 className="text-lg font-semibold">{t("bookingCashOnCompletion")}</h2>

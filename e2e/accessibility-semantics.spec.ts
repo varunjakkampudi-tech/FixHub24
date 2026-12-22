@@ -114,6 +114,18 @@ async function collectSemantics(page: Page): Promise<Semantics> {
 }
 
 async function expectSemantics(page: Page, route: string, options: { ariaCurrent?: boolean } = {}) {
+  // Hydration applies the seeded en-IN locale over the Telugu-first SSR
+  // paint; wait for that settle (lang + visible h1) before collecting,
+  // otherwise a slow machine collects the transient SSR state.
+  await page.waitForFunction(
+    () =>
+      /^en/i.test(document.documentElement.lang) &&
+      [...document.querySelectorAll("main h1")].some(
+        (h) => h.getClientRects().length > 0 && getComputedStyle(h).visibility !== "hidden",
+      ),
+    undefined,
+    { timeout: 15000 },
+  );
   const semantics = await collectSemantics(page);
 
   expect(semantics.lang, `${route}: document lang`).toMatch(/^en/i);

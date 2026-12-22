@@ -64,4 +64,6 @@ No production infrastructure or production readiness is claimed. Local/demo-fixt
 
 Wording: [canonical terms, legal-draft consistency and the Telugu native-review list](quality/wording-and-telugu-review.md) (native review not yet done).
 
+Routes: [generated route inventory and evidence matrix](quality/route-inventory-evidence-matrix.md) — every file route with its direct visual/accessibility/journey/unit evidence references; regenerate with `npm run generate:route-inventory`, verified by `npm run check:route-inventory`.
+
 Repository-level guidance: [contributing](../CONTRIBUTING.md), [security reporting](../SECURITY.md), automated [documentation validation](../scripts/validate-documentation.mjs), and its [regression checks](../scripts/documentation-validator.test.mjs). These do not represent application security or product tests.

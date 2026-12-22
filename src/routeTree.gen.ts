@@ -193,6 +193,7 @@ import { Route as CustomerSettingsDeleteAccountRouteImport } from './routes/cust
 import { Route as CustomerSettingsLanguageRouteImport } from './routes/customer_.settings_.language'
 import { Route as CustomerSettingsPrivacyRouteImport } from './routes/customer_.settings_.privacy'
 import { Route as DemoBookingsIdRouteImport } from './routes/demo_.bookings.$id'
+import { Route as LocationsTanukuServiceRouteImport } from './routes/locations_.tanuku_.$service'
 import { Route as MerchantJobsIdRouteImport } from './routes/merchant_.jobs_.$id'
 import { Route as MerchantOnboardingBusinessRouteImport } from './routes/merchant_.onboarding_.business'
 import { Route as MerchantOnboardingCoverageRouteImport } from './routes/merchant_.onboarding_.coverage'
@@ -1156,6 +1157,11 @@ const DemoBookingsIdRoute = DemoBookingsIdRouteImport.update({
   path: '/demo/bookings/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocationsTanukuServiceRoute = LocationsTanukuServiceRouteImport.update({
+  id: '/locations_/tanuku_/$service',
+  path: '/locations/tanuku/$service',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MerchantJobsIdRoute = MerchantJobsIdRouteImport.update({
   id: '/merchant_/jobs_/$id',
   path: '/merchant/jobs/$id',
@@ -1506,6 +1512,7 @@ export interface FileRoutesByFullPath {
   '/customer/settings/language': typeof CustomerSettingsLanguageRoute
   '/customer/settings/privacy': typeof CustomerSettingsPrivacyRoute
   '/demo/bookings/$id': typeof DemoBookingsIdRoute
+  '/locations/tanuku/$service': typeof LocationsTanukuServiceRoute
   '/merchant/jobs/$id': typeof MerchantJobsIdRoute
   '/merchant/onboarding/business': typeof MerchantOnboardingBusinessRoute
   '/merchant/onboarding/coverage': typeof MerchantOnboardingCoverageRoute
@@ -1721,6 +1728,7 @@ export interface FileRoutesByTo {
   '/customer/settings/language': typeof CustomerSettingsLanguageRoute
   '/customer/settings/privacy': typeof CustomerSettingsPrivacyRoute
   '/demo/bookings/$id': typeof DemoBookingsIdRoute
+  '/locations/tanuku/$service': typeof LocationsTanukuServiceRoute
   '/merchant/jobs/$id': typeof MerchantJobsIdRoute
   '/merchant/onboarding/business': typeof MerchantOnboardingBusinessRoute
   '/merchant/onboarding/coverage': typeof MerchantOnboardingCoverageRoute
@@ -1937,6 +1945,7 @@ export interface FileRoutesById {
   '/customer_/settings_/language': typeof CustomerSettingsLanguageRoute
   '/customer_/settings_/privacy': typeof CustomerSettingsPrivacyRoute
   '/demo_/bookings/$id': typeof DemoBookingsIdRoute
+  '/locations_/tanuku_/$service': typeof LocationsTanukuServiceRoute
   '/merchant_/jobs_/$id': typeof MerchantJobsIdRoute
   '/merchant_/onboarding_/business': typeof MerchantOnboardingBusinessRoute
   '/merchant_/onboarding_/coverage': typeof MerchantOnboardingCoverageRoute
@@ -2154,6 +2163,7 @@ export interface FileRouteTypes {
     | '/customer/settings/language'
     | '/customer/settings/privacy'
     | '/demo/bookings/$id'
+    | '/locations/tanuku/$service'
     | '/merchant/jobs/$id'
     | '/merchant/onboarding/business'
     | '/merchant/onboarding/coverage'
@@ -2369,6 +2379,7 @@ export interface FileRouteTypes {
     | '/customer/settings/language'
     | '/customer/settings/privacy'
     | '/demo/bookings/$id'
+    | '/locations/tanuku/$service'
     | '/merchant/jobs/$id'
     | '/merchant/onboarding/business'
     | '/merchant/onboarding/coverage'
@@ -2584,6 +2595,7 @@ export interface FileRouteTypes {
     | '/customer_/settings_/language'
     | '/customer_/settings_/privacy'
     | '/demo_/bookings/$id'
+    | '/locations_/tanuku_/$service'
     | '/merchant_/jobs_/$id'
     | '/merchant_/onboarding_/business'
     | '/merchant_/onboarding_/coverage'
@@ -2800,6 +2812,7 @@ export interface RootRouteChildren {
   CustomerSettingsLanguageRoute: typeof CustomerSettingsLanguageRoute
   CustomerSettingsPrivacyRoute: typeof CustomerSettingsPrivacyRoute
   DemoBookingsIdRoute: typeof DemoBookingsIdRoute
+  LocationsTanukuServiceRoute: typeof LocationsTanukuServiceRoute
   MerchantJobsIdRoute: typeof MerchantJobsIdRoute
   MerchantOnboardingBusinessRoute: typeof MerchantOnboardingBusinessRoute
   MerchantOnboardingCoverageRoute: typeof MerchantOnboardingCoverageRoute
@@ -4121,6 +4134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoBookingsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/locations_/tanuku_/$service': {
+      id: '/locations_/tanuku_/$service'
+      path: '/locations/tanuku/$service'
+      fullPath: '/locations/tanuku/$service'
+      preLoaderRoute: typeof LocationsTanukuServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/merchant_/jobs_/$id': {
       id: '/merchant_/jobs_/$id'
       path: '/merchant/jobs/$id'
@@ -4512,6 +4532,7 @@ const rootRouteChildren: RootRouteChildren = {
   CustomerSettingsLanguageRoute: CustomerSettingsLanguageRoute,
   CustomerSettingsPrivacyRoute: CustomerSettingsPrivacyRoute,
   DemoBookingsIdRoute: DemoBookingsIdRoute,
+  LocationsTanukuServiceRoute: LocationsTanukuServiceRoute,
   MerchantJobsIdRoute: MerchantJobsIdRoute,
   MerchantOnboardingBusinessRoute: MerchantOnboardingBusinessRoute,
   MerchantOnboardingCoverageRoute: MerchantOnboardingCoverageRoute,
