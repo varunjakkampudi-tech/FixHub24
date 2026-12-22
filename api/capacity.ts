@@ -31,7 +31,14 @@ export const CAPACITY_TIME_ZONE = "Asia/Kolkata";
 export const MAX_CONCURRENT_BOOKINGS_LIMIT = 50;
 export const MAX_DAILY_BOOKINGS_LIMIT = 200;
 
-/** Assigned bookings still occupying the merchant right now. */
+/**
+ * Assigned bookings that can occupy the merchant right now. Concurrent
+ * capacity counts in_progress work plus accepted/scheduled work due today
+ * or overdue (Asia/Kolkata service day; unscheduled work is due on its
+ * creation day). Future-dated accepted bookings do not consume a
+ * concurrent slot until their day arrives — the daily cap still governs
+ * how many can be booked for that future day.
+ */
 export const ACTIVE_BOOKING_STATUSES = ["accepted", "scheduled", "in_progress"] as const;
 /**
  * Bookings consuming a slot on their service day: active ones plus work
@@ -75,7 +82,11 @@ export function capacityCountsLateralSql(merchantIdExpr: string, targetDayExpr: 
   return `JOIN LATERAL (
        SELECT
          count(*) FILTER (
-           WHERE cb.status IN (${statusList(ACTIVE_BOOKING_STATUSES)})
+           WHERE cb.status = 'in_progress'
+              OR (cb.status IN ('accepted', 'scheduled')
+                  AND ((COALESCE(cb.scheduled_at, cb.created_at))
+                         AT TIME ZONE '${CAPACITY_TIME_ZONE}')::date
+                      <= (clock_timestamp() AT TIME ZONE '${CAPACITY_TIME_ZONE}')::date)
          )::int AS active_bookings,
          count(*) FILTER (
            WHERE cb.status IN (${statusList(DAY_BOOKING_STATUSES)})

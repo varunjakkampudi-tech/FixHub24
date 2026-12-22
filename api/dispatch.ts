@@ -44,7 +44,7 @@ type Candidate = {
  * expiry job so eligibility rules stay identical.
  *
  * Slot capacity (migration 018): a merchant at their concurrent cap
- * (accepted/scheduled/in-progress assigned bookings) or their daily cap
+ * (in-progress plus accepted/scheduled due today or overdue) or daily cap
  * (bookings consuming a slot on this booking's service day — its scheduled
  * day, or today when unscheduled) is not offered the booking. Candidate
  * merchant rows are locked FOR SHARE in deterministic order, so an
@@ -77,6 +77,7 @@ export async function offerBookingToEligibleMerchants(
        capacityTargetDaySql("(SELECT tb.scheduled_at FROM service_booking tb WHERE tb.id = $2)"),
      )}
      WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
+       AND m.subject_id <> (SELECT tb.customer_id FROM service_booking tb WHERE tb.id = $2)
        AND cap.active_bookings < m.max_concurrent_bookings
        AND cap.day_bookings < m.max_daily_bookings
        AND NOT EXISTS (

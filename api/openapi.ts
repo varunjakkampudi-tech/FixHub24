@@ -4423,11 +4423,11 @@ const baseDocument = {
         additionalProperties: false,
         required: ["decision"],
         description:
-          "resolution (min 5 chars after trim) is required unless decision is in_review (handler refinement).",
+          "resolution (min 5 chars after trim) is required unless decision is in_review (handler refinement). On close, bookingStatus defaults to restoring the pre-dispute status; completed/cancelled may be chosen explicitly. bookingStatus is rejected with in_review.",
         properties: {
           decision: { type: "string", enum: ["resolved", "rejected", "in_review"] },
           resolution: { type: "string", maxLength: 2000, default: "" },
-          bookingStatus: { type: "string", enum: ["completed", "cancelled", "disputed"] },
+          bookingStatus: { type: "string", enum: ["completed", "cancelled"] },
         },
       },
       DisputeResolutionResponse: {

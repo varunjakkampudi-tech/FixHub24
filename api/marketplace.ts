@@ -224,8 +224,9 @@ export function createMarketplaceHandlers(
          JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
          ${capacityEligibleJoinSql("$2::timestamptz")}
          WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
+           AND m.subject_id <> $3
          ORDER BY m.business_name`,
-        [parsed.data.serviceId, parsed.data.scheduledAt ?? null],
+        [parsed.data.serviceId, parsed.data.scheduledAt ?? null, customerId],
       );
       const location =
         address.rows[0].latitude !== null && address.rows[0].longitude !== null
@@ -387,8 +388,9 @@ export function createMarketplaceHandlers(
          JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
          ${capacityEligibleJoinSql("$2::timestamptz")}
          WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
+           AND m.subject_id <> $3
          ORDER BY m.business_name`,
-        [payload.serviceId, payload.scheduledAt ?? null],
+        [payload.serviceId, payload.scheduledAt ?? null, customerId],
       );
       const eligible = eligibleCandidates(
         candidates.rows,

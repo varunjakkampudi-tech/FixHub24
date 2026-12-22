@@ -164,51 +164,127 @@ export function detectPhotoType(bytes: Buffer): PhotoContentType | null {
 /**
  * Strip embedded metadata (EXIF GPS/device, XMP, text chunks) before
  * storage: home-issue photos routinely carry GPS coordinates and every
- * booking participant can download the stored file. JPEG APP1 segments,
+ * booking participant can download the stored file. JPEG APP1/COM segments,
  * PNG eXIf/tEXt/iTXt/zTXt chunks and WebP EXIF/XMP chunks are removed;
- * image data is untouched. Malformed containers return the original
- * bytes only when no metadata segment was found intact.
+ * image data is untouched.
+ *
+ * Fail closed: a malformed container throws instead of returning the
+ * original bytes. Returning unparsed bytes could store exactly the GPS
+ * metadata this function exists to remove, hidden behind a truncated or
+ * inconsistent segment/chunk header. The upload handler turns the throw
+ * into a 400 and stores nothing.
  */
+export class MalformedPhotoError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MalformedPhotoError";
+  }
+}
+
 export function stripPhotoMetadata(bytes: Buffer, type: PhotoContentType): Buffer {
   if (type === "image/jpeg") {
+    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8)
+      throw new MalformedPhotoError("JPEG does not start with SOI");
     const parts: Buffer[] = [bytes.subarray(0, 2)];
     let offset = 2;
-    while (offset + 4 <= bytes.length && bytes[offset] === 0xff) {
+    for (;;) {
+      if (offset + 2 > bytes.length || bytes[offset] !== 0xff)
+        throw new MalformedPhotoError("JPEG segment header is truncated or misaligned");
       const marker = bytes[offset + 1];
-      if (marker === 0xda) break; // SOS: scan data follows verbatim
+      // SOS: entropy-coded scan data follows verbatim to end of file.
+      // Metadata segments live before SOS, so nothing after it is parsed.
+      if (marker === 0xda) {
+        if (offset + 4 > bytes.length)
+          throw new MalformedPhotoError("JPEG SOS segment is truncated");
+        const sosLength = bytes.readUInt16BE(offset + 2);
+        if (sosLength < 2 || offset + 2 + sosLength > bytes.length)
+          throw new MalformedPhotoError("JPEG SOS segment length is invalid");
+        parts.push(bytes.subarray(offset));
+        return Buffer.concat(parts);
+      }
+      // Standalone markers (TEM, RSTn, SOI) carry no length; EOI before any
+      // scan data means there is no image. Padding 0xFF bytes are skipped
+      // by real encoders only inside scan data, never between segments.
+      if (marker === 0xd9) throw new MalformedPhotoError("JPEG ends before any scan data");
+      if (marker === 0x00 || marker === 0xff || marker === 0xd8)
+        throw new MalformedPhotoError("JPEG segment marker is invalid");
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        parts.push(bytes.subarray(offset, offset + 2));
+        offset += 2;
+        continue;
+      }
+      if (offset + 4 > bytes.length)
+        throw new MalformedPhotoError("JPEG segment length is truncated");
       const length = bytes.readUInt16BE(offset + 2);
-      if (length < 2 || offset + 2 + length > bytes.length) return bytes;
-      if (marker !== 0xe1) parts.push(bytes.subarray(offset, offset + 2 + length));
+      if (length < 2 || offset + 2 + length > bytes.length)
+        throw new MalformedPhotoError("JPEG segment length overruns the file");
+      if (marker !== 0xe1 && marker !== 0xfe)
+        parts.push(bytes.subarray(offset, offset + 2 + length));
       offset += 2 + length;
     }
-    parts.push(bytes.subarray(offset));
-    return Buffer.concat(parts);
   }
   if (type === "image/png") {
+    if (bytes.length < 8) throw new MalformedPhotoError("PNG signature is truncated");
     const drop = new Set(["eXIf", "tEXt", "iTXt", "zTXt"]);
     const parts: Buffer[] = [bytes.subarray(0, 8)];
     let offset = 8;
-    while (offset + 12 <= bytes.length) {
+    let seenIhdr = false;
+    let seenIdat = false;
+    for (;;) {
+      if (offset + 12 > bytes.length)
+        throw new MalformedPhotoError("PNG chunk header is truncated or IEND is missing");
       const length = bytes.readUInt32BE(offset);
       const kind = bytes.toString("ascii", offset + 4, offset + 8);
-      if (offset + 12 + length > bytes.length) return bytes;
+      if (!/^[A-Za-z]{4}$/.test(kind)) throw new MalformedPhotoError("PNG chunk type is invalid");
+      if (offset + 12 + length > bytes.length)
+        throw new MalformedPhotoError("PNG chunk length overruns the file");
+      if (!seenIhdr && kind !== "IHDR")
+        throw new MalformedPhotoError("PNG first chunk is not IHDR");
+      if (kind === "IHDR") {
+        if (seenIhdr) throw new MalformedPhotoError("PNG has duplicate IHDR");
+        seenIhdr = true;
+      }
+      if (kind === "IDAT") seenIdat = true;
       if (!drop.has(kind)) parts.push(bytes.subarray(offset, offset + 12 + length));
       offset += 12 + length;
-      if (kind === "IEND") break;
+      if (kind === "IEND") {
+        if (!seenIdat) throw new MalformedPhotoError("PNG has no image data");
+        if (offset !== bytes.length)
+          throw new MalformedPhotoError("PNG has trailing bytes after IEND");
+        return Buffer.concat(parts);
+      }
     }
-    return Buffer.concat(parts);
   }
-  // WebP: RIFF chunks, drop EXIF/XMP, fix RIFF size.
+  // WebP: RIFF chunks, drop EXIF/XMP, fix RIFF size and VP8X feature flags.
+  if (bytes.length < 12) throw new MalformedPhotoError("WebP header is truncated");
+  const riffSize = bytes.readUInt32LE(4);
+  if (riffSize !== bytes.length - 8)
+    throw new MalformedPhotoError("WebP RIFF size does not match the file length");
   const parts: Buffer[] = [];
   let offset = 12;
-  while (offset + 8 <= bytes.length) {
+  let seenImage = false;
+  while (offset < bytes.length) {
+    if (offset + 8 > bytes.length) throw new MalformedPhotoError("WebP chunk header is truncated");
     const kind = bytes.toString("ascii", offset, offset + 4);
     const length = bytes.readUInt32LE(offset + 4);
     const total = 8 + length + (length % 2);
-    if (offset + total > bytes.length) return bytes;
-    if (kind !== "EXIF" && kind !== "XMP ") parts.push(bytes.subarray(offset, offset + total));
+    if (offset + total > bytes.length)
+      throw new MalformedPhotoError("WebP chunk length overruns the file");
+    if (kind === "VP8 " || kind === "VP8L" || kind === "VP8X" || kind === "ANMF") seenImage = true;
+    if (kind !== "EXIF" && kind !== "XMP ") {
+      if (kind === "VP8X" && length >= 1) {
+        // Clear the EXIF (0x08) and XMP (0x04) feature bits so the header
+        // does not claim metadata chunks that were just removed.
+        const chunk = Buffer.from(bytes.subarray(offset, offset + total));
+        chunk[8] &= ~0x0c;
+        parts.push(chunk);
+      } else {
+        parts.push(bytes.subarray(offset, offset + total));
+      }
+    }
     offset += total;
   }
+  if (!seenImage) throw new MalformedPhotoError("WebP has no image chunk");
   const body = Buffer.concat(parts);
   const header = Buffer.from(bytes.subarray(0, 12));
   header.writeUInt32LE(4 + body.length, 4);
@@ -391,7 +467,14 @@ export function createBookingPhotoHandlers(
     if (declaredType && declaredType !== detectedType)
       return invalidInput(response, "The photo type does not match the uploaded file.");
 
-    const cleanBytes = stripPhotoMetadata(decoded.bytes, detectedType);
+    let cleanBytes: Buffer;
+    try {
+      cleanBytes = stripPhotoMetadata(decoded.bytes, detectedType);
+    } catch (error) {
+      if (error instanceof MalformedPhotoError)
+        return invalidInput(response, "The photo data could not be read. Please try again.");
+      throw error;
+    }
     const photoId = randomUUID();
     const storageKey = `${bookingId.data}/${photoId}.${EXTENSION_BY_TYPE[detectedType]}`;
     const sha256 = createHash("sha256").update(cleanBytes).digest("hex");

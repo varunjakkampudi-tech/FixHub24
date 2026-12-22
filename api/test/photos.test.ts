@@ -26,16 +26,39 @@ const stranger = "22222222-2222-4222-8222-222222222222";
 const bookingId = "33333333-3333-4333-8333-333333333333";
 const missingBooking = "99999999-9999-4999-8999-999999999999";
 
-const jpegBytes = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from("jpeg-body")]);
+// Structurally valid minimal containers: metadata stripping fails closed
+// on malformed files, so fixtures must parse as real JPEG/PNG/WebP.
+const jpegBytes = Buffer.concat([
+  Buffer.from([0xff, 0xd8]),
+  Buffer.from([0xff, 0xe0, 0x00, 0x04]),
+  Buffer.from("JF"),
+  Buffer.from([0xff, 0xda, 0x00, 0x02]),
+  Buffer.from("jpeg-scan-data"),
+]);
+function pngChunk(kind: string, data: Buffer): Buffer {
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(data.length, 0);
+  head.write(kind, 4, "ascii");
+  return Buffer.concat([head, data, Buffer.alloc(4)]);
+}
 const pngBytes = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Buffer.from("png-body"),
+  pngChunk("IHDR", Buffer.alloc(13, 1)),
+  pngChunk("IDAT", Buffer.from("png-image-data")),
+  pngChunk("IEND", Buffer.alloc(0)),
 ]);
-const webpBytes = Buffer.concat([
-  Buffer.from("RIFF"),
-  Buffer.from([0x10, 0x00, 0x00, 0x00]),
-  Buffer.from("WEBPwebp-body"),
-]);
+function webpChunk(kind: string, data: Buffer): Buffer {
+  const head = Buffer.alloc(8);
+  head.write(kind, 0, "ascii");
+  head.writeUInt32LE(data.length, 4);
+  return Buffer.concat([head, data, data.length % 2 ? Buffer.alloc(1) : Buffer.alloc(0)]);
+}
+const webpBody = webpChunk("VP8 ", Buffer.from("webp-image"));
+const webpHeader = Buffer.alloc(12);
+webpHeader.write("RIFF", 0, "ascii");
+webpHeader.writeUInt32LE(4 + webpBody.length, 4);
+webpHeader.write("WEBP", 8, "ascii");
+const webpBytes = Buffer.concat([webpHeader, webpBody]);
 
 type PhotoRow = {
   id: string;
