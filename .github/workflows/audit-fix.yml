@@ -1,0 +1,60 @@
+name: Audit fix (temporary)
+
+# One-off workflow to resolve the parse5 advisory (GHSA-wp8c-jm64-5g84)
+# on develop. It tries a parse5 override first, falls back to the
+# smallest jsdom major that depends on parse5 8, verifies with
+# npm audit + smoke tests, commits the fix, and removes itself.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audit-fix-develop
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Apply audit fix and commit
+        shell: bash
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          strategy=""
+          echo "::group::Attempt 1: override parse5 to ^8.1.1"
+          npm pkg set overrides.parse5="^8.1.1"
+          if npm install --no-audit --no-fund && npm audit --audit-level=high && npm run test:smoke; then
+            strategy="Override parse5 to ^8.1.1 (patched release for GHSA-wp8c-jm64-5g84), keeping jsdom 26."
+          else
+            echo "Override attempt failed; reverting package files."
+            git checkout -- package.json package-lock.json
+          fi
+          echo "::endgroup::"
+          if [ -z "$strategy" ]; then
+            echo "::group::Attempt 2: upgrade jsdom to ^28.0.0"
+            npm install --save-dev --no-audit --no-fund "jsdom@^28.0.0" || exit 1
+            npm audit --audit-level=high || exit 1
+            npm run test:smoke || exit 1
+            strategy="Upgrade jsdom to ^28.0.0, the first major depending on parse5 ^8.0.0, resolving the patched parse5 for GHSA-wp8c-jm64-5g84."
+            echo "::endgroup::"
+          fi
+          echo "Strategy: $strategy" >> "$GITHUB_STEP_SUMMARY"
+          git rm .github/workflows/audit-fix.yml
+          git add package.json package-lock.json
+          git diff --cached --stat
+          git commit -m "fix(deps): resolve parse5 audit advisory" -m "$strategy" -m "Verified in the temporary audit-fix workflow: npm audit --audit-level=high and npm run test:smoke passed. The temporary workflow is removed in this commit."
+          git push origin HEAD:develop
