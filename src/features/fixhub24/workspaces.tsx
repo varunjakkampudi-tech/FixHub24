@@ -101,7 +101,7 @@ function Workspace({
 }) {
   const { t } = useFixHub24();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const mobileNav = useMobileNav();
+  const mobileNav = useMobileNav(820);
   const [collapsed, setCollapsed] = useState(false);
   const list = role === "admin" ? adminNav : role === "technician" ? technicianNav : merchantNav;
   return (
