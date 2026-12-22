@@ -58,7 +58,7 @@ a real database.
 
 Captured from the local demo build with fictional data (labelled DEMO MODE
 in-frame); they do not show real merchants, prices or bookings.
-**Workshop Precision theme, refreshed 2026-12-19** (24 shots: every route group, desktop + mobile, plus home tablet).
+**Theme A — Workshop Precision evolved, selected 2026-12-22** (charcoal #1B1E23, safety orange #FF5A00, warm off-white #FAF7F1, Inter + Noto Sans Telugu; screenshots refreshed 2026-12-19) (24 shots: every route group, desktop + mobile, plus home tablet).
 Regenerate with `node scripts/capture-screenshots.mjs`.
 
 | Home (desktop)                                      | Home (mobile)                                     | Services                                            |

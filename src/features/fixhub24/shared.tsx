@@ -27,6 +27,7 @@ import {
   Settings,
   ClipboardList,
   Clock,
+  Wrench,
   X,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -81,10 +82,15 @@ export const icons = [
   Grid2X2,
 ];
 export function Brand() {
-  // Typographic wordmark only — no invented symbol (brand decision).
+  // Theme A board mark: wrench tile + wordmark, 24 in safety orange.
   return (
     <span className="brand">
-      FixHub<em>24</em>
+      <span className="brand-tile" aria-hidden="true">
+        <Wrench />
+      </span>
+      <span>
+        FixHub<em>24</em>
+      </span>
     </span>
   );
 }

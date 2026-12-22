@@ -12,7 +12,7 @@ import {
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import manropeLatinUrl from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
+import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import { FixHub24Provider, useFixHub24 } from "../features/fixhub24/context";
 import { DEMO_MODE_ENABLED } from "../features/fixhub24/demo-mode";
 import { CookieConsentBanner } from "../features/fixhub24/cookie-consent";
@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#1a1d21" },
+      { name: "theme-color", content: "#1b1e23" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "FixHub24" },
@@ -134,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // instead of after the stylesheet is parsed.
       {
         rel: "preload",
-        href: manropeLatinUrl,
+        href: interLatinUrl,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",
