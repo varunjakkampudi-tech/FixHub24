@@ -211,7 +211,7 @@ export function Header({
             <Brand />
           </Link>
           <nav className="header-links" aria-label={t("primaryNav")}>
-            {publicNav.map(([to, key]) => (
+            {!mobileNav && publicNav.map(([to, key]) => (
               <Link
                 key={to}
                 to={to ?? "/"}
@@ -323,7 +323,7 @@ export function Header({
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
         <nav className="flex flex-col gap-1">
-          {publicNav.map(([to, key]) => (
+          {!mobileNav && publicNav.map(([to, key]) => (
             <Button
               asChild
               variant="ghost"
@@ -517,7 +517,7 @@ export function BottomNav({
     .sort((a, b) => b.length - a.length)[0];
   return (
     <nav className="bottom-nav" aria-label={t("primaryNav")}>
-      {items.map(([Icon, to, key]) => {
+      {mobileNav && items.map(([Icon, to, key]) => {
         const I = Icon as typeof Home;
         const dest = to as string;
         return (
