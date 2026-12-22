@@ -120,7 +120,9 @@ describe("customer booking price preview", () => {
       );
       act(() => finish({ coords: { latitude: 16.76, longitude: 81.69 } } as GeolocationPosition));
       expect(save).toBeEnabled();
-      const pin = screen.getByRole("link", { name: "Check this pin in Google Maps" });
+      const pin = screen.getByRole("link", {
+        name: "Check this pin in Google Maps (opens in a new tab)",
+      });
       expect(new URL(pin.getAttribute("href")!).searchParams.get("query")).toBe("16.76,81.69");
       expect(pin).toHaveAttribute("rel", "noopener noreferrer");
     } finally {
@@ -144,7 +146,7 @@ describe("customer booking price preview", () => {
       fireEvent.click(screen.getByRole("button", { name: "Use my current location" }));
       expect(submit).toBeDisabled();
       expect(
-        screen.queryByRole("link", { name: "Check this pin in Google Maps" }),
+        screen.queryByRole("link", { name: "Check this pin in Google Maps (opens in a new tab)" }),
       ).not.toBeInTheDocument();
     } finally {
       if (previous) Object.defineProperty(navigator, "geolocation", previous);

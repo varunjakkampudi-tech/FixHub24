@@ -57,13 +57,15 @@ afterEach(() => {
 describe("parseApiPort / apiHostFromEnvironment", () => {
   it("defaults to 4000 and accepts the full valid range", () => {
     expect(parseApiPort(undefined)).toBe(4000);
+    expect(parseApiPort("")).toBe(4000);
+    expect(parseApiPort("   ")).toBe(4000);
     expect(parseApiPort("1")).toBe(1);
     expect(parseApiPort("65535")).toBe(65535);
     expect(parseApiPort(" 8080 ")).toBe(8080);
   });
 
   it("refuses out-of-range, fractional, and non-numeric ports", () => {
-    for (const raw of ["0", "65536", "-1", "4000.5", "abc", ""]) {
+    for (const raw of ["0", "65536", "-1", "4000.5", "abc"]) {
       expect(() => parseApiPort(raw), raw).toThrow(
         "API_PORT must be an integer between 1 and 65535",
       );
@@ -73,7 +75,8 @@ describe("parseApiPort / apiHostFromEnvironment", () => {
   it("defaults the host to loopback and preserves an explicit value verbatim", () => {
     expect(apiHostFromEnvironment({})).toBe("127.0.0.1");
     expect(apiHostFromEnvironment({ API_HOST: "0.0.0.0" })).toBe("0.0.0.0");
-    expect(apiHostFromEnvironment({ API_HOST: "" })).toBe("");
+    expect(apiHostFromEnvironment({ API_HOST: "" })).toBe("127.0.0.1");
+    expect(apiHostFromEnvironment({ API_HOST: "   " })).toBe("127.0.0.1");
   });
 });
 

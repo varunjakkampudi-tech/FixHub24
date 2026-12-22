@@ -1,15 +1,17 @@
 # FixHub24
 
-**Trusted local help, at your door.** Local home services for Tanuku — English by default, with Telugu one tap away.
-A Viswatra product: discover a service, request it, get matched to a
-verified local provider, approve the quote, and pay cash on completion.
+**Trusted local help, at your door.** Local home services being prepared
+for Tanuku — English by default, with Telugu one tap away. Bookings are
+not open yet. A Viswatra product: at launch, discover a service, request
+it, get matched to a verified local provider, approve the quote, and pay
+cash on completion.
 
 [![CI](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/varunjakkampudi-tech/FixHub24/actions/workflows/ci.yml)
 [![Licence: Proprietary](https://img.shields.io/badge/licence-proprietary-red.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen.svg)](package.json)
 [![Status: Pre-launch](https://img.shields.io/badge/status-pre--launch-orange.svg)](docs/PRODUCTION_CHECKLIST.md)
 
-![Illustrative sample image of a service technician at work](src/assets/fixhub24-technician.jpg)
+![Illustrative image of a service technician at work](src/assets/fixhub24-technician.jpg)
 
 > Illustrative image only — it does not depict a real FixHub24
 > merchant or technician.
@@ -23,9 +25,8 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 
 ## Status — read this first
 
-> **Pre-launch. Not live. Internal app ~99/100 by independent
-> re-review; overall ~72% toward deployment-ready; 0% launch-ready /
-> NO-GO.** Remaining gates are external: domain/hosting, GST/entity,
+> **Pre-launch. Not live. Bookings are not open yet.** Remaining gates
+> are external: domain/hosting, GST/entity,
 > legal self-approval, verified Tanuku merchants/pricing, WhatsApp
 > Business, native Telugu sign-off, manual screen-reader pass, pilot
 > and launch GO — see the
@@ -56,32 +57,33 @@ a real database.
 
 ## Screenshots
 
-Captured from the local demo build with fictional data (labelled DEMO MODE
+Captured from a local preview build with fictional data (labelled
 in-frame); they do not show real merchants, prices or bookings.
-**Theme A — Workshop Precision evolved, selected 2026-12-22** (charcoal #1B1E23, safety orange #FF5A00, warm off-white #FAF7F1, Inter + Noto Sans Telugu; screenshots refreshed 2026-12-19) (24 shots: every route group, desktop + mobile, plus home tablet).
+Workshop Precision theme (charcoal #1B1E23, safety orange #FF5A00, warm
+off-white #FAF7F1, Inter + Noto Sans Telugu; 24 shots: every route
+group, desktop + mobile, plus home tablet).
 Regenerate with `node scripts/capture-screenshots.mjs`.
 
 | Home (desktop)                                      | Home (mobile)                                     | Services                                            |
 | --------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- |
-| ![Home desktop, demo](docs/images/home-desktop.png) | ![Home mobile, demo](docs/images/home-mobile.png) | ![Services, demo](docs/images/services-desktop.png) |
+| ![Home desktop preview](docs/images/home-desktop.png) | ![Home mobile preview](docs/images/home-mobile.png) | ![Services preview](docs/images/services-desktop.png) |
 
 | Booking (mobile)                                        | Merchant workspace                                            | Admin workspace                                         |
 | ------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| ![Booking mobile, demo](docs/images/booking-mobile.png) | ![Merchant workspace, demo](docs/images/merchant-desktop.png) | ![Admin workspace, demo](docs/images/admin-desktop.png) |
+| ![Booking mobile preview](docs/images/booking-mobile.png) | ![Merchant workspace preview](docs/images/merchant-desktop.png) | ![Admin workspace preview](docs/images/admin-desktop.png) |
 
 ## Recorded quality evidence (Workshop Precision, 2026-12-18)
 
-Local/mock evidence only — none of this is staging, provider or field
-proof. The real-PostgreSQL integration suite runs green in CI
-(ENG-03, verified 2026-12-18); staging verification is still pending
-(no staging host yet).
+Local evidence only — none of this is staging, provider or field proof.
+The real-PostgreSQL integration suite runs in CI; staging verification
+is still pending (no staging host yet).
 Figures below are the post-theme re-verification run.
 
 | Check                        | Recorded result                                                                                                        | Caveat                                                         |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Vitest coverage              | 89.74% lines / 87.90% statements / 80.97% functions / 77.25% branches (thresholds 86/84/76/74); 945+ passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
-| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)              | Authenticated journeys use a mock API                          |
-| Axe accessibility            | 28 public + 41 authenticated routes                                                                                    | Manual keyboard/screen-reader/zoom review pending              |
+| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)              | Authenticated journeys use a test API                          |
+| Axe accessibility            | 28 public + 41 authenticated routes                                                                                    | Manual screen-reader pass pending              |
 | Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                                | Local run, error-level budgets (perf ≥85)                      |
 | API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                             | See [error catalogue](docs/engineering/api-error-catalogue.md) |
 | Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch                | Drills NOT RUN — no staging host yet                           |
@@ -206,9 +208,11 @@ flowchart TD
   D -->|"Yes"| F["Decision saved and visible to the parties"]
 ```
 
-Support routes record private requests and staff replies; they do not
-promise response times. Dispute compensation and final-outcome rules
-still need counsel and owner approval — see the draft policies.
+Support routes record private requests and staff replies. The draft
+policies state dispute acknowledgement and resolution targets; those
+targets apply only after owner approval and support staffing, and
+dispute compensation and final-outcome rules still need that approval —
+see the draft policies.
 
 ## Tech stack
 
@@ -268,8 +272,9 @@ Booking notifications remain disabled by default. Before separately authorised a
 - Location preview links out to Google Maps only when the customer
   chooses it; no Maps SDK is loaded and no coordinates are shared
   otherwise. In-app address search remains outstanding.
-- Support routes record private requests and staff replies; they do not
-  promise response times or send external notifications.
+- Support routes record private requests and staff replies; they send
+  no external notifications. Draft dispute targets apply only after
+  owner approval and support staffing.
 - Booking photos need `FIXHUB24_PHOTO_STORAGE_DIR` (private, backed-up
   disk; Compose provides the `fixhub24-photos` volume). Web push needs
   all three `FIXHUB24_VAPID_*` keys. Both features fail closed when
@@ -295,7 +300,7 @@ blockers — see the [production checklist](docs/PRODUCTION_CHECKLIST.md).
 - [Environment variables](docs/engineering/environment-variables.md) ·
   [Feature completeness audit](docs/quality/feature-completeness-audit.md) ·
   [Launch readiness pack](docs/launch-readiness-pack.md)
-- Frontend preview (demo data only): https://varunjakkampudi-tech.github.io/FixHub24/
+- Frontend preview (fictional data only; not the launch site): https://varunjakkampudi-tech.github.io/FixHub24/
 - [Owner production decision, 2026-12-17](docs/governance/owner-production-decision-2026-12-17.md)
 - [Documentation index](docs/README.md) — product, architecture, journeys, governance
 - [Master roadmap V4.1](docs/roadmap/master-roadmap.md) — governing planning history

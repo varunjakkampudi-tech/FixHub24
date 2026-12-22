@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Suspense, lazy, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import {
   Home,
   Menu,
@@ -40,6 +40,18 @@ import { useDialogFocusReturn } from "./dialog-focus";
 
 // Demo-only surfaces are lazy-loaded so production visitors never download
 // the demo controls, location picker, or the zod-backed location model.
+export function useMobileNav(maxWidth = 899) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia(`(max-width: ${maxWidth}px)`);
+    const onChange = () => setMobile(query.matches);
+    onChange();
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, [maxWidth]);
+  return mobile;
+}
+
 const DemoControls = lazy(() =>
   import("./demo-controls").then((m) => ({ default: m.DemoControls })),
 );
@@ -180,6 +192,8 @@ export function Header({
   const { t, locale, draft } = useFixHub24();
   const demo = useOptionalDemo();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mobileNav = useMobileNav();
+  const compactNav = useMobileNav(599);
   const cityLabel =
     demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
     t("location");
@@ -196,12 +210,12 @@ export function Header({
             <Brand />
           </Link>
           <nav className="header-links" aria-label={t("primaryNav")}>
-            {publicNav.map(([to, key]) => (
+            {!mobileNav && publicNav.map(([to, key]) => (
               <Link
                 key={to}
                 to={to ?? "/"}
                 className={path === to ? "active" : ""}
-                aria-current={path === to ? "page" : undefined}
+                aria-current={!mobileNav && path === to ? "page" : undefined}
               >
                 {t(key)}
               </Link>
@@ -232,7 +246,8 @@ export function Header({
             <LocaleControl />
             {!/\/(sign-in|register|forgot-password|reset-password|otp|email-verification|phone-verification)/.test(
               path,
-            ) && (
+            ) &&
+            !compactNav && (
               <Button asChild className="header-signin">
                 <Link
                   to={
@@ -278,20 +293,33 @@ export function Header({
         )}
       </header>
       {functionalPreview ? (
-        <div className="preview-strip">
+        <section
+          className="preview-strip"
+          aria-label={locale === "te-IN" ? "ప్రారంభ స్థితి" : "Launch status"}
+        >
           {locale === "te-IN"
             ? "ప్రారంభానికి సిద్ధం · స్వయంచాలక కేటాయింపు, ఆన్‌లైన్ చెల్లింపులు ఇంకా ప్రారంభం కాలేదు."
             : "Preparing to launch · Automated assignment and online payments are not active yet."}
-        </div>
+        </section>
       ) : demo ? (
         <>
-          <div className="preview-strip">{t("preview")}</div>
+          <section
+            className="preview-strip"
+            aria-label={locale === "te-IN" ? "ప్రారంభ స్థితి" : "Launch status"}
+          >
+            {t("preview")}
+          </section>
           <Suspense fallback={null}>
             <DemoControls />
           </Suspense>
         </>
       ) : (
-        <div className="preview-strip">{t("preLaunchStrip")}</div>
+        <section
+          className="preview-strip"
+          aria-label={locale === "te-IN" ? "ప్రారంభ స్థితి" : "Launch status"}
+        >
+          {t("preLaunchStrip")}
+        </section>
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
         <nav className="flex flex-col gap-1">
@@ -396,7 +424,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
           </div>
           {groups.map(([title, links]) => (
             <nav key={title} className="footer-col" aria-label={t(title)}>
-              <h3>{t(title)}</h3>
+              <h2>{t(title)}</h2>
               {links.map(([to, key]) => (
                 <Link key={to} to={to ?? "/"}>
                   {t(key)}
@@ -405,7 +433,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
             </nav>
           ))}
           <div className="footer-col">
-            <h3>{t("language")}</h3>
+            <h2>{t("language")}</h2>
             <LocaleControl />
             {functionalPreview ? (
               <p>
@@ -442,6 +470,7 @@ export function BottomNav({
 }) {
   const { t } = useFixHub24();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mobileNav = useMobileNav();
   const items =
     functionalPreview && role === "customer"
       ? [
@@ -488,7 +517,7 @@ export function BottomNav({
     .sort((a, b) => b.length - a.length)[0];
   return (
     <nav className="bottom-nav" aria-label={t("primaryNav")}>
-      {items.map(([Icon, to, key]) => {
+      {mobileNav && items.map(([Icon, to, key]) => {
         const I = Icon as typeof Home;
         const dest = to as string;
         return (
@@ -496,7 +525,7 @@ export function BottomNav({
             key={dest}
             to={dest}
             className={dest === activeDest ? "active" : ""}
-            aria-current={dest === activeDest ? "page" : undefined}
+            aria-current={mobileNav && dest === activeDest ? "page" : undefined}
           >
             <I aria-hidden="true" />
             <span className="bottom-nav-label">{t(key as MessageKey)}</span>
@@ -711,7 +740,9 @@ export function PageTop({ title, desc, as }: { title: string; desc?: string; as?
   const { t } = useFixHub24();
   return (
     <div className="page-top">
-      <nav className="breadcrumb" aria-label={t("breadcrumbLabel")}>
+      {/* Title-qualified: pages rendering two PageTop sections would
+          otherwise expose two indistinguishable "Breadcrumb" landmarks. */}
+      <nav className="breadcrumb" aria-label={`${t("breadcrumbLabel")}: ${title}`}>
         <ol className="flex items-center gap-2">
           <li>
             <Link to="/">{t("home")}</Link>

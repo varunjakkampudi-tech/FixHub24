@@ -15,7 +15,9 @@
 //
 // Direct-reference detection is deliberately literal: a route counts only
 // when a spec/test names the path (dynamic segments may be a concrete
-// value or a template expression). Indirect coverage through shared
+// value or a template expression), including anchored URL assertions
+// written as escaped-slash regex literals (`/\/customer\/bookings$/`) or
+// `new RegExp` templates ending in `$`. Indirect coverage through shared
 // components is real but is NOT claimed here, so a "—" means "no direct
 // reference found", not "untested". Regenerate with
 // `npm run generate:route-inventory`; `npm run check:route-inventory`
@@ -69,26 +71,40 @@ export function surfaceOf(route) {
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * True when `corpus` names `route` as a quoted/backticked path. Dynamic
- * `$param` segments may appear as a concrete value or `${expression}`.
- * An optional trailing `/`, then `?`, `#`, quote or backtick must
- * terminate the match so `/services/electrician` does not claim the
- * parent `/services` route.
+ * True when `corpus` names `route` as a quoted/backticked path, or as an
+ * anchored escaped-slash regex literal (`/\/customer\/bookings$/`, as used
+ * in `toHaveURL` assertions). Dynamic `$param` segments may appear as a
+ * concrete value, a `${expression}`, or `[^/]+` in a regex literal. An
+ * optional trailing `/`, then `?`, `#`, quote, backtick or a `$` anchor
+ * immediately before the closing quote must terminate the quoted match so
+ * `/services/electrician` does not claim the parent `/services` route and
+ * a literal `/customer/bookings/$id` route id does not claim its parent.
  */
 export function referencesRoute(corpus, route) {
   if (route === "/") return /["'`]\/["'`]/.test(corpus);
-  const pattern = route
-    .split("/")
+  const segments = route.split("/");
+  const quoted = segments
     .map((segment) =>
       segment.startsWith("$") ? "(?:[^/\"'`?#\\s]+|\\$\\{[^}]+\\})" : escapeRegExp(segment),
     )
     .join("/");
-  return new RegExp(`["'\`]${pattern}(?=\\/?["'\`?#\\s]|$)`).test(corpus);
+  if (new RegExp(`["'\`]${quoted}(?=\\/?["'\`?#\\s]|\\$(?=["'\`])|$)`).test(corpus))
+    return true;
+  const escaped = segments
+    .map((segment) =>
+      segment.startsWith("$") ? "(?:[^/\\\\\\s$]+|\\[\\^\\\\?/\\]\\+)" : escapeRegExp(segment),
+    )
+    .join("\\\\/");
+  return new RegExp(`/(?:\\^)?${escaped}(?=\\$/|/)`).test(corpus);
 }
 
 async function readCorpus(relativeDir, filter) {
   const dir = path.join(ROOT, relativeDir);
-  const names = (await readdir(dir)).filter(filter).sort();
+  // Recursive so specs/tests in subfolders count too; snapshot folders
+  // hold only images and are excluded by the callers' extension filters.
+  const names = (await readdir(dir, { recursive: true }))
+    .filter((name) => filter(path.basename(name)))
+    .sort();
   const parts = [];
   for (const name of names) parts.push(await readFile(path.join(dir, name), "utf8"));
   return parts.join("\n");
@@ -96,13 +112,15 @@ async function readCorpus(relativeDir, filter) {
 
 export async function collectRoutes() {
   const dir = path.join(ROOT, "src/routes");
-  const files = (await readdir(dir)).filter((name) => name.endsWith(".tsx")).sort();
+  const files = (await readdir(dir, { recursive: true }))
+    .filter((name) => name.endsWith(".tsx"))
+    .sort();
   const routes = [];
   for (const file of files) {
-    if (file === "__root.tsx") continue;
+    if (path.basename(file) === "__root.tsx") continue;
     const source = await readFile(path.join(dir, file), "utf8");
     const match = source.match(/createFileRoute\(\s*["']([^"']+)["']\s*\)/);
-    const routeId = match ? match[1] : file === "index.tsx" ? "/" : null;
+    const routeId = match ? match[1] : path.basename(file) === "index.tsx" ? "/" : null;
     if (!routeId) throw new Error(`src/routes/${file}: no createFileRoute id found`);
     const route = publicPath(routeId);
     routes.push({ route, file: `src/routes/${file}`, surface: surfaceOf(route) });
@@ -117,17 +135,20 @@ export async function collectRoutes() {
   return routes;
 }
 
+const isVisualSpec = (name) => name.startsWith("visual-") && name.endsWith(".spec.ts");
+// `a11y*` specs run axe checks too; they are accessibility evidence,
+// not browser journeys, whatever their exact filename.
+const isAccessibilitySpec = (name) =>
+  (name.startsWith("accessibility") || name.startsWith("a11y")) && name.endsWith(".spec.ts");
+
 export async function buildMatrix() {
   const routes = await collectRoutes();
   const [visual, accessibility, journeys, unit] = await Promise.all([
-    readCorpus("e2e", (name) => name.startsWith("visual-") && name.endsWith(".spec.ts")),
-    readCorpus("e2e", (name) => name.startsWith("accessibility") && name.endsWith(".spec.ts")),
+    readCorpus("e2e", isVisualSpec),
+    readCorpus("e2e", isAccessibilitySpec),
     readCorpus(
       "e2e",
-      (name) =>
-        name.endsWith(".spec.ts") &&
-        !name.startsWith("visual-") &&
-        !name.startsWith("accessibility"),
+      (name) => name.endsWith(".spec.ts") && !isVisualSpec(name) && !isAccessibilitySpec(name),
     ),
     readCorpus("src/test", (name) => /\.test\.tsx?$/.test(name)),
   ]);
@@ -148,8 +169,11 @@ export async function buildMatrix() {
 
   const surfaces = [...new Set(rows.map((row) => row.surface))].sort();
   const count = (predicate) => rows.filter(predicate).length;
-  const direct = (row) =>
-    row.evidence.visual || row.evidence.accessibility || row.evidence.journey || row.evidence.unit;
+  const depth = (row) =>
+    [row.evidence.visual, row.evidence.accessibility, row.evidence.journey, row.evidence.unit]
+      .filter(Boolean).length;
+  const direct = (row) => depth(row) > 0;
+  const dynamic = (row) => row.route.includes("$");
   const mark = (value) => (value ? "yes" : "—");
 
   const lines = [
@@ -165,7 +189,8 @@ export async function buildMatrix() {
     "file list, so every route is swept in the fixture build and",
     "public/auth routes are also swept in the production build. Visual,",
     "accessibility, journey/preview-smoke and unit columns are literal",
-    "path references in the named spec/test folders; indirect coverage",
+    "path references (quoted paths or anchored URL regex assertions) in",
+    "the named spec/test folders, searched recursively; indirect coverage",
     "through shared components is not claimed, so `—` means no direct",
     "reference was found, not that the route is untested. This matrix is",
     "inventory evidence only: it does not claim staging, provider,",
@@ -182,6 +207,25 @@ export async function buildMatrix() {
     `- Direct unit/component-test reference: **${count((row) => row.evidence.unit)}**`,
     `- At least one direct reference beyond the responsive sweep: **${count(direct)}**`,
     `- Responsive sweep only (no direct reference): **${count((row) => !direct(row))}**`,
+    `- Evidence depth beyond the responsive sweep (direct layers per route): ${[0, 1, 2, 3, 4]
+      .map((layers) => `${layers} layer${layers === 1 ? "" : "s"} ${count((row) => depth(row) === layers)}`)
+      .join(", ")}`,
+    `- Dynamic (\`$param\`) routes: **${count(dynamic)}**, of which responsive sweep only: **${count(
+      (row) => dynamic(row) && !direct(row),
+    )}**`,
+    "",
+    "### By surface",
+    "",
+    "| Surface | Routes | Direct reference | Responsive only | Dynamic | Dynamic responsive only |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ...surfaces.map((surface) => {
+      const inSurface = (row) => row.surface === surface;
+      return `| ${surface} | ${count(inSurface)} | ${count((row) => inSurface(row) && direct(row))} | ${count(
+        (row) => inSurface(row) && !direct(row),
+      )} | ${count((row) => inSurface(row) && dynamic(row))} | ${count(
+        (row) => inSurface(row) && dynamic(row) && !direct(row),
+      )} |`;
+    }),
     "",
     "## Matrix",
     "",

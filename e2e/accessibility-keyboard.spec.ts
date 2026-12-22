@@ -99,6 +99,15 @@ async function assertKeyboardRoute(page: Page, route: string) {
   expect(skipFocus.focusIndicator, "skip link focus indicator").toBe(true);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/);
+  // Activating the skip link must move the sequential focus position
+  // into main: the next Tab lands on a main-content control, not back
+  // in the header.
+  await page.keyboard.press("Tab");
+  const afterSkip = await focusInfo(page);
+  expect(
+    afterSkip.inMain,
+    `Tab after skip link on ${route} landed on ${afterSkip.tag} "${afterSkip.label}"`,
+  ).toBe(true);
 
   // Fresh tab order from the top of the document.
   await gotoReady(page, route);
@@ -166,7 +175,15 @@ test("keyboard: Enter activates a link and Space activates locale buttons", asyn
   await services.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/services$/);
-  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+  const heading = page.getByRole("main").getByRole("heading", { level: 1 });
+  await expect(heading).toBeVisible();
+  // SPA navigation moves focus to the new page heading and announces
+  // that heading via the polite live region (the document title is the
+  // same site-wide string on every route, so it cannot be the cue).
+  await expect(heading).toBeFocused();
+  const headingText = (await heading.textContent())?.trim() ?? "";
+  expect(headingText.length).toBeGreaterThan(0);
+  await expect(page.locator('[role="status"][aria-live="polite"].sr-only')).toHaveText(headingText);
 });
 
 test("keyboard: sign-in form is operable and reports validation without a pointer", async ({
@@ -179,9 +196,20 @@ test("keyboard: sign-in form is operable and reports validation without a pointe
   await email.focus();
   await expect(email).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("alert")).toBeVisible();
+  const alert = page.getByRole("alert");
+  await expect(alert).toBeVisible();
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(email).toHaveAttribute("aria-invalid", "true");
+  // The error is programmatically associated with the field, so a screen
+  // reader announces it when the field is focused, not only as an alert.
+  const describedBy = await email.getAttribute("aria-describedby");
+  expect(describedBy, "email aria-describedby").toBeTruthy();
+  const errorText = await page.evaluate(
+    (id) => document.getElementById(id ?? "")?.textContent?.trim() ?? "",
+    describedBy,
+  );
+  expect(errorText.length).toBeGreaterThan(0);
+  await expect(alert).toContainText(errorText);
 });
 
 test("keyboard: Escape closes the navigation menu dialog and returns focus", async ({
@@ -198,6 +226,19 @@ test("keyboard: Escape closes the navigation menu dialog and returns focus", asy
   await page.keyboard.press("Space");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  // The dialog has an accessible name (its title), not just role=dialog.
+  const dialogName = await dialog.evaluate((el) => {
+    const labelledBy = el.getAttribute("aria-labelledby");
+    const fromRefs = labelledBy
+      ? labelledBy
+          .split(/\s+/)
+          .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+          .filter(Boolean)
+          .join(" ")
+      : "";
+    return (el.getAttribute("aria-label")?.trim() || fromRefs).trim();
+  });
+  expect(dialogName.length, "navigation dialog accessible name").toBeGreaterThan(0);
   // Focus moved inside the dialog (Radix), Escape dismisses it.
   expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(
     true,
@@ -268,6 +309,24 @@ test("production: no SAMPLE persona entry or switch on booking/workspace routes"
     await expect(page.getByTestId("demo-persona-switch")).toHaveCount(0);
     await expect(page.getByText(/Choose a SAMPLE persona/)).toHaveCount(0);
   }
+});
+
+test("keyboard: cookie banner choice does not drop focus to body", async ({ page }, info) => {
+  test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+  // No consent seeded: the banner shows. Choosing unmounts the focused
+  // button, so focus must be moved deliberately (to the page heading).
+  await page.addInitScript(() => {
+    localStorage.setItem("fixhub24-locale", "en-IN");
+    localStorage.removeItem("fixhub24-cookie-consent-v1");
+  });
+  await gotoReady(page, "/");
+  const banner = page.getByRole("region", { name: /cookie/i });
+  await expect(banner).toBeVisible();
+  const essentialOnly = banner.getByRole("button", { name: "Essential only" });
+  await essentialOnly.focus();
+  await page.keyboard.press("Space");
+  await expect(banner).toBeHidden();
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 // ---------------------------------------------------------------- demo only

@@ -589,6 +589,7 @@ export function RealBookingPage() {
                         rel="noopener noreferrer"
                       >
                         {t("bookingCheckThisPinInGoogleMaps")}
+                        <span className="sr-only"> ({t("opensInNewTab")})</span>
                       </a>
                       <p className="text-xs text-muted-foreground">
                         {t("bookingChoosingThisLinkOpensGoogleMapsIn")}

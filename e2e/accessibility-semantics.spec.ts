@@ -2,9 +2,11 @@ import { test, expect, type Page } from "@playwright/test";
 
 // Automated document-semantics evidence for key public routes and for
 // authenticated customer, merchant, technician and admin routes: heading
-// order, landmarks, current-page marking, document language, duplicate
-// ids, positive tabindex values, and tabbable elements hidden from
-// assistive technology. This complements the axe checks in
+// order across the whole document (header/main/footer, not main alone —
+// a footer heading skip previously passed), landmarks, current-page
+// marking, document language, duplicate ids, positive tabindex values,
+// tabbable elements hidden from assistive technology, new-tab link
+// warnings, and decorative SVGs hidden from assistive technology. This complements the axe checks in
 // e2e/accessibility.spec.ts and the keyboard/zoom checks in
 // e2e/accessibility-keyboard.spec.ts. It is NOT a manual screen-reader
 // pass; that stays tracked separately and is not claimed here.
@@ -48,6 +50,8 @@ type Semantics = {
   duplicateIds: string[];
   positiveTabindex: string[];
   tabbableInAriaHidden: string[];
+  newTabLinksWithoutWarning: string[];
+  exposedDecorativeSvgs: string[];
 };
 
 async function collectSemantics(page: Page): Promise<Semantics> {
@@ -60,10 +64,9 @@ async function collectSemantics(page: Page): Promise<Semantics> {
     };
     const describe = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`;
     const mains = new Set(document.querySelectorAll('main, [role="main"]'));
-    const main = document.querySelector("main");
-    const headings = main
-      ? [...main.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter(isVisible)
-      : [];
+    // Whole document, in DOM order: a heading skip in the header or
+    // footer is the same screen-reader defect as one inside main.
+    const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter(isVisible);
     const navs = [...new Set(document.querySelectorAll('nav, [role="navigation"]'))].filter(
       isVisible,
     );
@@ -100,6 +103,33 @@ async function collectSemantics(page: Page): Promise<Semantics> {
         return el.closest('[aria-hidden="true"]') !== null;
       })
       .map(describe);
+    const newTabLinksWithoutWarning = [...document.querySelectorAll('a[target="_blank"]')]
+      .filter(isVisible)
+      .filter((link) => {
+        const describedBy = link.getAttribute("aria-describedby");
+        const describedText = describedBy
+          ? describedBy
+              .split(/\s+/)
+              .map((id) => document.getElementById(id)?.textContent ?? "")
+              .join(" ")
+          : "";
+        const name = `${link.getAttribute("aria-label") ?? ""} ${link.textContent ?? ""} ${describedText}`;
+        return !/new tab|కొత్త ట్యాబ్/.test(name);
+      })
+      .map((link) => (link.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 60));
+    const exposedDecorativeSvgs = [...document.querySelectorAll("svg")]
+      .filter(isVisible)
+      .filter((svg) => {
+        if (svg.closest('[aria-hidden="true"]')) return false;
+        if (svg.getAttribute("aria-hidden") === "true") return false;
+        // A labelled graphic is legitimate: role=img with a name, or a
+        // <title> child naming it.
+        const labelled =
+          (svg.getAttribute("aria-label")?.trim() ?? "") !== "" ||
+          svg.querySelector("title") !== null;
+        return !labelled;
+      })
+      .map((svg) => svg.getAttribute("class") ?? "svg");
     return {
       lang: document.documentElement.lang,
       mainCount: mains.size,
@@ -109,6 +139,8 @@ async function collectSemantics(page: Page): Promise<Semantics> {
       duplicateIds,
       positiveTabindex,
       tabbableInAriaHidden,
+      newTabLinksWithoutWarning,
+      exposedDecorativeSvgs,
     };
   });
 }
@@ -130,8 +162,8 @@ async function expectSemantics(page: Page, route: string, options: { ariaCurrent
 
   expect(semantics.lang, `${route}: document lang`).toMatch(/^en/i);
   expect(semantics.mainCount, `${route}: exactly one main landmark`).toBe(1);
-  expect(semantics.visibleH1Count, `${route}: exactly one visible h1 in main`).toBe(1);
-  expect(semantics.headingLevels[0], `${route}: first heading in main is the h1`).toBe(1);
+  expect(semantics.visibleH1Count, `${route}: exactly one visible h1 in the document`).toBe(1);
+  expect(semantics.headingLevels[0], `${route}: first heading in the document is the h1`).toBe(1);
   for (let i = 1; i < semantics.headingLevels.length; i += 1) {
     const previous = semantics.headingLevels[i - 1];
     const current = semantics.headingLevels[i];
@@ -141,24 +173,36 @@ async function expectSemantics(page: Page, route: string, options: { ariaCurrent
         `in [${semantics.headingLevels.join(", ")}]`,
     ).toBeLessThanOrEqual(1);
   }
-  if (semantics.navNames.length > 1) {
-    expect(
-      semantics.navNames.filter((name) => name.length === 0),
-      `${route}: every navigation landmark needs an accessible name ` +
-        `(found ${JSON.stringify(semantics.navNames)})`,
-    ).toEqual([]);
-  }
+  // Every navigation landmark is named, even a lone one: an unnamed nav
+  // is announced as bare "navigation" with no purpose.
+  expect(
+    semantics.navNames.filter((name) => name.length === 0),
+    `${route}: every navigation landmark needs an accessible name ` +
+      `(found ${JSON.stringify(semantics.navNames)})`,
+  ).toEqual([]);
+  expect(
+    semantics.navNames.filter((name, i) => semantics.navNames.indexOf(name) !== i),
+    `${route}: navigation landmark names must be unique (found ${JSON.stringify(semantics.navNames)})`,
+  ).toEqual([]);
   expect(semantics.duplicateIds, `${route}: duplicate id attributes`).toEqual([]);
   expect(semantics.positiveTabindex, `${route}: tabindex greater than 0`).toEqual([]);
   expect(
     semantics.tabbableInAriaHidden,
     `${route}: tabbable elements inside aria-hidden subtrees`,
   ).toEqual([]);
+  expect(
+    semantics.newTabLinksWithoutWarning,
+    `${route}: target="_blank" links must warn in their accessible name/description`,
+  ).toEqual([]);
+  expect(
+    semantics.exposedDecorativeSvgs,
+    `${route}: decorative SVGs must be aria-hidden (or labelled graphics)`,
+  ).toEqual([]);
   if (options.ariaCurrent) {
     await expect(
       page.locator('[aria-current="page"]').first(),
-      `${route}: at least one element carries aria-current="page"`,
-    ).toBeAttached();
+      `${route}: at least one visible element carries aria-current="page"`,
+    ).toBeVisible();
   }
 }
 

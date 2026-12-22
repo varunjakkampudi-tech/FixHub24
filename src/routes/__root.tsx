@@ -211,16 +211,32 @@ function RootComponent() {
       firstRender.current = false;
       return;
     }
-    const frame = requestAnimationFrame(() => {
+    // The pathname updates before the new route mounts, so focusing on
+    // the next frame would focus (and announce) the OLD page's heading,
+    // which then unmounts and drops focus to <body>. Wait until a
+    // different heading element mounts; the deadline covers navigations
+    // that reuse the same heading element (e.g. a param change).
+    const previousHeading = document.querySelector<HTMLElement>("#main h1");
+    const deadline = performance.now() + 2000;
+    let frame = 0;
+    const focusNewHeading = () => {
       const heading = document.querySelector<HTMLElement>("#main h1");
+      if ((!heading || heading === previousHeading) && performance.now() < deadline) {
+        frame = requestAnimationFrame(focusNewHeading);
+        return;
+      }
       const main = document.querySelector<HTMLElement>("#main");
       const target = heading ?? main;
       if (target) {
         if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });
       }
-      setAnnouncement(document.title);
-    });
+      // Announce the new page heading, not document.title: the title is
+      // the same site-wide string on every route, so it would announce
+      // identical text after every navigation.
+      setAnnouncement(heading?.textContent?.trim() || document.title);
+    };
+    frame = requestAnimationFrame(focusNewHeading);
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
 

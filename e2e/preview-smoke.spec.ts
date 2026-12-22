@@ -97,4 +97,51 @@ test.describe("preview smoke (production preview, seeded API)", () => {
     await expect(page.getByRole("heading", { name: "Merchant applications" })).toBeVisible();
     await expectCleanSmoke(page, signals);
   });
+
+  // Public/auth status and recovery routes: these render without a
+  // session, so the only seeded reply is the unauthenticated session
+  // probe (plus the public service list for the category pages). Any
+  // other API call is unseeded and fails the test, exactly as above.
+  const publicStatusRoutes = [
+    "/access-denied",
+    "/account-pending",
+    "/account-suspended",
+    "/customer/register",
+    "/email-verification",
+    "/maintenance",
+    "/notification-preferences",
+    "/offline",
+    "/otp",
+    "/otp-expired",
+    "/phone-verification",
+    "/reset-password",
+    "/server-error",
+    "/service-unavailable",
+    "/session-expired",
+    "/services/electrician",
+    "/services/electrician/home-service",
+  ];
+
+  for (const route of publicStatusRoutes) {
+    test(`public status route renders: ${route}`, async ({ page }) => {
+      const signals = await installPreviewApi(page, (_method, path) => {
+        if (path === "/api/v1/auth/me")
+          return {
+            status: 401,
+            json: { error: { code: "AUTH_REQUIRED", message: "Sign in." } },
+          };
+        if (path === "/api/v1/services" || path === "/api/v1/providers")
+          return { json: { items: [], pagination: { limit: 20, offset: 0, total: 0 } } };
+        return undefined;
+      });
+
+      const response = await page.goto(route);
+      expect(response?.ok()).toBe(true);
+      await expect(page).toHaveURL(new RegExp(`${route}$`));
+      // Hydration can lag on a cold preview server; allow the same
+      // settle time the accessibility specs use before the clean check.
+      await expect(page.locator("main h1").first()).toBeVisible({ timeout: 15_000 });
+      await expectCleanSmoke(page, signals);
+    });
+  }
 });

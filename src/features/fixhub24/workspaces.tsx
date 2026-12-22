@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { type MessageKey } from "./locales";
-import { AuthSkeleton, PageShell, PageTop, Notice } from "./shared";
+import { AuthSkeleton, PageShell, PageTop, Notice, useMobileNav } from "./shared";
 import { RegistryAdmin } from "./registry-admin";
 import { DemoRolePage, DemoOnboarding } from "./demo-pages";
 import { resolveApiSession, type ApiSessionMode } from "./api-client";
@@ -101,6 +101,7 @@ function Workspace({
 }) {
   const { t } = useFixHub24();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mobileNav = useMobileNav(820);
   const [collapsed, setCollapsed] = useState(false);
   const list = role === "admin" ? adminNav : role === "technician" ? technicianNav : merchantNav;
   return (
@@ -118,14 +119,17 @@ function Workspace({
             {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
           <p className="workspace-rail-title">{t(role as MessageKey)}</p>
-          <nav aria-label={t("primaryNav")}>
-            {list.map(([to, key, Icon]) => (
+          {/* Distinct from the site header's "Primary navigation" landmark:
+              two navigation landmarks with the same name are
+              indistinguishable in a screen reader's landmark list. */}
+          <nav aria-label={`${t(role as MessageKey)} ${t("primaryNav")}`}>
+            {!mobileNav && list.map(([to, key, Icon]) => (
               <Link
                 to={to}
                 key={to}
                 title={t(key)}
                 aria-label={t(key)}
-                aria-current={path === to ? "page" : undefined}
+                aria-current={!mobileNav && path === to ? "page" : undefined}
                 className={path === to ? "active" : ""}
               >
                 <Icon aria-hidden="true" />

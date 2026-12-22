@@ -1,6 +1,8 @@
 import { Pool, type PoolClient, type PoolConfig } from "pg";
 import { z } from "zod";
 
+import { optionalEnvironmentValue } from "./config.js";
+
 const databaseUrlSchema = z
   .string()
   .url()
@@ -29,18 +31,22 @@ export type DatabaseEnvironment = {
 };
 
 export function databaseConfigFromEnvironment(environment: DatabaseEnvironment): PoolConfig | null {
-  if (!environment.DATABASE_URL) return null;
+  const databaseUrl = optionalEnvironmentValue(environment.DATABASE_URL);
+  if (!databaseUrl) return null;
 
-  const connectionString = databaseUrlSchema.parse(environment.DATABASE_URL);
-  const max = positiveInteger(10, 50).parse(environment.DATABASE_POOL_MAX ?? "10");
-  const production = environment.NODE_ENV === "production";
-  const sslMode = environment.DATABASE_SSL_MODE ?? (production ? "require" : "disable");
+  const connectionString = databaseUrlSchema.parse(databaseUrl);
+  const max = positiveInteger(10, 50).parse(
+    optionalEnvironmentValue(environment.DATABASE_POOL_MAX) ?? "10",
+  );
+  const production = optionalEnvironmentValue(environment.NODE_ENV) === "production";
+  const sslMode =
+    optionalEnvironmentValue(environment.DATABASE_SSL_MODE) ?? (production ? "require" : "disable");
   if (!["require", "disable"].includes(sslMode))
     throw new Error('DATABASE_SSL_MODE must be "require" or "disable"');
   if (production && sslMode === "disable") {
     // Plaintext database traffic is only acceptable over loopback (for
     // example PostgreSQL on the same VPS); never across a network.
-    const hostname = new URL(environment.DATABASE_URL).hostname;
+    const hostname = new URL(databaseUrl).hostname;
     if (!["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname))
       throw new Error(
         "DATABASE_SSL_MODE=disable is only allowed in production for a loopback database host",

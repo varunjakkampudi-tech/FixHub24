@@ -102,9 +102,29 @@ export function CookieConsentBanner() {
     };
   }, [visible]);
   if (!visible) return null;
+  // Choosing/dismissing unmounts the focused button; without this,
+  // keyboard focus falls back to <body> and the next Tab restarts from
+  // the top with no cue. Move focus to the page heading instead (same
+  // target the route-change announcer uses).
+  const focusPageHeading = () => {
+    requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>("#main h1");
+      const main = document.querySelector<HTMLElement>("#main");
+      const target = heading ?? main;
+      if (target) {
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+    });
+  };
   const choose = (analytics: boolean) => {
     saveCookieConsent(analytics);
     setDismissed(true);
+    focusPageHeading();
+  };
+  const dismiss = () => {
+    setDismissed(true);
+    focusPageHeading();
   };
   return (
     <section ref={bannerRef} aria-label={t("cookieBannerTitle")} className="cookie-banner">
@@ -122,12 +142,7 @@ export function CookieConsentBanner() {
           <Button size="sm" onClick={() => choose(true)}>
             {t("cookieAccept")}
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("close")}
-            onClick={() => setDismissed(true)}
-          >
+          <Button variant="ghost" size="icon" aria-label={t("close")} onClick={dismiss}>
             <X aria-hidden="true" />
           </Button>
         </div>
