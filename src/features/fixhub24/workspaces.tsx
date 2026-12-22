@@ -123,7 +123,7 @@ function Workspace({
               two navigation landmarks with the same name are
               indistinguishable in a screen reader's landmark list. */}
           <nav aria-label={`${t(role as MessageKey)} ${t("primaryNav")}`}>
-            {list.map(([to, key, Icon]) => (
+            {!mobileNav && list.map(([to, key, Icon]) => (
               <Link
                 to={to}
                 key={to}
