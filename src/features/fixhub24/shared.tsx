@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Suspense, lazy, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import {
   Home,
   Menu,
@@ -40,6 +40,20 @@ import { useDialogFocusReturn } from "./dialog-focus";
 
 // Demo-only surfaces are lazy-loaded so production visitors never download
 // the demo controls, location picker, or the zod-backed location model.
+export function useMobileNav() {
+  const [mobile, setMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 820px)");
+    const onChange = () => setMobile(query.matches);
+    onChange();
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return mobile;
+}
+
 const DemoControls = lazy(() =>
   import("./demo-controls").then((m) => ({ default: m.DemoControls })),
 );
@@ -180,6 +194,7 @@ export function Header({
   const { t, locale, draft } = useFixHub24();
   const demo = useOptionalDemo();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mobileNav = useMobileNav();
   const cityLabel =
     demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
     t("location");
@@ -201,7 +216,7 @@ export function Header({
                 key={to}
                 to={to ?? "/"}
                 className={path === to ? "active" : ""}
-                aria-current={path === to ? "page" : undefined}
+                aria-current={!mobileNav && path === to ? "page" : undefined}
               >
                 {t(key)}
               </Link>
@@ -455,6 +470,7 @@ export function BottomNav({
 }) {
   const { t } = useFixHub24();
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mobileNav = useMobileNav();
   const items =
     functionalPreview && role === "customer"
       ? [
@@ -509,7 +525,7 @@ export function BottomNav({
             key={dest}
             to={dest}
             className={dest === activeDest ? "active" : ""}
-            aria-current={dest === activeDest ? "page" : undefined}
+            aria-current={mobileNav && dest === activeDest ? "page" : undefined}
           >
             <I aria-hidden="true" />
             <span className="bottom-nav-label">{t(key as MessageKey)}</span>
