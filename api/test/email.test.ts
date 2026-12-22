@@ -36,11 +36,13 @@ describe("Resend adapter", () => {
     expect(JSON.parse(String(options.body))).toMatchObject({
       from: "FixHub24 <noreply@example.test>",
       to: ["customer@example.test"],
-      subject: "మీ FixHub24 సైన్-ఇన్ కోడ్ · Your FixHub24 sign-in code",
+      subject: "Your FixHub24 sign-in code · మీ FixHub24 సైన్-ఇన్ కోడ్",
     });
     const body = JSON.parse(String(options.body)) as { text: string };
-    expect(body.text).toContain("మీ FixHub24 సైన్-ఇన్ కోడ్: 012345");
     expect(body.text).toContain("Your FixHub24 sign-in code is 012345");
+    expect(body.text).toContain("మీ FixHub24 సైన్-ఇన్ కోడ్: 012345");
+    // No locale supplied: English (the default) comes first, Telugu follows.
+    expect(body.text.indexOf("Your FixHub24")).toBeLessThan(body.text.indexOf("మీ FixHub24"));
     expect(JSON.stringify(options)).not.toContain("re_test");
   });
 

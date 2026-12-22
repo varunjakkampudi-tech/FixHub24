@@ -133,25 +133,25 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await expect(summary.getByText(street, { exact: false })).toBeVisible();
 });
 
-test("first visit starts in Telugu; the English toggle choice persists", async ({ page }) => {
-  // No stored preference seeded: Telugu-first default must apply.
+test("first visit starts in English; the Telugu toggle choice persists", async ({ page }) => {
+  // No stored preference seeded: English (en-IN) default must apply.
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   const banner = page.getByRole("banner");
   const te = banner.getByRole("button", { name: "తెలుగు", exact: true });
   const en = banner.getByRole("button", { name: "English", exact: true });
-  await expect(te).toHaveAttribute("aria-pressed", "true");
-  await expect(en).toHaveAttribute("aria-pressed", "false");
+  await expect(en).toHaveAttribute("aria-pressed", "true");
+  await expect(te).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate(() => localStorage.getItem("fixhub24-locale"))).toBeNull();
 
-  await en.click();
-  await expect(en).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  expect(await page.evaluate(() => localStorage.getItem("fixhub24-locale"))).toBe("en-IN");
+  await te.click();
+  await expect(te).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  expect(await page.evaluate(() => localStorage.getItem("fixhub24-locale"))).toBe("te-IN");
 
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
   await expect(
-    page.getByRole("banner").getByRole("button", { name: "English", exact: true }),
+    page.getByRole("banner").getByRole("button", { name: "తెలుగు", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 });

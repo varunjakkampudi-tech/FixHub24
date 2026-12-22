@@ -806,7 +806,7 @@ export const messages = {
     "Pay in cash after the service is complete, for the amount you approved. Online payments are not active at launch.",
     "సేవ పూర్తయ్యాక, మీరు ఆమోదించిన మొత్తాన్ని నగదుగా చెల్లించండి. ప్రారంభంలో ఆన్‌లైన్ చెల్లింపులు లేవు.",
   ],
-  diffTelugu: ["Telugu-first experience", "తెలుగుకే ప్రాధాన్యం"],
+  diffTelugu: ["English by default, Telugu one tap away", "ఇంగ్లీష్ డిఫాల్ట్, తెలుగు ఒక్క ట్యాప్ దూరంలో"],
   diffTeluguDesc: [
     "Every step in Telugu or English — booking, quotes and updates.",
     "ప్రతి దశ తెలుగు లేదా ఇంగ్లీష్‌లో — బుకింగ్, ధరలు, వివరాలు.",

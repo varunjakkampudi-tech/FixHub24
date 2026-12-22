@@ -36,6 +36,7 @@ function AppWelcomeDemo() {
           src={servicePhoto("ac")}
           alt=""
           className="app-welcome-photo"
+          fetchPriority="high"
           decoding="async"
           width={944}
           height={704}

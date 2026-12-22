@@ -5,7 +5,7 @@ indexing or traffic claim is made.
 
 ## Already in the app
 
-- Telugu-first bilingual titles/descriptions, Open Graph and Twitter cards
+- English-first bilingual titles/descriptions (og:locale en_IN, alternate te_IN), Open Graph and Twitter cards
   kept in sync from one `meta()` source (`src/features/fixhub24/context.tsx`).
 - Structured data (`src/features/fixhub24/seo.ts`): `Organization` and
   `LocalBusiness` on every page, `Service` + `BreadcrumbList` on service

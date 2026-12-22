@@ -11,7 +11,7 @@ configure({ asyncUtilTimeout: 5_000 });
 // test in the same file. Tests that install fake timers already restore them;
 // this makes the restore unconditional, and clears locale/draft storage so
 // ordering can never change a later test's starting state.
-// The product default is Telugu-first (no stored preference). Most suites
+// The product default is English (en-IN, no stored preference). Most suites
 // assert English copy, so seed a stored English choice before each test —
 // which also exercises "stored choice is respected". Tests for the
 // first-visit default remove the key explicitly before rendering.

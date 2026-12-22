@@ -369,7 +369,7 @@ export function RealBookingPage() {
                   <p className="sr-only">{t("bookingLoadingServices128C")}</p>
                   <div
                     aria-hidden="true"
-                    className="h-11 animate-pulse motion-reduce:animate-none rounded-md border bg-muted/40"
+                    className="skeleton h-11 rounded-lg border border-border"
                   />
                 </div>
               ) : (
@@ -415,15 +415,15 @@ export function RealBookingPage() {
                   <p className="sr-only">{t("bookingLoadingSavedAddresses20BC")}</p>
                   <div
                     aria-hidden="true"
-                    className="h-11 animate-pulse motion-reduce:animate-none rounded-md border bg-muted/40"
+                    className="skeleton h-11 rounded-lg border border-border"
                   />
                   <div
                     aria-hidden="true"
-                    className="h-24 animate-pulse motion-reduce:animate-none rounded-md border bg-muted/40"
+                    className="skeleton h-24 rounded-lg border border-border"
                   />
                   <div
                     aria-hidden="true"
-                    className="h-11 animate-pulse motion-reduce:animate-none rounded-md border bg-muted/40"
+                    className="skeleton h-11 rounded-lg border border-border"
                   />
                 </div>
               ) : (
@@ -619,7 +619,7 @@ export function RealBookingPage() {
               </h2>
               {pricePreviewStatus === "loading" && (
                 <p
-                  className="mt-3 animate-pulse text-sm text-muted-foreground motion-reduce:animate-none"
+                  className="mt-3 text-sm text-muted-foreground"
                   role="status"
                 >
                   {t("bookingCheckingCurrentProviderPrices")}

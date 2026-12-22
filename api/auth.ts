@@ -128,7 +128,7 @@ export function createAuthHandlers(
       .safeParse(request.body);
     // Locale only selects message/email language; it never changes
     // status, timing or account-existence behaviour.
-    const locale: EmailLocale = parsed.success && parsed.data.locale ? parsed.data.locale : "te-IN";
+    const locale: EmailLocale = parsed.success && parsed.data.locale ? parsed.data.locale : "en-IN";
     if (!parsed.success)
       return response.status(400).json({
         error: { code: "INVALID_INPUT", message: authMessages.invalidEmail[locale] },
@@ -186,7 +186,7 @@ export function createAuthHandlers(
       });
 
     try {
-      await sendEmail(email, code, parsed.data.locale);
+      await sendEmail(email, code, locale);
     } catch {
       await pool.connect().then(async (client) => {
         try {

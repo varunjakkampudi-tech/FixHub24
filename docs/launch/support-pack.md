@@ -24,7 +24,7 @@ is invented here; `[bracketed]` fields are filled by the owner at launch.
 | Safety / urgent | Within **1 hour** inside support hours                                                                                                                                                                               |
 | Disputes        | Acknowledge within **1 business day**; resolution target **5 business days**                                                                                                                                         |
 | Escalation      | Muse (draft/triage/log) → Varun (decide, call, send). No other tier initially                                                                                                                                        |
-| Languages       | English and Telugu. Reply in the language the customer used; if unsure, reply bilingually with Telugu first for Tanuku pilot households                                                                              |
+| Languages       | English and Telugu. Reply in the language the customer used; if unsure, reply bilingually with English first (the app default) for Tanuku pilot households                                                                              |
 | Payment context | Cash on completion only. FixHub24 holds no customer money at launch, so support never promises an online refund                                                                                                      |
 
 > **Surface-only — Varun (owner) actions:** confirming he can personally
