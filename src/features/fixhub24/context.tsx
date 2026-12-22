@@ -216,13 +216,19 @@ export function meta(
   title: string,
   privatePage = false,
   path?: string,
-  options?: { description?: string; schema?: (object | undefined)[] },
+  options?: {
+    description?: string;
+    schema?: (object | undefined)[];
+    /** Canonical target when this URL duplicates another page's content. */
+    canonicalPath?: string;
+  },
 ) {
   const pageTitle = bilingualMetaTitle(title);
   const description =
     options?.description ??
     `${metaTitleTe(title)} · తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. ${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
-  const canonical = path ? absoluteUrl(path) : undefined;
+  const canonicalTarget = options?.canonicalPath ?? path;
+  const canonical = canonicalTarget ? absoluteUrl(canonicalTarget) : undefined;
   const schemas = (options?.schema ?? []).filter((entry): entry is object => Boolean(entry));
   return {
     meta: [

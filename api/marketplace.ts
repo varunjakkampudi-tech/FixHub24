@@ -4,6 +4,7 @@ import type { Pool, QueryResultRow } from "pg";
 import { z } from "zod";
 
 import { writeAuditLog } from "./audit.js";
+import { capacityEligibleJoinSql } from "./capacity.js";
 import { writeBookingCustomerNotification, writeInboxNotification } from "./notifications.js";
 import { inTransaction } from "./database.js";
 import { pageTotal, paginated, parsePagination } from "./pagination.js";
@@ -41,6 +42,9 @@ const pricingPreviewInput = z
   .object({
     serviceId: z.string().uuid(),
     addressId: z.string().uuid(),
+    // Optional preferred time: capacity (and therefore availability/price)
+    // is reckoned on that service day, matching createBooking.
+    scheduledAt: z.string().datetime({ offset: true }).optional(),
   })
   .strict();
 
@@ -218,9 +222,10 @@ export function createMarketplaceHandlers(
                 ms.visit_price_paise, ms.labor_from_paise
          FROM merchant_profile m
          JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
+         ${capacityEligibleJoinSql("$2::timestamptz")}
          WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
          ORDER BY m.business_name`,
-        [parsed.data.serviceId],
+        [parsed.data.serviceId, parsed.data.scheduledAt ?? null],
       );
       const location =
         address.rows[0].latitude !== null && address.rows[0].longitude !== null
@@ -380,9 +385,10 @@ export function createMarketplaceHandlers(
                 ms.visit_price_paise, ms.labor_from_paise
          FROM merchant_profile m
          JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
+         ${capacityEligibleJoinSql("$2::timestamptz")}
          WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
          ORDER BY m.business_name`,
-        [payload.serviceId],
+        [payload.serviceId, payload.scheduledAt ?? null],
       );
       const eligible = eligibleCandidates(
         candidates.rows,

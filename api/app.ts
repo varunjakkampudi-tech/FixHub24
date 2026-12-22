@@ -239,7 +239,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
       },
       credentials: true,
       methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-      allowedHeaders: ["content-type", "x-csrf-token", "x-request-id"],
+      allowedHeaders: ["content-type", "idempotency-key", "x-csrf-token", "x-request-id"],
       exposedHeaders: ["x-request-id"],
       maxAge: 600,
       optionsSuccessStatus: 204,

@@ -4,7 +4,7 @@ import { ArrowRight, ArrowLeft, ImagePlus, CircleCheck, Trash2 } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
-import { PageShell, PageTop, Notice, Empty } from "./shared";
+import { AuthSkeleton, PageShell, PageTop, Notice, Empty } from "./shared";
 import { useDemo } from "./demo-context";
 import { PriceBreakdown } from "./demo-price";
 import { calculate, categoriesDemo, type Category, type Role } from "./demo-model";
@@ -39,7 +39,7 @@ export function BookingPage({ step = 0 }: { step?: number }) {
     return (
       <PageShell>
         <main id="main" className="wrap">
-          <p role="status">{locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading your session…"}</p>
+          <AuthSkeleton label={locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading your session…"} />
         </main>
       </PageShell>
     );
@@ -451,7 +451,7 @@ export function BookingHistory(props: { role?: Role; detail?: boolean; mode?: st
     return (
       <PageShell>
         <main id="main" className="wrap">
-          <p role="status">{locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading your session…"}</p>
+          <AuthSkeleton label={locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading your session…"} />
         </main>
       </PageShell>
     );

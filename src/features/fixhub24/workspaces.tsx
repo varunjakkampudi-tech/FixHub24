@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
 import { type MessageKey } from "./locales";
-import { PageShell, PageTop, Notice } from "./shared";
+import { AuthSkeleton, PageShell, PageTop, Notice } from "./shared";
 import { RegistryAdmin } from "./registry-admin";
 import { DemoRolePage, DemoOnboarding } from "./demo-pages";
 import { resolveApiSession, type ApiSessionMode } from "./api-client";
@@ -174,9 +174,7 @@ function gateBlocked(
       <PageShell functionalPreview>
         <main id="main" className="wrap">
           <PageTop title={t(titleKey)} />
-          <p role="status" aria-live="polite" className="animate-pulse motion-reduce:animate-none">
-            {t("checkingAccess")}
-          </p>
+          <AuthSkeleton label={t("checkingAccess")} />
         </main>
       </PageShell>
     );
@@ -480,9 +478,7 @@ export function OnboardingPage({ step = 0 }: { step?: number }) {
       <PageShell functionalPreview>
         <main id="main" className="wrap">
           <PageTop title={t("onboard")} />
-          <p role="status" aria-live="polite">
-            {t("checkingAccess")}
-          </p>
+          <AuthSkeleton label={t("checkingAccess")} />
         </main>
       </PageShell>
     );

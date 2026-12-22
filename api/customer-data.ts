@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { actorOf, authRequired, invalidInput, notFound, type Actor } from "./actor.js";
 import { writeAuditLog } from "./audit.js";
+import { capacityEligibleJoinSql } from "./capacity.js";
 import { inTransaction } from "./database.js";
 import { eligibleCandidates } from "./marketplace.js";
 import { writeBookingCustomerNotification, writeInboxNotification } from "./notifications.js";
@@ -355,9 +356,10 @@ export function createCustomerDataHandlers(
                 ms.visit_price_paise, ms.labor_from_paise
          FROM merchant_profile m
          JOIN merchant_service ms ON ms.merchant_id = m.subject_id AND ms.active = true
+         ${capacityEligibleJoinSql("$2::timestamptz")}
          WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
          ORDER BY m.business_name`,
-        [source.rows[0].service_id],
+        [source.rows[0].service_id, payload.scheduledFor],
       );
       const eligible = eligibleCandidates(
         candidates.rows,

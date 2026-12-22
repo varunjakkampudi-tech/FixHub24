@@ -20,6 +20,16 @@ describe("database foundation", () => {
       databaseConfigFromEnvironment({ DATABASE_URL: "postgres://db", DATABASE_POOL_MAX: "51" }),
     ).toThrow();
 
+    // Connection-string params could override TLS/host: rejected outright.
+    for (const suffix of ["?sslmode=disable", "?host=evil.example", "#frag"])
+      expect(
+        () =>
+          databaseConfigFromEnvironment({
+            DATABASE_URL: `postgres://user:pass@db.example.test/fixhub24${suffix}`,
+          }),
+        suffix,
+      ).toThrow(/query parameters/);
+
     const config = databaseConfigFromEnvironment({
       DATABASE_URL: "postgres://user:secret@localhost/fixhub24",
       DATABASE_POOL_MAX: "12",

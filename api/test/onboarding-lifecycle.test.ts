@@ -418,11 +418,28 @@ describe("offer expiry and re-dispatch job", () => {
     expect(summary).toEqual({
       expiredOffers: 1,
       redispatchedBookings: 1,
+      retriedBookings: 0,
       newOffers: 1,
       exhaustedBookings: 0,
     });
     expect(sql.some((s) => s.includes("NOT EXISTS"))).toBe(true);
     expect(sql.some((s) => s.includes("INSERT INTO audit_log"))).toBe(true);
+  });
+
+  it("retries instead of cancelling when a round finds nobody eligible yet", async () => {
+    const booking = {
+      id: randomUUID(),
+      service_id: randomUUID(),
+      dispatch_round: 1,
+      latitude: "16.750000",
+      longitude: "81.680000",
+    };
+    const { pool, sql } = dispatchPool(booking, []);
+    const summary = await expireOffersAndRedispatch(pool, { maxRounds: 3 });
+    expect(summary.retriedBookings).toBe(1);
+    expect(summary.exhaustedBookings).toBe(0);
+    expect(sql.some((s) => s.includes("no_provider_available"))).toBe(false);
+    expect(sql.some((s) => s.includes("dispatch_round = dispatch_round + 1"))).toBe(true);
   });
 
   it("closes a booking that exhausts dispatch rounds as no-provider", async () => {

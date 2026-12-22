@@ -87,6 +87,20 @@ export function capacityCountsLateralSql(merchantIdExpr: string, targetDayExpr: 
      ) cap ON true`;
 }
 
+/**
+ * Lateral join that also filters out merchants at either cap, for candidate
+ * queries that list/offer to merchants (booking create, price preview,
+ * rebook — dispatch has its own equivalent). `instantExpr` is an internal
+ * SQL expression for the prospective booking's scheduled time (a bound
+ * parameter; NULL means today). Snapshot only: pending offers do not
+ * consume capacity, so acceptance still rechecks under the profile lock.
+ */
+export function capacityEligibleJoinSql(instantExpr: string): string {
+  return `${capacityCountsLateralSql("m.subject_id", capacityTargetDaySql(instantExpr))}
+       AND cap.active_bookings < m.max_concurrent_bookings
+       AND cap.day_bookings < m.max_daily_bookings`;
+}
+
 /** SQL date expression for a target instant (NULL means today). */
 export function capacityTargetDaySql(instantExpr: string): string {
   return `((COALESCE(${instantExpr}, clock_timestamp())) AT TIME ZONE '${CAPACITY_TIME_ZONE}')::date`;

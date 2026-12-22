@@ -7,7 +7,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>/</loc></url>
   <url><loc>/services</loc></url>
-  <url><loc>/categories</loc></url>
   <url><loc>/how-it-works</loc></url>
   <url><loc>/why-fixhub24</loc></url>
   <url><loc>/partners</loc></url>
@@ -22,19 +21,9 @@
   <url><loc>/download</loc></url>
   <url><loc>/service-areas</loc></url>
   <url><loc>/locations/tanuku</loc></url>
-  <url><loc>/services/electrician</loc></url>
   <url><loc>/locations/tanuku/electrician</loc></url>
-  <url><loc>/services/plumbing</loc></url>
   <url><loc>/locations/tanuku/plumbing</loc></url>
-  <url><loc>/services/ac</loc></url>
   <url><loc>/locations/tanuku/ac</loc></url>
-  <url><loc>/services/appliances</loc></url>
   <url><loc>/locations/tanuku/appliances</loc></url>
   <url><loc>/accessibility</loc></url>
-  <url><loc>/privacy</loc></url>
-  <url><loc>/terms</loc></url>
-  <url><loc>/cancellation-policy</loc></url>
-  <url><loc>/refund-policy</loc></url>
-  <url><loc>/merchant-terms</loc></url>
-  <url><loc>/cookies</loc></url>
 </urlset>

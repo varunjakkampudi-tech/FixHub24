@@ -25,6 +25,7 @@ vi.mock("@/features/fixhub24/api-client", () => ({
 
 vi.mock("@/features/fixhub24/shared", () => ({
   PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AuthSkeleton: ({ label }: { label: string }) => <p role="status">{label}</p>,
   PageTop: ({ title }: { title: string }) => <h1>{title}</h1>,
   Notice: ({ children, error }: { children: React.ReactNode; error?: boolean }) => (
     <div role={error ? "alert" : "status"}>{children}</div>

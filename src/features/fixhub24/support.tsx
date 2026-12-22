@@ -75,9 +75,7 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
           <Notice warning>
             {session.mode === "unauthenticated" ? (
               <Link to="/sign-in">
-                {te
-                  ? "సహాయం కోరడానికి మీ ఖాతాతో సైన్ ఇన్ చేయండి"
-                  : "Sign in to request help with your account"}
+                {te ? "సహాయం కోరడానికి మీ ఖాతాతో సైన్ ఇన్ చేయండి" : "Sign in to request help with your account"}
               </Link>
             ) : session.mode === "demo" ? (
               te ? (
@@ -259,6 +257,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
               </label>
               <textarea
                 id="support-message"
+                aria-describedby="support-message-hint"
                 className="form-input min-h-32"
                 required
                 minLength={10}
@@ -267,10 +266,10 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
                 onChange={(e) => setMessage(e.target.value)}
               />
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p id="support-message-hint" className="text-sm text-muted-foreground">
               {te
-                ? "మీ అభ్యర్థన మీ ఖాతాకు అనుసంధానమవుతుంది. సమాధానం, స్థితిని కింద చూడండి."
-                : "Your request is linked to your account. Check the requests below for its status and the latest staff reply."}
+                ? "కనీసం 10 అక్షరాలు. మీ అభ్యర్థన మీ ఖాతాకు అనుసంధానమవుతుంది. సమాధానం, స్థితిని కింద చూడండి."
+                : "At least 10 characters. Your request is linked to your account. Check the requests below for its status and the latest staff reply."}
             </p>
             <Button
               type="submit"
@@ -319,9 +318,7 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
             {te ? "రిఫ్రెష్ చేయండి" : "Refresh requests"}
           </Button>
         </div>
-        {loading && (
-          <p role="status">{te ? "అభ్యర్థనలు లోడ్ అవుతున్నాయి…" : "Loading requests…"}</p>
-        )}
+        {loading && <p role="status">{te ? "అభ్యర్థనలు లోడ్ అవుతున్నాయి…" : "Loading requests…"}</p>}
         {!loading && !items.length && !error && (
           <p>{te ? "ప్రస్తుతం అభ్యర్థనలు లేవు." : "No requests to show."}</p>
         )}

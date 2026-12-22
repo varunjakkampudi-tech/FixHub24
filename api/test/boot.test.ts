@@ -472,6 +472,7 @@ function bootHarness(overrides: Partial<BootDependencies> = {}) {
     expireOffersAndRedispatch: vi.fn(async () => ({
       expiredOffers: 0,
       redispatchedBookings: 0,
+      retriedBookings: 0,
       newOffers: 0,
       exhaustedBookings: 0,
     })),
@@ -700,6 +701,7 @@ describe("startApiServer", () => {
       .mockResolvedValueOnce({
         expiredOffers: 2,
         redispatchedBookings: 1,
+        retriedBookings: 0,
         newOffers: 1,
         exhaustedBookings: 0,
       })

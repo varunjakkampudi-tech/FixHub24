@@ -40,7 +40,7 @@ describe("FixHub24 API foundation (single PostgreSQL stack)", () => {
       docs.body.paths["/api/v1/customer/pricing-preview"].get.parameters.map(
         (parameter: { name: string }) => parameter.name,
       ),
-    ).toEqual(["serviceId", "addressId"]);
+    ).toEqual(["serviceId", "addressId", "scheduledAt"]);
     await request(app).get("/docs/").expect(200);
   });
 

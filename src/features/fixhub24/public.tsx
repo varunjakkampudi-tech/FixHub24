@@ -383,6 +383,7 @@ export function TanukuServicePage({ serviceId }: { serviceId: string }) {
     return (
       <PageShell>
         <main id="main" className="wrap">
+          <PageTop title={t("pageNotFoundTitle")} desc={t("pageNotFoundDesc")} />
           <Empty
             title="unavailableTitle"
             desc="unavailableDesc"

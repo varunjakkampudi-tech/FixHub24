@@ -11,7 +11,7 @@ import { bookingText, errorMessage, rupees } from "./helpers";
 import type { Address, PricePreview, Service } from "./types";
 
 export function RealBookingPage() {
-  const { locale, t } = useFixHub24();
+  const { locale, t, draft } = useFixHub24();
   const navigate = useNavigate();
   const te = locale === "te-IN";
   const [services, setServices] = useState<Service[]>([]);
@@ -31,6 +31,10 @@ export function RealBookingPage() {
   const [locationMessage, setLocationMessage] = useState("");
   const [locating, setLocating] = useState(false);
   const locationRequestRef = useRef(0);
+  // Latest selection, read by the locale reload below so switching language
+  // never resets the chosen service/address or discards address edits.
+  const selectionRef = useRef({ serviceId: "", addressId: "", addressEdited: false });
+  const [slotError, setSlotError] = useState("");
   const [note, setNote] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,7 +49,17 @@ export function RealBookingPage() {
     preview: PricePreview | null;
     status: "ready" | "unavailable";
   } | null>(null);
-  const pricePreviewKey = serviceId && addressId ? `${serviceId}|${addressId}` : "";
+  // "Now" captured once per mount for slot/min rendering (submit rechecks
+  // against the live clock via scheduledValidAtSubmit below).
+  const [mountedAt] = useState(() => Date.now());
+  const scheduledInstant = scheduledAt ? new Date(scheduledAt).getTime() : NaN;
+  const scheduledValid =
+    !scheduledAt ||
+    (Number.isFinite(scheduledInstant) && scheduledInstant >= mountedAt + 10 * 60_000);
+  const pricePreviewKey =
+    serviceId && addressId
+      ? `${serviceId}|${addressId}|${scheduledAt && scheduledValid ? scheduledAt : ""}`
+      : "";
   const pricePreview =
     pricePreviewResult?.key === pricePreviewKey ? pricePreviewResult.preview : null;
   const pricePreviewStatus: "idle" | "loading" | "ready" | "unavailable" = !pricePreviewKey
@@ -71,6 +85,11 @@ export function RealBookingPage() {
   );
 
   useEffect(() => {
+    selectionRef.current.serviceId = serviceId;
+    selectionRef.current.addressId = addressId;
+  }, [serviceId, addressId, scheduledAt, scheduledValid, pricePreviewKey]);
+
+  useEffect(() => {
     let active = true;
     Promise.all([
       apiRequest<{ items: Service[] }>("/api/v1/services"),
@@ -80,10 +99,27 @@ export function RealBookingPage() {
         if (!active) return;
         setServices(serviceResult.items);
         setAddresses(addressResult.items);
-        setServiceId(serviceResult.items[0]?.id ?? "");
-        const firstAddress = addressResult.items[0];
+        // Preserve, in order: the service already chosen on this page
+        // (locale switch), the category chosen on a service page (draft),
+        // then the first service. Never silently swap the user's choice.
+        const keptService = serviceResult.items.find(
+          (item) => item.id === selectionRef.current.serviceId,
+        );
+        const draftCategory = draft.service === "appliances" ? "appliance" : draft.service;
+        const draftService = serviceResult.items.find(
+          (item) => item.category === draftCategory || item.category === draft.service,
+        );
+        setServiceId(keptService?.id ?? draftService?.id ?? serviceResult.items[0]?.id ?? "");
+        const keptAddress = addressResult.items.find(
+          (item) => item.id === selectionRef.current.addressId,
+        );
+        const firstAddress = keptAddress ?? addressResult.items[0];
+        if (selectionRef.current.addressEdited && !keptAddress) {
+          // Unsaved new-address edits survive a locale switch untouched.
+        } else {
         setAddressId(firstAddress?.id ?? "");
-        if (firstAddress) {
+        }
+        if (firstAddress && !selectionRef.current.addressEdited) {
           setLabel(firstAddress.label);
           setAddressText(firstAddress.address);
           setLocality(firstAddress.locality);
@@ -106,13 +142,15 @@ export function RealBookingPage() {
     return () => {
       active = false;
     };
-  }, [te]);
+  }, [te, draft.service]);
 
   useEffect(() => {
     if (!serviceId || !addressId) return;
     let active = true;
-    const key = `${serviceId}|${addressId}`;
+    const key = pricePreviewKey;
     const params = new URLSearchParams({ serviceId, addressId });
+    if (scheduledAt && scheduledValid)
+      params.set("scheduledAt", new Date(scheduledAt).toISOString());
     apiRequest<PricePreview>(`/api/v1/customer/pricing-preview?${params.toString()}`)
       .then((preview) => {
         if (active) setPricePreviewResult({ key, preview, status: "ready" });
@@ -123,7 +161,7 @@ export function RealBookingPage() {
     return () => {
       active = false;
     };
-  }, [serviceId, addressId]);
+  }, [serviceId, addressId, scheduledAt, scheduledValid, pricePreviewKey]);
 
   function useCurrentLocation() {
     const requestId = ++locationRequestRef.current;
@@ -162,6 +200,7 @@ export function RealBookingPage() {
   }
 
   function editServiceAddress(value: string) {
+    selectionRef.current.addressEdited = true;
     cancelLocationRequest();
     setAddressText(value);
     setAddressId("");
@@ -175,6 +214,7 @@ export function RealBookingPage() {
   }
 
   function editServiceLocality(value: string) {
+    selectionRef.current.addressEdited = true;
     cancelLocationRequest();
     setLocality(value);
     setAddressId("");
@@ -188,6 +228,7 @@ export function RealBookingPage() {
   }
 
   function editCoordinate(axis: "latitude" | "longitude", value: string) {
+    selectionRef.current.addressEdited = true;
     cancelLocationRequest();
     const parsed = value.trim() === "" ? null : Number(value);
     if (axis === "latitude") {
@@ -204,6 +245,7 @@ export function RealBookingPage() {
   }
 
   function chooseSavedAddress(id: string) {
+    selectionRef.current.addressEdited = id === "";
     cancelLocationRequest();
     const selected = addresses.find((item) => item.id === id);
     setAddressId(selected?.id ?? "");
@@ -223,6 +265,14 @@ export function RealBookingPage() {
     event.preventDefault();
     if (busy || locating) return;
     setError("");
+    if (
+      scheduledAt &&
+      (!Number.isFinite(scheduledInstant) || scheduledInstant < Date.now() + 10 * 60_000)
+    ) {
+      setSlotError(t("slotPastError"));
+      return;
+    }
+    setSlotError("");
     const chosenAddress = addresses.find((item) => item.id === addressId);
     const needsNewAddress =
       !chosenAddress || chosenAddress.latitude === null || chosenAddress.longitude === null;
@@ -468,7 +518,9 @@ export function RealBookingPage() {
                         className="animate-spin motion-reduce:animate-none"
                       />
                     )}
-                    {locating ? t("bookingFindingYourLocation") : t("bookingUseMyCurrentLocation")}
+                        {locating
+                          ? t("bookingFindingYourLocation")
+                          : t("bookingUseMyCurrentLocation")}
                   </Button>
                   {locating && (
                     <p
@@ -615,21 +667,50 @@ export function RealBookingPage() {
                 </summary>
               <div className="form-group mt-4">
                 <span className="form-label">{t("slotChoose")}</span>
-                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("slotChoose")}>
-                  {([
+                  <div
+                    className="mt-2 flex flex-wrap gap-2"
+                    role="group"
+                    aria-label={t("slotChoose")}
+                  >
+                    {(
+                      [
                     ["slotAsap", 0, null],
                     ["slotTodayEvening", 0, 17],
                     ["slotTomorrowMorning", 1, 9],
                     ["slotTomorrowEvening", 1, 17],
-                  ] as const).map(([key, addDays, hour]) => (
-                    <button key={key} type="button" className="min-h-11 rounded-full border px-4 text-sm font-medium"
-                      onClick={() => {
-                        if (hour === null) { setScheduledAt(""); return; }
-                        const d = new Date(); d.setDate(d.getDate() + addDays); d.setHours(hour, 0, 0, 0);
+                      ] as const
+                    ).map(([key, addDays, hour]) => {
+                      const slotDate = new Date();
+                      if (hour !== null) {
+                        slotDate.setDate(slotDate.getDate() + addDays);
+                        slotDate.setHours(hour, 0, 0, 0);
+                      }
                         const pad = (n: number) => String(n).padStart(2, "0");
-                        setScheduledAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`);
-                      }}>{t(key)}</button>
-                  ))}
+                      const slotValue =
+                        hour === null
+                          ? ""
+                          : `${slotDate.getFullYear()}-${pad(slotDate.getMonth() + 1)}-${pad(slotDate.getDate())}T${pad(slotDate.getHours())}:00`;
+                      // A window already past (e.g. "today evening" at 18:00)
+                      // cannot be picked; the API requires 10+ minutes ahead.
+                      const slotPast =
+                        hour !== null && slotDate.getTime() < mountedAt + 10 * 60_000;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          disabled={slotPast}
+                          aria-pressed={scheduledAt === slotValue}
+                          className="min-h-11 rounded-full border px-4 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45 aria-pressed:border-foreground aria-pressed:bg-muted"
+                          onClick={() => {
+                            setScheduledAt(slotValue);
+                            setSlotError("");
+                            setIdempotencyKey("");
+                          }}
+                        >
+                          {t(key)}
+                        </button>
+                      );
+                    })}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">{t("slotClarity")}</p>
                 <label className="form-label mt-4" htmlFor="requested-time">
@@ -640,11 +721,43 @@ export function RealBookingPage() {
                   type="datetime-local"
                   className="form-input"
                   value={scheduledAt}
-                  onChange={(event) => setScheduledAt(event.target.value)}
+                    min={(() => {
+                      const d = new Date(mountedAt + 10 * 60_000);
+                      const pad = (n: number) => String(n).padStart(2, "0");
+                      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                    })()}
+                    aria-invalid={slotError ? true : undefined}
+                    aria-describedby={
+                      slotError ? "requested-time-hint requested-time-error" : "requested-time-hint"
+                    }
+                    onChange={(event) => {
+                      setScheduledAt(event.target.value);
+                      // Validate immediately: native min would block
+                      // submit before our error could show.
+                      const instant = event.target.value
+                        ? new Date(event.target.value).getTime()
+                        : NaN;
+                      setSlotError(
+                        event.target.value &&
+                          (!Number.isFinite(instant) || instant < Date.now() + 10 * 60_000)
+                          ? t("slotPastError")
+                          : "",
+                      );
+                      setIdempotencyKey("");
+                    }}
                 />
-                <p className="mt-1 text-xs text-muted-foreground">
+                  <p id="requested-time-hint" className="mt-1 text-xs text-muted-foreground">
                   {t("bookingThisIsARequestOnlyNotA")}
                 </p>
+                  {slotError && (
+                    <p
+                      id="requested-time-error"
+                      role="alert"
+                      className="mt-1 text-sm text-destructive"
+                    >
+                      {slotError}
+                    </p>
+                  )}
               </div>
               <div className="form-group mt-4">
                 <label className="form-label" htmlFor="job-note">
