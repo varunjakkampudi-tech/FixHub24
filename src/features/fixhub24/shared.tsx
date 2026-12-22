@@ -40,17 +40,15 @@ import { useDialogFocusReturn } from "./dialog-focus";
 
 // Demo-only surfaces are lazy-loaded so production visitors never download
 // the demo controls, location picker, or the zod-backed location model.
-export function useMobileNav() {
-  const [mobile, setMobile] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches,
-  );
+export function useMobileNav(maxWidth = 899) {
+  const [mobile, setMobile] = useState(false);
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 820px)");
+    const query = window.matchMedia(`(max-width: ${maxWidth}px)`);
     const onChange = () => setMobile(query.matches);
     onChange();
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
-  }, []);
+  }, [maxWidth]);
   return mobile;
 }
 
@@ -195,6 +193,7 @@ export function Header({
   const demo = useOptionalDemo();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const mobileNav = useMobileNav();
+  const compactNav = useMobileNav(599);
   const cityLabel =
     demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
     t("location");
@@ -247,7 +246,8 @@ export function Header({
             <LocaleControl />
             {!/\/(sign-in|register|forgot-password|reset-password|otp|email-verification|phone-verification)/.test(
               path,
-            ) && (
+            ) &&
+            !compactNav && (
               <Button asChild className="header-signin">
                 <Link
                   to={
@@ -323,7 +323,7 @@ export function Header({
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
         <nav className="flex flex-col gap-1">
-          {!mobileNav && publicNav.map(([to, key]) => (
+          {publicNav.map(([to, key]) => (
             <Button
               asChild
               variant="ghost"
