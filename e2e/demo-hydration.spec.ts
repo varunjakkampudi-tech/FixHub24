@@ -17,7 +17,7 @@ test("hydrates the local demo and completes a fixture reset without browser erro
 
   await page.addInitScript(() => {
     // Stored English choice: these specs assert English copy; the
-    // first-visit Telugu default is covered in locale-booking-continuity.
+    // first-visit English default is covered in locale-booking-continuity.
     localStorage.setItem("fixhub24-locale", "en-IN");
   });
   const response = await page.goto("/demo");

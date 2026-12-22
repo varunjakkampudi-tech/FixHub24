@@ -2,9 +2,9 @@
  * Telugu equivalents for route meta-title segments.
  *
  * Route `head()` functions run before any stored locale is known (and on
- * the server), so titles cannot follow the visitor's toggle. FixHub24 is
- * Telugu-first, so `meta()` emits a bilingual title — Telugu segment(s)
- * first, then the English title — instead of English only. Unknown
+ * the server), so titles cannot follow the visitor's toggle. English is
+ * the default locale, so `meta()` emits a bilingual title — the English
+ * title first, then Telugu segment(s) — instead of English only. Unknown
  * segments fall back to the English text unchanged rather than guessing.
  */
 const segmentTe: Record<string, string> = {
@@ -188,8 +188,8 @@ export function metaTitleTe(title: string): string {
     .join(" · ");
 }
 
-/** Bilingual (Telugu-first) page title for route meta. */
+/** Bilingual (English-first) page title for route meta. */
 export function bilingualMetaTitle(title: string): string {
   const te = metaTitleTe(title);
-  return te === title ? `${title} | FixHub24` : `${te} · ${title} | FixHub24`;
+  return te === title ? `${title} | FixHub24` : `${title} · ${te} | FixHub24`;
 }

@@ -17,18 +17,18 @@ import { absoluteUrl, jsonLdScript, siteUrl } from "./seo";
 const LOCALE_STORAGE_KEY = "fixhub24-locale";
 
 /**
- * Telugu-first: a first visit with no stored preference starts in Telugu
- * (Tanuku launch audience). Any stored en-IN/te-IN choice — local or, for
+ * English default: a first visit with no stored preference starts in
+ * English (en-IN). Any stored en-IN/te-IN choice — local or, for
  * signed-in users with no local choice, their saved profile locale — is
  * respected and never overridden by this default.
  */
-export const DEFAULT_LOCALE: Locale = "te-IN";
+export const DEFAULT_LOCALE: Locale = "en-IN";
 
 /**
  * Locale lives in localStorage (an external store) so guests keep their
  * choice and signed-in customers additionally sync it to their profile.
  * useSyncExternalStore reads it without a setState-in-effect; the server
- * snapshot is the Telugu default so first paint matches a first visit.
+ * snapshot is the English default so first paint matches a first visit.
  */
 const localeListeners = new Set<() => void>();
 let memoryLocale: Locale | null = null;
@@ -142,7 +142,7 @@ export function FixHub24Provider({ children }: { children: ReactNode }) {
   // Adopt the signed-in user's saved profile locale on load only when this
   // device has no stored preference of its own, and never after the user
   // toggled language in this session (their choice wins and is PATCHed
-  // instead). Guests keep the local choice / Telugu default.
+  // instead). Guests keep the local choice / English default.
   useEffect(() => {
     let active = true;
     void loadProfileLocale().then((profileLocale) => {
@@ -226,7 +226,7 @@ export function meta(
   const pageTitle = bilingualMetaTitle(title);
   const description =
     options?.description ??
-    `${metaTitleTe(title)} · తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. ${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.`;
+    `${title} · FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded. ${metaTitleTe(title)} · తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి.`;
   const canonicalTarget = options?.canonicalPath ?? path;
   const canonical = canonicalTarget ? absoluteUrl(canonicalTarget) : undefined;
   const schemas = (options?.schema ?? []).filter((entry): entry is object => Boolean(entry));
@@ -238,8 +238,8 @@ export function meta(
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "FixHub24" },
-      { property: "og:locale", content: "te_IN" },
-      { property: "og:locale:alternate", content: "en_IN" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:locale:alternate", content: "te_IN" },
       {
         property: "og:image",
         content: siteUrl ? `${siteUrl}/icon-512.png` : "/icon-512.png",

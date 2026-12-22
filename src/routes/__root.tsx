@@ -16,6 +16,9 @@ import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-nor
 import { FixHub24Provider, useFixHub24 } from "../features/fixhub24/context";
 import { DEMO_MODE_ENABLED } from "../features/fixhub24/demo-mode";
 import { CookieConsentBanner } from "../features/fixhub24/cookie-consent";
+import { OfflineBanner } from "../features/fixhub24/offline-banner";
+import { NavigationProgress } from "@/components/ui/route-pending";
+import { Compass, TriangleAlert } from "lucide-react";
 import { registerServiceWorker } from "../features/fixhub24/pwa";
 import { jsonLdScript, localBusinessSchema, organizationSchema } from "../features/fixhub24/seo";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -32,18 +35,20 @@ const DemoProvider = lazy(() =>
 function NotFoundComponent() {
   const { t } = useFixHub24();
   return (
-    <main id="main" className="flex min-h-dvh items-center justify-center bg-background px-4">
-      <div className="error-panel w-full max-w-md">
+    <main id="main" className="error-page">
+      <div className="error-panel">
+        <span className="error-icon" aria-hidden="true">
+          <Compass />
+        </span>
         <p className="error-code">404 · FixHub24</p>
-        <h1 className="mt-2 text-4xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("pageNotFoundTitle")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{t("pageNotFoundDesc")}</p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center min-h-11 rounded border border-foreground bg-cta px-4 py-2 text-sm font-bold text-cta-foreground transition-colors hover:bg-foreground hover:text-background"
-          >
+        <h1>{t("pageNotFoundTitle")}</h1>
+        <p className="error-desc">{t("pageNotFoundDesc")}</p>
+        <div className="error-actions">
+          <Link to="/" className="error-button error-button-primary">
             {t("goHome")}
+          </Link>
+          <Link to="/services" className="error-button error-button-secondary">
+            {t("allServices")}
           </Link>
         </div>
       </div>
@@ -52,32 +57,35 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
   const { t } = useFixHub24();
 
+  // Log once per error, not on every render of the error screen.
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <main id="main" className="flex min-h-dvh items-center justify-center bg-background px-4">
-      <div className="error-panel w-full max-w-md">
+    <main id="main" className="error-page">
+      <div className="error-panel" role="alert">
+        <span className="error-icon" aria-hidden="true">
+          <TriangleAlert />
+        </span>
         <p className="error-code">500 · FixHub24</p>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
-          {t("pageLoadErrorTitle")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("pageLoadErrorDesc")}</p>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <h1>{t("pageLoadErrorTitle")}</h1>
+        <p className="error-desc">{t("pageLoadErrorDesc")}</p>
+        <div className="error-actions">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center min-h-11 rounded border border-foreground bg-cta px-4 py-2 text-sm font-bold text-cta-foreground transition-colors hover:bg-foreground hover:text-background"
+            className="error-button error-button-primary"
           >
             {t("retry")}
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center min-h-11 rounded border border-foreground bg-card px-4 py-2 text-sm font-bold text-foreground transition-colors hover:bg-muted"
-          >
+          <a href="/" className="error-button error-button-secondary">
             {t("goHome")}
           </a>
         </div>
@@ -95,33 +103,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "FixHub24" },
-      { title: "FixHub24 · తణుకులో స్థానిక సేవలు · Local services in Tanuku" },
+      { title: "FixHub24 · Local services in Tanuku · తణుకులో స్థానిక సేవలు" },
       {
         name: "description",
         content:
-          "తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి. FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded.",
+          "FixHub24 by Viswatra is preparing to launch English and Telugu local household services in Tanuku. Bookings open after verified providers are onboarded. తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలను ప్రారంభించడానికి Viswatra యొక్క FixHub24 సిద్ధమవుతోంది. ధృవీకరించిన నిపుణులు చేరిన తర్వాత బుకింగ్‌లు తెరుస్తాయి.",
       },
       { name: "author", content: "Viswatra" },
-      { property: "og:title", content: "FixHub24 · తణుకులో స్థానిక సేవలు · Local services in Tanuku" },
+      { property: "og:title", content: "FixHub24 · Local services in Tanuku · తణుకులో స్థానిక సేవలు" },
       {
         property: "og:description",
         content:
-          "తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలు. English and Telugu local household services in Tanuku, preparing to launch with verified providers.",
+          "English and Telugu local household services in Tanuku, preparing to launch with verified providers. తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలు.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "FixHub24" },
-      { property: "og:locale", content: "te_IN" },
-      { property: "og:locale:alternate", content: "en_IN" },
+      { property: "og:locale", content: "en_IN" },
+      { property: "og:locale:alternate", content: "te_IN" },
       { property: "og:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
       { property: "og:image:alt", content: "FixHub24 · Local services in Tanuku" },
       { property: "og:image:width", content: "512" },
       { property: "og:image:height", content: "512" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "FixHub24 · తణుకులో స్థానిక సేవలు · Local services in Tanuku" },
+      { name: "twitter:title", content: "FixHub24 · Local services in Tanuku · తణుకులో స్థానిక సేవలు" },
       {
         name: "twitter:description",
         content:
-          "తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలు. English and Telugu local household services in Tanuku, preparing to launch with verified providers.",
+          "English and Telugu local household services in Tanuku, preparing to launch with verified providers. తణుకులో తెలుగు, ఇంగ్లీష్ స్థానిక గృహ సేవలు.",
       },
       { name: "twitter:image", content: `${import.meta.env.BASE_URL}icon-512.png` },
     ],
@@ -156,7 +164,7 @@ function RootShell({ children }: { children: ReactNode }) {
     registerServiceWorker();
   }, []);
   return (
-    <html lang="te">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>
@@ -181,6 +189,7 @@ function RootShell({ children }: { children: ReactNode }) {
               <CookieConsentBanner />
             </>
           )}
+          <OfflineBanner />
         </FixHub24Provider>
         <Scripts />
       </body>
@@ -217,6 +226,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationProgress />
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>

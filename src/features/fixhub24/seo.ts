@@ -43,7 +43,7 @@ export function organizationSchema() {
     ...(siteUrl ? { url: siteUrl, logo: `${siteUrl}/icon-512.png` } : {}),
     parentOrganization: { "@type": "Organization", name: "Viswatra" },
     areaServed,
-    knowsLanguage: ["te-IN", "en-IN"],
+    knowsLanguage: ["en-IN", "te-IN"],
   };
 }
 
@@ -59,7 +59,7 @@ export function localBusinessSchema() {
     areaServed,
     currenciesAccepted: "INR",
     paymentAccepted: "Cash on completion",
-    knowsLanguage: ["te-IN", "en-IN"],
+    knowsLanguage: ["en-IN", "te-IN"],
     makesOffer: LAUNCH_SERVICE_IDS.map((id) => {
       const service = launchService(id)!;
       return {
@@ -92,7 +92,7 @@ export function serviceSchema(serviceId: string, path: string) {
     provider: { "@type": "LocalBusiness", name: "FixHub24", areaServed },
     areaServed,
     ...(url ? { url } : {}),
-    availableLanguage: ["te-IN", "en-IN"],
+    availableLanguage: ["en-IN", "te-IN"],
     offers: {
       "@type": "Offer",
       availability: "https://schema.org/PreOrder",

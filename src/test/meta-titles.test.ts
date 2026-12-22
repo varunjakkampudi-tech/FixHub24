@@ -6,7 +6,7 @@ import { meta } from "@/features/fixhub24/context";
 import { bilingualMetaTitle, metaTitleTe } from "@/features/fixhub24/meta-titles";
 
 describe("bilingual route meta", () => {
-  it("emits Telugu-first title, description and og:locale", () => {
+  it("emits English-first title, description and og:locale", () => {
     const head = meta("Services", false, "/services");
     const byKey = new Map(
       head.meta.map((entry) => [
@@ -14,17 +14,20 @@ describe("bilingual route meta", () => {
         "title" in entry ? entry.title : entry.content,
       ]),
     );
-    expect(byKey.get("title")).toBe("సేవలు · Services | FixHub24");
-    expect(byKey.get("og:title")).toBe("సేవలు · Services | FixHub24");
-    expect(byKey.get("description")).toContain("తణుకులో తెలుగు");
+    expect(byKey.get("title")).toBe("Services · సేవలు | FixHub24");
+    expect(byKey.get("og:title")).toBe("Services · సేవలు | FixHub24");
     expect(byKey.get("description")).toContain("English and Telugu");
-    expect(byKey.get("og:locale")).toBe("te_IN");
-    expect(byKey.get("og:locale:alternate")).toBe("en_IN");
+    expect(byKey.get("description")).toContain("తణుకులో తెలుగు");
+    expect(String(byKey.get("description")).indexOf("English and Telugu")).toBeLessThan(
+      String(byKey.get("description")).indexOf("తణుకులో తెలుగు"),
+    );
+    expect(byKey.get("og:locale")).toBe("en_IN");
+    expect(byKey.get("og:locale:alternate")).toBe("te_IN");
   });
 
   it("translates compositional private titles segment by segment", () => {
     expect(metaTitleTe("Admin · Bookings · Id")).toBe("నిర్వాహకుడు · బుకింగ్‌లు · వివరాలు");
-    expect(bilingualMetaTitle("Sign In")).toBe("సైన్ ఇన్ · Sign In | FixHub24");
+    expect(bilingualMetaTitle("Sign In")).toBe("Sign In · సైన్ ఇన్ | FixHub24");
     const head = meta("Admin", true);
     expect(head.meta).toContainEqual({ name: "robots", content: "noindex,nofollow" });
   });

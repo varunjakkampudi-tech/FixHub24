@@ -155,7 +155,7 @@ export function ServicesPage({
           </ul>
         ) : (
           <div className="content-grid">
-            {list.map((c) => (
+            {list.map((c, index) => (
               <article className="service-card" key={c.id}>
                 {servicePhoto(c.id) ? (
                   <figure className="svc-hero">
@@ -164,7 +164,8 @@ export function ServicesPage({
                       alt=""
                       width={944}
                       height={704}
-                      fetchPriority="high"
+                      loading={index === 0 ? "eager" : "lazy"}
+                      fetchPriority={index === 0 ? "high" : "auto"}
                       decoding="async"
                     />
                     <figcaption>{t("photosIllustrative")}</figcaption>

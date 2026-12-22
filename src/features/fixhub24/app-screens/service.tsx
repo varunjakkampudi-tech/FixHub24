@@ -33,7 +33,7 @@ function AppServiceDemo({ id }: { id: string }) {
     <AppShell nav={false}>
       <div className="app-hero">
         {servicePhoto(category) && (
-          <img src={servicePhoto(category)} alt="" width={944} height={704} decoding="async" />
+          <img src={servicePhoto(category)} alt="" width={944} height={704} fetchPriority="high" decoding="async" />
         )}
         <span className="app-sample-badge">SAMPLE</span>
         <Top />

@@ -3,9 +3,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 // Bilingual on purpose: this placeholder is server-rendered before the
 // stored language choice is known, so its text must be identical on the
 // server and client in either locale (no hydration mismatch, no flash of
-// the wrong language). Telugu first, matching the first-visit default.
-const message = "మీ సేవా ప్రివ్యూను సిద్ధం చేస్తున్నాం · Getting your service preview ready";
-const detail = "మీరు ఎంచుకున్న భాష లోడ్ అవుతోంది · Loading your language and demo session.";
+// the wrong language). English first, matching the first-visit default.
+const message = "Getting your service preview ready · మీ సేవా ప్రివ్యూను సిద్ధం చేస్తున్నాం";
+const detail = "Loading your language and demo session · మీరు ఎంచుకున్న భాష లోడ్ అవుతోంది.";
 
 export function DemoHydration() {
 

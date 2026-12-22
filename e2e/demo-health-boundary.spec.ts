@@ -27,7 +27,7 @@ test("demo admin health reports observed probe outcomes without inventing depend
 
   await page.addInitScript(() => {
     // Stored English choice: these specs assert English copy; the
-    // first-visit Telugu default is covered in locale-booking-continuity.
+    // first-visit English default is covered in locale-booking-continuity.
     localStorage.setItem("fixhub24-locale", "en-IN");
   });
   await page.goto("/demo");

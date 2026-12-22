@@ -152,7 +152,7 @@ describe("completed booking service record", () => {
     const loading = screen.getByRole("status");
     expect(loading).toHaveAttribute("aria-busy", "true");
     expect(screen.getByText("Loading booking details…")).toBeInTheDocument();
-    expect(loading.querySelectorAll('[aria-hidden="true"] .animate-pulse').length).toBeGreaterThan(
+    expect(loading.querySelectorAll('[aria-hidden="true"] .skeleton').length).toBeGreaterThan(
       0,
     );
 

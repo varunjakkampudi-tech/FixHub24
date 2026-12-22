@@ -411,7 +411,7 @@ async function eraseSubject(
       "identity_subject",
       `UPDATE identity_subject
        SET email_normalized = 'deleted+' || id::text || '@invalid.example',
-           display_name = NULL, email_verified_at = NULL, locale = 'te-IN',
+           display_name = NULL, email_verified_at = NULL, locale = 'en-IN',
            status = 'deleted', updated_at = clock_timestamp()
        WHERE id = $1`,
       [subjectId],

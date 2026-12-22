@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError } from "./api-client";
 import { useFixHub24 } from "./context";
 import type { MessageKey } from "./locales";
+import { Inbox } from "lucide-react";
 import { Notice } from "./shared";
 
 /** Loose record from an API list endpoint (snake_case or camelCase). */
@@ -140,7 +141,7 @@ export function LoadingState() {
         <div
           key={item}
           aria-hidden="true"
-          className="h-24 animate-pulse motion-reduce:animate-none rounded-lg border bg-muted/40"
+          className="skeleton h-24 rounded-lg border border-border"
         />
       ))}
     </div>
@@ -164,8 +165,9 @@ export function ErrorState({ error, onRetry }: { error: string; onRetry?: () => 
 export function EmptyState({ messageKey = "emptyList" }: { messageKey?: MessageKey }) {
   const { t } = useFixHub24();
   return (
-    <div role="status">
-      <Notice>{t(messageKey)}</Notice>
+    <div role="status" className="empty-inline">
+      <Inbox aria-hidden="true" />
+      <p>{t(messageKey)}</p>
     </div>
   );
 }

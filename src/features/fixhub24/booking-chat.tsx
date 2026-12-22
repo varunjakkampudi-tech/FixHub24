@@ -281,7 +281,10 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
           disabled={loading}
           aria-label={t.refresh}
         >
-          <RefreshCw aria-hidden="true" className={loading ? "animate-spin" : undefined} />
+          <RefreshCw
+            aria-hidden="true"
+            className={loading ? "animate-spin motion-reduce:animate-none" : undefined}
+          />
           {t.refresh}
         </Button>
       </div>
@@ -308,7 +311,9 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
           onClick={() => void loadEarlier()}
           disabled={loadingEarlier}
         >
-          {loadingEarlier ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
+          {loadingEarlier ? (
+            <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+          ) : null}
           {t.earlier}
         </Button>
       ) : null}
@@ -324,11 +329,13 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
       >
         {loading && !messages.length ? (
           <li className="flex min-h-11 items-center gap-2 text-muted-foreground">
-            <LoaderCircle aria-hidden="true" className="animate-spin" />
+            <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
             {t.loading}
           </li>
         ) : !messages.length && !error ? (
-          <li className="rounded-lg border border-dashed p-4 text-muted-foreground">{t.empty}</li>
+          <li className="empty-inline">
+            <p>{t.empty}</p>
+          </li>
         ) : (
           messages.map((message) => (
             <li
@@ -403,7 +410,10 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
               disabled={!canSend || sending || !draft.trim()}
             >
               {sending ? (
-                <LoaderCircle aria-hidden="true" className="animate-spin" />
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
               ) : (
                 <SendHorizonal aria-hidden="true" />
               )}

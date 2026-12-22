@@ -28,15 +28,15 @@ afterEach(() => {
 });
 
 describe("FixHub24 localization boundaries", () => {
-  it("starts in Telugu on a first visit with no stored preference", () => {
+  it("starts in English (en-IN) on a first visit with no stored preference", () => {
     localStorage.removeItem(globalKey);
     render(
       <FixHub24Provider>
         <LocaleLabel />
       </FixHub24Provider>,
     );
-    expect(screen.getByLabelText("locale")).toHaveTextContent(`te-IN: ${messages.home[1]}`);
-    expect(document.documentElement).toHaveAttribute("lang", "te");
+    expect(screen.getByLabelText("locale")).toHaveTextContent("en-IN: Home");
+    expect(document.documentElement).toHaveAttribute("lang", "en");
     // The default is not written back as if the user had chosen it.
     expect(localStorage.getItem(globalKey)).toBeNull();
   });
@@ -44,7 +44,7 @@ describe("FixHub24 localization boundaries", () => {
   it.each([
     ["en-IN", "en-IN: Home", "en"],
     ["te-IN", `te-IN: ${messages.home[1]}`, "te"],
-  ])("respects a stored %s choice over the Telugu default", (stored, label, lang) => {
+  ])("respects a stored %s choice over the English default", (stored, label, lang) => {
     localStorage.setItem(globalKey, stored);
     render(
       <FixHub24Provider>
@@ -57,7 +57,7 @@ describe("FixHub24 localization boundaries", () => {
   });
 
   it.each(["hi-IN", "xx-XX", ""])(
-    "falls back to the Telugu default for unsupported stored locale %j",
+    "falls back to the English default for unsupported stored locale %j",
     (stored) => {
       localStorage.setItem(globalKey, stored);
       render(
@@ -65,9 +65,9 @@ describe("FixHub24 localization boundaries", () => {
           <LocaleLabel />
         </FixHub24Provider>,
       );
-      expect(screen.getByLabelText("locale")).toHaveTextContent(`te-IN: ${messages.home[1]}`);
-      expect(document.documentElement).toHaveAttribute("lang", "te");
-      expect(localStorage.getItem(globalKey)).toBe("te-IN");
+      expect(screen.getByLabelText("locale")).toHaveTextContent("en-IN: Home");
+      expect(document.documentElement).toHaveAttribute("lang", "en");
+      expect(localStorage.getItem(globalKey)).toBe("en-IN");
     },
   );
 

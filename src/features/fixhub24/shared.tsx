@@ -689,19 +689,19 @@ export function AuthSkeleton({ label }: { label: string }) {
       <p className="sr-only">{label}</p>
       <div
         aria-hidden="true"
-        className="h-9 w-2/3 animate-pulse motion-reduce:animate-none rounded-md bg-muted"
+        className="skeleton h-9 w-2/3 rounded-lg border border-border"
       />
       <div
         aria-hidden="true"
-        className="h-4 w-full animate-pulse motion-reduce:animate-none rounded bg-muted/70"
+        className="skeleton h-4 w-full rounded border border-border"
       />
       <div
         aria-hidden="true"
-        className="h-12 w-full animate-pulse motion-reduce:animate-none rounded-md border bg-muted/40"
+        className="skeleton h-12 w-full rounded-lg border border-border"
       />
       <div
         aria-hidden="true"
-        className="h-12 w-full animate-pulse motion-reduce:animate-none rounded-md bg-muted"
+        className="skeleton h-12 w-full rounded-lg border border-border"
       />
     </div>
   );

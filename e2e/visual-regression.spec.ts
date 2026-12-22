@@ -19,7 +19,7 @@ for (const [name, route] of routes) {
   test(`visual: ${name} (${route})`, async ({ page }) => {
     await page.addInitScript(() => {
       // Stored English choice: these specs assert English copy; the
-      // first-visit Telugu default is covered in locale-booking-continuity.
+      // first-visit English default is covered in locale-booking-continuity.
       localStorage.setItem("fixhub24-locale", "en-IN");
       localStorage.setItem(
         "fixhub24-cookie-consent-v1",

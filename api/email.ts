@@ -4,15 +4,15 @@ const resendResponse = z.object({ id: z.string().min(1) }).passthrough();
 
 export type EmailLocale = "en-IN" | "te-IN";
 
-/** Sign-in email copy. No locale = bilingual Telugu-first. */
+/** Sign-in email copy. No locale = bilingual English-first (English is the default). */
 export function signInEmail(code: string, locale?: EmailLocale): { subject: string; text: string } {
   const te = `మీ FixHub24 సైన్-ఇన్ కోడ్: ${code}. ఈ కోడ్ 10 నిమిషాల్లో గడువు ముగుస్తుంది. మీరు ఈ కోడ్‌ను అడగకపోతే, ఈ సందేశాన్ని పట్టించుకోకండి. ఈ కోడ్‌ను ఎవరితోనూ పంచుకోకండి.`;
   const en = `Your FixHub24 sign-in code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this message. Never share this code with anyone.`;
   if (locale === "te-IN") return { subject: "మీ FixHub24 సైన్-ఇన్ కోడ్", text: te };
   if (locale === "en-IN") return { subject: "Your FixHub24 sign-in code", text: en };
   return {
-    subject: "మీ FixHub24 సైన్-ఇన్ కోడ్ · Your FixHub24 sign-in code",
-    text: `${te}\n\n${en}`,
+    subject: "Your FixHub24 sign-in code · మీ FixHub24 సైన్-ఇన్ కోడ్",
+    text: `${en}\n\n${te}`,
   };
 }
 

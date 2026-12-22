@@ -275,7 +275,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
           {[0, 1].map((item) => (
             <div
               key={item}
-              className="h-36 animate-pulse motion-reduce:animate-none rounded-xl border bg-muted/40"
+              className="skeleton h-36 rounded-xl border border-border"
             />
           ))}
         </div>

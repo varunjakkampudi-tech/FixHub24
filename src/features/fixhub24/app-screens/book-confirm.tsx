@@ -68,7 +68,14 @@ function AppBookConfirmDemo({ search }: { search: BookSearch }) {
         <Steps step={3} />
         <div className="app-summary">
           {servicePhoto(category) && (
-            <img src={servicePhoto(category)} alt="" width={944} height={704} decoding="async" />
+            <img
+              src={servicePhoto(category)}
+              alt=""
+              width={944}
+              height={704}
+              loading="lazy"
+              decoding="async"
+            />
           )}
           <div className="min-w-0">
             <strong>{svc?.names[locale]}</strong>

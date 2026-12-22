@@ -326,7 +326,9 @@ export function BookingPhotos({
           </Button>
         </div>
       ) : photos.length === 0 && pending.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t.empty}</p>
+        <div className="empty-inline">
+          <p>{t.empty}</p>
+        </div>
       ) : null}
 
       {photos.length > 0 && (
@@ -378,6 +380,7 @@ export function BookingPhotos({
               <img
                 src={item.previewUrl}
                 alt={t.photoAlt(item.file.name)}
+                decoding="async"
                 className="aspect-square w-full rounded-lg border object-cover opacity-80"
               />
               <div className="flex items-center justify-between gap-2">

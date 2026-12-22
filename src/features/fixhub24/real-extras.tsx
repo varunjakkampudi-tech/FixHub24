@@ -4,6 +4,7 @@ import { apiRequest } from "./api-client";
 import { useFixHub24 } from "./context";
 import {
   ActionStatus,
+  EmptyState,
   ErrorState,
   LoadingState,
   asRecord,
@@ -111,7 +112,7 @@ export function FavouritesPanel() {
           }}
         />
       ) : merchantItems.length + serviceItems.length === 0 ? (
-        <p>{t("favouritesEmpty")}</p>
+        <EmptyState messageKey="favouritesEmpty" />
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {merchantItems.map((item) => (
@@ -167,7 +168,7 @@ export function ProviderProfilesPanel() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : items.length === 0 ? (
-        <p>{t("providersEmpty")}</p>
+        <EmptyState messageKey="providersEmpty" />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => {
@@ -215,7 +216,7 @@ export function MerchantEarningsPanel() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : items.length === 0 ? (
-        <p>{t("earningsEmpty")}</p>
+        <EmptyState messageKey="earningsEmpty" />
       ) : (
         <>
           <p className="font-mono">
