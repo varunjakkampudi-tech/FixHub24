@@ -1,11 +1,12 @@
 @custom-variant dark (&:is(.dark *));
-/* Workshop Precision (selected 2026-12-18): off-white paper,
-   charcoal ink/nav, safety orange action, steel secondary, 1px lines.
-   Flat only — no gradients, glass or neon. Radius 4/8 only. */
+/* Theme A — Workshop Precision evolved (selected 2026-12-22):
+   charcoal #1B1E23, safety orange #FF5A00, warm off-white #FAF7F1,
+   grid grey #E8E4DD. Inter / Noto Sans Telugu, 8pt grid (16/24/32),
+   radius 8/12/16, soft card shadow. No gradients, glass or neon. */
 :root {
   --radius: 0.5rem;
-  --background: #f7f6f3;
-  --foreground: #1a1d21;
+  --background: #faf7f1;
+  --foreground: #1b1e23;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
@@ -15,20 +16,20 @@
   --primary: #9a3412;
   --primary-foreground: #ffffff;
   --secondary: #ece9e2;
-  --secondary-foreground: #1a1d21;
+  --secondary-foreground: #1b1e23;
   --muted: #efede8;
   --muted-foreground: #4f5761;
   --accent: #efede8;
-  --accent-foreground: #1a1d21;
+  --accent-foreground: #1b1e23;
   --destructive: #b3261e;
   --destructive-foreground: #ffffff;
-  --border: #e6e4de;
+  --border: #e8e4dd;
   --input: #6b7280;
   --steel: #6b7280;
-  --cta: #ff5a1f;
-  --cta-foreground: #1a1d21;
+  --cta: #ff5a00;
+  --cta-foreground: #1b1e23;
   --ring: #9a3412;
-  --orange: #ff5a1f;
+  --orange: #ff5a00;
   --orange-soft: #fdeee7;
   --orange-ink: #9a2e05;
   /* Pastel category tints removed: neutral steel/paper only.
@@ -37,16 +38,16 @@
   --sky: #efede8;
   --rose: #f6e8e4;
   --lilac: #efede8;
-  --footer: #1a1d21;
-  --footer-text: #f7f6f3;
+  --footer: #1b1e23;
+  --footer-text: #faf7f1;
   --footer-muted: #c9cdd3;
-  --overlay: rgb(26 29 33 / 0.55);
-  --shadow-soft: none;
+  --overlay: rgb(27 30 35 / 0.55);
+  --shadow-soft: 0 1px 2px rgb(27 30 35 / 0.05), 0 8px 24px rgb(27 30 35 / 0.06);
   --hero-fade: none;
-  --sidebar: #1a1d21;
-  --sidebar-foreground: #f7f6f3;
+  --sidebar: #1b1e23;
+  --sidebar-foreground: #faf7f1;
   --sidebar-primary: var(--orange);
-  --sidebar-primary-foreground: #1a1d21;
+  --sidebar-primary-foreground: #1b1e23;
   --sidebar-accent: #262a30;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #343a42;
@@ -58,7 +59,7 @@
   --chart-5: var(--secondary);
 }
 @theme inline {
-  --font-sans: "Manrope Variable", "Noto Sans Telugu Variable", "Noto Sans Devanagari Variable", sans-serif;
+  --font-sans: "Inter Variable", "Noto Sans Telugu Variable", "Noto Sans Devanagari Variable", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -93,22 +94,22 @@
   --color-footer-text: var(--footer-text);
   --color-footer-muted: var(--footer-muted);
   --color-overlay: var(--overlay);
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 8px;
-  --radius-3xl: 8px;
-  --radius-4xl: 8px;
-  /* Flat system: shadow scale zeroed everywhere. */
-  --shadow-2xs: none;
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
-  --shadow-xl: none;
-  --shadow-2xl: none;
-  --shadow-inner: none;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+  /* Board: one soft elevation for cards, deeper only for overlays. */
+  --shadow-2xs: 0 1px 2px rgb(27 30 35 / 0.05);
+  --shadow-xs: 0 1px 2px rgb(27 30 35 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(27 30 35 / 0.05), 0 4px 12px rgb(27 30 35 / 0.05);
+  --shadow-md: 0 2px 4px rgb(27 30 35 / 0.06), 0 12px 28px rgb(27 30 35 / 0.08);
+  --shadow-lg: 0 4px 8px rgb(27 30 35 / 0.07), 0 20px 44px rgb(27 30 35 / 0.12);
+  --shadow-xl: 0 8px 16px rgb(27 30 35 / 0.08), 0 28px 60px rgb(27 30 35 / 0.16);
+  --shadow-2xl: 0 32px 72px rgb(27 30 35 / 0.22);
+  --shadow-inner: inset 0 1px 2px rgb(27 30 35 / 0.06);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

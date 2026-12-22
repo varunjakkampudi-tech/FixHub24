@@ -1,4 +1,4 @@
-@import "@fontsource-variable/manrope/index.css";
+@import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/noto-sans-devanagari/index.css";
 /* Noto Sans Telugu faces declared directly instead of importing the
    fontsource index: the Telugu subset is instanced to the 400-800 weight
