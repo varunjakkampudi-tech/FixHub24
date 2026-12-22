@@ -61,7 +61,11 @@ export function ServicesPage({
   const selected = available.find(
     (c) => c.id === (category === "appliances" ? "appliance" : category),
   );
-  const title = selected?.names[locale] ?? t("discover");
+  // An unknown category is a not-found page, not the generic catalogue:
+  // its H1 must say so (and the route is already noindex).
+  const invalidCategory = Boolean(category) && !selected;
+  const title =
+    selected?.names[locale] ?? (invalidCategory ? t("pageNotFoundTitle") : t("discover"));
   // Search matches names, descriptions and common synonyms (e.g. "leak",
   // "plumber", "air conditioner", "fridge"), not just the category name.
   // Every whitespace-separated token must match, so multi-word queries
@@ -79,7 +83,16 @@ export function ServicesPage({
   return (
     <PageShell>
       <main id="main" className="wrap pb-10">
-        <PageTop title={title} desc={selected ? selected.description[locale] : t("discoverDesc")} />
+        <PageTop
+          title={title}
+          desc={
+            selected
+              ? selected.description[locale]
+              : invalidCategory
+                ? t("pageNotFoundDesc")
+                : t("discoverDesc")
+          }
+        />
         {demo ? (
           <Suspense fallback={null}>
             <CityPicker />

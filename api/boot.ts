@@ -436,6 +436,7 @@ export async function startApiServer(
               if (
                 summary.expiredOffers ||
                 summary.redispatchedBookings ||
+                summary.retriedBookings ||
                 summary.exhaustedBookings
               )
                 logger.info(summary, "Dispatch maintenance pass");

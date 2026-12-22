@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { signOffCode } from "@/features/fixhub24/real-booking/booking-trust";
+import * as bookingTrust from "@/features/fixhub24/real-booking/booking-trust";
 import { messages } from "@/features/fixhub24/locales";
 
 describe("booking trust", () => {
-  it("sign-off code is stable 6 chars", () => {
-    expect(signOffCode("123e4567-e89b-12d3-a456-426614174000")).toBe("174000");
+  it("shows no unverified sign-off code derived from the booking id", () => {
+    expect("signOffCode" in bookingTrust).toBe(false);
+    expect("trustSignOffCode" in messages).toBe(false);
+    expect("trustSignOffHelp" in messages).toBe(false);
   });
   it("trust/slot keys have EN and TE", () => {
     for (const [k, v] of Object.entries(messages)) {

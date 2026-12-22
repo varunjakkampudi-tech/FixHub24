@@ -421,6 +421,14 @@ const baseDocument = {
             required: true,
             schema: { type: "string", format: "uuid" },
           },
+          {
+            name: "scheduledAt",
+            in: "query",
+            required: false,
+            description:
+              "Preferred service time; provider slot capacity is reckoned on that day, as in booking creation.",
+            schema: { type: "string", format: "date-time" },
+          },
         ],
         responses: {
           "200": {

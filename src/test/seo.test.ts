@@ -59,15 +59,29 @@ describe("SEO prep (canonical-ready, honest pre-launch)", () => {
     expect(JSON.parse(head.scripts![0]!.children)["@type"]).toBe("Service");
   });
 
-  it("sitemap lists service + Tanuku area pages; robots blocks private/search", () => {
+  it("sitemap lists canonical Tanuku pages only; robots blocks private/search", () => {
     const sitemap = readFileSync(join(process.cwd(), "public/sitemap.xml"), "utf8");
     for (const id of LAUNCH_SERVICE_IDS) {
-      expect(sitemap).toContain(`/services/${id}`);
       expect(sitemap).toContain(`/locations/tanuku/${id}`);
+      // /services/<id> canonicalises to the location page: not in sitemap.
+      expect(sitemap).not.toContain(`<loc>/services/${id}</loc>`);
     }
+    // Noindex auth/utility/legal-draft pages stay out of the sitemap.
+    for (const excluded of ["/sign-in", "/privacy", "/terms", "/merchant-terms", "/categories"])
+      expect(sitemap).not.toContain(`<loc>${excluded}</loc>`);
     const robots = readFileSync(join(process.cwd(), "public/robots.txt"), "utf8");
     for (const blocked of ["/admin", "/customer", "/merchant", "/search", "/api/"])
       expect(robots).toContain(`Disallow: ${blocked}`);
+    // The /merchant prefix must not swallow the public merchant-terms page.
+    expect(robots).toContain("Allow: /merchant-terms$");
     expect(robots).toContain("Sitemap:");
+  });
+
+  it("meta canonicalPath consolidates duplicate URLs", () => {
+    const head = meta("Categories", false, "/categories", {
+      canonicalPath: "/services",
+    }) as unknown as { links?: { rel: string; href: string }[] };
+    // Absolute canonical only once a site URL is configured; never guessed.
+    if (head.links) expect(head.links[0]!.href).toMatch(/\/services$/);
   });
 });

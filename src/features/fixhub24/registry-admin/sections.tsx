@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { MapPin, UserRound, Wallet, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "../shared";
 import { calculate, money, type DemoState } from "../demo-model";
@@ -140,22 +141,29 @@ export function TrackingSection({
                 </div>
                 <div className="mt-3 space-y-1 text-xs text-muted-foreground">
                   <p>
-                    📍 Location:{" "}
+                    <MapPin aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{" "}
+                    Location:{" "}
                     <strong>
                       {placeLabel(job.cityName ?? "Tanuku", locale)} · {job.zone}
                     </strong>
                   </p>
                   <p>
-                    🔧 Service: <strong>{categoryLabel(job.category, locale)}</strong>
+                    <Wrench aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{" "}
+                    Service: <strong>{categoryLabel(job.category, locale)}</strong>
                   </p>
                   <p>
-                    👤 Assigned:{" "}
+                    <UserRound
+                      aria-hidden="true"
+                      className="mr-1 inline h-3.5 w-3.5 align-[-2px]"
+                    />{" "}
+                    Assigned:{" "}
                     <strong>
                       {assignedMerchant ? assignedMerchant.name : "Awaiting Acceptance"}
                     </strong>
                   </p>
                   <p>
-                    💰 Estimate:{" "}
+                    <Wallet aria-hidden="true" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{" "}
+                    Estimate:{" "}
                     <strong>
                       {money(
                         calculate(
@@ -216,7 +224,9 @@ export function DashboardSection({ state, locale, t }: Omit<SectionProps, "query
           ] as const
         ).map(([k, n]) => (
           <article key={k} className="service-card">
-            <strong className="text-3xl font-mono tabular-nums">{new Intl.NumberFormat(locale).format(n)}</strong>
+            <strong className="text-3xl font-mono tabular-nums">
+              {new Intl.NumberFormat(locale).format(n)}
+            </strong>
             <h2>{t(k)}</h2>
           </article>
         ))}

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFixHub24 } from "./context";
-import { PageShell, PageTop, Notice } from "./shared";
+import { AuthSkeleton, PageShell, PageTop, Notice } from "./shared";
 import { DemoRolePage } from "./demo-pages";
 import {
   resolveApiSession,
@@ -45,9 +45,7 @@ export function AccountPage({ page = "profile" }: { page?: string }) {
         <main id="main" className="wrap">
           <PageTop title={t("customer")} />
           {session === "checking" ? (
-            <p role="status" aria-live="polite">
-              {t("checkingAccess")}
-            </p>
+            <AuthSkeleton label={t("checkingAccess")} />
           ) : session.mode === "unauthenticated" ? (
             <Notice warning>
               <Link to="/sign-in">{t("signin")}</Link>
@@ -420,7 +418,7 @@ function DeletionRequestGate() {
     return (
       <PageShell functionalPreview>
         <main id="main" className="wrap">
-          <p role="status">{locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading account status…"}</p>
+          <AuthSkeleton label={locale === "te-IN" ? "లోడ్ అవుతోంది…" : "Loading account status…"} />
         </main>
       </PageShell>
     );

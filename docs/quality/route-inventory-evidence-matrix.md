@@ -22,9 +22,9 @@ manual screen-reader or launch readiness.
 - Direct visual-baseline reference: **39**
 - Direct accessibility-spec reference: **71**
 - Direct browser-journey / preview-smoke reference: **14**
-- Direct unit/component-test reference: **23**
-- At least one direct reference beyond the responsive sweep: **85**
-- Responsive sweep only (no direct reference): **129**
+- Direct unit/component-test reference: **26**
+- At least one direct reference beyond the responsive sweep: **84**
+- Responsive sweep only (no direct reference): **130**
 
 ## Matrix
 
@@ -101,7 +101,7 @@ manual screen-reader or launch readiness.
 | `/app/service/$id` | customer-app | `src/routes/app_.service.$id.tsx` | fixture | — | — | — | — |
 | `/app/track/$id` | customer-app | `src/routes/app_.track.$id.tsx` | fixture | — | — | — | — |
 | `/cancellation-policy` | public | `src/routes/cancellation-policy.tsx` | fixture+prod | — | yes | — | — |
-| `/categories` | public | `src/routes/categories.tsx` | fixture+prod | yes | yes | — | — |
+| `/categories` | public | `src/routes/categories.tsx` | fixture+prod | yes | yes | — | yes |
 | `/communications` | communications | `src/routes/communications.tsx` | fixture | — | — | — | — |
 | `/communications/conversation` | communications | `src/routes/communications_.conversation.tsx` | fixture | — | — | — | — |
 | `/communications/preferences` | communications | `src/routes/communications_.preferences.tsx` | fixture | — | — | — | — |
@@ -159,7 +159,7 @@ manual screen-reader or launch readiness.
 | `/locations/tanuku/$service` | public | `src/routes/locations_.tanuku_.$service.tsx` | fixture+prod | — | — | — | yes |
 | `/maintenance` | public | `src/routes/maintenance.tsx` | fixture+prod | — | — | — | — |
 | `/merchant` | provider | `src/routes/merchant.tsx` | fixture | yes | yes | yes | yes |
-| `/merchant-terms` | public | `src/routes/merchant-terms.tsx` | fixture+prod | — | yes | — | — |
+| `/merchant-terms` | public | `src/routes/merchant-terms.tsx` | fixture+prod | — | yes | — | yes |
 | `/merchant/analytics` | provider | `src/routes/merchant_.analytics.tsx` | fixture | yes | yes | — | — |
 | `/merchant/availability` | provider | `src/routes/merchant_.availability.tsx` | fixture | yes | yes | — | — |
 | `/merchant/calendar` | provider | `src/routes/merchant_.calendar.tsx` | fixture | — | — | — | — |
@@ -205,7 +205,7 @@ manual screen-reader or launch readiness.
 | `/partners/faq` | public | `src/routes/partners_.faq.tsx` | fixture+prod | — | yes | — | — |
 | `/phone-verification` | auth | `src/routes/phone-verification.tsx` | fixture+prod | — | — | — | — |
 | `/pricing` | public | `src/routes/pricing.tsx` | fixture+prod | yes | yes | — | — |
-| `/privacy` | public | `src/routes/privacy.tsx` | fixture+prod | — | yes | — | — |
+| `/privacy` | public | `src/routes/privacy.tsx` | fixture+prod | — | yes | — | yes |
 | `/refund-policy` | public | `src/routes/refund-policy.tsx` | fixture+prod | — | yes | — | — |
 | `/register` | auth | `src/routes/register.tsx` | fixture+prod | yes | yes | — | — |
 | `/reset-password` | auth | `src/routes/reset-password.tsx` | fixture+prod | — | — | — | — |
@@ -215,7 +215,7 @@ manual screen-reader or launch readiness.
 | `/service-areas` | public | `src/routes/service-areas.tsx` | fixture+prod | yes | yes | — | — |
 | `/service-unavailable` | public | `src/routes/service-unavailable.tsx` | fixture+prod | — | — | — | — |
 | `/services` | public | `src/routes/services.tsx` | fixture+prod | yes | yes | — | yes |
-| `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | — | yes |
+| `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | — | — |
 | `/services/$category/$service` | public | `src/routes/services_.$category_.$service.tsx` | fixture+prod | — | — | — | — |
 | `/session-expired` | auth | `src/routes/session-expired.tsx` | fixture+prod | — | — | — | — |
 | `/sign-in` | auth | `src/routes/sign-in.tsx` | fixture+prod | yes | yes | yes | yes |
@@ -242,5 +242,5 @@ manual screen-reader or launch readiness.
 | `/technician/unable-to-attend` | provider | `src/routes/technician_.unable-to-attend.tsx` | fixture | — | — | — | — |
 | `/technician/upcoming` | provider | `src/routes/technician_.upcoming.tsx` | fixture | yes | yes | — | — |
 | `/technician/work-photos` | provider | `src/routes/technician_.work-photos.tsx` | fixture | — | — | — | — |
-| `/terms` | public | `src/routes/terms.tsx` | fixture+prod | — | yes | — | — |
+| `/terms` | public | `src/routes/terms.tsx` | fixture+prod | — | yes | — | yes |
 | `/why-fixhub24` | public | `src/routes/why-fixhub24.tsx` | fixture+prod | — | yes | — | — |

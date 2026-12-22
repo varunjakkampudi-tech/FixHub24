@@ -36,6 +36,9 @@ describe("production boot refusal (api/config)", () => {
       runtimeConfigFromEnvironment({ ...productionEnv, NODE_ENV: "development" }),
     ).toThrow(/NODE_ENV=production/);
     expect(() => runtimeConfigFromEnvironment({ NODE_ENV: "staging" })).toThrow(/NODE_ENV/);
+    // Missing NODE_ENV must refuse boot, not silently default to development.
+    expect(() => runtimeConfigFromEnvironment({})).toThrow(/NODE_ENV is required/);
+    expect(() => runtimeConfigFromEnvironment({ NODE_ENV: "" })).toThrow(/NODE_ENV is required/);
   });
 
   it("refuses demo-stack variables in production", () => {

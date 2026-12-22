@@ -18,6 +18,8 @@ export type DispatchOptions = {
 export type DispatchSummary = {
   expiredOffers: number;
   redispatchedBookings: number;
+  /** Rounds with no eligible merchant yet; booking kept for the next pass. */
+  retriedBookings: number;
   newOffers: number;
   exhaustedBookings: number;
 };
@@ -158,7 +160,10 @@ export async function offerBookingToEligibleMerchants(
  * 1. expire pending offers past their deadline;
  * 2. re-dispatch offered bookings with no live offers to merchants not yet
  *    offered the booking (next round);
- * 3. close bookings that exhaust all rounds as cancelled/no-provider so the
+ * 3. a round that finds nobody eligible right now (everyone at capacity,
+ *    offline, or out of radius) is transient, not terminal: the round is
+ *    consumed and the booking stays 'offered' for the next pass;
+ * 4. close bookings that exhaust all rounds as cancelled/no-provider so the
  *    customer gets a terminal state instead of waiting forever.
  * Safe to run concurrently: bookings are locked FOR UPDATE SKIP LOCKED.
  */
@@ -172,6 +177,7 @@ export async function expireOffersAndRedispatch(
   const summary: DispatchSummary = {
     expiredOffers: 0,
     redispatchedBookings: 0,
+    retriedBookings: 0,
     newOffers: 0,
     exhaustedBookings: 0,
   };
@@ -228,6 +234,26 @@ export async function expireOffersAndRedispatch(
           entityType: "service_booking",
           entityId: booking.id,
           metadata: { round: booking.dispatch_round + 1, offers: created },
+        });
+      } else if (booking.dispatch_round < maxRounds) {
+        // Transient: no eligible merchant this round (capacity/offline).
+        // Consume the round and retry on the next pass instead of
+        // cancelling a booking that may match minutes later.
+        await client.query(
+          `UPDATE service_booking
+           SET dispatch_round = dispatch_round + 1, updated_at = clock_timestamp(),
+               version = version + 1
+           WHERE id = $1 AND status = 'offered' AND merchant_id IS NULL`,
+          [booking.id],
+        );
+        summary.retriedBookings += 1;
+        await writeAuditLog(client, {
+          actorId: null,
+          actorRole: "system",
+          action: "booking.dispatch_retry",
+          entityType: "service_booking",
+          entityId: booking.id,
+          metadata: { round: booking.dispatch_round + 1, offers: 0 },
         });
       } else {
         await client.query(

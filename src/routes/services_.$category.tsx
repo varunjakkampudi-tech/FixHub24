@@ -7,6 +7,8 @@ export const Route = createFileRoute("/services_/$category")({
     const service = launchService(params.category);
     const path = `/services/${params.category}`;
     return meta(service ? `${service.en} · Tanuku` : "Services · Category", !service, path, {
+      // Same Tanuku service content as the location page: consolidate there.
+      canonicalPath: service ? `/locations/tanuku/${params.category}` : undefined,
       description: service
         ? `తణుకులో ${service.te} · ${service.teDesc}. ${service.en} in Tanuku · ${service.desc}. Preparing to launch with verified providers; quote approved before work; cash on completion.`
         : undefined,

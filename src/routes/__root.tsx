@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -17,7 +18,7 @@ import { DEMO_MODE_ENABLED } from "../features/fixhub24/demo-mode";
 import { CookieConsentBanner } from "../features/fixhub24/cookie-consent";
 import { registerServiceWorker } from "../features/fixhub24/pwa";
 import { jsonLdScript, localBusinessSchema, organizationSchema } from "../features/fixhub24/seo";
-import { Suspense, lazy, useEffect } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
 // Toasts are never needed for first paint; load sonner after hydration so it
 // stays out of the entry bundle every public page downloads.
@@ -189,9 +190,36 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [announcement, setAnnouncement] = useState("");
+  const firstRender = useRef(true);
+
+  // SPA route changes must move focus and announce the new page, or
+  // keyboard/screen-reader users are left on a vanished link with no cue.
+  // First load is untouched (browser focus/scroll restoration wins).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>("#main h1");
+      const main = document.querySelector<HTMLElement>("#main");
+      const target = heading ?? main;
+      if (target) {
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+      setAnnouncement(document.title);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <div role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>

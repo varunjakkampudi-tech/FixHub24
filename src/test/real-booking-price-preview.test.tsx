@@ -22,6 +22,7 @@ vi.mock("@/features/fixhub24/api-client", () => ({
 
 vi.mock("@/features/fixhub24/shared", () => ({
   PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AuthSkeleton: ({ label }: { label: string }) => <p role="status">{label}</p>,
   PageTop: ({ title }: { title: string }) => <h1>{title}</h1>,
   Notice: ({ children }: { children: React.ReactNode }) => <div role="status">{children}</div>,
 }));
@@ -169,7 +170,13 @@ describe("customer booking price preview", () => {
         : implementation(path, options),
     );
     fireEvent.click(screen.getByRole("button", { name: "Book now" }));
-    for (const name of ["Full address", "Address label", "Locality / town", "Latitude", "Longitude"]) {
+    for (const name of [
+      "Full address",
+      "Address label",
+      "Locality / town",
+      "Latitude",
+      "Longitude",
+    ]) {
       expect(screen.getByLabelText(name)).toBeDisabled();
     }
     expect(screen.getByRole("radio", { name: /Home/ })).toBeDisabled();
@@ -539,6 +546,48 @@ describe("customer booking price preview", () => {
     } finally {
       if (originalGeolocation) Object.defineProperty(navigator, "geolocation", originalGeolocation);
       else Reflect.deleteProperty(navigator, "geolocation");
+    }
+  });
+
+  it("keeps the chosen category service and blocks past slots", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-12-22T18:30:00"));
+    try {
+      mocks.request.mockImplementation(async (path: string) => {
+        if (path === "/api/v1/services")
+          return {
+            items: [
+              { id: "10000000-0000-4000-8000-000000000002", name: "Plumbing repair", category: "plumbing", description: "Plumbing" },
+              { id: serviceId, name: "Electrical repair", category: "electrician", description: "Electrical" },
+            ],
+          };
+        if (path === "/api/v1/customer/addresses")
+          return { items: [{ id: addressId, label: "Home", address: "Private address", locality: "Tanuku", latitude: 16.75, longitude: 81.68 }] };
+        if (path.startsWith("/api/v1/customer/pricing-preview?"))
+          return { available: true, currency: "INR", paymentMethod: "cash_on_completion", minTotalPaise: 40000, maxTotalPaise: 40000, partsIncluded: false };
+        throw new Error(`Unexpected request: ${path}`);
+      });
+      render(
+        <FixHub24Provider>
+          <RealBookingPage />
+        </FixHub24Provider>,
+      );
+      // Draft default/chosen category is electrician, not list order.
+      expect(await screen.findByRole("radio", { name: "Electrical repair" })).toBeChecked();
+      expect(screen.getByRole("radio", { name: "Plumbing repair" })).not.toBeChecked();
+      // 17:00 today is already past at 18:30.
+      expect(screen.getByRole("button", { name: "Today evening" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Tomorrow morning" })).toBeEnabled();
+      const time = screen.getByLabelText(/Preferred time/);
+      fireEvent.change(time, { target: { value: "2026-12-22T17:00" } });
+      fireEvent.click(screen.getByRole("button", { name: "Book now" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(/at least 10 minutes/);
+      expect(time).toHaveAttribute("aria-invalid", "true");
+      expect(
+        mocks.request.mock.calls.some(([path]) => path === "/api/v1/customer/bookings"),
+      ).toBe(false);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

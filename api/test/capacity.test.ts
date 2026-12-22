@@ -6,6 +6,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  capacityEligibleJoinSql,
   createCapacityHandlers,
   getMerchantCapacity,
   hasCapacityForBooking,
@@ -311,5 +312,24 @@ describe("migration 018 merchant capacity", () => {
     expect(sql).toContain("max_daily_bookings integer NOT NULL DEFAULT 10");
     expect(sql).toContain("CHECK (max_daily_bookings BETWEEN 1 AND 200)");
     expect(sql).toContain("CHECK (max_daily_bookings >= max_concurrent_bookings)");
+  });
+});
+
+describe("capacity eligibility join (create/preview/rebook candidates)", () => {
+  it("filters both caps on the prospective service day", () => {
+    const sql = capacityEligibleJoinSql("$2::timestamptz");
+    expect(sql).toContain("cap.active_bookings < m.max_concurrent_bookings");
+    expect(sql).toContain("cap.day_bookings < m.max_daily_bookings");
+    expect(sql).toContain("COALESCE($2::timestamptz, clock_timestamp())");
+  });
+
+  it("is wired into booking create, price preview, and rebook candidate queries", async () => {
+    for (const file of ["../marketplace.ts", "../customer-data.ts"]) {
+      const source = await readFile(new URL(file, import.meta.url), "utf8");
+      expect(source, file).toContain("capacityEligibleJoinSql");
+    }
+    const marketplace = await readFile(new URL("../marketplace.ts", import.meta.url), "utf8");
+    // Both preview and create, not just one of them.
+    expect(marketplace.split("capacityEligibleJoinSql(").length - 1).toBe(2);
   });
 });

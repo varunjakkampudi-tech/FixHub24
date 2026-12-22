@@ -165,7 +165,14 @@ export function runtimeConfigFromEnvironment(
   environment: NodeJS.ProcessEnv = process.env,
 ): RuntimeConfig {
   const nodeEnv = environment.NODE_ENV;
-  if (nodeEnv !== undefined && !["development", "test", "production"].includes(nodeEnv))
+  // Required, never defaulted: a deploy that forgets NODE_ENV must refuse
+  // to boot rather than silently run with development-relaxed guards
+  // (insecure cookies, docs on, plaintext DB allowed).
+  if (nodeEnv === undefined || nodeEnv === "")
+    throw new Error(
+      'NODE_ENV is required; set it explicitly to "development", "test", or "production"',
+    );
+  if (!["development", "test", "production"].includes(nodeEnv))
     throw new Error('NODE_ENV must be "development", "test", or "production"');
 
   // FIXHUB24_ENVIRONMENT declares deployment intent independently of NODE_ENV

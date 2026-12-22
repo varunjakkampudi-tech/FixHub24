@@ -54,7 +54,8 @@ export function SosSupportAction({ bookingId }: { bookingId: string }) {
       {!open ? <Button className="mt-3" variant="outline" onClick={() => setOpen(true)}><LifeBuoy aria-hidden="true" className="mr-2 h-4 w-4" />{t("trustRequestUrgentHelp")}</Button> : (
         <div className="mt-3 space-y-3">
           <label className="block text-sm" htmlFor="sos-message">{t("trustWhatHappened")}</label>
-          <textarea id="sos-message" className="min-h-24 w-full rounded-md border bg-background p-3" maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <textarea id="sos-message" aria-describedby="sos-message-hint" className="min-h-24 w-full rounded-md border bg-background p-3" maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <p id="sos-message-hint" className="text-xs text-muted-foreground">{t("trustDescribeProblem")}</p>
           <Button disabled={message.trim().length < 10 || state === "busy"} onClick={() => void submit()}>{state === "busy" ? t("bookingSaving") : t("trustSendToSupport")}</Button>
           {state === "done" && <p role="status" className="text-sm">{t("trustSupportReceived")}</p>}
           {state === "error" && <p role="alert" className="text-sm">{t("trustSupportFailed")}</p>}
@@ -71,7 +72,9 @@ export function ReworkRequest({ booking, onRaised }: { booking: Booking; onRaise
   const [kind, setKind] = useState<"rework" | "warranty">("rework");
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
-  if (booking.status !== "completed") return null;
+  // After a successful raise the parent flips the booking to "disputed";
+  // keep the confirmation visible instead of unmounting it instantly.
+  if (booking.status !== "completed" && state !== "done") return null;
   async function submit() {
     if (message.trim().length < 10 || state === "busy") return;
     setState("busy");
@@ -87,7 +90,9 @@ export function ReworkRequest({ booking, onRaised }: { booking: Booking; onRaise
     <section className="mt-5 rounded-xl border p-4" aria-labelledby="rework-title">
       <h3 id="rework-title" className="flex items-center gap-2 font-semibold"><RotateCcw aria-hidden="true" className="h-5 w-5" />{t("trustProblemAfterWork")}</h3>
       <p className="mt-1 text-sm text-muted-foreground">{t("trustReworkHonest")}</p>
-      {!open ? <Button className="mt-3" variant="outline" onClick={() => setOpen(true)}>{t("trustRequestRework")}</Button> : (
+      {state === "done" ? (
+        <p role="status" className="mt-3 rounded-lg border p-3 text-sm font-medium">{t("trustReworkReceived")}</p>
+      ) : !open ? <Button className="mt-3" variant="outline" onClick={() => setOpen(true)}>{t("trustRequestRework")}</Button> : (
         <div className="mt-3 space-y-3">
           <fieldset><legend className="text-sm font-medium">{t("trustRequestType")}</legend>
             <div className="mt-2 flex gap-4">
@@ -95,9 +100,9 @@ export function ReworkRequest({ booking, onRaised }: { booking: Booking; onRaise
               <label className="flex items-center gap-2 text-sm"><input type="radio" name="rework-kind" checked={kind === "warranty"} onChange={() => setKind("warranty")} />{t("trustWarranty")}</label>
             </div></fieldset>
           <label className="block text-sm" htmlFor="rework-message">{t("trustDescribeProblem")}</label>
-          <textarea id="rework-message" className="min-h-24 w-full rounded-md border bg-background p-3" maxLength={1900} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <textarea id="rework-message" aria-describedby="rework-message-hint" className="min-h-24 w-full rounded-md border bg-background p-3" maxLength={1900} value={message} onChange={(e) => setMessage(e.target.value)} />
+          <p id="rework-message-hint" className="text-xs text-muted-foreground">{t("trustDescribeProblem")}</p>
           <Button disabled={message.trim().length < 10 || state === "busy"} onClick={() => void submit()}>{state === "busy" ? t("bookingSaving") : t("trustSubmitRequest")}</Button>
-          {state === "done" && <p role="status" className="text-sm">{t("trustReworkReceived")}</p>}
           {state === "error" && <p role="alert" className="text-sm">{t("trustReworkFailed")}</p>}
         </div>
       )}
@@ -110,7 +115,3 @@ export function InvoiceEmphasis() {
   return <p className="mt-3 flex items-start gap-2 text-sm"><FileText aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /><span>{t("trustInvoiceEmphasis")}</span></p>;
 }
 
-/** Sign-off code shown to customer to read out; not an OTP, labelled honestly. */
-export function signOffCode(bookingId: string) {
-  return bookingId.replace(/-/g, "").slice(-6).toUpperCase();
-}

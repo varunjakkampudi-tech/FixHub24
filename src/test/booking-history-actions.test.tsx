@@ -25,6 +25,7 @@ vi.mock("@/features/fixhub24/api-client", () => ({
 
 vi.mock("@/features/fixhub24/shared", () => ({
   PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  AuthSkeleton: ({ label }: { label: string }) => <p role="status">{label}</p>,
   PageTop: ({ title }: { title: string }) => <h1>{title}</h1>,
   Notice: ({ children, error }: { children: React.ReactNode; error?: boolean }) => (
     <div role={error ? "alert" : "status"}>{children}</div>
@@ -112,8 +113,14 @@ describe("booking history actions", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /approve price/i }));
     await waitFor(() => expect(mocks.request).toHaveBeenCalledTimes(3));
-    const first = mocks.request.mock.calls[1] as [string, RequestInit & { headers: Record<string, string> }];
-    const second = mocks.request.mock.calls[2] as [string, RequestInit & { headers: Record<string, string> }];
+    const first = mocks.request.mock.calls[1] as [
+      string,
+      RequestInit & { headers: Record<string, string> },
+    ];
+    const second = mocks.request.mock.calls[2] as [
+      string,
+      RequestInit & { headers: Record<string, string> },
+    ];
     expect(first[0]).toContain("/quote-approval");
     expect(JSON.parse(String(first[1].body))).toEqual({ confirm: true, quoteVersion: 3 });
     expect(first[1].headers["Idempotency-Key"]).toBeTruthy();
@@ -123,7 +130,9 @@ describe("booking history actions", () => {
   it("completion confirmation and rating submit post with idempotency keys", async () => {
     mocks.routerPath = `/customer/bookings/${booking.id}`;
     mocks.request
-      .mockResolvedValueOnce({ booking: { ...booking, status: "in_progress", customer_quote_accepted: true } })
+      .mockResolvedValueOnce({
+        booking: { ...booking, status: "in_progress", customer_quote_accepted: true },
+      })
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({ review: { rating: 4, comment: "Good work" } });
     renderHistory(true);

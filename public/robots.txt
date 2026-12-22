@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+# Public legal page whose path starts with the private /merchant prefix:
+# the Allow (longer match) wins over the Disallow below, so crawlers can
+# read its noindex directive instead of indexing the URL blind.
+Allow: /merchant-terms$
 Disallow: /admin
 Disallow: /merchant
 Disallow: /technician
@@ -14,6 +18,16 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /email-verification
 Disallow: /phone-verification
+Disallow: /session-expired
+Disallow: /account-pending
+Disallow: /account-suspended
+Disallow: /access-denied
+Disallow: /notification-preferences
+Disallow: /consent
+Disallow: /offline
+Disallow: /maintenance
+Disallow: /server-error
+Disallow: /service-unavailable
 Disallow: /search
 Disallow: /api/
 Disallow: /docs

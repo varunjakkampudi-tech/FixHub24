@@ -7,7 +7,16 @@ const databaseUrlSchema = z
   .refine((value) => {
     const protocol = new URL(value).protocol;
     return protocol === "postgres:" || protocol === "postgresql:";
-  }, "DATABASE_URL must use the postgres or postgresql protocol");
+  }, "DATABASE_URL must use the postgres or postgresql protocol")
+  .refine((value) => {
+    // Query parameters in a pg connection string (sslmode, host, options,
+    // application_name, ...) override the explicit pool config below, so a
+    // pasted provider URL could silently downgrade TLS or redirect the
+    // connection. Reject them all: TLS is DATABASE_SSL_MODE, the rest is
+    // fixed in databaseConfigFromEnvironment.
+    const parsed = new URL(value);
+    return parsed.search === "" && parsed.hash === "";
+  }, "DATABASE_URL must not contain query parameters or a fragment; use DATABASE_SSL_MODE for TLS");
 
 const positiveInteger = (fallback: number, maximum: number) =>
   z.coerce.number().int().min(1).max(maximum).default(fallback);

@@ -187,6 +187,26 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
   // Keep the newest message in view after load/send, without yanking the
   // scroll position while someone reads earlier history.
   const lastMessageId = messages[messages.length - 1]?.id;
+  // Announce only genuinely new incoming messages. Putting aria-live on
+  // the whole list re-reads the thread on load, refresh, and load-earlier.
+  const [announcement, setAnnouncement] = useState("");
+  const announcedRef = useRef<{ bookingId: string; lastId: string | null }>({
+    bookingId,
+    lastId: null,
+  });
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (announcedRef.current.bookingId !== bookingId) {
+      announcedRef.current = { bookingId, lastId: last?.id ?? null };
+      return;
+    }
+    if (!last || announcedRef.current.lastId === last.id) return;
+    const isFirstLoad = announcedRef.current.lastId === null;
+    announcedRef.current.lastId = last.id;
+    if (isFirstLoad || last.mine) return;
+    const label = last.mine ? t.you : t[last.senderRole];
+    setAnnouncement(`${label}: ${last.body.slice(0, 200)}`);
+  }, [messages, bookingId, t]);
   useEffect(() => {
     listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight });
   }, [lastMessageId]);
@@ -293,9 +313,11 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
         </Button>
       ) : null}
 
+      <div role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
       <ol
         ref={listRef}
-        aria-live="polite"
         aria-label={t.title}
         aria-busy={loading}
         className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto pr-1"

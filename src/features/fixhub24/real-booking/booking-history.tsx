@@ -12,7 +12,12 @@ import type { Booking } from "./types";
 import { RebookButton } from "../real-extras";
 import { BookingChat } from "../booking-chat";
 import { BookingPhotos } from "../booking-photos";
-import { InvoiceEmphasis, ReworkRequest, SosSupportAction, TechnicianIdentityCard, signOffCode } from "./booking-trust";
+import {
+  InvoiceEmphasis,
+  ReworkRequest,
+  SosSupportAction,
+  TechnicianIdentityCard,
+} from "./booking-trust";
 
 export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?: string }) {
   const { locale, t } = useFixHub24();
@@ -28,7 +33,13 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
   const loadKey = JSON.stringify([detail, id, te]);
   const loading = loadedKey !== loadKey;
   const [confirmComplete, setConfirmComplete] = useState(false);
-  const [confirmQuote, setConfirmQuote] = useState(false);
+  // Consent is for one exact quote version: if a refresh brings a revised
+  // quote (new version/prices), the checkbox must start unticked again.
+  const [consentedQuoteVersion, setConsentedQuoteVersion] = useState<string | null>(null);
+  const confirmQuote =
+    booking?.quote_version != null && consentedQuoteVersion === booking.quote_version;
+  const setConfirmQuote = (checked: boolean) =>
+    setConsentedQuoteVersion(checked ? (booking?.quote_version ?? null) : null);
   const [rating, setRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
@@ -330,10 +341,13 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                   <h3 id="quote-approval-title" className="font-semibold">
                     {t("bookingApproveThePriceBeforeWorkStarts")}
                   </h3>
-                  <p className="text-sm">{t("bookingThisApprovesTheDisplayedPriceIfA")}</p>
+                  <p id="quote-approval-detail" className="text-sm">
+                    {t("bookingThisApprovesTheDisplayedPriceIfA")}
+                  </p>
                   <label className="flex items-start gap-3 text-sm">
                     <input
                       type="checkbox"
+                      aria-describedby="quote-approval-detail"
                       checked={confirmQuote}
                       onChange={(event) => setConfirmQuote(event.target.checked)}
                     />
@@ -358,8 +372,6 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                   <h3 id="completion-confirmation-title" className="font-semibold">
                     {t("bookingHasTheServiceBeenCompleted")}
                   </h3>
-                  <p className="text-sm"><span className="font-medium">{t("trustSignOffCode")}: </span><span className="font-mono text-lg font-bold tracking-widest">{signOffCode(booking.id)}</span></p>
-                  <p className="text-xs text-muted-foreground">{t("trustSignOffHelp")}</p>
                   <label className="flex items-start gap-3 text-sm">
                     <input
                       type="checkbox"
@@ -519,8 +531,13 @@ export function RealBookingHistory({ detail = false }: { detail?: boolean; mode?
                   </div>
                 </section>
               )}
-              <ReworkRequest booking={booking} onRaised={() => setBooking({ ...booking, status: "disputed" })} />
-              {booking.status !== "completed" && booking.status !== "cancelled" && <SosSupportAction bookingId={booking.id} />}
+              <ReworkRequest
+                booking={booking}
+                onRaised={() => setBooking({ ...booking, status: "disputed" })}
+              />
+              {booking.status !== "completed" && booking.status !== "cancelled" && (
+                <SosSupportAction bookingId={booking.id} />
+              )}
               <div className="mt-4 flex gap-3">
                 <Button asChild variant="outline">
                   <Link to="/contact">{t("bookingContactSupport")}</Link>

@@ -1,4 +1,26 @@
 import type { ReactNode } from "react";
+import {
+  Activity,
+  BarChart3,
+  Bell,
+  Building2,
+  ClipboardList,
+  Grid2X2,
+  HeartPulse,
+  LayoutDashboard,
+  MapPin,
+  MessageSquare,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Store,
+  Truck,
+  UserRound,
+  Users,
+  Wallet,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageShell, PageTop, Notice } from "../shared";
@@ -6,6 +28,31 @@ import { adminLinks as links } from "./model";
 import { lt, type LocationKey } from "../location-copy";
 import type { Locale } from "../locales";
 import { DemoPersonaEntry, DemoPersonaSwitchLink } from "../demo-pages/shared";
+
+// Every rail link carries an icon: at tablet width the rail collapses to
+// icon-only (labels visually hidden), so a text-only link would be blank.
+const railIcons: Record<string, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  tracking: ClipboardList,
+  analytics: BarChart3,
+  logs: ScrollText,
+  health: HeartPulse,
+  communications: MessageSquare,
+  cities: MapPin,
+  categories: Grid2X2,
+  services: Wrench,
+  merchants: Store,
+  leads: Users,
+  dispatch: Truck,
+  users: UserRound,
+  technicians: ShieldCheck,
+  operations: Activity,
+  pricing: Wallet,
+  notifications: Bell,
+  support: Building2,
+  audit: ScrollText,
+  settings: Settings,
+};
 
 /** Page frame for registry admin: title, role gate, nav rail and search. */
 export function RegistryAdminShell({
@@ -49,18 +96,22 @@ export function RegistryAdminShell({
             {locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"}
           </p>
           <nav aria-label={t("dashboard")}>
-            {visibleLinks.map(([to, k]) => (
-              <Link
-                key={`${to}:${k}`}
-                to={to}
-                title={t(k)}
-                aria-label={t(k)}
-                aria-current={currentPage === k ? "page" : undefined}
-                className={currentPage === k ? "active" : ""}
-              >
-                <span>{t(k)}</span>
-              </Link>
-            ))}
+            {visibleLinks.map(([to, k]) => {
+              const Icon = railIcons[k] ?? LayoutDashboard;
+              return (
+                <Link
+                  key={`${to}:${k}`}
+                  to={to}
+                  title={t(k)}
+                  aria-label={t(k)}
+                  aria-current={currentPage === k ? "page" : undefined}
+                  className={currentPage === k ? "active" : ""}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{t(k)}</span>
+                </Link>
+              );
+            })}
             <DemoPersonaSwitchLink />
           </nav>
         </aside>
