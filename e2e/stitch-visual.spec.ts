@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Visual regression vs Stitch design screenshots (project
@@ -25,6 +25,12 @@ const cases = [
 for (const c of cases) {
   test(`stitch visual: ${c.name} (${c.route})`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "stitch diff runs once on chromium");
+    // Authentic Stitch reference PNGs are held locally, not in the repo;
+    // skip (e.g. in CI) when the reference for this case is absent.
+    test.skip(
+      !existsSync(join(process.cwd(), "e2e/stitch-reference", `${c.name}.png`)),
+      "stitch reference PNG absent (held locally); skipping",
+    );
     await page.setViewportSize({ width: c.width, height: c.height });
     await page.addInitScript(() => {
       localStorage.setItem("fixhub24-locale", "en-IN");
