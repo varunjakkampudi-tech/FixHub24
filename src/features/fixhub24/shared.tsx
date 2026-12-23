@@ -122,7 +122,7 @@ export function LocaleControl() {
       <Button
         variant="ghost"
         lang="en"
-        aria-label="EN English"
+        aria-label="English"
         aria-pressed={locale === "en-IN"}
         onClick={() => setLocale("en-IN")}
       >
@@ -132,7 +132,7 @@ export function LocaleControl() {
       <Button
         variant="ghost"
         lang="te"
-        aria-label="TE తెలుగు"
+        aria-label="తెలుగు"
         aria-pressed={locale === "te-IN"}
         onClick={() => setLocale("te-IN")}
       >
