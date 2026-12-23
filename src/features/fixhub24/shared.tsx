@@ -135,9 +135,7 @@ export function LocaleControl() {
         aria-label="తెలుగు"
         aria-pressed={locale === "te-IN"}
         onClick={() => setLocale("te-IN")}
-      >
-        TE
-      </Button>
+      >తెలుగు</Button>
     </div>
   );
 }
