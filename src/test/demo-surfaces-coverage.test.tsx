@@ -187,7 +187,16 @@ describe("communications demo pages", () => {
 
   it("inbox search filters messages by booking id", () => {
     wrap(<CommunicationsPage page="inbox" />, "sample-admin");
-    const search = screen.queryByRole("searchbox") ?? screen.queryByPlaceholderText(/search/i);
+    const search =
+      screen
+        .queryAllByRole("searchbox")
+        .find((el) =>
+          /cit|filter|inbox/i.test(
+            el.getAttribute("placeholder") ??
+              el.getAttribute("aria-label") ??
+              "",
+          ),
+        ) ?? null;
     if (search) {
       fireEvent.change(search, { target: { value: "no-such-booking-zzz" } });
       expect(document.body.textContent).not.toContain("SAMPLE-001");
@@ -239,7 +248,16 @@ describe("registry admin demo pages", () => {
     wrap(<RegistryAdmin page="cities" />, "sample-admin");
     const tanukuBefore = screen.getAllByText(/Tanuku/i).length;
     expect(tanukuBefore).toBeGreaterThan(0);
-    const search = screen.queryByRole("searchbox") ?? screen.queryByPlaceholderText(/search/i);
+    const search =
+      screen
+        .queryAllByRole("searchbox")
+        .find((el) =>
+          /cit|filter|inbox/i.test(
+            el.getAttribute("placeholder") ??
+              el.getAttribute("aria-label") ??
+              "",
+          ),
+        ) ?? null;
     if (search) {
       fireEvent.change(search, { target: { value: "zzzz-no-city" } });
       expect(screen.queryAllByText(/Tanuku/i).length).toBeLessThan(tanukuBefore);
