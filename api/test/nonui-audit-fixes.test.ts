@@ -36,7 +36,7 @@ type MockResponse = {
   locals: Record<string, unknown>;
   status(code: number): MockResponse;
   setHeader(name: string, value: string): MockResponse;
-  set(name: string, value: string): MockResponse;
+  set(headers: Record<string, string>): MockResponse;
   json(body: unknown): MockResponse;
 };
 type Call = { sql: string; values: unknown[] };
@@ -78,7 +78,7 @@ function mockResponse(auth?: { subjectId: string; roles: string[] }) {
       return response;
     },
     json(body: unknown) {
-      captured.jsonBody = body;
+      captured.jsonBody = body as MockJsonBody;
       return response;
     },
   };
