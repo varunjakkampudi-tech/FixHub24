@@ -126,7 +126,7 @@ export function LocaleControl() {
         aria-pressed={locale === "en-IN"}
         onClick={() => setLocale("en-IN")}
       >
-        EN
+        English
       </Button>
       <span aria-hidden="true">/</span>
       <Button
