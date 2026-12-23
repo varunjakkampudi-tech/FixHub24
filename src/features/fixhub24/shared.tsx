@@ -218,7 +218,7 @@ export function Header({
           </Link>
           <form
             role="search"
-            className="header-search"
+            className="header-search" aria-label="Site search"
             onSubmit={(e) => {
               e.preventDefault();
               void navigate({ to: "/search", search: { q: headerQuery } });
@@ -601,7 +601,7 @@ export function SearchBox({
   return (
     <form
       role="search"
-      className="search-box"
+      className="search-box" aria-label="Service search"
       onSubmit={(e) => {
         e.preventDefault();
         onSearch(value);
