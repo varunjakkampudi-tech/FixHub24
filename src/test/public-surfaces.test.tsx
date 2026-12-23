@@ -54,7 +54,7 @@ describe("public surfaces render production content", () => {
   it("services catalogue lists categories and filters by search", () => {
     wrap(<ServicesPage />);
     expect(screen.getAllByText(/plumbing/i).length).toBeGreaterThan(0);
-    const search = screen.getByRole("searchbox");
+    const search = screen.getByPlaceholderText("What do you need fixed?");
     fireEvent.change(search, { target: { value: "zzzz-no-match" } });
     fireEvent.submit(search.closest("form")!);
     expect(screen.queryByText(/plumbing/i)).not.toBeInTheDocument();

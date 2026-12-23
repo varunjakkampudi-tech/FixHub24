@@ -14,12 +14,12 @@ import { join } from "node:path";
 // drift, it does not claim pixel identity. Tighten budgets as routes
 // converge; never raise one without a screenshot review.
 const cases = [
-  { name: "home-desktop", route: "/", width: 1280, height: 750, budget: 60 },
-  { name: "home-mobile", route: "/", width: 390, height: 750, budget: 70 },
-  { name: "services-desktop", route: "/services", width: 1280, height: 800, budget: 49 },
-  { name: "signin-desktop", route: "/sign-in", width: 1280, height: 800, budget: 52 },
+  { name: "home-desktop", route: "/", width: 1280, height: 750, budget: 54 },
+  { name: "home-mobile", route: "/", width: 390, height: 750, budget: 68 },
+  { name: "services-desktop", route: "/services", width: 1280, height: 800, budget: 43 },
+  { name: "signin-desktop", route: "/sign-in", width: 1280, height: 800, budget: 42 },
   { name: "signin-mobile", route: "/sign-in", width: 390, height: 800, budget: 47 },
-  { name: "book-desktop", route: "/customer/book/new", width: 1280, height: 800, budget: 30 },
+  { name: "book-desktop", route: "/customer/book/new", width: 1280, height: 800, budget: 25 },
 ] as const;
 
 for (const c of cases) {

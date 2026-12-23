@@ -1,9 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
-  MapPin,
-  ShieldCheck,
-  ClipboardCheck,
   House,
   BriefcaseBusiness,
   Smartphone,
@@ -13,7 +10,6 @@ import technicianImage640 from "@/assets/fixhub24-technician-640.webp";
 import technicianImage960 from "@/assets/fixhub24-technician-960.webp";
 import technicianImage1024 from "@/assets/fixhub24-technician-1024.webp";
 import technicianImage1280 from "@/assets/fixhub24-technician-1280.webp";
-import { useEffect, useState } from "react";
 import { useFixHub24 } from "./context";
 import { useOptionalDemo } from "./demo-context";
 import { PageShell, SearchBox, CategoryGrid, Steps, Trust, Brand, CategoryIcon } from "./shared";
@@ -22,20 +18,6 @@ export function HomePage() {
   const demo = useOptionalDemo();
   const city = demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"));
   const navigate = useNavigate();
-  // Demo-only launch copy is loaded on demand so production visitors do not
-  // download the location copy module.
-  const [demoLaunchCopy, setDemoLaunchCopy] = useState<string | null>(null);
-  const launch = city?.launch;
-  useEffect(() => {
-    if (!demo) return;
-    let cancelled = false;
-    void import("./location-copy").then((m) => {
-      if (!cancelled) setDemoLaunchCopy(m.lt(launch === "planned" ? "planned" : "future", locale));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [demo, launch, locale]);
   return (
     <PageShell>
       <main id="main">
@@ -43,48 +25,48 @@ export function HomePage() {
           <div className="wrap hero-inner">
             <div className="hero-copy">
               <span className="eyebrow">
-                <MapPin size={12} className="text-orange" />
-                {t("local")}
+                <span className="eyebrow-dot" aria-hidden="true" />
+                {t("location")}, {t("state")}
               </span>
-              <h1>
-                {t("hero1")}
-                <br />
-                {t("hero2")} <em>{city?.names[locale] ?? t("hero3")}</em>
-              </h1>
-              <p className="hero-description">
-                {demo ? (demoLaunchCopy ?? t("preLaunchStrip")) : t("preLaunchStrip")}
-              </p>
-              <SearchBox onSearch={(q) => navigate({ to: "/search", search: { q } })} />
-              <div className="hero-booking">
-                {demo && (
-                  <Link className="text-link" to="/app">
-                    {t("appPreviewLink")}
-                    <ArrowRight size={15} />
-                  </Link>
-                )}
-                <Button asChild className="hero-book-button">
-                  <Link to="/customer/book/new">
-                    {t("bookingBookNow")}
-                    <ArrowRight size={18} />
-                  </Link>
+              <div className="hero-title-row">
+                <h1>
+                  {t("hero1")}
+                  <br />
+                  {t("hero2")} <em>{city?.names[locale] ?? t("hero3")}</em>
+                </h1>
+                <Button asChild className="hero-book-now">
+                  <Link to="/customer/book/new">{t("bookingBookNow")}</Link>
                 </Button>
               </div>
-              <div className="hero-assurances">
-                <span>
-                  <ShieldCheck />
-                  {t("verification")}
-                </span>
-                <span>
-                  <ClipboardCheck />
-                  {t("pricing")}
-                </span>
-                <span>
-                  <MapPin />
-                  {t("localSupport")}
-                </span>
+              <SearchBox
+                locationLabel={city?.names[locale] ?? t("location")}
+                onSearch={(q) => navigate({ to: "/search", search: { q } })}
+              />
+              <div className="hero-chips">
+                {(
+                  [
+                    ["plumbing", locale === "te-IN" ? "ప్లంబర్" : "Plumber"],
+                    ["electrician", locale === "te-IN" ? "ఎలక్ట్రీషియన్" : "Electrician"],
+                    ["ac", locale === "te-IN" ? "ఏసీ మరమ్మతు" : "AC Repair"],
+                    ["appliances", locale === "te-IN" ? "ఉపకరణాల మరమ్మతు" : "Appliance Repair"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <Link key={id} to="/services/$category" params={{ category: id }}>
+                    {label}
+                  </Link>
+                ))}
               </div>
+              {demo && (
+                <Link className="text-link" to="/app">
+                  {t("appPreviewLink")}
+                  <ArrowRight size={15} />
+                </Link>
+              )}
             </div>
             <figure className="hero-frame">
+              <span className="hero-badge">
+                {t("location")}, {locale === "te-IN" ? "ఆం.ప్ర." : "AP"}
+              </span>
               <img
                 className="hero-photo"
                 src={technicianImage960}
@@ -96,10 +78,6 @@ export function HomePage() {
                 fetchPriority="high"
                 decoding="async"
               />
-              <figcaption className="hero-caption">
-                <span>{t("heroCaption")}</span>
-                <span>{t("photosIllustrative")}</span>
-              </figcaption>
             </figure>
           </div>
         </section>

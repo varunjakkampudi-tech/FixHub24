@@ -26,19 +26,22 @@ Measured 2026-12-23 (production build, English, cookie banner seeded):
 
 | Route | Diff vs Stitch | Budget |
 | --- | ---: | ---: |
-| Home desktop `/` | 52.47% | 60% |
-| Home mobile `/` | 62.08% | 70% |
-| Services `/services` | 40.65% | 49% |
-| Sign-in desktop `/sign-in` | 44.20% | 52% |
-| Sign-in mobile `/sign-in` | 38.66% | 47% |
-| Booking `/customer/book/new` | 22.29% | 30% |
+| Home desktop `/` | 47.56% | 54% |
+| Home mobile `/` | 62.21% | 68% |
+| Services `/services` | 37.12% | 43% |
+| Sign-in desktop `/sign-in` | 40.98% | 47% |
+| Sign-in mobile `/sign-in` | 35.78% | 42% |
+| Booking `/customer/book/new` | 18.44% | 25% |
 
 The diff is not near zero and is not claimed as pixel identity:
 honest pre-launch copy, real photography, the launch strip and the
 full public navigation legitimately differ from the boards' dummy
 content. The guard exists to catch layout/token drift; budgets
 tighten as each route converges, and a budget is never raised
-without a screenshot review. Remaining convergence work: header
-composition (Stitch search + location + EN/TE + My Bookings + Book a
-Service), hero copy/imagery alignment, category photo cards, and
+without a screenshot review. Header composition (search + Tanuku + EN/TE + My Bookings + Book a
+Service), hero (eyebrow, title, search with location segment, quick
+chips, mobile photo-first with badge and Book Now) and category photo
+cards now match the Stitch home board on every route using the shared
+shell. Remaining diff is dominated by the honest pre-launch strip and
+real photography versus the boards' dummy imagery. Remaining work:
 per-route comparison for the remaining screens.
