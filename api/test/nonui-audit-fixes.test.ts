@@ -21,6 +21,24 @@ import { createNotificationHandlers } from "../notifications";
 import { createOnboardingHandlers } from "../onboarding";
 import { runRetention, type RetentionPeriods } from "../retention";
 
+type MockJsonBody = {
+  error: { code: string };
+  preferences: {
+    whatsappVerified: boolean;
+    whatsappConsentActive: boolean;
+    whatsappEnabled: boolean;
+  };
+  formatVersion: number;
+  whatsappContact: unknown;
+  [section: string]: unknown;
+};
+type MockResponse = {
+  locals: Record<string, unknown>;
+  status(code: number): MockResponse;
+  setHeader(name: string, value: string): MockResponse;
+  set(name: string, value: string): MockResponse;
+  json(body: unknown): MockResponse;
+};
 type Call = { sql: string; values: unknown[] };
 type Responder = (
   sql: string,
@@ -43,9 +61,9 @@ function mockResponse(auth?: { subjectId: string; roles: string[] }) {
   const captured = {
     statusCode: 0,
     headers: {} as Record<string, string>,
-    jsonBody: undefined as any,
+    jsonBody: undefined as unknown as MockJsonBody,
   };
-  const response: any = {
+  const response: MockResponse = {
     locals: auth ? { auth } : {},
     status(code: number) {
       captured.statusCode = code;
@@ -64,7 +82,7 @@ function mockResponse(auth?: { subjectId: string; roles: string[] }) {
       return response;
     },
   };
-  return { response: response as Response, captured };
+  return { response: response as unknown as Response, captured };
 }
 
 function mockRequest(
