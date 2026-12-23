@@ -714,10 +714,10 @@ describe("paused merchant offers", () => {
 });
 
 describe("concurrent capacity counts only due work", () => {
-  it("active count is in_progress plus accepted/scheduled due today or overdue", () => {
+  it("active count is in_progress plus accepted/scheduled/disputed due today or overdue", () => {
     const sql = capacityCountsLateralSql("m.subject_id", "$2::date");
     expect(sql).toContain("cb.status = 'in_progress'");
-    expect(sql).toContain("cb.status IN ('accepted', 'scheduled')");
+    expect(sql).toContain("cb.status IN ('accepted', 'scheduled', 'disputed')");
     expect(sql).toContain("COALESCE(cb.scheduled_at, cb.created_at)");
     expect(sql).toContain("<= (clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date");
     // Daily cap still counts every status consuming the service day.

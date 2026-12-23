@@ -211,9 +211,7 @@ export function createAuthHandlers(
         },
       });
     }
-    return response
-      .status(202)
-      .json({ message: authMessages.sent[locale] });
+    return response.status(202).json({ message: authMessages.sent[locale] });
   }
 
   async function verifyCode(request: Request, response: Response) {
@@ -291,11 +289,26 @@ export function createAuthHandlers(
         });
       }
       // A merchant may have invited this email as a technician before the
-      // account existed; link those profiles and grant the technician role.
+      // account existed; link that profile and grant the technician role.
+      // technician_profile.subject_id is globally unique (one merchant per
+      // technician), so link only the earliest invite from a verified
+      // merchant and only when the subject has no technician profile yet:
+      // invites from several merchants must never fail sign-in with a
+      // unique violation, and a suspended merchant cannot confer the role.
       const linkedTechnicians = await client.query<{ merchant_id: string }>(
         `UPDATE technician_profile SET subject_id = $1, invited_email_normalized = NULL,
            updated_at = clock_timestamp()
-         WHERE invited_email_normalized = $2 AND subject_id IS NULL AND active = true
+         WHERE id = (
+           SELECT tp.id FROM technician_profile tp
+           JOIN merchant_profile mp ON mp.subject_id = tp.merchant_id
+             AND mp.verification_status = 'verified'
+           WHERE tp.invited_email_normalized = $2 AND tp.subject_id IS NULL
+             AND tp.active = true
+             AND NOT EXISTS (
+               SELECT 1 FROM technician_profile existing WHERE existing.subject_id = $1
+             )
+           ORDER BY tp.created_at, tp.id LIMIT 1
+         )
          RETURNING merchant_id`,
         [subject.rows[0].id, email],
       );

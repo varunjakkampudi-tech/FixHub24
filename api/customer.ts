@@ -8,7 +8,14 @@ import { inTransaction } from "./database.js";
 
 const profileInput = z
   .object({
-    displayName: z.string().trim().min(1).max(80).nullable().optional(),
+    displayName: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[^\u0000-\u001f\u007f-\u009f]+$/u)
+      .nullable()
+      .optional(),
     locale: z.enum(["en-IN", "te-IN"]).optional(),
   })
   .strict()
@@ -16,9 +23,27 @@ const profileInput = z
 
 const addressPatchInput = z
   .object({
-    label: z.string().trim().min(1).max(40).optional(),
-    address: z.string().trim().min(5).max(500).optional(),
-    locality: z.string().trim().min(2).max(120).optional(),
+    label: z
+      .string()
+      .trim()
+      .min(1)
+      .max(40)
+      .regex(/^[^\u0000-\u001f\u007f-\u009f]+$/u)
+      .optional(),
+    address: z
+      .string()
+      .trim()
+      .min(5)
+      .max(500)
+      .regex(/^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]*$/u)
+      .optional(),
+    locality: z
+      .string()
+      .trim()
+      .min(2)
+      .max(120)
+      .regex(/^[^\u0000-\u001f\u007f-\u009f]+$/u)
+      .optional(),
     latitude: z.number().min(-90).max(90).nullable().optional(),
     longitude: z.number().min(-180).max(180).nullable().optional(),
   })

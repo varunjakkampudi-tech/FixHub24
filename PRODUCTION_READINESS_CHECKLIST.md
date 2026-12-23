@@ -1,8 +1,15 @@
 # FixHub24 production readiness
 
+> **Superseded as the status register (2026-12-23):**
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) is the
+> current launch-status register (internal 99/100, overall 72/100, launch
+> NO-GO; manual screen-reader pass A11Y-01 is the only remaining internal
+> item). This file is preserved planning detail dated 2026-12-17; where
+> the two disagree, the production checklist governs.
+
 **HOLD · 17 December 2026** · Live release authority remains with the owner.
 
-This register governs completion tracking. Source matrices and the dated roadmap snapshot retain historical evidence. Local checks have deliberately narrow scope. A passed local check cannot close a real-world gate. Partial includes insufficient validation. A blocked decision does not prove missing code. Use Not Started only after confirming absence and Not Applicable only with an approved justification.
+This register preserves the 2026-12-17 planning detail. Source matrices and the dated roadmap snapshot retain historical evidence. Local checks have deliberately narrow scope. A passed local check cannot close a real-world gate. Partial includes insufficient validation. A blocked decision does not prove missing code. Use Not Started only after confirming absence and Not Applicable only with an approved justification.
 
 ## Evidence and maintenance
 

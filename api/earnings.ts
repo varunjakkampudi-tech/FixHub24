@@ -33,7 +33,8 @@ export type DateRange = {
 };
 
 const dateOnlyPattern = /^(\d{4})-(\d{2})-(\d{2})$/;
-const dateTimePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})$/;
+const dateTimePattern =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})$/;
 
 function parseDateBound(value: unknown, kind: "from" | "to"): Date | null | undefined {
   if (value === undefined) return null;
@@ -56,7 +57,21 @@ function parseDateBound(value: unknown, kind: "from" | "to"): Date | null | unde
     if (kind === "to") instant.setUTCDate(instant.getUTCDate() + 1);
     return instant;
   }
-  if (!dateTimePattern.test(text)) return undefined;
+  const dateTime = dateTimePattern.exec(text);
+  if (!dateTime) return undefined;
+  // Reject impossible calendar/clock values (2026-02-30, 24:00) that
+  // Date parsing would silently roll into a different bound.
+  const [, year, month, day, hour, minute, second] = dateTime;
+  const calendar = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (
+    calendar.getUTCFullYear() !== Number(year) ||
+    calendar.getUTCMonth() !== Number(month) - 1 ||
+    calendar.getUTCDate() !== Number(day) ||
+    Number(hour) > 23 ||
+    Number(minute) > 59 ||
+    (second !== undefined && Number(second) > 59)
+  )
+    return undefined;
   const instant = new Date(text);
   return Number.isNaN(instant.getTime()) ? undefined : instant;
 }

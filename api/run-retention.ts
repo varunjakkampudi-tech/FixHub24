@@ -2,6 +2,7 @@ import "dotenv/config";
 
 import { retentionPolicyGateFromEnvironment } from "./config.js";
 import { createDatabasePool } from "./database.js";
+import { photoStorageFromEnvironment } from "./photos.js";
 import { parseRetentionArgs, retentionPeriodsFromEnvironment, runRetention } from "./retention.js";
 
 /**
@@ -37,6 +38,7 @@ try {
       mode: args.mode,
       confirmPolicyVersion: args.confirmPolicyVersion,
       limit: args.limit,
+      photoStorage: photoStorageFromEnvironment(),
     });
     console.log(JSON.stringify(report, null, 2));
   } finally {

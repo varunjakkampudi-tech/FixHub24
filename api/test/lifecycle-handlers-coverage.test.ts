@@ -142,6 +142,17 @@ describe("lifecycle: reschedule and no-show", () => {
     const { app, sql } = mockApp("customer", (statement) => {
       if (statement.includes("FROM service_booking WHERE id = $1 AND customer_id = $2"))
         return { rows: [row] };
+      if (statement.includes("cap.active_bookings"))
+        return {
+          rows: [
+            {
+              max_concurrent_bookings: 3,
+              max_daily_bookings: 10,
+              active_bookings: 0,
+              day_bookings: 0,
+            },
+          ],
+        };
       if (statement.includes("reschedule_count = reschedule_count + 1")) return { rows: updated };
       return undefined;
     });

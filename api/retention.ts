@@ -4,6 +4,7 @@ import type { Pool, PoolClient } from "pg";
 import { writeAuditLog } from "./audit.js";
 import type { RetentionPolicyGate } from "./config.js";
 import { inTransaction } from "./database.js";
+import type { PhotoStorage } from "./photos.js";
 
 /**
  * Retention/erasure executor (CLI: api/run-retention.ts,
@@ -294,6 +295,8 @@ export type RetentionReport = {
     completed?: number;
     changedDuringRun?: number;
     rowsByTable?: Record<string, number>;
+    photoFilesDeleted?: number;
+    photoFileDeleteFailures?: number;
   };
 };
 
@@ -311,9 +314,18 @@ async function eraseSubject(
   client: PoolClient,
   candidate: ErasureCandidate,
   policyVersion: string,
-): Promise<Record<string, number>> {
+): Promise<{ rowsByTable: Record<string, number>; photoStorageKeys: string[] }> {
   const subjectId = candidate.subject_id;
   const oldEmail = candidate.email_normalized;
+  // Photo bytes live outside PostgreSQL; collect the keys (own uploads and
+  // photos on the subject's own bookings, which can show their home) so the
+  // caller can delete the files after this transaction commits.
+  const photoKeys = await client.query<{ storage_key: string }>(
+    `SELECT p.storage_key FROM booking_photo p
+     JOIN service_booking b ON b.id = p.booking_id
+     WHERE p.uploaded_by = $1 OR b.customer_id = $1`,
+    [subjectId],
+  );
   const statements: Array<[string, string, unknown[]]> = [
     // Email-keyed rows first, while the old address is still known here.
     [
@@ -346,6 +358,35 @@ async function eraseSubject(
       [subjectId],
     ],
     ["request_idempotency", "DELETE FROM request_idempotency WHERE subject_id = $1", [subjectId]],
+    // Newer personal records (migrations 014-017): chat, favourites, push
+    // subscriptions, and booking photos. Own chat bodies are scrubbed in
+    // place so the other participant's thread keeps its shape without the
+    // erased subject's words; photo rows go and files are deleted by the
+    // caller after commit (see photoStorageKeys).
+    [
+      "booking_chat_message",
+      `UPDATE booking_chat_message SET body = 'Deleted by privacy erasure.'
+       WHERE sender_id = $1 AND body <> 'Deleted by privacy erasure.'`,
+      [subjectId],
+    ],
+    ["booking_chat_read", "DELETE FROM booking_chat_read WHERE subject_id = $1", [subjectId]],
+    [
+      "customer_favourite_merchant",
+      "DELETE FROM customer_favourite_merchant WHERE customer_id = $1",
+      [subjectId],
+    ],
+    [
+      "customer_favourite_service",
+      "DELETE FROM customer_favourite_service WHERE customer_id = $1",
+      [subjectId],
+    ],
+    ["push_subscription", "DELETE FROM push_subscription WHERE subject_id = $1", [subjectId]],
+    [
+      "booking_photo",
+      `DELETE FROM booking_photo p USING service_booking b
+       WHERE b.id = p.booking_id AND (p.uploaded_by = $1 OR b.customer_id = $1)`,
+      [subjectId],
+    ],
     // Addresses referenced by a booking cannot be deleted (RESTRICT);
     // anonymise those, delete the rest.
     [
@@ -439,7 +480,7 @@ async function eraseSubject(
     entityId: candidate.request_id,
     metadata: { policyVersion, anonymised: true },
   });
-  return rowsByTable;
+  return { rowsByTable, photoStorageKeys: photoKeys.rows.map((row) => row.storage_key) };
 }
 
 export async function runRetention(
@@ -451,6 +492,8 @@ export async function runRetention(
     confirmPolicyVersion?: string;
     limit: number;
     now?: Date;
+    /** Photo byte storage; required to erase photo files, counted honestly when absent. */
+    photoStorage?: Pick<PhotoStorage, "delete"> | null;
   },
 ): Promise<RetentionReport> {
   const { gate, periods, mode, limit } = options;
@@ -529,6 +572,8 @@ export async function runRetention(
   report.erasure.completed = 0;
   report.erasure.changedDuringRun = 0;
   report.erasure.rowsByTable = {};
+  report.erasure.photoFilesDeleted = 0;
+  report.erasure.photoFileDeleteFailures = 0;
   for (const candidate of eligibleCandidates) {
     const outcome = await inTransaction(pool, async (client) => {
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
@@ -549,8 +594,22 @@ export async function runRetention(
       continue;
     }
     report.erasure.completed += 1;
-    for (const [table, count] of Object.entries(outcome))
+    for (const [table, count] of Object.entries(outcome.rowsByTable))
       report.erasure.rowsByTable[table] = (report.erasure.rowsByTable[table] ?? 0) + count;
+    // Files are deleted only after the erasure transaction has committed;
+    // a missing storage handle or a failed delete is counted, never hidden.
+    for (const key of outcome.photoStorageKeys) {
+      if (!options.photoStorage) {
+        report.erasure.photoFileDeleteFailures = (report.erasure.photoFileDeleteFailures ?? 0) + 1;
+        continue;
+      }
+      try {
+        await options.photoStorage.delete(key);
+        report.erasure.photoFilesDeleted = (report.erasure.photoFilesDeleted ?? 0) + 1;
+      } catch {
+        report.erasure.photoFileDeleteFailures = (report.erasure.photoFileDeleteFailures ?? 0) + 1;
+      }
+    }
   }
 
   // One run-summary audit row. Counts only: no subject ids, emails, or text.

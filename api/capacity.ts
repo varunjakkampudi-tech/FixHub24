@@ -78,12 +78,16 @@ function statusList(statuses: readonly string[]): string {
  * service day is its scheduled day, falling back to its creation day when it
  * was accepted without a schedule.
  */
-export function capacityCountsLateralSql(merchantIdExpr: string, targetDayExpr: string): string {
+export function capacityCountsLateralSql(
+  merchantIdExpr: string,
+  targetDayExpr: string,
+  excludeBookingIdExpr?: string,
+): string {
   return `JOIN LATERAL (
        SELECT
          count(*) FILTER (
            WHERE cb.status = 'in_progress'
-              OR (cb.status IN ('accepted', 'scheduled')
+              OR (cb.status IN ('accepted', 'scheduled', 'disputed')
                   AND ((COALESCE(cb.scheduled_at, cb.created_at))
                          AT TIME ZONE '${CAPACITY_TIME_ZONE}')::date
                       <= (clock_timestamp() AT TIME ZONE '${CAPACITY_TIME_ZONE}')::date)
@@ -95,6 +99,7 @@ export function capacityCountsLateralSql(merchantIdExpr: string, targetDayExpr: 
          )::int AS day_bookings
        FROM service_booking cb
        WHERE cb.merchant_id = ${merchantIdExpr}
+         ${excludeBookingIdExpr ? `AND cb.id <> ${excludeBookingIdExpr}` : ""}
      ) cap ON true`;
 }
 
@@ -107,9 +112,24 @@ export function capacityCountsLateralSql(merchantIdExpr: string, targetDayExpr: 
  * consume capacity, so acceptance still rechecks under the profile lock.
  */
 export function capacityEligibleJoinSql(instantExpr: string): string {
-  return `${capacityCountsLateralSql("m.subject_id", capacityTargetDaySql(instantExpr))}
-       AND cap.active_bookings < m.max_concurrent_bookings
+  const targetDay = capacityTargetDaySql(instantExpr);
+  return `${capacityCountsLateralSql("m.subject_id", targetDay)}
+       AND (cap.active_bookings < m.max_concurrent_bookings
+            OR ${targetDay} > (clock_timestamp() AT TIME ZONE '${CAPACITY_TIME_ZONE}')::date)
        AND cap.day_bookings < m.max_daily_bookings`;
+}
+
+/** True when the target instant falls on a later Asia/Kolkata service day. */
+export function isFutureServiceDay(
+  targetAt: Date | string | null | undefined,
+  now = new Date(),
+): boolean {
+  if (!targetAt) return false;
+  const target = targetAt instanceof Date ? targetAt : new Date(targetAt);
+  if (Number.isNaN(target.getTime())) return false;
+  const day = (instant: Date) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: CAPACITY_TIME_ZONE }).format(instant);
+  return day(target) > day(now);
 }
 
 /** SQL date expression for a target instant (NULL means today). */
@@ -120,9 +140,13 @@ export function capacityTargetDaySql(instantExpr: string): string {
 export function isWithinCapacity(
   limits: { maxConcurrentBookings: number; maxDailyBookings: number },
   counts: { activeBookings: number; dayBookings: number },
+  targetDayIsFuture = false,
 ): boolean {
+  // The concurrent cap governs work due today/overdue; a future-dated
+  // booking is governed by that day's daily cap only, so a merchant busy
+  // today can still take advance bookings for a later day.
   return (
-    counts.activeBookings < limits.maxConcurrentBookings &&
+    (targetDayIsFuture || counts.activeBookings < limits.maxConcurrentBookings) &&
     counts.dayBookings < limits.maxDailyBookings
   );
 }
@@ -134,7 +158,7 @@ type CapacityRow = {
   day_bookings: number | string;
 };
 
-function toCapacity(row: CapacityRow): MerchantCapacity {
+function toCapacity(row: CapacityRow, targetDayIsFuture = false): MerchantCapacity {
   const maxConcurrentBookings = Number(row.max_concurrent_bookings);
   const maxDailyBookings = Number(row.max_daily_bookings);
   const activeBookings = Number(row.active_bookings);
@@ -149,6 +173,7 @@ function toCapacity(row: CapacityRow): MerchantCapacity {
     hasCapacity: isWithinCapacity(
       { maxConcurrentBookings, maxDailyBookings },
       { activeBookings, dayBookings },
+      targetDayIsFuture,
     ),
   };
 }
@@ -162,16 +187,23 @@ export async function getMerchantCapacity(
   client: Pick<PoolClient, "query">,
   merchantId: string,
   targetAt?: Date | string | null,
+  excludeBookingId?: string | null,
 ): Promise<MerchantCapacity | null> {
   const result = await client.query<CapacityRow>(
     `SELECT m.max_concurrent_bookings, m.max_daily_bookings,
             cap.active_bookings, cap.day_bookings
      FROM merchant_profile m
-     ${capacityCountsLateralSql("m.subject_id", capacityTargetDaySql("$2::timestamptz"))}
+     ${capacityCountsLateralSql(
+       "m.subject_id",
+       capacityTargetDaySql("$2::timestamptz"),
+       excludeBookingId ? "$3::uuid" : undefined,
+     )}
      WHERE m.subject_id = $1`,
-    [merchantId, targetAt ?? null],
+    excludeBookingId
+      ? [merchantId, targetAt ?? null, excludeBookingId]
+      : [merchantId, targetAt ?? null],
   );
-  return result.rows.length ? toCapacity(result.rows[0]) : null;
+  return result.rows.length ? toCapacity(result.rows[0], isFutureServiceDay(targetAt)) : null;
 }
 
 /**
@@ -184,8 +216,9 @@ export async function hasCapacityForBooking(
   client: Pick<PoolClient, "query">,
   merchantId: string,
   scheduledAt?: Date | string | null,
+  excludeBookingId?: string | null,
 ): Promise<boolean> {
-  const capacity = await getMerchantCapacity(client, merchantId, scheduledAt);
+  const capacity = await getMerchantCapacity(client, merchantId, scheduledAt, excludeBookingId);
   return capacity?.hasCapacity ?? false;
 }
 

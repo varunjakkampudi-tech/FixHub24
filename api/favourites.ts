@@ -227,6 +227,9 @@ export function createFavouriteHandlers(pool: Pick<Pool, "connect">) {
           `SELECT created_at FROM ${table} WHERE customer_id = $1 AND ${column} = $2`,
           [actor.subjectId, targetId],
         );
+        // A concurrent delete can remove the row between the conflicting
+        // insert and this read; report it as not favourited, never 500.
+        if (!raced.rows.length) return { status: 404 as const };
         return {
           status: 200 as const,
           favouritedAt: raced.rows[0].created_at,

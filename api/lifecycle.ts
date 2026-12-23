@@ -7,6 +7,7 @@ import { actorOf, authRequired, invalidInput, notFound } from "./actor.js";
 import { writeAuditLog } from "./audit.js";
 import { inTransaction } from "./database.js";
 import { offerBookingToEligibleMerchants } from "./dispatch.js";
+import { hasCapacityForBooking } from "./capacity.js";
 import { writeInboxNotification } from "./notifications.js";
 import { pageTotal, paginated, parsePagination } from "./pagination.js";
 import { bookingQuoteHash } from "./quote.js";
@@ -281,9 +282,28 @@ export function createLifecycleHandlers(
       const current = booking.rows[0];
       if (!["offered", "accepted", "scheduled"].includes(current.status))
         return { status: 409, code: "BOOKING_STATE_CONFLICT" };
+      if (current.merchant_id) {
+        // Rescheduling into a day must respect that day's capacity, under
+        // the same merchant-profile lock acceptance uses, excluding this
+        // booking's own slot; otherwise a full day can be overbooked and a
+        // concurrent acceptance for the last slot races this move.
+        await client.query(
+          "SELECT subject_id FROM merchant_profile WHERE subject_id = $1 FOR UPDATE",
+          [current.merchant_id],
+        );
+        const capacityOk = await hasCapacityForBooking(
+          client,
+          current.merchant_id,
+          parsed.data.scheduledAt,
+          id.data,
+        );
+        if (!capacityOk) return { status: 409, code: "MERCHANT_AT_CAPACITY" };
+      }
       const updated = await client.query<{ scheduled_at: Date; reschedule_count: number }>(
         `UPDATE service_booking
          SET scheduled_at = $2, reschedule_count = reschedule_count + 1,
+             no_show_reported_at = NULL, no_show_reported_by = NULL,
+             technician_accepted_at = NULL,
              updated_at = clock_timestamp(), version = version + 1
          WHERE id = $1 AND reschedule_count < 20
          RETURNING scheduled_at, reschedule_count`,
@@ -323,7 +343,13 @@ export function createLifecycleHandlers(
     });
     if (result.status !== 200)
       return response.status(result.status).json({
-        error: { code: result.code, message: "The booking could not be rescheduled." },
+        error: {
+          code: result.code,
+          message:
+            result.code === "MERCHANT_AT_CAPACITY"
+              ? "Your provider is fully booked that day. Choose another time."
+              : "The booking could not be rescheduled.",
+        },
       });
     return response.status(200).json({ booking: { id: id.data, scheduledAt: result.scheduledAt } });
   }
@@ -1036,6 +1062,15 @@ export function createLifecycleHandlers(
       const current = booking.rows[0];
       if (current.status === "in_progress") return { status: 200, code: "OK" };
       if (current.status !== "accepted") return { status: 409, code: "JOB_STATE_CONFLICT" };
+      // A suspended/rejected merchant's jobs must not start through the
+      // technician path either (merchant start and technician quote already
+      // enforce this).
+      const merchant = await client.query<{ verification_status: string }>(
+        "SELECT verification_status FROM merchant_profile WHERE subject_id = $1 FOR SHARE",
+        [current.merchant_id],
+      );
+      if (merchant.rows[0]?.verification_status !== "verified")
+        return { status: 403, code: "MERCHANT_NOT_ELIGIBLE" };
       if (
         !current.customer_quote_accepted_at ||
         !current.customer_accepted_quote_hash?.equals(bookingQuoteHash(current))
@@ -1081,15 +1116,20 @@ export function createLifecycleHandlers(
           message:
             result.code === "JOB_NOT_FOUND"
               ? "This assigned job was not found."
-              : result.code === "CUSTOMER_QUOTE_NOT_APPROVED"
-                ? "Wait for the customer to approve the current quote before starting."
-                : "Only an accepted job can be started.",
+              : result.code === "MERCHANT_NOT_ELIGIBLE"
+                ? "This provider is not currently eligible to start work."
+                : result.code === "CUSTOMER_QUOTE_NOT_APPROVED"
+                  ? "Wait for the customer to approve the current quote before starting."
+                  : "Only an accepted job can be started.",
         },
       });
     return response.status(200).json({ job: { id: id.data, status: "in_progress" } });
   }
 
-  type TechnicianBookingRow = BookingRow & { technician_accepted_at: Date | null };
+  type TechnicianBookingRow = BookingRow & {
+    technician_accepted_at: Date | null;
+    technician_id: string | null;
+  };
 
   async function assignedBooking(
     client: Parameters<Parameters<typeof inTransaction>[1]>[0],
@@ -1099,7 +1139,7 @@ export function createLifecycleHandlers(
     return client.query<TechnicianBookingRow>(
       `SELECT b.id, b.customer_id, b.merchant_id, b.service_id, b.status, b.scheduled_at,
               b.visit_price_paise, b.labor_estimate_paise, b.parts_estimate_paise, b.dispatch_round,
-              b.technician_accepted_at
+              b.technician_accepted_at, b.technician_id
        FROM service_booking b
        JOIN technician_profile t ON t.id = b.technician_id AND t.subject_id = $2 AND t.active = true
        WHERE b.id = $1 FOR UPDATE OF b`,
@@ -1130,7 +1170,7 @@ export function createLifecycleHandlers(
         title: "Technician confirmed",
         body: "The assigned technician confirmed your booking.",
         bookingId: id.data,
-        dedupeKey: `technician-accepted:${id.data}`,
+        dedupeKey: `technician-accepted:${id.data}:${current.technician_id ?? actor.subjectId}`,
       });
       if (current.merchant_id)
         await writeInboxNotification(client, {
@@ -1139,7 +1179,7 @@ export function createLifecycleHandlers(
           title: "Technician accepted a job",
           body: "The assigned technician confirmed the booking.",
           bookingId: id.data,
-          dedupeKey: `technician-accepted:${id.data}`,
+          dedupeKey: `technician-accepted:${id.data}:${current.technician_id ?? actor.subjectId}`,
         });
       await writeAuditLog(client, {
         actorId: actor.subjectId,

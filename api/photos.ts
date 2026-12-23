@@ -360,9 +360,21 @@ type PhotoRow = {
 type ParticipantRole = "customer" | "merchant" | "technician";
 
 function participantRoleOf(booking: BookingParticipantRow, actor: Actor): ParticipantRole | null {
-  if (booking.customer_id === actor.subjectId) return "customer";
-  if (booking.merchant_id !== null && booking.merchant_id === actor.subjectId) return "merchant";
-  if (booking.technician_subject_id !== null && booking.technician_subject_id === actor.subjectId)
+  // The session role must match the participant slot, as in booking chat:
+  // holding a different role for the same identity is not participation.
+  if (booking.customer_id === actor.subjectId && actor.roles.includes("customer"))
+    return "customer";
+  if (
+    booking.merchant_id !== null &&
+    booking.merchant_id === actor.subjectId &&
+    actor.roles.includes("merchant")
+  )
+    return "merchant";
+  if (
+    booking.technician_subject_id !== null &&
+    booking.technician_subject_id === actor.subjectId &&
+    actor.roles.includes("technician")
+  )
     return "technician";
   return null;
 }
@@ -426,7 +438,7 @@ export function createBookingPhotoHandlers(
     const result = await client.query<BookingParticipantRow>(
       `SELECT b.id, b.customer_id, b.merchant_id, t.subject_id AS technician_subject_id
        FROM service_booking b
-       LEFT JOIN technician_profile t ON t.id = b.technician_id
+       LEFT JOIN technician_profile t ON t.id = b.technician_id AND t.active = true
        WHERE b.id = $1${lock ? " FOR UPDATE OF b" : ""}`,
       [bookingId],
     );

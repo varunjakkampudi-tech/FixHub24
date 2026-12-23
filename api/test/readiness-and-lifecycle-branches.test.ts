@@ -150,7 +150,9 @@ describe("technician assignment and acceptance state conflicts (api/lifecycle.ts
         .expect(409);
       expect(result.body.error.code).toBe("JOB_STATE_CONFLICT");
       expect(sql.some((s) => s.includes("UPDATE service_booking SET technician_id"))).toBe(false);
-      expect(sql.some((s) => s.includes("FROM technician_profile"))).toBe(false);
+      expect(
+        sql.some((s) => s.includes("WHERE id = $1 AND merchant_id = $2 AND active = true")),
+      ).toBe(false);
     },
   );
 

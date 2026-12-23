@@ -210,7 +210,7 @@ describe("capacity eligibility helper", () => {
     const sql = calls[0].sql;
     expect(sql).toContain("JOIN LATERAL");
     expect(sql).toContain("cb.status = 'in_progress'");
-    expect(sql).toContain("cb.status IN ('accepted', 'scheduled')");
+    expect(sql).toContain("cb.status IN ('accepted', 'scheduled', 'disputed')");
     expect(sql).toContain("<= (clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date");
     expect(sql).toContain(
       "cb.status IN ('accepted', 'scheduled', 'in_progress', 'completed', 'disputed')",
@@ -287,7 +287,7 @@ describe("dispatch slot-capacity eligibility", () => {
     expect(candidateSql).toContain("cap.active_bookings < m.max_concurrent_bookings");
     expect(candidateSql).toContain("cap.day_bookings < m.max_daily_bookings");
     expect(candidateSql).toContain("cb.status = 'in_progress'");
-    expect(candidateSql).toContain("cb.status IN ('accepted', 'scheduled')");
+    expect(candidateSql).toContain("cb.status IN ('accepted', 'scheduled', 'disputed')");
     expect(candidateSql).toContain(
       "cb.status IN ('accepted', 'scheduled', 'in_progress', 'completed', 'disputed')",
     );
