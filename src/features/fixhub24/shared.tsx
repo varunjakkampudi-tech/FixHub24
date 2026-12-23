@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Suspense, lazy, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import {
   Home,
   Menu,
@@ -38,6 +38,19 @@ import { useOptionalDemo } from "./demo-context";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
 import { servicePhoto } from "./service-photos";
 import { useDialogFocusReturn } from "./dialog-focus";
+
+/** Hydration-safe viewport check: false during SSR/first paint, then tracks matchMedia. */
+export function useMobileNav(breakpoint: number) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [breakpoint]);
+  return mobile;
+}
 
 // Demo-only surfaces are lazy-loaded so production visitors never download
 // the demo controls, location picker, or the zod-backed location model.
