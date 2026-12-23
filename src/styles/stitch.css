@@ -107,7 +107,7 @@ td{padding:12px;border-top:1px solid var(--border)}
 .header-main{display:flex;align-items:center}
 .header-search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:#fff;height:44px;padding:0 12px;width:288px;flex:none;color:var(--muted-foreground)}
 .header-search input{border:0;min-height:0;height:42px;padding:0;flex:1;min-width:0}
-.header-search input:focus{outline:none}
+.header-search input:focus{outline:2px solid var(--orange-ink);outline-offset:-2px}
 .header-search:focus-within{outline:2px solid var(--orange-ink);outline-offset:1px}
 .header-actions{display:flex;align-items:center;gap:16px;margin-left:auto}
 .header-my-bookings{font-size:14px;font-weight:600;color:#1b1e23;white-space:nowrap}
