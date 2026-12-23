@@ -62,7 +62,7 @@ input:focus,select:focus,textarea:focus,.form-input:focus{border-color:#1b1e23;o
 .hero-description{font-size:16px;line-height:24px;color:var(--muted-foreground)}
 .search-box{display:flex;gap:0;background:#fff;border:1px solid #1b1e23;padding:0}
 .search-box input{flex:1;min-height:52px;border:0;padding-inline:12px}
-.search-box button{min-height:52px;background:var(--orange);color:#fff;padding-inline:24px;border:0}
+.search-box button{min-height:52px;background:var(--cta);color:#fff;padding-inline:24px;border:0}
 .search-box button:hover{background:var(--orange-ink)}
 .hero-frame{border:1px solid var(--border);background:#fff;margin:0}
 .hero-photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -94,7 +94,7 @@ input:focus,select:focus,textarea:focus,.form-input:focus{border-color:#1b1e23;o
 .workspace-rail{background:#1b1e23;color:#faf9f5;border-right:1px solid #44474c}
 .workspace-rail a{color:#c4c6cd;font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px}
 .workspace-rail a:hover{background:#30312e;color:#fff}
-.workspace-rail a.active,.workspace-rail a[aria-current="page"]{background:var(--orange);color:#fff}
+.workspace-rail a.active,.workspace-rail a[aria-current="page"]{background:var(--cta);color:#fff}
 .workspace-main{background:var(--background)}
 table{border:1px solid var(--border);background:#fff;font-size:14px}
 th{background:#f5f4f0;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px}
@@ -106,7 +106,7 @@ td{padding:12px;border-top:1px solid var(--border)}
 .empty-state{border-style:dashed;padding:32px;text-align:center;color:var(--muted-foreground)}
 .skeleton{background:#efeeea}
 .cookie-banner{border-top:2px solid #1b1e23}
-::selection{background:var(--orange);color:#fff}
+::selection{background:var(--cta);color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Convergence: header / hero / category exact to Stitch home board */
 .header-main{display:flex;align-items:center}
@@ -116,12 +116,12 @@ td{padding:12px;border-top:1px solid var(--border)}
 .header-search:focus-within{outline:2px solid var(--orange-ink);outline-offset:1px}
 .header-actions{display:flex;align-items:center;gap:16px;margin-left:auto}
 .header-my-bookings{font-size:14px;font-weight:600;color:#1b1e23;white-space:nowrap}
-.header-book{background:var(--orange);color:#fff;min-height:44px;padding:0 20px;display:inline-flex;align-items:center;font-weight:600;white-space:nowrap}
+.header-book{background:var(--cta);color:#fff;min-height:44px;padding:0 20px;display:inline-flex;align-items:center;font-weight:600;white-space:nowrap}
 .header-book:hover{background:var(--orange-ink)}
 .locale-control{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 6px}
 .locale-control button{min-height:42px;padding:0 6px}
 .mobile-menu{flex:none}
-.eyebrow-dot{width:8px;height:8px;background:var(--orange);flex:none}
+.eyebrow-dot{width:8px;height:8px;background:var(--cta);flex:none}
 .hero-inner{grid-template-columns:1fr 1.08fr}
 .hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
 .hero-title-row{display:flex;align-items:center;gap:16px}
@@ -151,7 +151,7 @@ td{padding:12px;border-top:1px solid var(--border)}
  .hero-copy{border:1px solid var(--border);border-top:0;background:#fff;padding:16px;gap:14px;width:100%}
  .eyebrow,.hero-chips,.search-box{display:none}
  .hero-title-row{width:100%;justify-content:space-between}
- .hero-book-now{display:inline-flex;background:var(--orange);color:#fff;min-height:48px;padding:0 20px;align-items:center;font-weight:600;flex:none}
+ .hero-book-now{display:inline-flex;background:var(--cta);color:#fff;min-height:48px;padding:0 20px;align-items:center;font-weight:600;flex:none}
  .category-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 }
 .header-main{height:auto;min-height:68px}
