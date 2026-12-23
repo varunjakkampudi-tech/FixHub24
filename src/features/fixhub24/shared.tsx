@@ -122,7 +122,7 @@ export function LocaleControl() {
       <Button
         variant="ghost"
         lang="en"
-        aria-label="English"
+        aria-label="EN English"
         aria-pressed={locale === "en-IN"}
         onClick={() => setLocale("en-IN")}
       >
@@ -132,7 +132,7 @@ export function LocaleControl() {
       <Button
         variant="ghost"
         lang="te"
-        aria-label="తెలుగు"
+        aria-label="TE తెలుగు"
         aria-pressed={locale === "te-IN"}
         onClick={() => setLocale("te-IN")}
       >
@@ -271,7 +271,7 @@ export function Header({
               size="icon"
               className="mobile-menu"
               onClick={() => setMenu(true)}
-              aria-label={t("menu")}
+              aria-label="Open navigation" aria-expanded={menu} aria-haspopup="dialog"
             >
               <Menu />
             </Button>
