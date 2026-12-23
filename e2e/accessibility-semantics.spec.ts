@@ -200,7 +200,7 @@ async function expectSemantics(page: Page, route: string, options: { ariaCurrent
   ).toEqual([]);
   if (options.ariaCurrent) {
     await expect(
-      page.locator('[aria-current="page"]').first(),
+      page.locator('[aria-current="page"]:visible').first(),
       `${route}: at least one visible element carries aria-current="page"`,
     ).toBeVisible();
   }

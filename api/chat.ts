@@ -39,7 +39,14 @@ const SENDABLE_STATUSES = new Set([
 
 const idInput = z.string().uuid();
 const messageInput = z
-  .object({ body: z.string().trim().min(1).max(CHAT_MESSAGE_MAX_LENGTH) })
+  .object({
+    body: z
+      .string()
+      .trim()
+      .min(1)
+      .max(CHAT_MESSAGE_MAX_LENGTH)
+      .regex(/^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]*$/u),
+  })
   .strict();
 
 type ParticipantRole = "customer" | "merchant" | "technician";

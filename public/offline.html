@@ -8,7 +8,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
       /* Theme A Workshop Precision: charcoal #1B1E23, safety orange
-         #FF5A00, warm off-white #FAF7F1, grid grey #E8E4DD. Self-contained
+         #fd5900, warm off-white #faf9f5, grid grey #E8E4DD. Self-contained
          on purpose: this page must render with no network at all. */
       * { box-sizing: border-box; }
       body {
@@ -18,7 +18,7 @@
         display: grid;
         place-items: center;
         padding: 1rem;
-        background: #faf7f1;
+        background: #faf9f5;
         color: #1b1e23;
         line-height: 1.65;
       }
@@ -27,9 +27,9 @@
         max-width: 28rem;
         background: #ffffff;
         border: 1px solid #1b1e23;
-        border-top: 4px solid #ff5a00;
-        border-radius: 16px;
-        box-shadow: 0 1px 2px rgb(27 30 35 / 0.05), 0 8px 24px rgb(27 30 35 / 0.06);
+        border-top: 4px solid #fd5900;
+        border-radius: 0;
+        box-shadow: none;
         padding: 2rem 1.75rem;
       }
       .brand {
@@ -37,7 +37,7 @@
         font-weight: 850;
         margin: 0 0 1.5rem;
       }
-      .brand span { border-bottom: 3px solid #ff5a00; padding-bottom: 2px; }
+      .brand span { border-bottom: 3px solid #fd5900; padding-bottom: 2px; }
       .icon {
         display: grid;
         place-items: center;
@@ -73,9 +73,9 @@
         text-decoration: none;
         cursor: pointer;
       }
-      .primary { background: #ff5a00; color: #1b1e23; }
-      .primary:hover { background: #1b1e23; color: #faf7f1; }
-      .secondary { background: #ffffff; color: #1b1e23; }
+      .primary { background: #fd5900; color: #ffffff; }
+      .primary:hover { background: #1b1e23; color: #faf9f5; }
+      .secondary { background: #ffffff; color: #ffffff; }
       .secondary:hover { background: #efede8; }
       a:focus-visible, button:focus-visible {
         outline: 3px solid #9a3412;

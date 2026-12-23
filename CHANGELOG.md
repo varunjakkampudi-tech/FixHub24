@@ -9,6 +9,34 @@ has been made, so there are no released versions yet. Entries before
 
 ## [Unreleased]
 
+### Fixed (non-UI code audit batch, 2026-12-23)
+
+- Technician invites from several merchants can no longer block sign-in;
+  only the earliest verified merchant's invite links, suspended merchants
+  cannot confer the technician role, and inviting an already-linked
+  technician returns a conflict instead of an error.
+- Role revocation now stops merchant accepting/offers and deactivates
+  technician profiles; granting admin/support ends existing sessions.
+- Future-dated bookings are governed by that day's daily capacity, not
+  today's concurrent cap; rescheduling checks capacity and clears stale
+  no-show/technician-acceptance state; merchant suspension no longer
+  deadlocks with an in-flight acceptance; a suspended merchant's jobs
+  cannot start through the technician path; re-assignment notifications
+  are no longer suppressed by dedupe keys.
+- Deactivated technicians lose booking-photo access; photo participation
+  requires the matching session role.
+- Privacy erasure now covers chat, favourites, push subscriptions, and
+  booking photos including stored files; the customer data export
+  (format version 2) includes chat, photo metadata, favourites,
+  notifications, disputes, and masked WhatsApp contact state.
+- Control characters in chat/profile/address/rebook text and impossible
+  earnings date-time bounds now return validation errors instead of
+  server errors or silently shifted ranges.
+- Status registers reconciled to internal 99/100, overall 72/100, launch
+  NO-GO, with the manual screen-reader pass (A11Y-01) as the only
+  remaining internal item.
+
+
 ### Added (feature completion + rc.1 polish, 2026-12-19)
 
 - Data export, rebook, public provider profiles/ratings, favourites,

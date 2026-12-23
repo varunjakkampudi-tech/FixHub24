@@ -639,12 +639,19 @@ describe("OpenAPI contract vs router", () => {
       [...((schemas[name].required as string[] | undefined) ?? [])].sort();
     expect(requiredOf("CustomerDataExport")).toEqual([
       "addresses",
+      "bookingPhotos",
       "bookings",
+      "chatMessages",
+      "disputes",
       "exportedAt",
+      "favouriteMerchants",
+      "favouriteServices",
       "formatVersion",
+      "notifications",
       "profile",
       "reviews",
       "supportTickets",
+      "whatsappContact",
     ]);
     expect(requiredOf("RebookResponse")).toEqual(["booking"]);
     expect(requiredOf("FavouritePage")).toEqual(["items", "pagination"]);

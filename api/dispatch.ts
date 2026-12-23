@@ -78,7 +78,9 @@ export async function offerBookingToEligibleMerchants(
      )}
      WHERE ms.service_id = $1 AND m.verification_status = 'verified' AND m.accepting_jobs = true
        AND m.subject_id <> (SELECT tb.customer_id FROM service_booking tb WHERE tb.id = $2)
-       AND cap.active_bookings < m.max_concurrent_bookings
+       AND (cap.active_bookings < m.max_concurrent_bookings
+            OR ${capacityTargetDaySql("(SELECT tb.scheduled_at FROM service_booking tb WHERE tb.id = $2)")}
+               > (clock_timestamp() AT TIME ZONE 'Asia/Kolkata')::date)
        AND cap.day_bookings < m.max_daily_bookings
        AND NOT EXISTS (
          SELECT 1 FROM booking_offer o

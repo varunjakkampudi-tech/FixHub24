@@ -363,9 +363,17 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
       );
       if (!updated.rows.length) return null;
       if (parsed.data.verificationStatus !== "verified") {
+        // SKIP LOCKED, as on the pause paths: an in-flight acceptance holds
+        // its offer row and waits on this profile row, so waiting on that
+        // offer here would deadlock. The acceptance rechecks verification
+        // under the profile lock and fails cleanly instead.
         await client.query(
           `UPDATE booking_offer SET status = 'cancelled', responded_at = clock_timestamp()
-           WHERE merchant_id = $1 AND status = 'pending'`,
+           WHERE id IN (
+             SELECT id FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'pending'
+             FOR UPDATE SKIP LOCKED
+           )`,
           [merchantId.data],
         );
       }
@@ -375,7 +383,12 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
         action: "merchant.verification_changed",
         entityType: "merchant_profile",
         entityId: merchantId.data,
-        metadata: { verificationStatus: parsed.data.verificationStatus, note: parsed.data.note },
+        // Audit metadata must never carry free text (it is exported); the
+        // note itself is not stored, only that one was supplied.
+        metadata: {
+          verificationStatus: parsed.data.verificationStatus,
+          noteSupplied: parsed.data.note.length > 0,
+        },
       });
       return merchantId.data;
     });
@@ -403,6 +416,15 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
         [parsed.data.subjectId, parsed.data.role, actor.subjectId],
       );
       if (inserted.rows.length) {
+        // Privilege elevation ends existing sessions, as admin bootstrap
+        // does: a session issued before the grant must not silently become
+        // privileged without a fresh email-code sign-in.
+        if (parsed.data.role === "admin" || parsed.data.role === "support") {
+          await client.query(
+            "UPDATE identity_session SET revoked_at = clock_timestamp() WHERE subject_id = $1 AND revoked_at IS NULL",
+            [parsed.data.subjectId],
+          );
+        }
         await writeAuditLog(client, {
           actorId: actor.subjectId,
           actorRole: "admin",
@@ -451,6 +473,34 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
         [parsed.data.subjectId, parsed.data.role],
       );
       if (!deleted.rows.length) return { status: 404, code: "ROLE_NOT_FOUND" };
+      // Role removal must also stop the profile-level effects that dispatch,
+      // public listing, and technician assignment read without checking
+      // identity_role: a de-roled merchant stops accepting and loses pending
+      // offers; a de-roled technician is deactivated so no new assignment
+      // can target them.
+      if (parsed.data.role === "merchant") {
+        await client.query(
+          `UPDATE merchant_profile SET accepting_jobs = false,
+             updated_at = clock_timestamp() WHERE subject_id = $1`,
+          [parsed.data.subjectId],
+        );
+        await client.query(
+          `UPDATE booking_offer SET status = 'cancelled', responded_at = clock_timestamp()
+           WHERE id IN (
+             SELECT id FROM booking_offer
+             WHERE merchant_id = $1 AND status = 'pending'
+             FOR UPDATE SKIP LOCKED
+           )`,
+          [parsed.data.subjectId],
+        );
+      }
+      if (parsed.data.role === "technician") {
+        await client.query(
+          `UPDATE technician_profile SET active = false,
+             updated_at = clock_timestamp() WHERE subject_id = $1`,
+          [parsed.data.subjectId],
+        );
+      }
       // Revoking a role ends existing sessions so access stops immediately.
       await client.query(
         "UPDATE identity_session SET revoked_at = clock_timestamp() WHERE subject_id = $1 AND revoked_at IS NULL",
@@ -701,6 +751,11 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
         [actor.subjectId],
       );
       if (!profile.rows.length) return { status: 404, code: "MERCHANT_NOT_FOUND" };
+      // Creating a technician grants the technician role, so it requires a
+      // verified merchant like every other merchant action; a suspended or
+      // rejected merchant must not confer roles.
+      if (profile.rows[0].verification_status !== "verified")
+        return { status: 403, code: "MERCHANT_NOT_ELIGIBLE" };
       // If the invited email already has an account, link it now and grant the
       // technician role; otherwise the link happens on first sign-in (auth.ts).
       let subjectId: string | null = null;
@@ -710,6 +765,15 @@ export function createOnboardingHandlers(pool: Pick<Pool, "connect">) {
           [input.email],
         );
         subjectId = subject.rows[0]?.id ?? null;
+        if (subjectId) {
+          // One technician profile per subject globally; a second merchant
+          // inviting an already-linked technician is a conflict, not a 500.
+          const existing = await client.query(
+            "SELECT id FROM technician_profile WHERE subject_id = $1",
+            [subjectId],
+          );
+          if (existing.rows.length) return { status: 409, code: "TECHNICIAN_EXISTS" };
+        }
       }
       const inserted = await client.query(
         `INSERT INTO technician_profile

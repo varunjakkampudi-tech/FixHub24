@@ -1,5 +1,14 @@
 # FixHub24 — Production checklist
 
+> **Current status — 2026-12-23:** internal **99/100**, overall **72/100**,
+> launch **NO-GO**. The only remaining internal item is the manual
+> screen-reader pass (A11Y-01 PARTIAL); automated accessibility checks do
+> not claim it. External gates remain: native Telugu sign-off, domain,
+> GST/entity, verified Tanuku merchants and pricing, WhatsApp Business,
+> Resend domain verification, legal self-approval, sales hire, pilot, and
+> the final launch decision. Percentages and evidence dated before
+> 2026-12-23 below are history and must not be quoted as current.
+
 Single honest launch-status register for the Tanuku web/PWA +
 cash-on-completion launch approved in the
 [owner production decision of 2026-12-17](governance/owner-production-decision-2026-12-17.md).
@@ -12,8 +21,7 @@ post-launch Phase 16). Breakdown: engineering ~90%, deployment/ops
 30–40%, wording/i18n 75–80%, repo standard 85–90%. Earlier ~82%
 figures below are dated history and must not be quoted as current.
 Last reconciled: **2026-12-21** (authenticated + tablet document-semantics coverage, `e2e/accessibility-semantics.spec.ts`); earlier reconciliation **2026-12-18** after phase 10A on `develop`, then
-updated the same day for the owner theme selection: **Muse Theme 2
-"Workshop Precision" selected 2026-12-18** (launch pack D-01 closed).
+updated the same day for the owner theme selection: **"Workshop Precision" selected 2026-12-18** (launch pack D-01 closed).
 Theme applied to all screens 2026-12-18 and verified: screenshots
 refreshed (6 demo-labelled), visual baselines regenerated (10),
 Playwright 142 passed exit 0 incl. axe 28 public + 41 authenticated
@@ -208,7 +216,7 @@ public launch (Phase 19) applies to the Tanuku web/PWA + COD scope.
 | 02    | Complete product requirements                     | PARTIAL     | SPECIFIED                            | Spec v1.3 + matrices exist; canonical wording terms recorded phase 6B; independent coverage review pending                                                                                                                                                                 |
 | 03    | System architecture & integration contracts       | PARTIAL     | CODED                                | Single PostgreSQL stack + OpenAPI implemented; API error catalogue (62 codes, 83/83 operations documented, phase 7); staging contract verification pending (DEP-03)                                                                                                        |
 | 04    | Journeys, state machines & notification flows     | PARTIAL     | UNIT-TESTED                          | Lifecycle/dispatch state machines tested; real-PostgreSQL proof in CI PASS 2026-12-18 (ENG-03, D-12); staging real-DB E2E still pending                                                                                                                                                                         |
-| 05    | Branding & design system                          | PARTIAL     | CODED (theme selected 2026-12-18)    | Muse Theme 2 "Workshop Precision" selected (D-01 closed), applied to all screens and verified 2026-12-18; brand decided 2026-12-18 (D-02: FixHub24 by Viswatra, palette/typography permanent, typographic wordmark, tagline decided — BRD-01); domain purchase remains an owner spend blocker                                                                    |
+| 05    | Branding & design system                          | PARTIAL     | CODED (theme selected 2026-12-18)    | "Workshop Precision" selected (D-01 closed), applied to all screens and verified 2026-12-18; brand decided 2026-12-18 (D-02: FixHub24 by Viswatra, palette/typography permanent, typographic wordmark, tagline decided — BRD-01); domain purchase remains an owner spend blocker                                                                    |
 | 06    | UI/UX screen specifications                       | PARTIAL     | BROWSER-TESTED                       | Real role workspaces wired; EN production copy audited phase 6B; Workshop Precision applied to all screens 2026-12-18, screenshot/axe/visual/Lighthouse verification passed; remaining not-available surfaces tracked in PRD rows                                          |
 | 07    | Lovable UI implementation                         | SUPERSEDED  | —                                    | Replaced by direct implementation per owner decision                                                                                                                                                                                                                       |
 | 08    | Frontend portability & mobile compatibility       | PARTIAL     | BROWSER-TESTED                       | Responsive PWA (manifest/service worker/offline page), Playwright chromium + mobile (182 listed; 142 passed exit 0 post-theme incl. axe/visual), Lighthouse performance 98–100 post-theme; real-device installability matrix pending                                                                                                          |
@@ -272,7 +280,7 @@ Breakdown unchanged from phase 9.
 | 10A I18N-01 closure                               | PASS    | Structural EN/TE completeness is test-enforced (locale-parity); translation quality stays BLOCKED as I18N-02                                                                                                                                                                                                                                     |
 | 10A asset provenance audit (BRD-03 internal part) | PASS    | [quality/asset-provenance-audit.md](quality/asset-provenance-audit.md); remainder external: owner rights confirmation for five source JPGs (D-03)                                                                                                                                                                                                |
 | 10A launch readiness pack                         | PASS    | [launch-readiness-pack.md](launch-readiness-pack.md): owner decisions D-01–D-14 (theme, brand, image rights, legal/GST, supply, pricing, Resend, WhatsApp, hosting/staging/drills, support, Telugu review, repo remote steps, pilot, final GO), each with exact next action, owner, unblocks and evidence to record, plus critical-path sequence |
-| Owner theme selection / UI redesign               | PASS    | Muse Theme 2 Workshop Precision selected + applied to all screens + verified 2026-12-18 (see Theme section below)                                                                                                                                                                                                                                |
+| Owner theme selection / UI redesign               | PASS    | Workshop Precision selected + applied to all screens + verified 2026-12-18 (see Theme section below)                                                                                                                                                                                                                                |
 | External launch blockers                          | BLOCKED | Unchanged — see D-02–D-14 in the launch pack                                                                                                                                                                                                                                                                                                     |
 
 ## Theme selection (2026-12-18)
@@ -284,7 +292,7 @@ external blockers unchanged.
 
 | Item                             | Status  | Evidence / remaining                                                                                                                                                                                                                                                  |
 | -------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-01 theme selection             | PASS    | Owner selected Muse Theme 2 "Workshop Precision" on 2026-12-18; the other presented options stay unbuilt                                                                                                                                                              |
+| D-01 theme selection             | PASS    | Owner selected "Workshop Precision" on 2026-12-18; the other presented options stay unbuilt                                                                                                                                                              |
 | UI redesign under selected theme | PASS    | Applied to public/auth/customer/merchant/technician/admin/demo 2026-12-18; screenshots refreshed, visual baselines regenerated, Playwright 142 passed exit 0 (axe incl.), Lighthouse perf 98–100, coverage 87.52% lines                                               |
 | Permanent brand identity (D-02)  | BLOCKED | Logo, tagline and domain still owner-open; selected palette is theme-only and does not close BRD-01                                                                                                                                                                   |
 | External launch blockers         | BLOCKED | Unchanged — legal/GST, verified merchants/pricing, Resend/WhatsApp activation, hosting/domain/secrets/staging, support staffing, native Telugu review, image rights, pilot, final GO (D-02–D-14); push/CI/branch-protection steps remain with the parent/owner (D-12) |

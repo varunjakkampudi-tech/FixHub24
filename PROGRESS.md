@@ -1,16 +1,13 @@
 # FixHub24 — Autonomous Execution and Progress Register
 
-> **2026-12-18 update:** latest evidence (Workshop Precision theme
-> applied/verified, coverage 87.52% lines, Lighthouse performance
-> 98–100, Playwright 142 passed exit 0 incl. axe 28 public + 41
-> authenticated routes, CI green incl. real-PostgreSQL integration
-> suite, decision delegation closing/deciding D-01–D-13 items,
-> runbooks/playbooks with drills NOT RUN) is reconciled in
-> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), which is
-> the current status register (~70% progress toward deployment-ready; 0% launch-ready / NO-GO,
-> readiness verification 2026-12-19; earlier ~82% superseded). Phase 01 exit remains open — zero
-> customer/merchant interviews claimed — and external blockers are
-> unchanged. Sections below are preserved history.
+> **2026-12-23 update:** internal **99/100**, overall **72/100**, launch
+> **NO-GO**; the only remaining internal item is the manual screen-reader
+> pass (A11Y-01 PARTIAL in
+> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), the current
+> status register). External gates (native Telugu sign-off, domain,
+> GST/entity, verified merchants/pricing, WhatsApp Business, Resend
+> domain, legal self-approval, sales hire, pilot, launch decision) remain
+> open. Earlier percentages below are preserved history.
 
 ## 0. Current status — 2026-12-17 (read this first)
 

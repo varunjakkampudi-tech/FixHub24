@@ -267,7 +267,7 @@ describe("customer data export", () => {
     );
     expect(res.headers["Cache-Control"]).toBe("no-store");
     const body = res.body as Record<string, unknown>;
-    expect(body.formatVersion).toBe(1);
+    expect(body.formatVersion).toBe(2);
     expect(body.profile).toMatchObject({
       id: subjectId,
       email: "user@example.test",
@@ -309,6 +309,10 @@ describe("customer data export", () => {
       bookings: 1,
       reviews: 1,
       supportTickets: 1,
+      chatMessages: 0,
+      bookingPhotos: 0,
+      notifications: 0,
+      disputes: 0,
     });
     expect(calls.some((c) => c.sql === "COMMIT")).toBe(true);
   });

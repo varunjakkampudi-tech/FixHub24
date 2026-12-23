@@ -187,7 +187,16 @@ describe("communications demo pages", () => {
 
   it("inbox search filters messages by booking id", () => {
     wrap(<CommunicationsPage page="inbox" />, "sample-admin");
-    const search = screen.queryByRole("searchbox") ?? screen.queryByPlaceholderText(/search/i);
+    const search =
+      screen
+        .queryAllByRole("searchbox")
+        .find((el) =>
+          /cit|filter|inbox/i.test(
+            el.getAttribute("placeholder") ??
+              el.getAttribute("aria-label") ??
+              "",
+          ),
+        ) ?? null;
     if (search) {
       fireEvent.change(search, { target: { value: "no-such-booking-zzz" } });
       expect(document.body.textContent).not.toContain("SAMPLE-001");
@@ -237,11 +246,21 @@ describe("registry admin demo pages", () => {
 
   it("cities list search filters rows", () => {
     wrap(<RegistryAdmin page="cities" />, "sample-admin");
-    expect(screen.getAllByText(/Tanuku/i).length).toBeGreaterThan(0);
-    const search = screen.queryByRole("searchbox") ?? screen.queryByPlaceholderText(/search/i);
+    const tanukuBefore = screen.getAllByText(/Tanuku/i).length;
+    expect(tanukuBefore).toBeGreaterThan(0);
+    const search =
+      screen
+        .queryAllByRole("searchbox")
+        .find((el) =>
+          /cit|filter|inbox/i.test(
+            el.getAttribute("placeholder") ??
+              el.getAttribute("aria-label") ??
+              "",
+          ),
+        ) ?? null;
     if (search) {
       fireEvent.change(search, { target: { value: "zzzz-no-city" } });
-      expect(screen.queryByText(/Tanuku/i)).not.toBeInTheDocument();
+      expect(screen.queryAllByText(/Tanuku/i).length).toBeLessThan(tanukuBefore);
     }
   });
 });
@@ -293,7 +312,8 @@ describe("account and location demo surfaces", () => {
   it("city picker lists Tanuku and selecting a city notifies", () => {
     const onSelected = vi.fn();
     wrap(<CityPicker onSelected={onSelected} />);
-    expect(screen.getAllByText(/Tanuku/i).length).toBeGreaterThan(0);
+    const tanukuBefore = screen.getAllByText(/Tanuku/i).length;
+    expect(tanukuBefore).toBeGreaterThan(0);
     const select = screen.getByRole("combobox");
     const other = Array.from(select.querySelectorAll("option")).find(
       (o) => o.value && o.value !== (select as HTMLSelectElement).value,

@@ -34,7 +34,12 @@ const rebookInput = z
     // alias because that is what createBooking uses.
     scheduledFor: scheduledTime.optional(),
     scheduledAt: scheduledTime.optional(),
-    note: z.string().trim().max(2000).optional(),
+    note: z
+      .string()
+      .trim()
+      .max(2000)
+      .regex(/^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]*$/u)
+      .optional(),
     addressId: z.string().uuid().optional(),
   })
   .strict()
@@ -148,6 +153,60 @@ export function createCustomerDataHandlers(
         [actor.subjectId],
       );
 
+      // Newer personal records (chat, photos, favourites, notifications,
+      // disputes, WhatsApp contact state) are part of the customer's data
+      // too. Explicit columns only: no storage keys, push endpoints/secrets,
+      // encrypted phone material, or other subjects' identifiers.
+      const chatMessages = await client.query(
+        `SELECT id, booking_id, sender_role, body, created_at
+         FROM booking_chat_message WHERE sender_id = $1
+         ORDER BY created_at ASC, id ASC`,
+        [actor.subjectId],
+      );
+      const bookingPhotos = await client.query(
+        `SELECT p.id, p.booking_id, p.content_type, p.byte_size,
+                p.original_filename, p.created_at,
+                (p.uploaded_by = $1) AS uploaded_by_you
+         FROM booking_photo p
+         JOIN service_booking b ON b.id = p.booking_id
+         WHERE p.uploaded_by = $1 OR b.customer_id = $1
+         ORDER BY p.created_at ASC, p.id ASC`,
+        [actor.subjectId],
+      );
+      const favouriteMerchants = await client.query(
+        `SELECT f.merchant_id, m.business_name, f.created_at
+         FROM customer_favourite_merchant f
+         JOIN merchant_profile m ON m.subject_id = f.merchant_id
+         WHERE f.customer_id = $1 ORDER BY f.created_at ASC, f.merchant_id ASC`,
+        [actor.subjectId],
+      );
+      const favouriteServices = await client.query(
+        `SELECT f.service_id, s.slug AS service_slug, s.name AS service_name, f.created_at
+         FROM customer_favourite_service f
+         JOIN service_catalog s ON s.id = f.service_id
+         WHERE f.customer_id = $1 ORDER BY f.created_at ASC, f.service_id ASC`,
+        [actor.subjectId],
+      );
+      const notifications = await client.query(
+        `SELECT id, event_type, title, body, booking_id, read_at, created_at
+         FROM user_notification WHERE subject_id = $1
+         ORDER BY created_at ASC, id ASC`,
+        [actor.subjectId],
+      );
+      const disputes = await client.query(
+        `SELECT id, booking_id, category, description, status, resolution,
+                resolved_at, created_at, updated_at
+         FROM booking_dispute WHERE raised_by = $1
+         ORDER BY created_at ASC, id ASC`,
+        [actor.subjectId],
+      );
+      const whatsappContact = await client.query(
+        `SELECT phone_last_four, phone_verified_at, consent_granted_at,
+                consent_policy_version, consent_revoked_at, updated_at
+         FROM whatsapp_contact WHERE subject_id = $1`,
+        [actor.subjectId],
+      );
+
       const profileRow = profile.rows[0] as Record<string, unknown>;
       const responsesByTicket = new Map<string, unknown[]>();
       for (const row of supportResponses.rows as Array<Record<string, unknown>>) {
@@ -158,7 +217,7 @@ export function createCustomerDataHandlers(
       }
       const body = {
         exportedAt: exportedAt.toISOString(),
-        formatVersion: 1,
+        formatVersion: 2,
         profile: {
           id: profileRow.id,
           email: profileRow.email_normalized,
@@ -186,6 +245,13 @@ export function createCustomerDataHandlers(
           ...row,
           responses: responsesByTicket.get(String(row.id)) ?? [],
         })),
+        chatMessages: chatMessages.rows,
+        bookingPhotos: bookingPhotos.rows,
+        favouriteMerchants: favouriteMerchants.rows,
+        favouriteServices: favouriteServices.rows,
+        notifications: notifications.rows,
+        disputes: disputes.rows,
+        whatsappContact: whatsappContact.rows[0] ?? null,
       };
       await writeAuditLog(client, {
         actorId: actor.subjectId,
@@ -198,6 +264,10 @@ export function createCustomerDataHandlers(
           bookings: body.bookings.length,
           reviews: body.reviews.length,
           supportTickets: body.supportTickets.length,
+          chatMessages: body.chatMessages.length,
+          bookingPhotos: body.bookingPhotos.length,
+          notifications: body.notifications.length,
+          disputes: body.disputes.length,
         },
       });
       return body;

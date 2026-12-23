@@ -121,7 +121,13 @@ export function createNotificationHandlers(pool: Pick<Pool, "connect">) {
          WHERE subject_id = $1 AND ($2::boolean = false OR read_at IS NULL)`,
         [actor.subjectId, unreadOnly.data === "true"],
       );
-      const page = paginated(result.rows, pagination, total);
+      const page = paginated(
+        (result.rows as Array<Record<string, unknown>>).map(
+          ({ unread_count: _unreadCount, ...row }) => row,
+        ),
+        pagination,
+        total,
+      );
       // The unread subquery rides on page rows; an empty page (offset beyond
       // the end, or unreadOnly with only read items) must not report 0 unread.
       let unreadCount =
@@ -196,12 +202,14 @@ export function createNotificationHandlers(pool: Pick<Pool, "connect">) {
     const parsed = preferenceInput.safeParse(request.body);
     if (!parsed.success) return invalidInput(response);
     const result = await inTransaction(pool, async (client) => {
-      const consent = await client.query<{ consent_active: boolean }>(
-        `SELECT (phone_verified_at IS NOT NULL AND consent_revoked_at IS NULL) AS consent_active
+      const consent = await client.query<{ consent_active: boolean; verified: boolean }>(
+        `SELECT (phone_verified_at IS NOT NULL AND consent_revoked_at IS NULL) AS consent_active,
+                (phone_verified_at IS NOT NULL) AS verified
          FROM whatsapp_contact WHERE subject_id = $1 FOR SHARE`,
         [actor.subjectId],
       );
       const consentActive = consent.rows[0]?.consent_active === true;
+      const whatsappVerified = consent.rows[0]?.verified === true;
       if (parsed.data.whatsappEnabled && !consentActive) return { status: 409 as const, row: null };
       const saved = await client.query<PreferenceRow>(
         `INSERT INTO notification_preference (subject_id, email_enabled, whatsapp_enabled)
@@ -211,9 +219,15 @@ export function createNotificationHandlers(pool: Pick<Pool, "connect">) {
                whatsapp_enabled = EXCLUDED.whatsapp_enabled,
                updated_at = clock_timestamp()
          RETURNING email_enabled, whatsapp_enabled,
-                   $4::boolean AS whatsapp_verified,
+                   $5::boolean AS whatsapp_verified,
                    $4::boolean AS whatsapp_consent_active`,
-        [actor.subjectId, parsed.data.emailEnabled, parsed.data.whatsappEnabled, consentActive],
+        [
+          actor.subjectId,
+          parsed.data.emailEnabled,
+          parsed.data.whatsappEnabled,
+          consentActive,
+          whatsappVerified,
+        ],
       );
       await writeAuditLog(client, {
         actorId: actor.subjectId,

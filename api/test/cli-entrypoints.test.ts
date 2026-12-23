@@ -192,6 +192,7 @@ describe("CLI entrypoints", () => {
           mode: "dry-run",
           confirmPolicyVersion: undefined,
           limit: 100,
+          photoStorage: null,
         },
       ],
     ]);

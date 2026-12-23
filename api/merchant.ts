@@ -306,7 +306,7 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
           },
         };
         await client.query(
-          "UPDATE booking_offer SET status = 'cancelled', responded_at = clock_timestamp() WHERE id = $1 AND status = 'pending'",
+          "UPDATE booking_offer SET status = 'cancelled', responded_at = clock_timestamp() WHERE id = $1 AND status IN ('pending', 'accepted')",
           [offerId.data],
         );
         await client.query(
@@ -326,7 +326,7 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
           randomUUID(),
           current.booking_id,
           JSON.stringify({ bookingId: current.booking_id }),
-          `booking-accepted:${current.booking_id}`,
+          `booking-accepted:${current.booking_id}:${merchantId}`,
         ],
       );
       await writeBookingCustomerNotification(client, {
@@ -334,7 +334,7 @@ export function createMerchantHandlers(pool: Pick<Pool, "connect">) {
         title: "Provider assigned",
         body: "A provider accepted your request.",
         bookingId: current.booking_id,
-        dedupeKey: `booking-accepted:${current.booking_id}`,
+        dedupeKey: `booking-accepted:${current.booking_id}:${merchantId}`,
       });
       await writeAuditLog(client, {
         actorId: merchantId,

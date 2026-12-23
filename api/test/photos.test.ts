@@ -145,7 +145,18 @@ function fixture(storage: PhotoStorage | null, options?: { maxPhotosPerBooking?:
   app.use(express.json({ limit: "8mb", strict: true }));
   app.use((req, res, next) => {
     const subjectId = req.header("x-test-subject");
-    if (subjectId) res.locals.auth = { subjectId, roles: [] };
+    if (subjectId)
+      res.locals.auth = {
+        subjectId,
+        roles:
+          subjectId === customer
+            ? ["customer"]
+            : subjectId === merchant
+              ? ["merchant"]
+              : subjectId === technician
+                ? ["technician"]
+                : ["customer"],
+      };
     next();
   });
   app.post("/api/v1/bookings/:bookingId/photos", handlers.uploadBookingPhoto);

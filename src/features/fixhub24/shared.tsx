@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import {
   Home,
@@ -36,22 +36,24 @@ import { useFixHub24 } from "./context";
 import { categories, type MessageKey } from "./locales";
 import { useOptionalDemo } from "./demo-context";
 import { DEMO_MODE_ENABLED } from "./demo-mode";
+import { servicePhoto } from "./service-photos";
 import { useDialogFocusReturn } from "./dialog-focus";
 
-// Demo-only surfaces are lazy-loaded so production visitors never download
-// the demo controls, location picker, or the zod-backed location model.
-export function useMobileNav(maxWidth = 899) {
+/** Hydration-safe viewport check: false during SSR/first paint, then tracks matchMedia. */
+export function useMobileNav(breakpoint: number) {
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
-    const query = window.matchMedia(`(max-width: ${maxWidth}px)`);
-    const onChange = () => setMobile(query.matches);
-    onChange();
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, [maxWidth]);
+    const media = window.matchMedia(`(max-width: ${breakpoint}px)`);
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [breakpoint]);
   return mobile;
 }
 
+// Demo-only surfaces are lazy-loaded so production visitors never download
+// the demo controls, location picker, or the zod-backed location model.
 const DemoControls = lazy(() =>
   import("./demo-controls").then((m) => ({ default: m.DemoControls })),
 );
@@ -72,8 +74,15 @@ const DemoCategoryGrid = lazy(async () => {
               className="category-link"
               key={c.id}
             >
-              <CategoryIcon id={c.id} />
-              <span>{c.names[locale]}</span>
+              {servicePhoto(c.id) ? (
+                <img src={servicePhoto(c.id)} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <CategoryIcon id={c.id} />
+              )}
+              <span className="category-card-label">
+                {c.names[locale]}
+                <ArrowRight size={18} aria-hidden="true" />
+              </span>
             </Link>
           ))}
         </div>
@@ -112,16 +121,6 @@ export function LocaleControl() {
     <div className="locale-control" role="group" aria-label="భాష / Language">
       <Button
         variant="ghost"
-        lang="te"
-        aria-label="తెలుగు"
-        aria-pressed={locale === "te-IN"}
-        onClick={() => setLocale("te-IN")}
-      >
-        తెలుగు
-      </Button>
-      <span aria-hidden="true">|</span>
-      <Button
-        variant="ghost"
         lang="en"
         aria-label="English"
         aria-pressed={locale === "en-IN"}
@@ -129,6 +128,14 @@ export function LocaleControl() {
       >
         English
       </Button>
+      <span aria-hidden="true">/</span>
+      <Button
+        variant="ghost"
+        lang="te"
+        aria-label="తెలుగు"
+        aria-pressed={locale === "te-IN"}
+        onClick={() => setLocale("te-IN")}
+      >తెలుగు</Button>
     </div>
   );
 }
@@ -184,20 +191,18 @@ const publicNav: [string, MessageKey][] = [
 ];
 export function Header({
   functionalPreview = false,
-  authState = "signed-out",
 }: {
   functionalPreview?: boolean;
   authState?: "signed-in" | "signed-out";
 }) {
   const { t, locale, draft } = useFixHub24();
   const demo = useOptionalDemo();
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  const mobileNav = useMobileNav();
-  const compactNav = useMobileNav(599);
   const cityLabel =
     demo?.state.registry.cities.find((c) => c.id === (draft.cityId ?? "tanuku"))?.names[locale] ??
     t("location");
   const [menu, setMenu] = useState(false);
+  const navigate = useNavigate();
+  const [headerQuery, setHeaderQuery] = useState("");
   const [location, setLocation] = useState(false);
   return (
     <>
@@ -209,24 +214,31 @@ export function Header({
           <Link to="/" aria-label="FixHub24">
             <Brand />
           </Link>
-          <nav className="header-links" aria-label={t("primaryNav")}>
-            {!mobileNav && publicNav.map(([to, key]) => (
-              <Link
-                key={to}
-                to={to ?? "/"}
-                className={path === to ? "active" : ""}
-                aria-current={!mobileNav && path === to ? "page" : undefined}
-              >
-                {t(key)}
-              </Link>
-            ))}
-          </nav>
+          <form
+            role="search"
+            className="header-search" aria-label="Site search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void navigate({ to: "/search", search: { q: headerQuery } });
+            }}
+          >
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              name="q"
+              autoComplete="off"
+              enterKeyHint="search"
+              aria-label={t("searchServicesLabel")}
+              placeholder={t("headerSearchPlaceholder")}
+              value={headerQuery}
+              onChange={(e) => setHeaderQuery(e.target.value)}
+            />
+          </form>
           <div className="header-actions">
             {functionalPreview || !demo ? (
               <span className="desktop-location location-label">
                 <MapPin className="text-orange" />
                 {cityLabel}
-                <small>{t("state")}</small>
               </span>
             ) : (
               <Button
@@ -238,44 +250,26 @@ export function Header({
                 <MapPin className="text-orange" />
                 <span className="location-label">
                   {cityLabel}
-                  <small>{t("state")}</small>
                 </span>
                 <ChevronDown />
               </Button>
             )}
             <LocaleControl />
-            {!/\/(sign-in|register|forgot-password|reset-password|otp|email-verification|phone-verification)/.test(
-              path,
-            ) &&
-            !compactNav && (
-              <Button asChild className="header-signin">
-                <Link
-                  to={
-                    functionalPreview
-                      ? authState === "signed-in"
-                        ? "/customer/bookings"
-                        : "/sign-in"
-                      : demo?.persona
-                        ? "/demo"
-                        : "/sign-in"
-                  }
-                >
-                  {functionalPreview
-                    ? authState === "signed-in"
-                      ? t("bookings")
-                      : t("signin")
-                    : DEMO_MODE_ENABLED && demo?.persona
-                      ? "SAMPLE"
-                      : t("signin")}
-                </Link>
-              </Button>
-            )}
+            <Link
+              className="header-my-bookings"
+              to={DEMO_MODE_ENABLED && demo?.persona ? "/demo" : "/customer/bookings"}
+            >
+              {DEMO_MODE_ENABLED && demo?.persona ? "SAMPLE" : t("myBookings")}
+            </Link>
+            <Button asChild className="header-book">
+              <Link to="/customer/book/new">{t("bookService")}</Link>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
               className="mobile-menu"
               onClick={() => setMenu(true)}
-              aria-label={t("menu")}
+              aria-label="Open navigation" aria-expanded={menu} aria-haspopup="dialog"
             >
               <Menu />
             </Button>
@@ -470,7 +464,6 @@ export function BottomNav({
 }) {
   const { t } = useFixHub24();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const mobileNav = useMobileNav();
   const items =
     functionalPreview && role === "customer"
       ? [
@@ -517,7 +510,7 @@ export function BottomNav({
     .sort((a, b) => b.length - a.length)[0];
   return (
     <nav className="bottom-nav" aria-label={t("primaryNav")}>
-      {mobileNav && items.map(([Icon, to, key]) => {
+      {items.map(([Icon, to, key]) => {
         const I = Icon as typeof Home;
         const dest = to as string;
         return (
@@ -525,7 +518,7 @@ export function BottomNav({
             key={dest}
             to={dest}
             className={dest === activeDest ? "active" : ""}
-            aria-current={mobileNav && dest === activeDest ? "page" : undefined}
+            aria-current={dest === activeDest ? "page" : undefined}
           >
             <I aria-hidden="true" />
             <span className="bottom-nav-label">{t(key as MessageKey)}</span>
@@ -570,8 +563,9 @@ export function CategoryGrid() {
   // Production: static service catalogue only; no fictional providers.
   const staticGrid = (
     <div className="category-grid">
-      {categories
-        .filter((c) => ["electrician", "plumbing", "ac", "appliances"].includes(c.id))
+      {["plumbing", "electrician", "ac", "appliances"]
+        .map((id) => categories.find((c) => c.id === id))
+        .filter((c): c is (typeof categories)[number] => Boolean(c))
         .map((c) => (
           <Link
             to="/services/$category"
@@ -579,8 +573,11 @@ export function CategoryGrid() {
             className="category-link"
             key={c.id}
           >
-            <CategoryIcon id={c.id} />
-            <span>{locale === "te-IN" ? c.te : c.en}</span>
+            <img src={servicePhoto(c.id)} alt="" loading="lazy" decoding="async" />
+            <span className="category-card-label">
+              {locale === "te-IN" ? c.te : c.en}
+              <ArrowRight size={18} aria-hidden="true" />
+            </span>
           </Link>
         ))}
     </div>
@@ -591,16 +588,18 @@ export function CategoryGrid() {
 export function SearchBox({
   onSearch,
   initial = "",
+  locationLabel,
 }: {
   onSearch: (value: string) => void;
   initial?: string;
+  locationLabel?: string;
 }) {
   const { t } = useFixHub24();
   const [value, setValue] = useState(initial);
   return (
     <form
       role="search"
-      className="search-box"
+      className="search-box" aria-label="Service search"
       onSubmit={(e) => {
         e.preventDefault();
         onSearch(value);
@@ -617,6 +616,12 @@ export function SearchBox({
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
+      {locationLabel && (
+        <span className="search-location">
+          <MapPin size={18} className="text-orange" aria-hidden="true" />
+          {locationLabel}
+        </span>
+      )}
       <Button type="submit">{t("search")}</Button>
     </form>
   );

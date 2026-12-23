@@ -6,6 +6,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to}>{children}</a>
   ),
   useRouterState: () => "/",
+  useNavigate: () => () => undefined,
 }));
 
 import { isDemoModeEnabled, DEMO_MODE_ENABLED } from "@/features/fixhub24/demo-mode";
