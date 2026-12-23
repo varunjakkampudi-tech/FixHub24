@@ -21,6 +21,7 @@ body{font-size:14px;line-height:20px;background:var(--background);color:var(--fo
 .footer h2,.footer strong{color:#1b1c1a!important}
 .footer .brand{color:#1b1e23!important}
 .footer .brand em{color:var(--orange-ink)!important}
+.footer button[aria-pressed="true"]{color:#ffffff!important}
 h1{font-size:40px;line-height:44px;letter-spacing:-0.03em;font-weight:700}
 h2{font-size:32px;line-height:36px;letter-spacing:-0.025em;font-weight:700}
 h3{font-size:18px;line-height:24px;letter-spacing:-0.015em;font-weight:600}
@@ -163,7 +164,7 @@ td{padding:12px;border-top:1px solid var(--border)}
 @media(max-width:900px){
  .header-main{min-height:0}
  .header-actions{order:2;gap:8px}
- .mobile-menu{display:none}
+ .mobile-menu{display:inline-flex}
  .hero-copy h1{font-size:24px;line-height:28px}
  .hero-book-now{padding:0 14px;min-height:44px}
  .preview-strip{font-size:11px;padding:6px 8px}
