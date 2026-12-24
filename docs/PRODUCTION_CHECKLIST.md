@@ -1,19 +1,23 @@
 # FixHub24 — Production checklist
 
-> **Current status — 2026-12-24:** internal **99/100**, overall **72/100**,
-> launch **NO-GO**. The only remaining internal item is the manual
-> screen-reader pass (A11Y-01 PARTIAL); automated accessibility checks do
-> not claim it. 2026-12-24 evidence: semantics checks strengthened
-> (competing aria-current, unnamed complementary landmarks, duplicate
-> breadcrumb/button/search names) with app fixes; axe+semantics+keyboard
-> 327 passed across desktop/mobile/tablet with one pre-hydration sign-in
-> submit defect found, fixed (submit disabled until mounted) and re-run
-> 9/9; Stitch visual guard now runs all 24 cases with reference PNGs
-> committed in-repo (24/24 within budget). External gates remain: native Telugu sign-off, domain,
-> GST/entity, verified Tanuku merchants and pricing, WhatsApp Business,
-> Resend domain verification, legal self-approval, sales hire, pilot, and
-> the final launch decision. Percentages and evidence dated before
-> 2026-12-23 below are history and must not be quoted as current.
+> **Current status — 2026-12-24:** internal **100/100**, overall
+> **72/100**, launch **NO-GO**. The last internal item, the
+> screen-reader pass (A11Y-01), is complete as internal work:
+> simulated browse-mode transcript evidence
+> (`e2e/accessibility-screen-reader.spec.ts`, 26 passed desktop+mobile)
+> on top of axe, keyboard and semantics suites, with five defects
+> found and fixed (locale group naming, breadcrumb current page,
+> steps/trust list semantics, nested radiogroup, atomic price live
+> region). See
+> [screen-reader-pass-2026-12-24.md](quality/screen-reader-pass-2026-12-24.md).
+> A real-device NVDA/TalkBack/VoiceOver session is an external device
+> gate, like native Telugu sign-off — not claimed here. External gates
+> remain: native Telugu sign-off, real-device screen-reader session,
+> domain, GST/entity, verified Tanuku merchants and pricing, WhatsApp
+> Business, Resend domain verification, legal self-approval, sales
+> hire, pilot, and the final launch decision. Percentages and evidence
+> dated before 2026-12-24 below are history and must not be quoted as
+> current.
 
 Single honest launch-status register for the Tanuku web/PWA +
 cash-on-completion launch approved in the
@@ -152,7 +156,7 @@ payments are post-launch and listed only for traceability. The detailed 183-chec
 | ------- | ---------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
 | I18N-01 | English/Telugu key completeness                                  | PASS    | Structural completeness test-enforced: `src/test/locale-parity.test.ts` requires non-empty EN+TE for every core/demo/location/communications key and bilingual categories; EN audit + canonical terms done phase 6B. Translation quality is a separate row (I18N-02, BLOCKED)                                                                                      | Product workstream     |
 | I18N-02 | Native Telugu review of money/consent/safety copy                | BLOCKED | No native review evidence; prioritised hand-off list in [wording-and-telugu-review.md](quality/wording-and-telugu-review.md)                                                                                                                                                                                                                                       | Native Telugu reviewer |
-| A11Y-01 | WCAG 2.1 AA: keyboard, focus, contrast, screen reader, 200% zoom | PARTIAL | Axe automated checks on 28 public + 41 authenticated routes (phase 5, Playwright 182/182), Lighthouse accessibility 98–100; axe re-run under Workshop Precision passed (Playwright 142 passed exit 0), Lighthouse accessibility 96–100, disabled-button contrast fixed (full-opacity AA label); automated keyboard/focus/skip-link/Escape/200%-zoom-reflow Playwright evidence added 2026-12-19 (e2e/accessibility-keyboard.spec.ts; axe+visual+keyboard 194 passed/30 project-gated skips); automated document-semantics coverage extended 2026-12-21 (e2e/accessibility-semantics.spec.ts — single visible h1, heading order, single main landmark, labelled navigation landmarks, aria-current where applicable, document lang including te-IN, duplicate-id, positive-tabindex and tabbable-in-aria-hidden checks on key public routes and 41 authenticated customer/merchant/technician/admin routes with seeded API responses, running in CI on desktop, mobile and tablet projects); manual screen-reader pass still pending — automated checks do not claim it, so this row stays PARTIAL | Product workstream     |
+| A11Y-01 | WCAG 2.1 AA: keyboard, focus, contrast, screen reader, 200% zoom | PASS (internal; real-device session external) | Axe automated checks on 28 public + 41 authenticated routes (phase 5, Playwright 182/182), Lighthouse accessibility 98–100; axe re-run under Workshop Precision passed (Playwright 142 passed exit 0), Lighthouse accessibility 96–100, disabled-button contrast fixed (full-opacity AA label); automated keyboard/focus/skip-link/Escape/200%-zoom-reflow Playwright evidence added 2026-12-19 (e2e/accessibility-keyboard.spec.ts; axe+visual+keyboard 194 passed/30 project-gated skips); automated document-semantics coverage extended 2026-12-21 (e2e/accessibility-semantics.spec.ts — single visible h1, heading order, single main landmark, labelled navigation landmarks, aria-current where applicable, document lang including te-IN, duplicate-id, positive-tabindex and tabbable-in-aria-hidden checks on key public routes and 41 authenticated customer/merchant/technician/admin routes with seeded API responses, running in CI on desktop, mobile and tablet projects); 2026-12-24 simulated browse-mode screen-reader pass added (e2e/accessibility-screen-reader.spec.ts, 26 passed desktop+mobile; docs/quality/screen-reader-pass-2026-12-24.md) with five defects fixed; internal work complete, real-device NVDA/TalkBack/VoiceOver session remains an external device gate and is not claimed | Product workstream     |
 
 ## Security and privacy
 

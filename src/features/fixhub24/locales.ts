@@ -91,6 +91,8 @@ export const messages = {
   quick: ["Explore", "చూడండి"],
   legal: ["Policies", "విధానాలు"],
   language: ["Language", "భాష"],
+  languageHeader: ["Language, header", "భాష, పైభాగం"],
+  languageFooter: ["Language, footer", "భాష, కింది భాగం"],
   preview: [
     "Preparing to launch in Tanuku · Bookings are not open yet",
     "తణుకులో ప్రారంభానికి సిద్ధమవుతున్నాం · బుకింగ్‌లు ఇంకా ప్రారంభం కాలేదు",

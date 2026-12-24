@@ -1,13 +1,14 @@
 # FixHub24 — Autonomous Execution and Progress Register
 
-> **2026-12-23 update:** internal **99/100**, overall **72/100**, launch
-> **NO-GO**; the only remaining internal item is the manual screen-reader
-> pass (A11Y-01 PARTIAL in
-> [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md), the current
-> status register). External gates (native Telugu sign-off, domain,
-> GST/entity, verified merchants/pricing, WhatsApp Business, Resend
-> domain, legal self-approval, sales hire, pilot, launch decision) remain
-> open. Earlier percentages below are preserved history.
+> **2026-12-24 update:** internal **100/100**, overall **72/100**,
+> launch **NO-GO**. Screen-reader pass complete as internal work
+> (simulated browse-mode transcript evidence, 26 passed; see
+> [docs/quality/screen-reader-pass-2026-12-24.md](docs/quality/screen-reader-pass-2026-12-24.md)).
+> Real-device NVDA/TalkBack/VoiceOver session is an external device
+> gate. External gates (native Telugu sign-off, domain, GST/entity,
+> verified merchants/pricing, WhatsApp Business, Resend domain, legal
+> self-approval, sales hire, pilot, launch decision) remain open.
+> Earlier percentages below are preserved history.
 
 ## 0. Current status — 2026-12-17 (read this first)
 

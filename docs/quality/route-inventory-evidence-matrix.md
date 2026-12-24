@@ -22,12 +22,12 @@ manual screen-reader or launch readiness.
 - Routes: **214** (admin 53, auth 13, communications 5, customer 37, customer-app 11, demo-fixture 2, provider 60, public 33)
 - Direct visual-baseline reference: **39**
 - Direct accessibility-spec reference: **72**
-- Direct browser-journey / preview-smoke reference: **36**
+- Direct browser-journey / preview-smoke reference: **47**
 - Direct unit/component-test reference: **26**
-- At least one direct reference beyond the responsive sweep: **101**
-- Responsive sweep only (no direct reference): **113**
-- Evidence depth beyond the responsive sweep (direct layers per route): 0 layers 113, 1 layer 49, 2 layers 38, 3 layers 8, 4 layers 6
-- Dynamic (`$param`) routes: **34**, of which responsive sweep only: **29**
+- At least one direct reference beyond the responsive sweep: **104**
+- Responsive sweep only (no direct reference): **110**
+- Evidence depth beyond the responsive sweep (direct layers per route): 0 layers 110, 1 layer 50, 2 layers 36, 3 layers 10, 4 layers 8
+- Dynamic (`$param`) routes: **34**, of which responsive sweep only: **27**
 
 ### By surface
 
@@ -36,8 +36,8 @@ manual screen-reader or launch readiness.
 | admin | 53 | 15 | 38 | 8 | 8 |
 | auth | 13 | 13 | 0 | 0 | 0 |
 | communications | 5 | 0 | 5 | 0 | 0 |
-| customer | 37 | 17 | 20 | 12 | 11 |
-| customer-app | 11 | 2 | 9 | 5 | 5 |
+| customer | 37 | 18 | 19 | 12 | 11 |
+| customer-app | 11 | 4 | 7 | 5 | 3 |
 | demo-fixture | 2 | 1 | 1 | 1 | 1 |
 | provider | 60 | 20 | 40 | 5 | 4 |
 | public | 33 | 33 | 0 | 3 | 0 |
@@ -106,16 +106,16 @@ manual screen-reader or launch readiness.
 | `/admin/users` | admin | `src/routes/admin_.users.tsx` | fixture | — | — | — | — |
 | `/admin/verification` | admin | `src/routes/admin_.verification.tsx` | fixture | — | yes | yes | — |
 | `/app` | customer-app | `src/routes/app.tsx` | fixture | — | — | — | — |
-| `/app/book/address` | customer-app | `src/routes/app_.book.address.tsx` | fixture | — | — | — | yes |
+| `/app/book/address` | customer-app | `src/routes/app_.book.address.tsx` | fixture | — | — | yes | yes |
 | `/app/book/confirm` | customer-app | `src/routes/app_.book.confirm.tsx` | fixture | — | — | — | — |
 | `/app/book/details` | customer-app | `src/routes/app_.book.details.tsx` | fixture | — | — | — | — |
 | `/app/complete/$id` | customer-app | `src/routes/app_.complete.$id.tsx` | fixture | — | — | — | — |
 | `/app/home` | customer-app | `src/routes/app_.home.tsx` | fixture | — | — | — | yes |
 | `/app/profile` | customer-app | `src/routes/app_.profile.tsx` | fixture | — | — | — | — |
-| `/app/provider/$id` | customer-app | `src/routes/app_.provider.$id.tsx` | fixture | — | — | — | — |
+| `/app/provider/$id` | customer-app | `src/routes/app_.provider.$id.tsx` | fixture | — | — | yes | — |
 | `/app/providers/$id` | customer-app | `src/routes/app_.providers.$id.tsx` | fixture | — | — | — | — |
 | `/app/service/$id` | customer-app | `src/routes/app_.service.$id.tsx` | fixture | — | — | — | — |
-| `/app/track/$id` | customer-app | `src/routes/app_.track.$id.tsx` | fixture | — | — | — | — |
+| `/app/track/$id` | customer-app | `src/routes/app_.track.$id.tsx` | fixture | — | — | yes | — |
 | `/cancellation-policy` | public | `src/routes/cancellation-policy.tsx` | fixture+prod | — | yes | — | — |
 | `/categories` | public | `src/routes/categories.tsx` | fixture+prod | yes | yes | — | yes |
 | `/communications` | communications | `src/routes/communications.tsx` | fixture | — | — | — | — |
@@ -153,10 +153,10 @@ manual screen-reader or launch readiness.
 | `/customer/disputes` | customer | `src/routes/customer_.disputes.tsx` | fixture | yes | yes | — | — |
 | `/customer/location` | customer | `src/routes/customer_.location.tsx` | fixture | — | — | — | — |
 | `/customer/notifications` | customer | `src/routes/customer_.notifications.tsx` | fixture | yes | yes | — | — |
-| `/customer/profile` | customer | `src/routes/customer_.profile.tsx` | fixture | yes | yes | — | — |
+| `/customer/profile` | customer | `src/routes/customer_.profile.tsx` | fixture | yes | yes | yes | — |
 | `/customer/register` | auth | `src/routes/customer_.register.tsx` | fixture+prod | — | — | yes | — |
 | `/customer/service/$id` | customer | `src/routes/customer_.service_.$id.tsx` | fixture | — | — | — | — |
-| `/customer/services` | customer | `src/routes/customer_.services.tsx` | fixture | — | — | — | — |
+| `/customer/services` | customer | `src/routes/customer_.services.tsx` | fixture | — | — | yes | — |
 | `/customer/services/$category` | customer | `src/routes/customer_.services_.$category.tsx` | fixture | — | — | — | — |
 | `/customer/settings` | customer | `src/routes/customer_.settings.tsx` | fixture | — | — | — | — |
 | `/customer/settings/delete-account` | customer | `src/routes/customer_.settings_.delete-account.tsx` | fixture | — | yes | — | — |
@@ -170,7 +170,7 @@ manual screen-reader or launch readiness.
 | `/faq` | public | `src/routes/faq.tsx` | fixture+prod | yes | yes | — | — |
 | `/forgot-password` | auth | `src/routes/forgot-password.tsx` | fixture+prod | — | yes | — | — |
 | `/help` | public | `src/routes/help.tsx` | fixture+prod | yes | yes | — | — |
-| `/how-it-works` | public | `src/routes/how-it-works.tsx` | fixture+prod | yes | yes | — | — |
+| `/how-it-works` | public | `src/routes/how-it-works.tsx` | fixture+prod | yes | yes | yes | — |
 | `/locations/tanuku` | public | `src/routes/locations_.tanuku.tsx` | fixture+prod | — | yes | — | yes |
 | `/locations/tanuku/$service` | public | `src/routes/locations_.tanuku_.$service.tsx` | fixture+prod | — | — | — | yes |
 | `/maintenance` | public | `src/routes/maintenance.tsx` | fixture+prod | — | — | yes | — |
@@ -186,7 +186,7 @@ manual screen-reader or launch readiness.
 | `/merchant/jobs/$id` | provider | `src/routes/merchant_.jobs_.$id.tsx` | fixture | yes | — | — | — |
 | `/merchant/messages` | provider | `src/routes/merchant_.messages.tsx` | fixture | — | — | — | — |
 | `/merchant/notifications` | provider | `src/routes/merchant_.notifications.tsx` | fixture | yes | yes | — | — |
-| `/merchant/onboarding` | provider | `src/routes/merchant_.onboarding.tsx` | fixture | — | yes | — | — |
+| `/merchant/onboarding` | provider | `src/routes/merchant_.onboarding.tsx` | fixture | — | yes | yes | — |
 | `/merchant/onboarding/business` | provider | `src/routes/merchant_.onboarding_.business.tsx` | fixture | — | — | — | — |
 | `/merchant/onboarding/coverage` | provider | `src/routes/merchant_.onboarding_.coverage.tsx` | fixture | — | — | — | — |
 | `/merchant/onboarding/documents` | provider | `src/routes/merchant_.onboarding_.documents.tsx` | fixture | — | — | — | — |
@@ -223,19 +223,19 @@ manual screen-reader or launch readiness.
 | `/pricing` | public | `src/routes/pricing.tsx` | fixture+prod | yes | yes | — | — |
 | `/privacy` | public | `src/routes/privacy.tsx` | fixture+prod | — | yes | — | yes |
 | `/refund-policy` | public | `src/routes/refund-policy.tsx` | fixture+prod | — | yes | — | — |
-| `/register` | auth | `src/routes/register.tsx` | fixture+prod | yes | yes | — | — |
+| `/register` | auth | `src/routes/register.tsx` | fixture+prod | yes | yes | yes | — |
 | `/reset-password` | auth | `src/routes/reset-password.tsx` | fixture+prod | — | — | yes | — |
 | `/safety` | public | `src/routes/safety.tsx` | fixture+prod | yes | yes | — | — |
-| `/search` | public | `src/routes/search.tsx` | fixture+prod | yes | yes | — | yes |
+| `/search` | public | `src/routes/search.tsx` | fixture+prod | yes | yes | yes | yes |
 | `/server-error` | public | `src/routes/server-error.tsx` | fixture+prod | — | — | yes | — |
 | `/service-areas` | public | `src/routes/service-areas.tsx` | fixture+prod | yes | yes | — | — |
 | `/service-unavailable` | public | `src/routes/service-unavailable.tsx` | fixture+prod | — | — | yes | — |
-| `/services` | public | `src/routes/services.tsx` | fixture+prod | yes | yes | — | yes |
+| `/services` | public | `src/routes/services.tsx` | fixture+prod | yes | yes | yes | yes |
 | `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | yes | — |
 | `/services/$category/$service` | public | `src/routes/services_.$category_.$service.tsx` | fixture+prod | — | — | yes | — |
 | `/session-expired` | auth | `src/routes/session-expired.tsx` | fixture+prod | — | — | yes | — |
 | `/sign-in` | auth | `src/routes/sign-in.tsx` | fixture+prod | yes | yes | yes | yes |
-| `/technician` | provider | `src/routes/technician.tsx` | fixture | yes | yes | — | — |
+| `/technician` | provider | `src/routes/technician.tsx` | fixture | yes | yes | yes | — |
 | `/technician/acknowledge` | provider | `src/routes/technician_.acknowledge.tsx` | fixture | — | — | — | — |
 | `/technician/approval` | provider | `src/routes/technician_.approval.tsx` | fixture | — | — | — | — |
 | `/technician/arrival` | provider | `src/routes/technician_.arrival.tsx` | fixture | — | — | — | — |

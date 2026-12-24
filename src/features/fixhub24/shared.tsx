@@ -115,10 +115,19 @@ export function Brand() {
     </span>
   );
 }
-export function LocaleControl() {
-  const { locale, setLocale } = useFixHub24();
+export function LocaleControl({ placement }: { placement?: "header" | "footer" } = {}) {
+  const { locale, setLocale, t } = useFixHub24();
+  // Group name in the active UI language only: a mixed "భాష / Language"
+  // label is read with one voice and mispronounces half of it, and the
+  // header/footer copies need distinct names in a group/landmark list.
+  const label =
+    placement === "header"
+      ? t("languageHeader")
+      : placement === "footer"
+        ? t("languageFooter")
+        : t("language");
   return (
-    <div className="locale-control" role="group" aria-label="భాష / Language">
+    <div className="locale-control" role="group" aria-label={label}>
       <Button
         variant="ghost"
         lang="en"
@@ -254,7 +263,7 @@ export function Header({
                 <ChevronDown />
               </Button>
             )}
-            <LocaleControl />
+            <LocaleControl placement="header" />
             <Link
               className="header-my-bookings"
               to={DEMO_MODE_ENABLED && demo?.persona ? "/demo" : "/customer/bookings"}
@@ -428,7 +437,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
           ))}
           <div className="footer-col">
             <h2>{t("language")}</h2>
-            <LocaleControl />
+            <LocaleControl placement="footer" />
             {functionalPreview ? (
               <p>
                 {locale === "te-IN"
@@ -771,7 +780,9 @@ export function PageTop({
         <Link to="/">{t("home")}</Link>
       </li>
       <li aria-hidden="true">/</li>
-      <li aria-current={breadcrumb ? "page" : undefined}>{title}</li>
+      <li>
+        <span aria-current={breadcrumb ? "page" : undefined}>{title}</span>
+      </li>
     </ol>
   );
   return (
@@ -800,20 +811,22 @@ export function Steps() {
         <h2>{t("workTitle")}</h2>
         <p>{t("workDesc")}</p>
       </div>
-      <div className="steps-grid">
+      <ol className="steps-grid" role="list">
         {[Search, CalendarDays, BriefcaseBusiness].map((Icon, i) => (
-          <div className="step-item" key={i}>
+          <li className="step-item" key={i}>
             <div className="step-art">
               <Icon aria-hidden="true" />
-              <span className="step-number">{i + 1}</span>
+              <span className="step-number" aria-hidden="true">
+                {i + 1}
+              </span>
             </div>
             <div>
               <h3>{t(`step${i + 1}` as MessageKey)}</h3>
               <p>{t(`step${i + 1}Desc` as MessageKey)}</p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
@@ -824,9 +837,9 @@ export function Trust() {
       <div className="center-heading">
         <h2>{t("why")}</h2>
       </div>
-      <div className="trust-row">
+      <ul className="trust-row" role="list">
         {[ShieldCheck, ClipboardList, Clock, CircleHelp, Users].map((Icon, i) => (
-          <div className="trust-item" key={i}>
+          <li className="trust-item" key={i}>
             <Icon aria-hidden="true" />
             <span>
               {t(
@@ -841,9 +854,9 @@ export function Trust() {
                 )[i] ?? "verification",
               )}
             </span>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
       <div className="safety-band">
         <div>
           <h3>{t("safetyTitle")}</h3>

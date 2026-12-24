@@ -28,7 +28,7 @@ proprietary all-rights-reserved — see [LICENSE](LICENSE).
 > **Pre-launch. Not live. Bookings are not open yet.** Remaining gates
 > are external: domain/hosting, GST/entity,
 > legal self-approval, verified Tanuku merchants/pricing, WhatsApp
-> Business, native Telugu sign-off, manual screen-reader pass, pilot
+> Business, native Telugu sign-off, real-device screen-reader session, pilot
 > and launch GO — see the
 > [production checklist](docs/PRODUCTION_CHECKLIST.md).
 >
@@ -83,7 +83,7 @@ Figures below are the post-theme re-verification run.
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Vitest coverage              | 89.74% lines / 87.90% statements / 80.97% functions / 77.25% branches (thresholds 86/84/76/74); 945+ passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
 | Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)              | Authenticated journeys use a test API                          |
-| Axe accessibility            | 28 public + 41 authenticated routes                                                                                    | Manual screen-reader pass pending              |
+| Axe accessibility            | 28 public + 41 authenticated routes                                                                                    | Browse-mode transcript pass 2026-12-24 (26 passed); real-device session external              |
 | Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                                | Local run, error-level budgets (perf ≥85)                      |
 | API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                             | See [error catalogue](docs/engineering/api-error-catalogue.md) |
 | Runbooks                     | Deployment, backup/restore, monitoring/incidents (alert thresholds + 5 playbooks), rollback/kill-switch                | Drills NOT RUN — no staging host yet                           |

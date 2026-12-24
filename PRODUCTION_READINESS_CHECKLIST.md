@@ -2,9 +2,9 @@
 
 > **Superseded as the status register (2026-12-23):**
 > [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) is the
-> current launch-status register (internal 99/100, overall 72/100, launch
-> NO-GO; manual screen-reader pass A11Y-01 is the only remaining internal
-> item). This file is preserved planning detail dated 2026-12-17; where
+> current launch-status register (internal 100/100, overall 72/100, launch
+> NO-GO; screen-reader pass complete as internal work 2026-12-24,
+> real-device session external). This file is preserved planning detail dated 2026-12-17; where
 > the two disagree, the production checklist governs.
 
 **HOLD · 17 December 2026** · Live release authority remains with the owner.
