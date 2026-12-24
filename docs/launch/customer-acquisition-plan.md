@@ -31,8 +31,11 @@ promising jobs/income, no fake listings.
 - Merchant field kit ready (`merchant-onboarding-pack.md`): EN/TE
   script, sight-only KYC checklist, pricing template, tracker.
 - WhatsApp templates drafted (`whatsapp-twilio-pack.md`): booking
-  confirmation, provider accepted, quote approval, completion,
-  rebook reminder — utility templates, opt-in first, no marketing spam.
+  confirmation, provider accepted, quote approval, completion —
+  utility templates, opt-in first, no marketing spam. Rebook/review
+  reminders are NOT drafted yet and would need separate marketing
+  consent + marketing-category templates; never send them, or any
+  broadcast, to the transactional-consent list.
 - Pilot design fixed (`pilot-pack.md`): 4 weeks invite-only Tanuku
   core, 10–15 merchants, 20+ technicians, 100–200 households.
 
@@ -49,7 +52,8 @@ promising jobs/income, no fake listings.
 
 ## Phase 2 — Pilot demand (invite-only)
 
-- Channels: WhatsApp broadcast to opted-in households only, apartment/
+- Channels: WhatsApp messages only to households with separate
+  marketing consent (never the transactional list), apartment/
   colony notice boards with permission, merchant-referred customers,
   Google Business Profile (after domain + address decision).
 - Offer honesty: cash on completion, quote approval before work,

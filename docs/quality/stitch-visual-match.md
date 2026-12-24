@@ -22,16 +22,42 @@ by more than 32/255 per channel, attaches actual + reference images,
 and fails above the per-route budget. It runs in CI as part of
 `npm run test:playwright`; locally: `npm run test:stitch-visual`.
 
-Measured 2026-12-23 (production build, English, cookie banner seeded):
+Measured 2026-12-23 (production build, English, cookie banner seeded,
+mock-API sample data for workspace routes, fixed clock). 24 cases:
+every single-screen Stitch design that maps to one route, desktop
+1280 / mobile 390. The other 44 of 68 Stitch entries are multi-panel
+boards (cover, design system, components, grouped flows, states) or
+board-rendered dashboards; a board cannot be pixel-diffed against one
+route, so those routes are guarded by the own-baseline visual specs
+(40 screens x desktop/mobile/tablet 834) and the 214-route responsive
+sweep, not by a Stitch diff claim.
 
 | Route | Diff vs Stitch | Budget |
 | --- | ---: | ---: |
-| Home desktop `/` | 47.56% | 54% |
-| Home mobile `/` | 62.21% | 68% |
-| Services `/services` | 37.12% | 43% |
-| Sign-in desktop `/sign-in` | 40.98% | 47% |
-| Sign-in mobile `/sign-in` | 35.78% | 42% |
-| Booking `/customer/book/new` | 18.44% | 25% |
+| Home desktop `/` | 48.86% | 54% |
+| Home mobile `/` | 64.48% | 68% |
+| Services `/services` | 36.35% | 43% |
+| Category `/services/plumbing` | 54.58% | 61% |
+| Service detail `/services/ac/home-service` | 51.53% | 58% |
+| Search `/search` | 39.25% | 46% |
+| Search mobile `/customer/services` | 51.69% | 59% |
+| How it works `/how-it-works` | 33.12% | 40% |
+| Sign-in desktop `/sign-in` | 40.98% | 48% |
+| Sign-in mobile `/sign-in` | 35.78% | 43% |
+| Register mobile `/register` | 36.47% | 43% |
+| Provider onboarding `/merchant/onboarding` | 31.76% | 39% |
+| Booking `/customer/book/new` | 13.87% | 21% |
+| Booking mobile `/customer/book/new` | 20.35% | 28% |
+| Booking schedule `/customer/book/schedule` | 12.09% | 20% |
+| Booking address `/app/book/address` | 8.24% | 16% |
+| Booking review `/customer/book/review` | 13.11% | 21% |
+| My bookings `/customer/bookings` | 19.20% | 27% |
+| Booking detail `/customer/bookings/:id` | 21.01% | 29% |
+| Profile `/customer/profile` | 9.56% | 18% |
+| Provider profile `/app/provider/:id` | 30.92% | 38% |
+| Admin dashboard `/admin/dashboard` | 30.01% | 38% |
+| Technician mobile `/technician` | 49.45% | 57% |
+| Tracking mobile `/app/track/:id` | 34.84% | 42% |
 
 The diff is not near zero and is not claimed as pixel identity:
 honest pre-launch copy, real photography, the launch strip and the
@@ -43,5 +69,11 @@ Service), hero (eyebrow, title, search with location segment, quick
 chips, mobile photo-first with badge and Book Now) and category photo
 cards now match the Stitch home board on every route using the shared
 shell. Remaining diff is dominated by the honest pre-launch strip and
-real photography versus the boards' dummy imagery. Remaining work:
-per-route comparison for the remaining screens.
+real photography versus the boards' dummy imagery. Category/service detail now follows the Stitch board composition
+(photo card with badge/title caption, booking summary panel with
+selected service, cash-on-completion and Tanuku rows; no invented
+price or verified claim). Remaining convergence, in diff order:
+home mobile, category/service photography and copy, search mobile,
+technician mobile. Tablet (834) has no single-screen Stitch
+reference except a board-rendered dashboard, so tablet is guarded by
+own baselines only.

@@ -60,7 +60,7 @@ KYC outcome and prices does not count as onboarded.
 
 | Daily measure | Target |
 | --- | --- |
-| Shop/technician visits (planned route by locality) | 12–15 |
+| Shop/technician visits (planned route by locality) | 12–18 mapping; 6–10 closing (same as sales-hiring pack) |
 | Decision-maker conversations (owner/technician present) | 8–10 |
 | Interested (consent to onboard or a dated follow-up) | 3–5 |
 | Complete packs submitted (KYC outcome + signed pricing sheet + technician list) | 2–3 once the pipeline is warm |

@@ -183,3 +183,33 @@ td{padding:12px;border-top:1px solid var(--border)}
 .section{padding-block:32px}
 @media(max-width:900px){body:has(.hero) .bottom-nav{display:none}}
 @media(max-width:900px){.header-my-bookings,.header-book{display:none}}
+/* Category/service detail — Stitch public-category board: photo card
+   with caption block left, booking summary panel right. */
+.content-grid{grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.service-card{padding:0}
+.svc-hero{margin:0;aspect-ratio:auto;overflow:visible}
+.svc-hero img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.svc-caption{position:static;display:flex;flex-direction:column;gap:8px;padding:20px;background:#fff;font-size:16px;font-weight:400}
+.svc-badges{display:flex;gap:8px;flex-wrap:wrap}
+.svc-caption-title{font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.025em;color:#1b1c1a}
+.svc-caption small{font-size:12px;color:var(--muted-foreground)}
+.service-card>.notice,.service-card>button,.service-card>a{margin:0 20px 16px}
+.svc-book-panel{border:1px solid var(--border);padding:24px;background:#fff}
+.svc-panel-eyebrow{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange-ink);margin-bottom:8px}
+.svc-book-panel h2{font-size:24px;line-height:28px;margin-bottom:16px}
+@media(max-width:900px){.content-grid{grid-template-columns:1fr}.svc-caption-title{font-size:24px;line-height:28px}}
+/* Cascade fixes (visual audit 2026-12-23): legacy rules that still won
+   over the Stitch tokens above. */
+.wrap{width:100%;max-width:80rem}
+.footer .brand,.footer h2{color:#1b1e23;font-family:inherit}
+.footer p,.footer-bottom{color:var(--muted-foreground);font-family:inherit}
+.footer .locale-control button{color:var(--muted-foreground)}
+.footer .locale-control button[aria-pressed="true"]{background:#fff;color:#1b1e23}
+button:focus-visible,a:focus-visible{outline:2px solid #1b1e23;outline-offset:1px}
+.workspace-rail nav a.active,.workspace-rail a.active{background:var(--cta);color:#fff;border-left:0}
+.page-top :is(h1,h2){font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.025em}
+@media(max-width:640px){.page-top :is(h1,h2){font-size:28px;line-height:32px}}
+input[type="checkbox"],input[type="radio"]{width:20px;height:20px;min-height:0;padding:0;accent-color:#1b1e23}
+.status,table th,.form-label{font-family:inherit}
+table th{border-bottom:1px solid var(--border)}
+.svc-hero figcaption.svc-caption{position:static;font-family:inherit;font-weight:400;padding:20px;border-radius:0;background:#fff}

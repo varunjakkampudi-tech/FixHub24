@@ -42,3 +42,32 @@ indexing or traffic claim is made.
 - WhatsApp updates are described as consent-based and approval-gated until
   WhatsApp Business is active.
 - Keep private/auth/demo routes `noindex` and out of the sitemap.
+
+## Decisions to record at domain launch
+
+- Canonical host: apex or `www` (pick one, 301 the other); trailing
+  slash policy follows the app router, no duplicate variants indexed.
+- Redirect the GitHub Pages preview to the production domain once live;
+  do not keep two indexable copies.
+- Also verify in Bing Webmaster Tools and submit the same sitemap.
+- Validate with Rich Results Test + PageSpeed (mobile) on `/`,
+  `/services`, `/locations/tanuku` and one Tanuku service page before
+  requesting indexing; record results in the launch log.
+- Weekly after launch (Muse): Search Console queries/coverage review,
+  fix indexing errors, no ranking guarantees to anyone.
+
+## Google Business Profile — preparation (no listing yet)
+
+- Type: service-area business (marketplace, no walk-in premises);
+  address hidden, service area Tanuku + ~8 km only when coverage is
+  real. Never invent an address to pass verification.
+- Primary category and services list (4 launch trades), EN + TE
+  description draft, logo/cover from approved brand assets, real
+  photos only after real work with consent.
+- Hours: publish only hours actually staffed. Phone: only the real
+  approved support/WhatsApp Business number.
+- Q&A seed from real FAQs (quote approval, cash on completion,
+  service area); review requests only after completed bookings,
+  never incentivised or fake.
+- Before creating: duplicate-listing check, name/address/phone
+  consistency with the website and legal entity.

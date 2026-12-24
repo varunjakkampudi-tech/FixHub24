@@ -398,7 +398,7 @@ export function Footer({ functionalPreview = false }: { functionalPreview?: bool
         ["/help", "help"],
         ["/contact", "contact"],
         ["/accessibility", "accessibility"],
-        ["/service-areas", "location"],
+        ["/locations/tanuku", "location"],
       ],
     ],
   ];

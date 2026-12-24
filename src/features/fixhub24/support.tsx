@@ -206,8 +206,8 @@ function SupportWorkspace({ staff, te }: { staff: boolean; te: boolean }) {
     <div className="space-y-6">
       <Notice warning>
         {te
-          ? "ఇది అత్యవసర సేవ కాదు. పాస్‌వర్డ్‌లు, OTPలు, చెల్లింపు లేదా ప్రభుత్వ గుర్తింపు పత్రాలను పంపవద్దు. సమాధాన సమయానికి హామీ లేదు."
-          : "This is not an emergency service. Do not send passwords, one-time codes, payment details or government identity documents. Response times are not guaranteed."}
+          ? "ఇది అత్యవసర సేవ కాదు — ప్రమాదం అయితే ముందు 112కు కాల్ చేయండి. పాస్‌వర్డ్‌లు, OTPలు, చెల్లింపు లేదా ప్రభుత్వ గుర్తింపు పత్రాలను పంపవద్దు. సమాధాన సమయానికి హామీ లేదు."
+          : "This is not an emergency service — for danger, call 112 first. Do not send passwords, one-time codes, payment details or government identity documents. Response times are not guaranteed."}
       </Notice>
       {error && (
         <p role="alert" className="text-destructive">
