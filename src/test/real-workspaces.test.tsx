@@ -480,7 +480,7 @@ describe("customer account", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save address" }));
     await waitFor(() => expect(calls.some((call) => call.method === "POST")).toBe(true));
     fireEvent.click((await screen.findAllByRole("button", { name: /^Delete\b/ }))[0]!);
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm delete" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Confirm\sdelete\b/ }));
     await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
   });
 
