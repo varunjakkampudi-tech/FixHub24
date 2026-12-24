@@ -206,7 +206,7 @@ td{padding:12px;border-top:1px solid var(--border)}
 .footer .locale-control button{color:var(--muted-foreground)}
 .footer .locale-control button[aria-pressed="true"]{background:#fff;color:#1b1e23}
 button:focus-visible,a:focus-visible{outline:2px solid #1b1e23;outline-offset:1px}
-.workspace-rail nav a.active,.workspace-rail a.active{background:var(--orange);color:#fff;border-left:0}
+.workspace-rail nav a.active,.workspace-rail a.active{background:var(--cta);color:#fff;border-left:0}
 .page-top :is(h1,h2){font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.025em}
 @media(max-width:640px){.page-top :is(h1,h2){font-size:28px;line-height:32px}}
 input[type="checkbox"],input[type="radio"]{width:20px;height:20px;min-height:0;padding:0;accent-color:#1b1e23}
