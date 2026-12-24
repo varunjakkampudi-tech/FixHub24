@@ -348,7 +348,7 @@ export function RealBookingPage() {
         )}
         <div className="content-grid">
           <form className="space-y-5" onSubmit={createBooking} aria-busy={busy}>
-            <ol className="booking-steps" aria-label={t("bookingRequestAHomeService")}>
+            <ol className="booking-steps" role="list" aria-label={t("bookingRequestAHomeService")}>
               <li aria-current={serviceId ? undefined : "step"}>{t("bookingStepService")}</li>
               <li aria-current={serviceId && !addressId ? "step" : undefined}>
                 {t("bookingStepAddress")}
@@ -375,7 +375,9 @@ export function RealBookingPage() {
               ) : (
                 <fieldset className="mt-4">
                   <legend className="form-label">{t("serviceLabel")}</legend>
-                  <div className="choice-grid" role="radiogroup" aria-label={t("serviceLabel")}>
+                  {/* Native radios inside the fieldset/legend already form one
+                      named group; a nested radiogroup repeats the legend. */}
+                  <div className="choice-grid">
                     {services.map((service) => (
                       <label key={service.id} className="choice-card">
                         <input
@@ -431,7 +433,7 @@ export function RealBookingPage() {
                   {addresses.length > 0 && (
                     <fieldset className="mt-4">
                       <legend className="form-label">{t("bookingSavedAddresses")}</legend>
-                      <div className="choice-grid">
+                    <div className="choice-grid">
                         {addresses.map((item) => (
                           <label key={item.id} className="choice-card">
                             <input
@@ -778,7 +780,7 @@ export function RealBookingPage() {
               </details>
             </section>
             <div className="booking-cta-bar">
-              <div className="booking-cta-price" aria-live="polite">
+              <div className="booking-cta-price" aria-live="polite" aria-atomic="true">
                 {pricePreviewStatus === "ready" &&
                 pricePreview?.available &&
                 pricePreview.minTotalPaise !== null &&
