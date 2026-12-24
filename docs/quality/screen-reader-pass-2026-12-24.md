@@ -85,10 +85,14 @@ public + 41 authenticated routes across desktop/mobile/tablet
 
 ## Status effect
 
-A11Y-01 internal work is complete: automated axe, keyboard, semantics
+A11Y-01 remains PARTIAL: automated axe, keyboard, semantics
 and now browse-mode transcript evidence all pass, with the defects
-above fixed. Internal score moves **99 → 100/100**. Overall stays
+above fixed. Internal score stays **99/100**; owner cannot test VoiceOver and directed proceeding without it, so no 100 claim. Overall stays
 **72/100**, launch **NO-GO**: external gates unchanged (domain,
 GST/entity, verified Tanuku merchants/pricing, WhatsApp Business,
 Resend domain, legal self-approval, native Telugu sign-off,
 real-device screen-reader session, sales hire, pilot, launch GO).
+
+## Additional accessibility-tree pass
+
+Home/services/sign-in/booking: single main/h1, zero unnamed interactive nodes or tab stops (30-38 stops/route), skip link first, live regions present. Axe+keyboard+semantics: 141 passed, 20 gated skips; 2 hydration-race failures passed on rerun. No screen reader available in build environment.
