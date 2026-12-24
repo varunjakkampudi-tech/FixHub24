@@ -329,6 +329,11 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                 <div className="flex flex-wrap gap-3 pt-1">
                   <Button
                     disabled={pendingOffer !== null}
+                    aria-label={
+                      pendingOffer === offer.offer_id
+                        ? undefined
+                        : `${te ? "అంగీకరించండి" : "Accept offer"}: ${offer.service_name} · ${offer.locality}`
+                    }
                     onClick={() => void respond(offer.offer_id, "accept")}
                   >
                     {pendingOffer === offer.offer_id
@@ -342,6 +347,7 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                   <Button
                     variant="outline"
                     disabled={pendingOffer !== null}
+                    aria-label={`${te ? "తిరస్కరించండి" : "Decline"}: ${offer.service_name} · ${offer.locality}`}
                     onClick={() => void respond(offer.offer_id, "decline")}
                   >
                     {te ? "తిరస్కరించండి" : "Decline"}
@@ -430,7 +436,15 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                 </p>
               )}
               {job.status === "accepted" && job.customer_quote_accepted && (
-                <Button disabled={pendingJob !== null} onClick={() => void startJob(job.id)}>
+                <Button
+                  disabled={pendingJob !== null}
+                  aria-label={
+                    pendingJob === job.id
+                      ? undefined
+                      : `${te ? "పని ప్రారంభించండి" : "Start job"}: ${job.service_name} · ${job.locality}`
+                  }
+                  onClick={() => void startJob(job.id)}
+                >
                   {pendingJob === job.id
                     ? te
                       ? "సేవ్ అవుతోంది…"
@@ -447,8 +461,15 @@ export function RealMerchantPage({ page }: { page: "requests" | "jobs" }) {
                     : "The customer will confirm completion after the work is finished."}
                 </p>
               )}
-              <BookingPhotos bookingId={job.id} locale={locale === "te-IN" ? "te-IN" : "en-IN"} />
-              <BookingChat bookingId={job.id} />
+              <BookingPhotos
+                bookingId={job.id}
+                locale={locale === "te-IN" ? "te-IN" : "en-IN"}
+                contextLabel={`${job.service_name} · ${job.locality}`}
+              />
+              <BookingChat
+                bookingId={job.id}
+                contextLabel={`${job.service_name} · ${job.locality}`}
+              />
             </article>
           ))}
         </div>

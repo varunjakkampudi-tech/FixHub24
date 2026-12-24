@@ -404,7 +404,7 @@ function DemoBookingPage({ step = 0 }: { step?: number }) {
                   </Button>
                 </div>
               </form>
-              <aside className="summary-panel">
+              <aside className="summary-panel" aria-label={t("summary")}>
                 <h2>{t("summary")}</h2>
                 <div className="summary-row">
                   <span>{t("serviceLabel")}</span>

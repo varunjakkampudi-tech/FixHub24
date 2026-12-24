@@ -91,11 +91,11 @@ export function RegistryAdminShell({
   return (
     <PageShell role="admin">
       <main id="main" className="workspace">
-        <aside className="workspace-rail">
+        <div className="workspace-rail">
           <p className="workspace-rail-title">
             {locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"}
           </p>
-          <nav aria-label={t("dashboard")}>
+          <nav aria-label={locale === "te-IN" ? "డెమో నిర్వహణ నావిగేషన్" : "Demo administration navigation"}>
             {visibleLinks.map(([to, k]) => {
               const Icon = railIcons[k] ?? LayoutDashboard;
               return (
@@ -104,6 +104,7 @@ export function RegistryAdminShell({
                   to={to}
                   title={t(k)}
                   aria-label={t(k)}
+                  activeOptions={{ exact: true }}
                   aria-current={currentPage === k ? "page" : undefined}
                   className={currentPage === k ? "active" : ""}
                 >
@@ -114,7 +115,7 @@ export function RegistryAdminShell({
             })}
             <DemoPersonaSwitchLink />
           </nav>
-        </aside>
+        </div>
         <div className="workspace-main">
           <PageTop
             title={`${locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"} · ${lt((currentPage in { ...Object.fromEntries(links.map(([, k]) => [k, true])) } ? currentPage : "dashboard") as LocationKey, locale)}`}

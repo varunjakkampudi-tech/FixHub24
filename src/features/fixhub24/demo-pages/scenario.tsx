@@ -143,7 +143,7 @@ function DemoPageInner() {
             </div>
             <Notice>{d("remaining")}</Notice>
           </section>
-          <aside className="summary-panel">
+          <aside className="summary-panel" aria-label={locale === "te-IN" ? "ఐదు నమూనా ధరలు" : "Five illustrative prices"}>
             <h2>{locale === "te-IN" ? "ఐదు నమూనా ధరలు" : "Five illustrative prices"}</h2>
             {[
               ...categoriesDemo.map((c) => ({

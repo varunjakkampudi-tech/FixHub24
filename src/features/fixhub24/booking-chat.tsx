@@ -80,9 +80,17 @@ const copy = {
   },
 } as const;
 
-export function BookingChat({ bookingId }: { bookingId: string }) {
+export function BookingChat({
+  bookingId,
+  contextLabel,
+}: {
+  bookingId: string;
+  /** Distinguishes repeated chat panels on job-list pages for SR users. */
+  contextLabel?: string;
+}) {
   const { locale } = useFixHub24();
   const t = locale === "te-IN" ? copy.te : copy.en;
+  const named = (label: string) => (contextLabel ? `${label}: ${contextLabel}` : label);
   const headingId = useId();
   const inputId = useId();
   const countId = useId();
@@ -267,7 +275,11 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
   };
 
   return (
-    <section aria-labelledby={headingId} className="summary-panel">
+    <section
+      aria-labelledby={contextLabel ? undefined : headingId}
+      aria-label={contextLabel ? named(t.title) : undefined}
+      className="summary-panel"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id={headingId}>{t.title}</h2>
@@ -279,7 +291,7 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
           className="min-h-11"
           onClick={() => void loadLatest()}
           disabled={loading}
-          aria-label={t.refresh}
+          aria-label={named(t.refresh)}
         >
           <RefreshCw
             aria-hidden="true"
@@ -323,7 +335,7 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
       </div>
       <ol
         ref={listRef}
-        aria-label={t.title}
+        aria-label={named(t.title)}
         aria-busy={loading}
         className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto pr-1"
       >
@@ -389,6 +401,7 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
           <div className="mt-1 flex items-end gap-2">
             <textarea
               id={inputId}
+              aria-label={contextLabel ? named(t.label) : undefined}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
@@ -407,6 +420,7 @@ export function BookingChat({ bookingId }: { bookingId: string }) {
             <Button
               type="submit"
               className="min-h-11"
+              aria-label={sending ? undefined : named(t.send)}
               disabled={!canSend || sending || !draft.trim()}
             >
               {sending ? (

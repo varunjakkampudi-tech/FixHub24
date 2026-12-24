@@ -225,7 +225,10 @@ export function ServicesPage({
               </article>
             ))}
             {selected && (
-              <aside className="summary-panel svc-book-panel">
+              <aside
+                className="summary-panel svc-book-panel"
+                aria-label={`${selected.names[locale]} — ${t("bookInTanuku")}`}
+              >
                 <p className="svc-panel-eyebrow">{t("tanukuLocalService")}</p>
                 <h2>
                   {selected.names[locale]} — {t("bookInTanuku")}

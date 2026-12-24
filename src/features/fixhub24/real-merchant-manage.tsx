@@ -722,6 +722,7 @@ export function MerchantTeam() {
                       type="button"
                       variant="outline"
                       disabled={action.busy}
+                      aria-label={`${t("editAddress")}: ${field(item, "display_name", "displayName", "name")}`}
                       onClick={() => {
                         setEditingId(field(item, "id"));
                         setName(field(item, "display_name", "displayName", "name"));
@@ -735,6 +736,7 @@ export function MerchantTeam() {
                       type="button"
                       variant={isActive ? "ghost" : "outline"}
                       disabled={action.busy}
+                      aria-label={`${isActive ? t("deactivate") : t("activate")}: ${field(item, "display_name", "displayName", "name")}`}
                       onClick={() => void setActive(item, !isActive)}
                     >
                       {isActive ? t("deactivate") : t("activate")}
@@ -766,7 +768,7 @@ export function MerchantTeam() {
             required
             minLength={2}
             maxLength={80}
-            autoComplete="name"
+            autoComplete="off"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
@@ -776,7 +778,7 @@ export function MerchantTeam() {
             <input
               className="form-input"
               type="email"
-              autoComplete="email"
+              autoComplete="off"
               maxLength={254}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -788,6 +790,7 @@ export function MerchantTeam() {
             className="form-input"
             type="tel"
             inputMode="tel"
+            autoComplete="off"
             pattern="\+[1-9][0-9]{7,14}"
             maxLength={16}
             placeholder="+91 XXXXX XXXXX"

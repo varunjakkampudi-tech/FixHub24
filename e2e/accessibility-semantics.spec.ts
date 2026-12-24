@@ -6,7 +6,11 @@ import { test, expect, type Page } from "@playwright/test";
 // a footer heading skip previously passed), landmarks, current-page
 // marking, document language, duplicate ids, positive tabindex values,
 // tabbable elements hidden from assistive technology, new-tab link
-// warnings, and decorative SVGs hidden from assistive technology. This complements the axe checks in
+// warnings, decorative SVGs hidden from assistive technology, wrong or
+// competing aria-current="page" links (a section root claiming every
+// subpage), unnamed complementary landmarks, duplicate breadcrumb
+// landmarks, indistinguishable repeated action buttons on seeded lists,
+// and duplicate search-input names. This complements the axe checks in
 // e2e/accessibility.spec.ts and the keyboard/zoom checks in
 // e2e/accessibility-keyboard.spec.ts. It is NOT a manual screen-reader
 // pass; that stays tracked separately and is not claimed here.
@@ -52,6 +56,10 @@ type Semantics = {
   tabbableInAriaHidden: string[];
   newTabLinksWithoutWarning: string[];
   exposedDecorativeSvgs: string[];
+  currentPageHrefs: string[];
+  unnamedComplementary: number;
+  duplicateButtonNames: string[];
+  searchInputNames: string[];
 };
 
 async function collectSemantics(page: Page): Promise<Semantics> {
@@ -130,6 +138,37 @@ async function collectSemantics(page: Page): Promise<Semantics> {
         return !labelled;
       })
       .map((svg) => svg.getAttribute("class") ?? "svg");
+    const currentPageHrefs = [
+      ...new Set(
+        [...document.querySelectorAll('a[aria-current="page"]')]
+          .filter(isVisible)
+          .map((a) => new URL((a as HTMLAnchorElement).href).pathname),
+      ),
+    ];
+    const unnamedComplementary = [
+      ...new Set(document.querySelectorAll('aside, [role="complementary"]')),
+    ]
+      .filter(isVisible)
+      .filter(
+        (el) =>
+          !(el.getAttribute("aria-label")?.trim() || el.getAttribute("aria-labelledby")?.trim()),
+      ).length;
+    const buttonNames = [...document.querySelectorAll("button")]
+      .filter(isVisible)
+      .map((b) =>
+        (b.getAttribute("aria-label")?.trim() || (b.textContent ?? "").trim().replace(/\s+/g, " ")).trim(),
+      )
+      .filter(Boolean);
+    // Header + footer locale toggles intentionally share a name and action.
+    const duplicateButtonNames = [...new Set(buttonNames)].filter(
+      (name) =>
+        name !== "English" &&
+        name !== "తెలుగు" &&
+        buttonNames.filter((n) => n === name).length > 1,
+    );
+    const searchInputNames = [...document.querySelectorAll('input[type="search"]')]
+      .filter(isVisible)
+      .map((i) => i.getAttribute("aria-label")?.trim() ?? "");
     return {
       lang: document.documentElement.lang,
       mainCount: mains.size,
@@ -141,6 +180,10 @@ async function collectSemantics(page: Page): Promise<Semantics> {
       tabbableInAriaHidden,
       newTabLinksWithoutWarning,
       exposedDecorativeSvgs,
+      currentPageHrefs,
+      unnamedComplementary,
+      duplicateButtonNames,
+      searchInputNames,
     };
   });
 }
@@ -197,6 +240,38 @@ async function expectSemantics(page: Page, route: string, options: { ariaCurrent
   expect(
     semantics.exposedDecorativeSvgs,
     `${route}: decorative SVGs must be aria-hidden (or labelled graphics)`,
+  ).toEqual([]);
+  // No two current-page links may compete: a section root (/merchant)
+  // marked current alongside its subpage (/merchant/requests) announces
+  // two different "current pages" to a screen reader.
+  for (const href of semantics.currentPageHrefs) {
+    for (const other of semantics.currentPageHrefs) {
+      if (href !== other) {
+        expect(
+          other.startsWith(`${href}/`),
+          `${route}: aria-current="page" on both ${href} and ${other}`,
+        ).toBe(false);
+      }
+    }
+  }
+  expect(
+    semantics.navNames.filter((name) => name.startsWith("Breadcrumb")).length,
+    `${route}: at most one breadcrumb landmark (found ${JSON.stringify(semantics.navNames)})`,
+  ).toBeLessThanOrEqual(1);
+  expect(
+    semantics.unnamedComplementary,
+    `${route}: complementary landmarks must be named`,
+  ).toBe(0);
+  expect(
+    semantics.duplicateButtonNames,
+    `${route}: repeated action buttons must carry distinguishing names`,
+  ).toEqual([]);
+  expect(
+    semantics.searchInputNames.filter(
+      (name, i) => !name || semantics.searchInputNames.indexOf(name) !== i,
+    ),
+    `${route}: search inputs need unique accessible names ` +
+      `(found ${JSON.stringify(semantics.searchInputNames)})`,
   ).toEqual([]);
   if (options.ariaCurrent) {
     await expect(
@@ -258,7 +333,7 @@ test("semantics: Telugu locale sets document language on /", async ({ page }, te
 const SERVICE_ID = "11111111-1111-4111-8111-111111111111";
 const ADDRESS_ID = "22222222-2222-4222-8222-222222222222";
 const BOOKING_ID = "33333333-3333-4333-8333-333333333333";
-const pagination = { limit: 20, offset: 0, total: 1 };
+const pagination = { limit: 20, offset: 0, total: 2 };
 const service = {
   id: SERVICE_ID,
   service_id: SERVICE_ID,
@@ -278,6 +353,7 @@ const address = {
   latitude: 16.75,
   longitude: 81.68,
 };
+const address2 = { ...address, id: "22222222-2222-4222-8222-222222222223", label: "Office" };
 const booking = {
   id: BOOKING_ID,
   booking_id: BOOKING_ID,
@@ -302,6 +378,15 @@ const booking = {
   business_name: "Sample Electricals",
   customer_quote_accepted: true,
 };
+const booking2 = {
+  ...booking,
+  id: "33333333-3333-4333-8333-333333333334",
+  booking_id: "33333333-3333-4333-8333-333333333334",
+  offer_id: "44444444-4444-4444-8444-444444444445",
+  service_name: "Plumber visit",
+  category: "plumbing",
+  business_name: "Sample Plumbing",
+};
 const dispute = {
   id: "77777777-7777-4777-8777-777777777777",
   booking_id: BOOKING_ID,
@@ -324,7 +409,7 @@ const ticket = {
 function seedFor(path: string, role: string): unknown {
   if (path === "/api/v1/auth/me") return { authenticated: true, roles: [role] };
   if (path === "/api/v1/services") return { items: [service], pagination };
-  if (path === "/api/v1/customer/addresses") return { items: [address], pagination };
+  if (path === "/api/v1/customer/addresses") return { items: [address, address2], pagination };
   if (path === "/api/v1/customer/pricing-preview")
     return {
       available: true,
@@ -334,7 +419,7 @@ function seedFor(path: string, role: string): unknown {
       maxTotalPaise: 85000,
       partsIncluded: false,
     };
-  if (path === "/api/v1/customer/bookings") return { items: [booking], pagination };
+  if (path === "/api/v1/customer/bookings") return { items: [booking, booking2], pagination };
   if (path === `/api/v1/customer/bookings/${BOOKING_ID}`) return { booking };
   if (path === "/api/v1/profile")
     return {
@@ -355,8 +440,15 @@ function seedFor(path: string, role: string): unknown {
           read: false,
           created_at: "2026-12-17T10:00:00.000Z",
         },
+        {
+          id: "99999999-9999-4999-8999-999999999998",
+          title: "Quote ready",
+          body: "Your sample quote is ready.",
+          read: false,
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
       ],
-      unreadCount: 1,
+      unreadCount: 2,
       pagination,
     };
   if (path === "/api/v1/notification-preferences")
@@ -369,8 +461,8 @@ function seedFor(path: string, role: string): unknown {
   )
     return { items: [dispute], pagination };
   if (path === "/api/v1/merchant/offers" || path === "/api/v1/merchant/jobs")
-    return { items: [booking], pagination };
-  if (path === "/api/v1/technician/jobs") return { items: [booking], pagination };
+    return { items: [booking, booking2], pagination };
+  if (path === "/api/v1/technician/jobs") return { items: [booking, booking2], pagination };
   if (path === "/api/v1/merchant/profile")
     return {
       profile: {
@@ -393,6 +485,13 @@ function seedFor(path: string, role: string): unknown {
           display_name: "Sample Technician",
           phone: "+919999999998",
           email: "technician@example.test",
+          status: "active",
+        },
+        {
+          id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab",
+          display_name: "Second Technician",
+          phone: "+919999999997",
+          email: "technician2@example.test",
           status: "active",
         },
       ],
@@ -441,6 +540,15 @@ function seedFor(path: string, role: string): unknown {
           status: "pending",
           created_at: "2026-12-17T10:00:00.000Z",
         },
+        {
+          id: "55555555-5555-4555-8555-555555555556",
+          business_name: "Sample Plumbing",
+          locality: "Tanuku",
+          contact_phone: "+919999999996",
+          service_categories: ["plumbing"],
+          status: "pending",
+          created_at: "2026-12-17T10:00:00.000Z",
+        },
       ],
       pagination,
     };
@@ -454,10 +562,17 @@ function seedFor(path: string, role: string): unknown {
           verification_status: "verified",
           accepting_jobs: true,
         },
+        {
+          id: "66666666-6666-4666-8666-666666666667",
+          business_name: "Sample Plumbing",
+          locality: "Tanuku",
+          verification_status: "verified",
+          accepting_jobs: true,
+        },
       ],
       pagination,
     };
-  if (path === "/api/v1/admin/bookings") return { items: [booking], pagination };
+  if (path === "/api/v1/admin/bookings") return { items: [booking, booking2], pagination };
   if (path === "/api/v1/admin/audit-log")
     return {
       items: [

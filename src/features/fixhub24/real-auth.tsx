@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,18 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
+  // SSR markup is visible before hydration attaches onSubmit; keep the
+  // submit control disabled until mounted so an early Enter cannot trigger
+  // a native GET submission that leaks the email into the URL.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [resending, setResending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const te = locale === "te-IN";
+  const emailRef = useRef<HTMLInputElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const focusField = () => (stage === "code" ? codeRef : emailRef).current?.focus();
   const registering = mode.includes("register");
 
   async function requestEmailCode(emailAddress: string = email) {
@@ -45,11 +53,13 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submittedEmail)) {
       setError(t("invalidEmail"));
       setBusy(false);
+      emailRef.current?.focus();
       return;
     }
     if (stage === "code" && submittedCode.length !== 6) {
       setError(t("invalidCode"));
       setBusy(false);
+      codeRef.current?.focus();
       return;
     }
     try {
@@ -74,6 +84,9 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
             ? "అభ్యర్థన పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి."
             : "We could not complete that request. Please try again.",
       );
+      // Busy state disabled the focused control; restore focus to the
+      // field once it re-enables (next frame, after setBusy(false)).
+      requestAnimationFrame(focusField);
     } finally {
       setBusy(false);
     }
@@ -136,6 +149,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   {te ? "ఇమెయిల్ చిరునామా" : "Email address"}
                 </label>
                 <input
+                  ref={emailRef}
                   id="fixhub24-email"
                   name="email"
                   className="form-input"
@@ -160,6 +174,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                     {te ? "ఆరు అంకెల కోడ్" : "Six-digit code"}
                   </label>
                   <input
+                    ref={codeRef}
                     id="fixhub24-code"
                     name="code"
                     className="form-input"
@@ -192,7 +207,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
             <Button
               type="submit"
               className="w-full"
-              disabled={busy || (stage === "code" && code.length !== 6)}
+              disabled={!ready || busy || (stage === "code" && code.length !== 6)}
             >
               {busy
                 ? te

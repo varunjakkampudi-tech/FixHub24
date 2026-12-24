@@ -208,13 +208,20 @@ export function Pagination({
 }) {
   const { t } = useFixHub24();
   if (total <= limit && offset === 0) return null;
+  // aria-disabled, not disabled: paging to the first/last page would
+  // otherwise disable the focused button and drop focus to <body>.
+  const atStart = offset <= 0;
+  const atEnd = offset + limit >= total;
   return (
     <nav aria-label={t("paginationLabel")} className="flex flex-wrap items-center gap-3">
       <Button
         type="button"
         variant="outline"
-        disabled={offset <= 0}
-        onClick={() => onChange(Math.max(0, offset - limit))}
+        aria-disabled={atStart || undefined}
+        className={atStart ? "cursor-not-allowed opacity-60" : undefined}
+        onClick={() => {
+          if (!atStart) onChange(Math.max(0, offset - limit));
+        }}
       >
         {t("previousPage")}
       </Button>
@@ -225,8 +232,11 @@ export function Pagination({
       <Button
         type="button"
         variant="outline"
-        disabled={offset + limit >= total}
-        onClick={() => onChange(offset + limit)}
+        aria-disabled={atEnd || undefined}
+        className={atEnd ? "cursor-not-allowed opacity-60" : undefined}
+        onClick={() => {
+          if (!atEnd) onChange(offset + limit);
+        }}
       >
         {t("nextPage")}
       </Button>

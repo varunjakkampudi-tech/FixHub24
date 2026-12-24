@@ -156,7 +156,7 @@ export function DemoWorkspace({ role, children }: { role: Role; children: React.
   const list = railNav[role] ?? railNav.customer ?? [];
   return (
     <main id="main" className="workspace">
-      <aside className="workspace-rail">
+      <div className="workspace-rail">
         <p className="workspace-rail-title">
           {dt(role === "operations" ? "operations" : role, locale)}
         </p>
@@ -172,6 +172,7 @@ export function DemoWorkspace({ role, children }: { role: Role; children: React.
                 to={to}
                 title={dt(key, locale)}
                 aria-label={dt(key, locale)}
+                activeOptions={{ exact: true }}
                 aria-current={active ? "page" : undefined}
                 className={active ? "active" : ""}
               >
@@ -182,6 +183,7 @@ export function DemoWorkspace({ role, children }: { role: Role; children: React.
           })}
           <Link
             to="/demo"
+            activeOptions={{ exact: true }}
             title={dt("switchPersona", locale)}
             aria-label={dt("switchPersona", locale)}
             data-testid="demo-persona-switch"
@@ -190,7 +192,7 @@ export function DemoWorkspace({ role, children }: { role: Role; children: React.
             <span>{dt("switchPersona", locale)}</span>
           </Link>
         </nav>
-      </aside>
+      </div>
       <div className="workspace-main">{children}</div>
     </main>
   );

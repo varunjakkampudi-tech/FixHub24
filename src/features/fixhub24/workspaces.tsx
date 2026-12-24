@@ -104,15 +104,28 @@ function Workspace({
   const mobileNav = useMobileNav(820);
   const [collapsed, setCollapsed] = useState(false);
   const list = role === "admin" ? adminNav : role === "technician" ? technicianNav : merchantNav;
+  // Longest-prefix section match so detail routes keep their section
+  // current; the section root (/merchant) must not claim every subpage.
+  const activeDest = list
+    .map(([to]) => to)
+    .filter((dest) =>
+      // Section root exact only: /merchant/profile has no rail item, so
+      // Overview must not claim it (bottom nav marks Profile current).
+      ["/merchant", "/technician", "/admin"].includes(dest)
+        ? path === dest
+        : path === dest || path.startsWith(`${dest}/`),
+    )
+    .sort((a, b) => b.length - a.length)[0];
   return (
     <PageShell role={role} functionalPreview={functionalPreview}>
       <main id="main" className={`workspace ${collapsed ? "rail-collapsed" : ""}`}>
-        <aside className="workspace-rail">
+        <div className="workspace-rail">
           <Button
             variant="ghost"
             size="icon"
             aria-label={t(collapsed ? "expandNavigation" : "collapseNavigation")}
             aria-expanded={!collapsed}
+            aria-controls="workspace-rail-nav"
             onClick={() => setCollapsed(!collapsed)}
             className="mb-4"
           >
@@ -122,22 +135,26 @@ function Workspace({
           {/* Distinct from the site header's "Primary navigation" landmark:
               two navigation landmarks with the same name are
               indistinguishable in a screen reader's landmark list. */}
-          <nav aria-label={`${t(role as MessageKey)} ${t("primaryNav")}`}>
+          <nav
+            id="workspace-rail-nav"
+            aria-label={`${t(role as MessageKey)} ${t("navigationLabel")}`}
+          >
             {!mobileNav && list.map(([to, key, Icon]) => (
               <Link
                 to={to}
                 key={to}
                 title={t(key)}
                 aria-label={t(key)}
-                aria-current={!mobileNav && path === to ? "page" : undefined}
-                className={path === to ? "active" : ""}
+                activeOptions={{ exact: true }}
+                aria-current={!mobileNav && to === activeDest ? "page" : undefined}
+                className={to === activeDest ? "active" : ""}
               >
                 <Icon aria-hidden="true" />
                 <span>{t(key)}</span>
               </Link>
             ))}
           </nav>
-        </aside>
+        </div>
         <div className="workspace-main">{children}</div>
       </main>
     </PageShell>

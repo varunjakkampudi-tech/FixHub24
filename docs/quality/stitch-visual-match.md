@@ -1,7 +1,7 @@
 # Stitch visual match
 
 Source: Stitch project 6484715619877983390 (68 screens, 214 routes),
-route map and screenshots held outside the repo. Tokens extracted from
+route map held outside the repo; reference screenshots committed in `e2e/stitch-reference/`. Tokens extracted from
 the design-system board and screen HTML: background `#faf9f5`, surface
 `#ffffff`, surface-low `#f5f4f0`, charcoal `#1b1e23`, text `#1b1c1a`,
 muted `#45474b`, border `#c6c6cb`, orange `#fd5900`, orange-ink
@@ -22,7 +22,7 @@ by more than 32/255 per channel, attaches actual + reference images,
 and fails above the per-route budget. It runs in CI as part of
 `npm run test:playwright`; locally: `npm run test:stitch-visual`.
 
-Measured 2026-12-23 (production build, English, cookie banner seeded,
+Measured 2026-12-23, re-verified 2026-12-24 (24/24 within budget, no skips) (production build, English, cookie banner seeded,
 mock-API sample data for workspace routes, fixed clock). 24 cases:
 every single-screen Stitch design that maps to one route, desktop
 1280 / mobile 390. The other 44 of 68 Stitch entries are multi-panel

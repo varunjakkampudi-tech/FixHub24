@@ -146,7 +146,10 @@ export function PricingSection({
           {t("saveChanges")}
         </Button>
       </section>
-      <aside className="summary-panel">
+      <aside
+        className="summary-panel"
+        aria-label={locale === "te-IN" ? "ధర సారాంశం" : "Price summary"}
+      >
         <PriceBreakdown price={calculate(rates)} merchant />
         <p>{t("fixture")}</p>
       </aside>

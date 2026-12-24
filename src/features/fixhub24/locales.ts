@@ -881,6 +881,10 @@ export const messages = {
   collapseNavigation: ["Collapse navigation", "మెనూను మూసివేయండి"],
   expandNavigation: ["Expand navigation", "మెనూను తెరవండి"],
   searchServicesLabel: ["Search services", "సేవలను వెతకండి"],
+  siteSearchLabel: ["Site search", "సైట్ శోధన"],
+  serviceSearchLabel: ["Service search", "సేవ శోధన"],
+  searchForServiceLabel: ["Search for a service", "సేవ కోసం వెతకండి"],
+  navigationLabel: ["Navigation", "నావిగేషన్"],
   invalidEmail: [
     "Enter a valid email address, for example name@example.com.",
     "సరైన ఇమెయిల్ చిరునామా నమోదు చేయండి, ఉదాహరణకు name@example.com.",

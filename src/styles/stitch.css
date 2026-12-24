@@ -1,24 +1,26 @@
-/* Stitch exact — project 6484715619877983390, design system board 01 +
-   home HTML tokens (downloaded 2026-12-23): background #faf9f5, surface
-   #ffffff, surface-low #f5f4f0, charcoal #1b1e23, text #1b1c1a,
-   variant #45474b, outline-variant #c6c6cb, orange #fd5900,
-   orange-ink #a83900, error #ba1a1a. Inter + Noto Sans Telugu.
+/* Stitch Theme A exact — project 6484715619877983390, design system
+   board 01 + home HTML tokens (downloaded 2026-12-23), converged to the
+   selected Theme A values: charcoal #1b1e23, safety orange #ff5a00,
+   warm off-white #faf7f1, surface #ffffff, surface-low #f5f4f0,
+   variant #45474b, outline-variant #c6c6cb, error #ba1a1a.
+   --cta/--primary/--orange-ink stay #a83900: white text on #ff5a00 is
+   3.13:1 (AA fail), on #a83900 it is 6.46:1. Inter + Noto Sans Telugu.
    Type: xl 40/44 -0.03em 700, lg 32/36, md 24/28, sm 18/24,
    body-lg 16/24, body-md 14/20, label-lg 14/20 600, label-sm 11/14.
    Screens use square corners, 1px borders, no shadows. */
 :root{
-  --background:#faf9f5;--foreground:#1b1c1a;--card:#ffffff;--popover:#ffffff;
+  --background:#faf7f1;--foreground:#1b1e23;--card:#ffffff;--popover:#ffffff;
   --primary:#a83900;--secondary:#f5f4f0;--secondary-foreground:#1b1e23;
   --muted:#f5f4f0;--muted-foreground:#45474b;--accent:#f5f4f0;--accent-foreground:#1b1e23;
   --destructive:#ba1a1a;--border:#c6c6cb;--input:#76777b;--steel:#76777b;--muted-text:#4b5563;--text-muted:#4b5563;--muted-ink:#4b5563;
-  --cta:#a83900;--cta-foreground:#ffffff;--orange:#fd5900;--orange-soft:#ffdbcf;--orange-ink:#a83900;
-  --ring:#a83900;--footer:#1b1e23;--footer-text:#faf9f5;--footer-muted:#c4c6cd;
+  --cta:#a83900;--cta-foreground:#ffffff;--orange:#ff5a00;--orange-soft:#ffdbcf;--orange-ink:#a83900;
+  --ring:#a83900;--footer:#1b1e23;--footer-text:#faf7f1;--footer-muted:#c4c6cd;
   --radius:0;--shadow-soft:none;--shadow-card:none;--line-strong:#1b1e23;--surface-raised:#ffffff;
-  --sidebar:#1b1e23;--sidebar-foreground:#faf9f5;--sidebar-accent:#30312e;--sidebar-border:#44474c;
+  --sidebar:#1b1e23;--sidebar-foreground:#faf7f1;--sidebar-accent:#30312e;--sidebar-border:#44474c;
 }
 body{font-size:14px;line-height:20px;background:var(--background);color:var(--foreground)}
 .footer *{color:#45474b!important}
-.footer h2,.footer strong{color:#1b1c1a!important}
+.footer h2,.footer strong{color:#1b1e23!important}
 .footer .brand{color:#1b1e23!important}
 .footer .brand em{color:var(--orange-ink)!important}
 .footer button[aria-pressed="true"]{background:var(--cta)!important;color:#ffffff!important}
@@ -46,7 +48,7 @@ html body *,html body *::before,html body *::after{border-radius:0!important;box
 .locale-control button{min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--muted-foreground)}
 .locale-control button[aria-pressed="true"]{background:#f5f4f0;color:#1b1e23}
 .location-label,.mobile-location{border:1px solid var(--border);background:#f5f4f0;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.preview-strip{background:#1b1e23;color:#faf9f5;border-bottom:0;font-size:12px;font-weight:600;padding:6px 16px}
+.preview-strip{background:#1b1e23;color:#faf7f1;border-bottom:0;font-size:12px;font-weight:600;padding:6px 16px}
 /* Buttons / inputs — 44px, square, label-lg */
 button,a[class*="button"],.hero-book-button,.booking-cta-button{font-size:14px;font-weight:600}
 input,select,textarea,.form-input{border:1px solid var(--border);background:#fff;min-height:44px;padding:0 12px;font-size:14px}
@@ -62,14 +64,14 @@ input:focus,select:focus,textarea:focus,.form-input:focus{border-color:#1b1e23;o
 .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:#fff;color:#1b1e23;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px}
 .hero-description{font-size:16px;line-height:24px;color:var(--muted-foreground)}
 .search-box{display:flex;gap:0;background:#fff;border:1px solid #1b1e23;padding:0}
-.search-box input{flex:1;min-height:52px;border:0;padding-inline:12px}
+.search-box input{flex:1;min-width:0;min-height:52px;border:0;padding-inline:12px}
 .search-box button{min-height:52px;background:var(--cta);color:#fff;padding-inline:24px;border:0}
 .search-box button:hover{background:var(--orange-ink)}
 .hero-frame{border:1px solid var(--border);background:#fff;margin:0}
 .hero-photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.hero-caption{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;font-size:12px;color:var(--muted-foreground);background:#faf9f5}
+.hero-caption{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;font-size:12px;color:var(--muted-foreground);background:#faf7f1}
 .hero-assurances{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;font-weight:600}
-.hero-assurances span{border:1px solid var(--border);background:#faf9f5;padding:10px 14px;display:inline-flex;gap:8px;align-items:center}
+.hero-assurances span{border:1px solid var(--border);background:#faf7f1;padding:10px 14px;display:inline-flex;gap:8px;align-items:center}
 .hero-assurances svg{color:var(--orange)}
 /* Sections / cards */
 .section{padding-block:40px}
@@ -81,18 +83,18 @@ input:focus,select:focus,textarea:focus,.form-input:focus{border-color:#1b1e23;o
 .category-link:hover,.service-card:hover,.job-item:hover{border-color:#1b1e23;transform:none}
 .category-icon{background:#f5f4f0;color:#1b1e23;width:48px;height:48px;display:grid;place-items:center}
 .service-card img,.category-link img{aspect-ratio:4/3;object-fit:cover;width:100%}
-.specific-banner,.partner-band{padding:24px;background:#faf9f5}
+.specific-banner,.partner-band{padding:24px;background:#faf7f1}
 .step-number{background:#1b1e23;color:#fff;width:32px;height:32px;display:grid;place-items:center;font-weight:700}
 .status{border:1px solid var(--border);background:#f5f4f0;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;display:inline-flex;gap:6px;align-items:center}
 .breadcrumb{font-size:12px;color:var(--muted-foreground)}
 /* Footer / bottom nav */
-.footer{background:#f5f4f0;color:#1b1c1a;border-top:1px solid var(--border)}
+.footer{background:#f5f4f0;color:#1b1e23;border-top:1px solid var(--border)}
 .footer a{color:var(--muted-foreground)}.footer a:hover{color:#1b1e23}
 .bottom-nav{background:#fff;border-top:1px solid var(--border)}
 .bottom-nav a{font-size:11px;font-weight:600;color:var(--muted-foreground);min-height:56px}
 .bottom-nav a.active,.bottom-nav a[aria-current="page"]{color:#1b1e23;box-shadow:inset 0 2px 0 var(--orange)!important}
 /* Workspace / admin / provider */
-.workspace-rail{background:#1b1e23;color:#faf9f5;border-right:1px solid #44474c}
+.workspace-rail{background:#1b1e23;color:#faf7f1;border-right:1px solid #44474c}
 .workspace-rail a{color:#c4c6cd;font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 12px}
 .workspace-rail a:hover{background:#30312e;color:#fff}
 .workspace-rail a.active,.workspace-rail a[aria-current="page"]{background:var(--cta);color:#fff}
@@ -136,7 +138,7 @@ td{padding:12px;border-top:1px solid var(--border)}
 .hero-frame{position:relative}
 .hero-photo{aspect-ratio:3/2}
 .hero-badge{display:none}
-.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border:0}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border:0}
 .category-link{padding:0;border:1px solid var(--border);display:flex;flex-direction:column;background:#fff}
 .category-link img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .category-card-label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;font-size:16px;font-weight:600;color:#1b1e23}
@@ -148,12 +150,12 @@ td{padding:12px;border-top:1px solid var(--border)}
  .hero-inner{grid-template-columns:1fr;padding:16px;gap:0}
  .hero-frame{order:-1}
  .hero-photo{aspect-ratio:16/10}
- .hero-badge{display:inline-flex;position:absolute;top:12px;left:12px;background:#1b1e23;color:#faf9f5;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;z-index:1}
+ .hero-badge{display:inline-flex;position:absolute;top:12px;left:12px;background:#1b1e23;color:#faf7f1;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;z-index:1}
  .hero-copy{border:1px solid var(--border);border-top:0;background:#fff;padding:16px;gap:14px;width:100%}
  .eyebrow,.hero-chips,.search-box{display:none}
  .hero-title-row{width:100%;justify-content:space-between}
  .hero-book-now{display:inline-flex;background:var(--cta);color:#fff;min-height:48px;padding:0 20px;align-items:center;font-weight:600;flex:none}
- .category-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 }
 .header-main{height:auto;min-height:68px}
 .location-label{font-family:inherit;font-size:14px;text-transform:none;letter-spacing:0}
@@ -191,7 +193,7 @@ td{padding:12px;border-top:1px solid var(--border)}
 .svc-hero img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .svc-caption{position:static;display:flex;flex-direction:column;gap:8px;padding:20px;background:#fff;font-size:16px;font-weight:400}
 .svc-badges{display:flex;gap:8px;flex-wrap:wrap}
-.svc-caption-title{font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.025em;color:#1b1c1a}
+.svc-caption-title{font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.025em;color:#1b1e23}
 .svc-caption small{font-size:12px;color:var(--muted-foreground)}
 .service-card>.notice,.service-card>button,.service-card>a{margin:0 20px 16px}
 .svc-book-panel{border:1px solid var(--border);padding:24px;background:#fff}
@@ -206,10 +208,19 @@ td{padding:12px;border-top:1px solid var(--border)}
 .footer .locale-control button{color:var(--muted-foreground)}
 .footer .locale-control button[aria-pressed="true"]{background:#fff;color:#1b1e23}
 button:focus-visible,a:focus-visible{outline:2px solid #1b1e23;outline-offset:1px}
-.workspace-rail nav a.active,.workspace-rail a.active{background:var(--cta);color:#fff;border-left:0}
+.workspace-rail nav a.active,.workspace-rail a.active{background:var(--orange);color:#1b1e23;border-left:0}
 .page-top :is(h1,h2){font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.025em}
 @media(max-width:640px){.page-top :is(h1,h2){font-size:28px;line-height:32px}}
 input[type="checkbox"],input[type="radio"]{width:20px;height:20px;min-height:0;padding:0;accent-color:#1b1e23}
 .status,table th,.form-label{font-family:inherit}
 table th{border-bottom:1px solid var(--border)}
 .svc-hero figcaption.svc-caption{position:static;font-family:inherit;font-weight:400;padding:20px;border-radius:0;background:#fff}
+/* Convergence (visual audit 2026-12-24): Inter everywhere in Stitch;
+   legacy mono survives only for admin IDs (font-mono class in tsx).
+   tabular-nums from workshop.css still applies to prices/stats. */
+.svc-price,.step-number,.stat-value,.metric-value,.metric span,.metric strong,
+.demo-price dd,.demo-price strong,.app-price-box .total,.app-price-line,
+.demo-details dd,.summary-row>:last-child,.app-bill-lines dd,.app-facts dd,
+.workspace-rail-title,.app-demo-strip,.error-code,.footer-bottom,
+.locale-control button,table td[data-numeric],table td.numeric,table td .mono{font-family:inherit}
+.hero-title-row h1{min-width:0}
