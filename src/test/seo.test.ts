@@ -6,6 +6,7 @@ import { meta } from "@/features/fixhub24/context";
 import {
   LAUNCH_SERVICE_IDS,
   breadcrumbSchema,
+  canonicalLaunchServiceId,
   launchService,
   localBusinessSchema,
   organizationSchema,
@@ -17,6 +18,22 @@ describe("SEO prep (canonical-ready, honest pre-launch)", () => {
     expect(LAUNCH_SERVICE_IDS).toEqual(["electrician", "plumbing", "ac", "appliances"]);
     expect(launchService("painting")).toBeUndefined();
     expect(serviceSchema("painting", "/locations/tanuku/painting")).toBeUndefined();
+  });
+
+  it("singular appliance alias canonicalises to appliances", () => {
+    expect(canonicalLaunchServiceId("appliance")).toBe("appliances");
+    expect(canonicalLaunchServiceId("appliances")).toBe("appliances");
+    expect(canonicalLaunchServiceId("painting")).toBeUndefined();
+    expect(launchService("appliance")?.id).toBe("appliances");
+    expect(launchService("appliance")?.en).toBe("Appliances");
+    const schema = serviceSchema("appliance", "/locations/tanuku/appliances");
+    expect(schema?.name).toBe("Appliances in Tanuku");
+    // Route heads must consolidate both spellings on the plural slug.
+    for (const route of ["services_.$category.tsx", "locations_.tanuku_.$service.tsx"]) {
+      const source = readFileSync(join(process.cwd(), "src/routes", route), "utf8");
+      expect(source).toContain("canonicalLaunchServiceId");
+      expect(source).toContain("/locations/tanuku/${canonical");
+    }
   });
 
   it("LocalBusiness/Service schema invents no address, phone, rating or price", () => {

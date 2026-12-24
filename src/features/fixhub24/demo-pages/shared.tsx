@@ -19,7 +19,7 @@ import { dt, type DemoKey } from "../demo-copy";
 import { type Role } from "../demo-model";
 
 /**
- * Discoverable SAMPLE-persona entry for demo role-denial states (booking and
+ * Discoverable preview-persona entry for preview role-denial states (booking and
  * customer/merchant/technician/admin workspaces). Demo-only module: it is
  * reached only through demo surfaces, so production builds never render it.
  * Reuses the existing demo login (demo-context) and links to the /demo
@@ -82,7 +82,7 @@ export function DemoPersonaEntry({ role }: { role: Role }) {
   );
 }
 
-/** Compact labelled link to the /demo SAMPLE-persona picker (demo only). */
+/** Compact labelled link to the /demo preview-persona picker (preview only). */
 export function DemoPersonaSwitchLink({ className }: { className?: string }) {
   const { locale } = useFixHub24();
   return (

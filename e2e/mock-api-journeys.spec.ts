@@ -106,6 +106,9 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
 
     await page.goto("/sign-in");
     await expect(page.getByRole("heading", { name: "Sign in to FixHub24" })).toBeVisible();
+    // Controls stay disabled until hydration; enabled = React handlers live,
+    // so fill/click cannot race a native form submission.
+    await expect(page.getByRole("button", { name: "Send sign-in code" })).toBeEnabled();
     await page.getByLabel("Email address").fill("customer@example.test");
     await page.getByRole("button", { name: "Send sign-in code" }).click();
 
@@ -150,6 +153,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     });
 
     await page.goto("/sign-in");
+    await expect(page.getByRole("button", { name: "Send sign-in code" })).toBeEnabled();
     await page.getByLabel("Email address").fill("customer@example.test");
     await page.getByRole("button", { name: "Send sign-in code" }).click();
     await page.getByLabel("Six-digit code").fill("000000");

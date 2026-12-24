@@ -32,6 +32,22 @@ describe("bilingual route meta", () => {
     expect(head.meta).toContainEqual({ name: "robots", content: "noindex,nofollow" });
   });
 
+  it("preview-renamed routes (7) keep Telugu titles, not English fallback", () => {
+    // admin cities x2, admin leads x2, admin users, /demo, /demo/bookings/$id
+    const titles: Record<string, string> = {
+      "FixHub24 preview cities": "FixHub24 ప్రివ్యూ నగరాలు",
+      "FixHub24 preview leads": "FixHub24 ప్రివ్యూ లీడ్‌లు",
+      "FixHub24 preview users": "FixHub24 ప్రివ్యూ వినియోగదారులు",
+      "End-to-End Marketplace Preview": "మార్కెట్‌ప్లేస్ ప్రివ్యూ",
+      "Preview Booking Timeline and Quote": "ప్రివ్యూ బుకింగ్ కాలక్రమం మరియు కోట్",
+    };
+    for (const [en, te] of Object.entries(titles)) {
+      expect(metaTitleTe(en)).toBe(te);
+      expect(bilingualMetaTitle(en)).toContain(te);
+      expect(bilingualMetaTitle(en)).not.toMatch(/demo/i);
+    }
+  });
+
   it("every route meta title segment has a Telugu equivalent", () => {
     const routesDir = join(process.cwd(), "src/routes");
     const untranslated: string[] = [];

@@ -237,7 +237,7 @@ describe("preview booking wizard steps", () => {
 
   it("a merchant persona cannot use the customer booking wizard", async () => {
     wrap(<BookingPage step={0} />, "sample-m1");
-    // Role denial now offers the labelled SAMPLE-persona entry in place.
+    // Role denial now offers the labelled preview-persona entry in place.
     expect(
       await screen.findByRole("heading", { name: /Choose a preview persona/ }),
     ).toBeInTheDocument();

@@ -64,7 +64,7 @@ describe("preview mode gating", () => {
       </FixHub24Provider>,
     );
     expect(screen.getByRole("heading", { name: "Technician" })).toBeInTheDocument();
-    // Demo SAMPLE-persona entry/switch must never ship in production UI.
+    // Demo preview-persona entry/switch must never ship in production UI.
     expect(screen.queryByTestId("demo-persona-entry")).not.toBeInTheDocument();
     expect(screen.queryByTestId("demo-persona-switch")).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Choose a preview persona/);

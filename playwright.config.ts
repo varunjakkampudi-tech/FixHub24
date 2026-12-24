@@ -8,7 +8,11 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  // One retry in CI is diagnostic only (trace/screenshot on first retry):
+  // a test that passes only on retry is flaky and must fail the run, not
+  // silently go green. Fix the root cause instead of raising retries.
+  retries: process.env.CI ? 1 : 0,
+  failOnFlakyTests: !!process.env.CI,
   workers: 1,
   reporter: [["list"], ["json", { outputFile: "test-results/playwright-results.json" }]],
   expect: {

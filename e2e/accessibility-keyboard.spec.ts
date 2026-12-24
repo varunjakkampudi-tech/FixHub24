@@ -12,7 +12,7 @@ import { test, expect, type Page, type TestInfo } from "@playwright/test";
  * Projects (playwright.config.ts): chromium + mobile-chromium run against
  * the production build (5173, fail-closed, no demo UI); demo-fixture runs
  * the same file against the explicit fixture build (5174) for the demo
- * booking route and SAMPLE-persona entry. Tests gate on project name so
+ * booking route and preview-persona entry. Tests gate on project name so
  * each surface is only asserted where it legitimately exists.
  */
 const isDemo = (info: TestInfo) => info.project.name === "demo-fixture";

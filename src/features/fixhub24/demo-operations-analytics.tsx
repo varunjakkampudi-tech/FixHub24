@@ -34,7 +34,7 @@ export function DemoOperationsAnalytics({ bookings, merchants, locale }: Props) 
     {
       label: te
         ? "పూర్తయిన ప్రివ్యూ బుకింగ్‌ల ఆమోదిత కోట్ మొత్తం"
-        : "Approved quote total for completed samples",
+        : "Approved quote total for completed preview bookings",
       value: quoted.length ? money(quoteTotal, locale) : unavailable,
       detail: te
         ? `పూర్తయిన ${completed.length} బుకింగ్‌లలో ${quoted.length} ఆమోదిత కోట్‌లు ఉన్నాయి`

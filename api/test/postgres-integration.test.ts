@@ -192,4 +192,48 @@ describe.skipIf(!enabled)("real PostgreSQL integration", () => {
     const replay = await attempt(winner);
     expect(replay.status).toBe(200);
   });
+
+  it("real-backend auth journey: email code -> verify -> session -> replay rejected", async () => {
+    // Full OTP path against real PostgreSQL: only the email transport is
+    // captured in-process (the code itself is generated, HMAC-stored,
+    // rate-limited and consumed by the real handlers/DB).
+    const sent: Array<{ email: string; code: string }> = [];
+    const app = createApiApp({
+      environment: "test",
+      allowedOrigins: ["http://localhost:5173"],
+      databasePool: pool,
+      marketplacePool: pool,
+      authConfig: { hmacSecret: secret, production: false, webOrigins: [] },
+      sendAuthEmail: async (email, code) => {
+        sent.push({ email, code });
+      },
+    });
+    const email = `otp-${randomUUID()}@integration.test`;
+
+    await request(app).get("/api/v1/auth/me").expect(401);
+    await request(app).post("/api/v1/auth/code").send({ email }).expect(202);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].email).toBe(email);
+    expect(sent[0].code).toMatch(/^\d{6}$/);
+
+    const wrong = sent[0].code === "000000" ? "000001" : "000000";
+    await request(app).post("/api/v1/auth/verify").send({ email, code: wrong }).expect(401);
+
+    const verified = await request(app)
+      .post("/api/v1/auth/verify")
+      .send({ email, code: sent[0].code })
+      .expect(200);
+    expect(verified.body).toEqual({ authenticated: true, roles: ["customer"] });
+    const cookies = verified.headers["set-cookie"] as unknown as string[];
+    const cookie = cookies.map((c) => c.split(";", 1)[0]).join("; ");
+    expect(cookie).toContain("fixhub24_session=");
+    expect(cookie).toContain("fixhub24_csrf=");
+
+    const me = await request(app).get("/api/v1/auth/me").set("Cookie", cookie).expect(200);
+    expect(me.body.authenticated).toBe(true);
+    expect(me.body.roles).toEqual(["customer"]);
+
+    // Consumed code cannot be replayed.
+    await request(app).post("/api/v1/auth/verify").send({ email, code: sent[0].code }).expect(401);
+  });
 });

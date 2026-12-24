@@ -17,9 +17,23 @@ export const siteUrl = (import.meta.env.VITE_FIXHUB24_SITE_URL as string | undef
 export const LAUNCH_SERVICE_IDS = ["electrician", "plumbing", "ac", "appliances"] as const;
 export type LaunchServiceId = (typeof LAUNCH_SERVICE_IDS)[number];
 
+/**
+ * Canonical launch-service id for a URL segment. The booking/category
+ * model uses the singular "appliance" while the public SEO slug is the
+ * plural "appliances"; both spellings must resolve to the same page and
+ * canonicalise to /locations/tanuku/appliances, never split or noindex.
+ */
+export function canonicalLaunchServiceId(id: string): LaunchServiceId | undefined {
+  const canonical = id === "appliance" ? "appliances" : id;
+  return (LAUNCH_SERVICE_IDS as readonly string[]).includes(canonical)
+    ? (canonical as LaunchServiceId)
+    : undefined;
+}
+
 export function launchService(id: string) {
-  if (!(LAUNCH_SERVICE_IDS as readonly string[]).includes(id)) return undefined;
-  return categories.find((c) => c.id === id);
+  const canonical = canonicalLaunchServiceId(id);
+  if (!canonical) return undefined;
+  return categories.find((c) => c.id === canonical);
 }
 
 export function absoluteUrl(path: string): string | undefined {

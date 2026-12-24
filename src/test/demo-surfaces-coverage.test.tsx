@@ -192,9 +192,7 @@ describe("communications preview pages", () => {
         .queryAllByRole("searchbox")
         .find((el) =>
           /cit|filter|inbox/i.test(
-            el.getAttribute("placeholder") ??
-              el.getAttribute("aria-label") ??
-              "",
+            el.getAttribute("placeholder") ?? el.getAttribute("aria-label") ?? "",
           ),
         ) ?? null;
     if (search) {
@@ -253,9 +251,7 @@ describe("registry admin preview pages", () => {
         .queryAllByRole("searchbox")
         .find((el) =>
           /cit|filter|inbox/i.test(
-            el.getAttribute("placeholder") ??
-              el.getAttribute("aria-label") ??
-              "",
+            el.getAttribute("placeholder") ?? el.getAttribute("aria-label") ?? "",
           ),
         ) ?? null;
     if (search) {
@@ -276,7 +272,7 @@ describe("PREVIEW persona entry on preview role denial", () => {
     expect(screen.queryByText("Technician workspace content")).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
-        name: /Choose a preview persona to explore this preview · Technician/,
+        name: /Choose a preview persona to explore · Technician/,
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/no professional is dispatched/i)).toBeInTheDocument();
@@ -328,7 +324,7 @@ describe("account and location preview surfaces", () => {
     expect(screen.getAllByRole("textbox").length).toBeGreaterThan(0);
   });
 
-  it("preview providers are labelled as samples", () => {
+  it("preview providers are labelled as preview", () => {
     wrap(<SampleProviders serviceId="electrician" />);
     expect(document.body.textContent).toMatch(/preview/i);
   });
@@ -342,7 +338,7 @@ describe("preview booking pages and panels", () => {
 
   it("bookings list renders for customer and merchant roles", () => {
     const list = wrap(<DemoBookings />);
-    expect(document.body.textContent).toMatch(/SAMPLE-/);
+    expect(document.body.textContent).toMatch(/PREVIEW-/);
     list.unmount();
     wrap(<BookingList role="merchant" targetId="sample-m1" />, "sample-m1");
     expect(document.body.textContent?.length).toBeGreaterThan(20);
