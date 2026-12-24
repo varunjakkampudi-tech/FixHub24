@@ -300,7 +300,7 @@ for (const route of ["/", "/services", "/sign-in"]) {
   });
 }
 
-test("production: no SAMPLE persona entry or switch on booking/workspace routes", async ({
+test("production: no PREVIEW persona entry or switch on booking/workspace routes", async ({
   page,
 }, info) => {
   test.skip(isDemo(info), "production absence is asserted on chromium/mobile projects");
@@ -310,7 +310,7 @@ test("production: no SAMPLE persona entry or switch on booking/workspace routes"
     await expect(page.getByRole("main")).toBeVisible();
     await expect(page.getByTestId("demo-persona-entry")).toHaveCount(0);
     await expect(page.getByTestId("demo-persona-switch")).toHaveCount(0);
-    await expect(page.getByText(/Choose a SAMPLE persona/)).toHaveCount(0);
+    await expect(page.getByText(/Choose a preview persona/)).toHaveCount(0);
   }
 });
 
@@ -370,7 +370,7 @@ test("keyboard: marking a notification read keeps focus in the inbox", async ({ 
                 {
                   id: "99999999-9999-4999-8999-999999999999",
                   title: "Booking update",
-                  body: "Your sample booking was accepted.",
+                  body: "Your preview booking was accepted.",
                   read: false,
                   created_at: "2026-12-17T10:00:00.000Z",
                 },
@@ -409,18 +409,18 @@ test("keyboard: marking a notification read keeps focus in the inbox", async ({ 
 
 // ---------------------------------------------------------------- demo only
 
-test("demo keyboard: skip link, landmarks, tab order and visible focus on booking", async ({
+test("preview keyboard: skip link, landmarks, tab order and visible focus on booking", async ({
   page,
 }, info) => {
-  test.skip(!isDemo(info), "demo booking runs on the demo-fixture project");
+  test.skip(!isDemo(info), "preview booking runs on the demo-fixture project");
   await seed(page, { persona: "sample-c1" });
   await assertKeyboardRoute(page, "/customer/book/new");
   // Signed-in demo booking also exposes the labelled persona switch.
   await expect(page.getByTestId("demo-persona-switch").first()).toBeVisible();
 });
 
-test("demo keyboard: Enter on Continue advances the booking wizard", async ({ page }, info) => {
-  test.skip(!isDemo(info), "demo booking runs on the demo-fixture project");
+test("preview keyboard: Enter on Continue advances the booking wizard", async ({ page }, info) => {
+  test.skip(!isDemo(info), "preview booking runs on the demo-fixture project");
   await seed(page, { persona: "sample-c1" });
   await gotoReady(page, "/customer/book/new");
   const continueButton = page
@@ -432,26 +432,26 @@ test("demo keyboard: Enter on Continue advances the booking wizard", async ({ pa
   await expect(page).toHaveURL(/\/customer\/book\/details$/);
 });
 
-test("demo keyboard: Escape closes the persona switcher dialog and returns focus", async ({
+test("preview keyboard: Escape closes the persona switcher dialog and returns focus", async ({
   page,
 }, info) => {
-  test.skip(!isDemo(info), "demo switcher runs on the demo-fixture project");
+  test.skip(!isDemo(info), "preview switcher runs on the demo-fixture project");
   await seed(page);
   await gotoReady(page, "/customer/book/new");
-  const switcher = page.getByRole("button", { name: "Demo switcher" });
+  const switcher = page.getByRole("button", { name: "Preview switcher" });
   await expect(switcher).toBeVisible();
   await switcher.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel("Sign in as SAMPLE persona")).toBeVisible();
+  await expect(dialog.getByLabel("Sign in as PREVIEW persona")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(switcher).toBeFocused();
 });
 
-test("demo zoom 200% (640x400): no horizontal overflow on booking", async ({ page }, info) => {
-  test.skip(!isDemo(info), "demo booking runs on the demo-fixture project");
+test("preview zoom 200% (640x400): no horizontal overflow on booking", async ({ page }, info) => {
+  test.skip(!isDemo(info), "preview booking runs on the demo-fixture project");
   await seed(page, { persona: "sample-c1" });
   await assertZoomReflow(page, "/customer/book/new");
 });
@@ -465,30 +465,30 @@ const personaRoutes: { route: string; role: string; persona: string }[] = [
 ];
 
 for (const { route, role, persona } of personaRoutes) {
-  test(`demo persona entry is discoverable on ${route} and opens the workspace`, async ({
+  test(`preview persona entry is discoverable on ${route} and opens the workspace`, async ({
     page,
   }, info) => {
-    test.skip(!isDemo(info), "demo persona entry runs on the demo-fixture project");
+    test.skip(!isDemo(info), "preview persona entry runs on the demo-fixture project");
     await seed(page);
     await page.goto(route);
     const entry = page.getByTestId("demo-persona-entry");
     await expect(entry).toBeVisible();
     await expect(
       entry.getByRole("heading", {
-        name: `Choose a SAMPLE persona to explore this demo · ${role}`,
+        name: `Choose a preview persona to explore · ${role}`,
       }),
     ).toBeVisible();
     // Explicit demo / no-dispatch disclosure stays with the entry.
     await expect(entry.getByText(/no professional is dispatched/i)).toBeVisible();
-    const picker = entry.getByLabel("SAMPLE persona");
+    const picker = entry.getByLabel("PREVIEW persona");
     await expect(picker).toHaveValue(persona);
-    await expect(entry.getByRole("link", { name: "Demo switcher" })).toHaveAttribute(
+    await expect(entry.getByRole("link", { name: "Preview switcher" })).toHaveAttribute(
       "href",
       "/demo",
     );
     // Keyboard-only: focus the continue button and activate with Enter.
     const continueButton = entry.getByRole("button", {
-      name: "Continue as selected SAMPLE persona",
+      name: "Continue as selected PREVIEW persona",
     });
     await continueButton.focus();
     await page.keyboard.press("Enter");
@@ -497,12 +497,12 @@ for (const { route, role, persona } of personaRoutes) {
   });
 }
 
-test("demo persona entry is labelled in Telugu", async ({ page }, info) => {
-  test.skip(!isDemo(info), "demo persona entry runs on the demo-fixture project");
+test("preview persona entry is labelled in Telugu", async ({ page }, info) => {
+  test.skip(!isDemo(info), "preview persona entry runs on the demo-fixture project");
   await seed(page, { locale: "te-IN" });
   await page.goto("/technician");
   const entry = page.getByTestId("demo-persona-entry");
   await expect(entry).toBeVisible();
-  await expect(entry.getByLabel("నమూనా ఖాతా")).toHaveValue("sample-t1");
-  await expect(entry.getByRole("button", { name: "ఎంచుకున్న నమూనా ఖాతాతో కొనసాగించండి" })).toBeVisible();
+  await expect(entry.getByLabel("ప్రివ్యూ ఖాతా")).toHaveValue("sample-t1");
+  await expect(entry.getByRole("button", { name: "ఎంచుకున్న ప్రివ్యూ ఖాతాతో కొనసాగించండి" })).toBeVisible();
 });

@@ -205,7 +205,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     const added = relevant.filter((n) => !previousNotifications.current.has(n.id));
     if (notificationPersona.current === personaId && personaId && added.length)
       toast(eventLabel(added[added.length - 1]?.event ?? "created", locale), {
-        description: added[added.length - 1]?.bookingId ?? "DEMO",
+        description: added[added.length - 1]?.bookingId ?? "PREVIEW",
       });
     previousNotifications.current = new Set(relevant.map((n) => n.id));
     notificationPersona.current = personaId;
@@ -282,7 +282,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setError(
         localeRef.current === "te-IN"
           ? "బ్రౌజర్ నిల్వ అందుబాటులో లేదు."
-          : "Browser storage unavailable. Demo changes were not saved.",
+          : "Browser storage unavailable. Preview changes were not saved.",
       );
     } finally {
       inFlight.current = false;

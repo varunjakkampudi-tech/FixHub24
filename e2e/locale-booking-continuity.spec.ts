@@ -16,7 +16,7 @@ import { expect, test } from "@playwright/test";
 //    so the second click could land on the previous step's button. Each
 //    step now asserts its URL before continuing, and each locale toggle
 //    asserts aria-pressed + <html lang> before the next interaction.
-test("demo booking retains details, selected address and acknowledgment when switching EN and TE", async ({
+test("preview booking retains details, selected address and acknowledgment when switching EN and TE", async ({
   page,
   baseURL,
 }) => {
@@ -41,8 +41,8 @@ test("demo booking retains details, selected address and acknowledgment when swi
     );
   });
 
-  const problem = "SAMPLE circuit breaker trips";
-  const street = "SAMPLE Locale Test Street";
+  const problem = "PREVIEW circuit breaker trips";
+  const street = "PREVIEW Locale Test Street";
   const main = page.getByRole("main");
   const footer = page.getByRole("contentinfo");
   const en = footer.getByRole("button", { name: "English", exact: true });
@@ -74,13 +74,13 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await continueButton.click();
   await expect(page).toHaveURL(/\/customer\/book\/schedule$/);
 
-  await main.getByRole("button", { name: /load.*sample/i }).click();
+  await main.getByRole("button", { name: /load.*preview/i }).click();
   await main.getByRole("textbox", { name: "Building / street" }).fill(street);
   const addressConsent = main.getByRole("checkbox", {
-    name: /^I confirm this SAMPLE address/,
+    name: /^I confirm this PREVIEW address/,
   });
   await addressConsent.check();
-  const saveAddress = main.getByRole("button", { name: "Save sample address" });
+  const saveAddress = main.getByRole("button", { name: "Save preview address" });
   await saveAddress.click();
   // Deterministic save completion: the selected-address line only appears
   // once the async save has written the address into the draft, and the
@@ -112,7 +112,7 @@ test("demo booking retains details, selected address and acknowledgment when swi
   // The accessible name itself is asserted explicitly in both locales below.
   const consent = summary.getByRole("checkbox");
   await expect(consent).toHaveCount(1);
-  await expect(consent).toHaveAccessibleName(/^I understand this is a demonstration/);
+  await expect(consent).toHaveAccessibleName(/^I understand this is a preview/);
   await expect(consent).not.toBeChecked();
   await consent.check();
   await te.click();
@@ -127,7 +127,7 @@ test("demo booking retains details, selected address and acknowledgment when swi
   await en.click();
   await expect(en).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(consent).toHaveAccessibleName(/^I understand this is a demonstration/);
+  await expect(consent).toHaveAccessibleName(/^I understand this is a preview/);
   await expect(consent).toBeChecked();
   await expect(summary.getByText(problem, { exact: false })).toBeVisible();
   await expect(summary.getByText(street, { exact: false })).toBeVisible();

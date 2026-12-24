@@ -21,19 +21,19 @@ export function DemoOperationsAnalytics({ bookings, merchants, locale }: Props) 
     bookings.length ? percent.format(count / bookings.length) : unavailable;
   const stats = [
     {
-      label: te ? "నమూనా బుకింగ్‌లు" : "Sample bookings",
+      label: te ? "ప్రివ్యూ బుకింగ్‌లు" : "Preview bookings",
       value: bookings.length,
     },
     {
-      label: te ? "పూర్తయిన నమూనా బుకింగ్‌ల శాతం" : "Completed share of sample bookings",
+      label: te ? "పూర్తయిన ప్రివ్యూ బుకింగ్‌ల శాతం" : "Completed share of preview bookings",
       value: ratio(completed.length),
       detail: te
-        ? `${bookings.length} నమూనా బుకింగ్‌లలో ${completed.length} పూర్తయ్యాయి`
-        : `${completed.length} of ${bookings.length} sample bookings completed`,
+        ? `${bookings.length} ప్రివ్యూ బుకింగ్‌లలో ${completed.length} పూర్తయ్యాయి`
+        : `${completed.length} of ${bookings.length} preview bookings completed`,
     },
     {
       label: te
-        ? "పూర్తయిన నమూనా బుకింగ్‌ల ఆమోదిత కోట్ మొత్తం"
+        ? "పూర్తయిన ప్రివ్యూ బుకింగ్‌ల ఆమోదిత కోట్ మొత్తం"
         : "Approved quote total for completed samples",
       value: quoted.length ? money(quoteTotal, locale) : unavailable,
       detail: te
@@ -41,11 +41,11 @@ export function DemoOperationsAnalytics({ bookings, merchants, locale }: Props) 
         : `${quoted.length} of ${completed.length} completed records have an approved quote`,
     },
     {
-      label: te ? "క్రియాశీల నమూనా వ్యాపారులు" : "Active sample merchants",
+      label: te ? "క్రియాశీల ప్రివ్యూ వ్యాపారులు" : "Active preview merchants",
       value: merchants.filter((merchant) => merchant.status === "active").length,
     },
     {
-      label: te ? "వివాదంలో ఉన్న నమూనా బుకింగ్‌లు" : "Disputed sample bookings",
+      label: te ? "వివాదంలో ఉన్న ప్రివ్యూ బుకింగ్‌లు" : "Disputed preview bookings",
       value: bookings.filter((booking) => booking.status === "disputed").length,
     },
   ];
@@ -54,11 +54,11 @@ export function DemoOperationsAnalytics({ bookings, merchants, locale }: Props) 
     <section className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">
-          {te ? "స్థానిక నమూనా గణాంకాలు" : "Local sample analytics"}
+          {te ? "స్థానిక ప్రివ్యూ గణాంకాలు" : "Local preview analytics"}
         </h2>
         <p className="text-sm text-muted-foreground">
           {te
-            ? "ఈ గణాంకాలు నమూనా రికార్డుల నుంచే వస్తాయి. కోట్ మొత్తాలు వసూలైన చెల్లింపులు లేదా ఆదాయం కావు."
+            ? "ఈ గణాంకాలు ప్రివ్యూ రికార్డుల నుంచే వస్తాయి. కోట్ మొత్తాలు వసూలైన చెల్లింపులు లేదా ఆదాయం కావు."
             : "These figures come from fictional records. Quote totals are not payments collected or revenue."}
         </p>
       </div>
@@ -74,7 +74,7 @@ export function DemoOperationsAnalytics({ bookings, merchants, locale }: Props) 
       {bookings.length ? (
         <div className="service-card p-5">
           <h3 className="text-base font-semibold">
-            {te ? "వర్గాల వారీగా నమూనా బుకింగ్‌లు" : "Sample bookings by category"}
+            {te ? "వర్గాల వారీగా ప్రివ్యూ బుకింగ్‌లు" : "Preview bookings by category"}
           </h3>
           <dl className="mt-3 space-y-3">
             {categoriesDemo.map((category) => {
@@ -91,7 +91,7 @@ export function DemoOperationsAnalytics({ bookings, merchants, locale }: Props) 
           </dl>
         </div>
       ) : (
-        <p>{te ? "నమూనా బుకింగ్‌లు ఇంకా లేవు." : "No sample bookings yet."}</p>
+        <p>{te ? "ప్రివ్యూ బుకింగ్‌లు ఇంకా లేవు." : "No preview bookings yet."}</p>
       )}
     </section>
   );

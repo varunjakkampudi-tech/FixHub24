@@ -20,11 +20,11 @@ LEG-01).
 | Technician | Merchant's field staff | Provider, when the assigned person is meant |
 | Service record | Downloadable booking summary | Invoice, receipt, bill (it is explicitly not a tax invoice or payment receipt) |
 | Policy draft | Every legal page until counsel approves final text | Policy, terms (unqualified), as if binding |
-| Demonstration / sample / preview | Demo-fixture surfaces only, clearly labelled | Any production surface (public pages, real workspaces, service record) |
+| Preview / illustrative / fictional | Preview-fixture surfaces only, clearly labelled (2026-12-24: visible DEMO/demo/sample labels replaced with preview/illustrative wording; code identifiers such as demo mode, routes and storage keys are unchanged) | Any production surface (public pages, real workspaces, service record); DEMO/demo/sample/placeholder wording anywhere user-visible |
 
 British/Indian spelling in user copy: centre, labour, catalogue,
 behaviour, neighbourhood, licence (noun). No owner personal name in UI,
-placeholders, examples or copy; generic placeholders only.
+examples or copy; generic example values only.
 
 ## What the phase 6B English audit covered
 
@@ -52,8 +52,10 @@ imperatives (అంగీకరించు, ఆమోదించు, తాజ
 (-ండి) to match the rest of the UI; నోటిఫికేషన్‌లు / సెట్టింగ్‌లు
 spelling unified.
 
-Demo surfaces keep their demonstration/sample labels on purpose: the
-demo fixture must never look like a live booking, price or provider.
+Preview surfaces keep their preview/illustrative/fictional labels on
+purpose: the fixture must never look like a live booking, price or
+provider. A guard test (`locale-parity.test.ts`) now rejects
+DEMO/demo/sample/placeholder wording in every copy dictionary.
 
 ## Legal draft consistency (checked 2026-12-18)
 
@@ -176,8 +178,8 @@ Scope: `README.md`, `docs/README.md`, `docs/engineering/`,
 `docs/runbooks/` — the surfaces phase 6B did not re-check line by
 line. Findings, in the order a reader meets them:
 
-- `README.md` demo/sample labels are correct and intentional
-  (illustrative image, demo-build screenshots, fail-closed diagram);
+- `README.md` preview/illustrative labels are correct and intentional
+  (illustrative image, preview-build screenshots, fail-closed diagram);
   no production claim hides behind them. One drift fixed: the support
   flow said "customer or merchant" — technicians can also raise
   support requests, matching the API role rule.
@@ -195,7 +197,7 @@ line. Findings, in the order a reader meets them:
   `laborEstimatePaise` keeps US spelling as a wire field. None of
   these reach customer copy, but they must not leak into it.
 - Runbooks use "cash on completion" and "service record"
-  consistently; no demo/sample wording presents a drill or alert as
+  consistently; no preview wording presents a drill or alert as
   already running — monitoring, backup drill and the new staging
   drill are all explicitly NOT RUN until a host exists.
 

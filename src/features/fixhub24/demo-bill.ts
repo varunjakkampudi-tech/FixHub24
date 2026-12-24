@@ -15,7 +15,7 @@ export function demoBillLines(price: Price, locale: "en-IN" | "te-IN" | "hi-IN")
       : {
           label: telugu ? "పన్ను" : "Tax",
           amount: null,
-          note: telugu ? "ఈ డెమోలో కాన్ఫిగర్ చేయలేదు" : "Not configured in this demo",
+          note: telugu ? "ఈ ప్రివ్యూలో కాన్ఫిగర్ చేయలేదు" : "Not configured in this preview",
         },
   ];
 }
@@ -33,10 +33,10 @@ export function demoServiceRecordFile(
   const safeService =
     safeLine(service).trim() || (telugu ? "సేవ పేర్కొనలేదు" : "Service not specified");
   const content = [
-    telugu ? "FixHub24 — సేవా రికార్డు · డెమో" : "FIXHUB24 — SERVICE RECORD · DEMO",
+    telugu ? "FixHub24 — సేవా రికార్డు · ప్రివ్యూ" : "FIXHUB24 — SERVICE RECORD · PREVIEW",
     telugu
-      ? "డెమో మాత్రమే — పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు"
-      : "DEMO ONLY — NOT A TAX INVOICE OR PAYMENT RECEIPT",
+      ? "ప్రివ్యూ మాత్రమే — పన్ను ఇన్వాయిస్ లేదా చెల్లింపు రసీదు కాదు"
+      : "PREVIEW ONLY — NOT A TAX INVOICE OR PAYMENT RECEIPT",
     `${telugu ? "రిఫరెన్స్" : "Reference"}: ${safeReference}`,
     `${telugu ? "సేవ" : "Service"}: ${safeService}`,
     "",
@@ -46,8 +46,8 @@ export function demoServiceRecordFile(
     `${telugu ? "ఆమోదించిన మొత్తం" : "Approved total"}: ${money(price.total, locale)}`,
     "",
     telugu
-      ? "ఈ డెమోలో నగదు వసూలు జరగలేదు లేదా నమోదు చేయలేదు. ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు."
-      : "Cash collection is outside this demo. No payment was processed or recorded; this is not proof of payment or a tax invoice.",
+      ? "ఈ ప్రివ్యూలో నగదు వసూలు జరగలేదు లేదా నమోదు చేయలేదు. ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు."
+      : "Cash collection is outside this preview. No payment was processed or recorded; this is not proof of payment or a tax invoice.",
   ].join("\r\n");
   const filenameReference =
     safeReference
@@ -55,7 +55,7 @@ export function demoServiceRecordFile(
       .replace(/^-+|-+$/g, "")
       .slice(0, 80) || "record";
   return {
-    filename: `fixhub24-demo-service-record-${filenameReference}.txt`,
+    filename: `fixhub24-preview-service-record-${filenameReference}.txt`,
     href: `data:text/plain;charset=utf-8,${encodeURIComponent(content)}`,
     content,
   };

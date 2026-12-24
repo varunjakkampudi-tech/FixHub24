@@ -119,14 +119,14 @@ function AppBookConfirmDemo({ search }: { search: BookSearch }) {
           )}
           <TaxDisclosure price={price} locale={locale} />
           <div className="total">
-            <span>{tr("Estimated total (DEMO)", "అంచనా మొత్తం (DEMO)")}</span>
+            <span>{tr("Estimated total (PREVIEW)", "అంచనా మొత్తం (PREVIEW)")}</span>
             <strong>{money(price.total, locale)}</strong>
           </div>
         </div>
         <p className="app-note">
           {tr(
-            "Planned payment: cash on completion. DEMO only; no cash is requested or collected.",
-            "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగబడదు, వసూలు చేయబడదు.",
+            "Planned payment: cash on completion. PREVIEW only; no cash is requested or collected.",
+            "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. PREVIEW మాత్రమే; నగదు అడగబడదు, వసూలు చేయబడదు.",
           )}
         </p>
         <p className="app-note">
@@ -144,7 +144,7 @@ function AppBookConfirmDemo({ search }: { search: BookSearch }) {
       </section>
       <div className="app-sticky">
         <Button size="lg" className="app-cta" disabled={busy} onClick={confirm}>
-          {busy ? tr("Sending…", "పంపుతోంది…") : tr("Send DEMO request", "DEMO అభ్యర్థన పంపండి")}
+          {busy ? tr("Sending…", "పంపుతోంది…") : tr("Send PREVIEW request", "PREVIEW అభ్యర్థన పంపండి")}
         </Button>
         <p className="app-small">
           {tr("By confirming you agree to the", "నిర్ధారించడం ద్వారా మీరు అంగీకరిస్తున్నారు:")}{" "}

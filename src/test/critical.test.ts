@@ -6,7 +6,7 @@ import { createApiApp } from "../../api/app";
 describe("Critical Test Suite (test:critical) — single PostgreSQL stack", () => {
   const app = createApiApp({ environment: "test", allowedOrigins: ["http://localhost:5173"] });
 
-  it("does not mount the deleted in-memory demo backend", async () => {
+  it("does not mount the deleted in-memory preview backend", async () => {
     for (const path of [
       "/api/v1/demo/prices/electrician",
       "/api/v1/auth/otp/request",

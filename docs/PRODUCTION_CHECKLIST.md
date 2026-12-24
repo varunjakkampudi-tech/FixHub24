@@ -12,7 +12,10 @@
 > [screen-reader-pass-2026-12-24.md](quality/screen-reader-pass-2026-12-24.md).
 > A real-device NVDA/TalkBack/VoiceOver session is still required;
 > owner cannot test VoiceOver, so work proceeds with A11Y-01 PARTIAL
-> and internal 99/100 — no 100 claim. Additional 2026-12-24
+> and internal 99/100 — no 100 claim. 2026-12-24 wording sweep: all
+> user-visible DEMO/demo/sample/placeholder labels replaced with
+> preview/illustrative wording (fixture honesty labels kept);
+> A11Y-01 stays PARTIAL, internal stays 99/100. Additional 2026-12-24
 > accessibility-tree + keyboard pass: single main/h1, zero unnamed
 > interactive nodes/tab stops, skip link first, live regions present;
 > axe+keyboard+semantics 141 passed (2 hydration-race failures

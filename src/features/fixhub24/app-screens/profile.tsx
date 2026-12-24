@@ -23,7 +23,7 @@ function AppProfileDemo() {
     [CalendarDays, tr("My bookings", "నా బుకింగ్‌లు"), "/customer/bookings"],
     [Heart, tr("Saved professionals", "సేవ్ చేసిన నిపుణులు"), "/customer/bookings"],
     [MapPin, tr("Addresses", "చిరునామాలు"), "/customer/addresses"],
-    [Wallet, tr("Payments (DEMO, none connected)", "చెల్లింపులు (DEMO)"), "/customer/settings"],
+    [Wallet, tr("Payments (PREVIEW, none connected)", "చెల్లింపులు (PREVIEW)"), "/customer/settings"],
     [CircleHelp, tr("Help & support", "సహాయం"), "/customer/support"],
     [
       Globe,
@@ -43,13 +43,13 @@ function AppProfileDemo() {
           <div className="min-w-0">
             <strong>{persona?.name ?? tr("Not signed in", "సైన్ ఇన్ కాలేదు")}</strong>
             <p className="app-muted">
-              {tr("Fictional demo account · no phone stored", "కల్పిత డెమో ఖాతా · ఫోన్ నిల్వ లేదు")}
+              {tr("Fictional preview account · no phone stored", "కల్పిత ప్రివ్యూ ఖాతా · ఫోన్ నిల్వ లేదు")}
             </p>
           </div>
         </div>
         {!persona && (
           <Button className="app-cta" onClick={() => login("sample-c1")}>
-            {tr("Continue as SAMPLE Customer A", "SAMPLE కస్టమర్ Aగా కొనసాగండి")}
+            {tr("Continue as PREVIEW Customer A", "PREVIEW కస్టమర్ Aగా కొనసాగండి")}
           </Button>
         )}
         <ul className="app-menu">

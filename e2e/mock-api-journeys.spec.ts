@@ -185,7 +185,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
               {
                 id: ADDRESS_ID,
                 label: "Home",
-                address: "12 Sample Street",
+                address: "12 Preview Street",
                 locality: "Tanuku",
                 latitude: 16.75,
                 longitude: 81.68,
@@ -220,7 +220,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
               payment_method: "cash_on_completion",
               service_name: "Electrician visit",
               address_label: "Home",
-              address_text: "12 Sample Street",
+              address_text: "12 Preview Street",
               locality: "Tanuku",
               business_name: null,
             },
@@ -240,7 +240,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     await page.getByText("Time & issue details (optional)").click();
     await page
       .getByLabel("Describe the issue (optional)")
-      .fill("Sample: ceiling fan stopped working");
+      .fill("Preview: ceiling fan stopped working");
     // Pointer click (regression guard: form .summary-panel sections must
     // not be sticky or they stack over and intercept this button).
     await page.getByRole("button", { name: "Book now" }).click();
@@ -256,7 +256,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     expect(create?.body).toEqual({
       serviceId: SERVICE_ID,
       addressId: ADDRESS_ID,
-      note: "Sample: ceiling fan stopped working",
+      note: "Preview: ceiling fan stopped working",
     });
     expect(create?.idempotencyKey).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
@@ -273,7 +273,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
       scheduled_at: null,
       service_name: "Electrician visit",
       address_label: "Home",
-      address_text: "12 Sample Street",
+      address_text: "12 Preview Street",
       locality: "Tanuku",
       latitude: 16.75,
       longitude: 81.68,
@@ -295,7 +295,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     await page.goto("/merchant/jobs");
     await expect(page.getByRole("heading", { name: "My jobs" })).toBeVisible();
     const card = page.locator("article").filter({ hasText: "Electrician visit" });
-    await expect(card.getByText("12 Sample Street")).toBeVisible();
+    await expect(card.getByText("12 Preview Street")).toBeVisible();
     await expect(card.getByText(/parts may be additional/)).toBeVisible();
 
     await card.getByRole("button", { name: "Start job" }).click();
@@ -346,7 +346,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
     const card = page.locator("article").filter({ hasText: "Plumbing visit" });
     // Pre-acceptance, only the locality is shown — never the full address.
     await expect(card.getByText("Tanuku")).toBeVisible();
-    await expect(page.getByText("12 Sample Street")).toHaveCount(0);
+    await expect(page.getByText("12 Preview Street")).toHaveCount(0);
 
     await card.getByRole("button", { name: "Accept offer" }).click();
     await expect(
@@ -373,7 +373,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
               : [
                   {
                     id: APPLICATION_ID,
-                    business_name: "Sample Electricals",
+                    business_name: "Preview Electricals",
                     locality: "Tanuku",
                     contact_phone: "+919999999999",
                     service_categories: ["electrician"],
@@ -394,7 +394,7 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
             items: [
               {
                 id: MERCHANT_ID,
-                business_name: "Existing Sample Plumbing",
+                business_name: "Existing Preview Plumbing",
                 locality: "Tanuku",
                 verification_status: "verified",
                 accepting_jobs: true,
@@ -408,15 +408,15 @@ test.describe("mock-API authenticated journeys (seeded page.route, not a real AP
 
     await page.goto("/admin/verification");
     await expect(page.getByRole("heading", { name: "Merchant applications" })).toBeVisible();
-    const card = page.locator("article").filter({ hasText: "Sample Electricals" });
+    const card = page.locator("article").filter({ hasText: "Preview Electricals" });
     await expect(card.getByText("pending")).toBeVisible();
     // Reject stays disabled until a reason of at least 5 characters is typed.
     await expect(card.getByRole("button", { name: "Reject" })).toBeDisabled();
 
     await card.getByRole("button", { name: "Approve" }).click();
     await expect(page.getByText("Decision saved.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Sample Electricals" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Existing Sample Plumbing" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Preview Electricals" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Existing Preview Plumbing" })).toBeVisible();
 
     const decision = requests.find((r) => r.path.endsWith("/decision"));
     expect(decision?.body).toEqual({ decision: "approve", note: "" });

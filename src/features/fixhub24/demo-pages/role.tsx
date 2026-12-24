@@ -28,7 +28,7 @@ export function DemoRolePage({ role, page = "overview" }: { role: Role; page?: s
           ) : (
             <>
               <PageTop
-                title={`${d(role)} · ${demo.persona?.name ?? "SAMPLE"}`}
+                title={`${d(role)} · ${demo.persona?.name ?? "PREVIEW"}`}
                 desc={d("boundary")}
               />
               <nav className="demo-action-row">

@@ -110,9 +110,9 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
       id: `ADDR-${now}`,
       customerId: persona?.role === "customer" ? persona.id : "sample-c1",
       label: "Home" as const,
-      house: "SAMPLE 1-1",
-      street: "Sample Street",
-      landmark: "DEMO landmark",
+      house: "PREVIEW 1-1",
+      street: "Preview Street",
+      landmark: "PREVIEW landmark",
       localityId: loc.id,
       cityId,
       state: "Andhra Pradesh" as const,
@@ -139,7 +139,7 @@ function AppBookAddressDemo({ search }: { search: BookSearch }) {
           <div className="app-empty">
             <p>{tr("No saved address in this city yet.", "ఈ నగరంలో సేవ్ చేసిన చిరునామా ఇంకా లేదు.")}</p>
             <Button variant="outline" className="mt-3" onClick={addSample}>
-              {tr("Use a fictional SAMPLE address", "కల్పిత నమూనా చిరునామా వాడండి")}
+              {tr("Use a fictional PREVIEW address", "కల్పిత ప్రివ్యూ చిరునామా వాడండి")}
             </Button>
             <Link className="text-link mt-3 block" to="/customer/addresses/new">
               {tr("Enter an address manually", "చిరునామా నమోదు చేయండి")}

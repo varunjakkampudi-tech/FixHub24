@@ -82,7 +82,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("app screens in demo mode", () => {
+describe("app screens in preview mode", () => {
   it("welcome screen offers get started and sign in", () => {
     wrap(<AppWelcome />);
     expect(screen.getByRole("link", { name: /get started/i })).toHaveAttribute("href", "/app/home");
@@ -102,20 +102,20 @@ describe("app screens in demo mode", () => {
     );
   });
 
-  it("service, providers and provider screens show sample merchants", () => {
+  it("service, providers and provider screens show preview merchants", () => {
     const service = wrap(<AppService id="electrician" />);
     expect(document.body.textContent).toMatch(/electric/i);
     service.unmount();
     const providers = wrap(<AppProviders id="electrician" />);
     // Availability depends on the day; either sample merchants or the
     // honest no-providers state must show, always labelled fictional.
-    expect(document.body.textContent).toMatch(/SAMPLE|No verified providers/i);
+    expect(document.body.textContent).toMatch(/PREVIEW|No verified providers/i);
     expect(document.body.textContent).toMatch(/fictional merchants/i);
     const dayChips = screen.getAllByRole("radio");
     if (dayChips[1]) fireEvent.click(dayChips[1]);
     providers.unmount();
     wrap(<AppProvider id="sample-m1" />);
-    expect(document.body.textContent).toMatch(/SAMPLE Spark/i);
+    expect(document.body.textContent).toMatch(/PREVIEW Spark/i);
   });
 
   it("booking details step advances to the address step", async () => {
@@ -141,23 +141,23 @@ describe("app screens in demo mode", () => {
     expect(document.body.textContent).toMatch(/₹/);
   });
 
-  it("track and complete screens show the sample booking", () => {
-    const track = wrap(<AppTrack id="SAMPLE-004" />);
-    expect(document.body.textContent).toContain("SAMPLE-004");
+  it("track and complete screens show the preview booking", () => {
+    const track = wrap(<AppTrack id="PREVIEW-004" />);
+    expect(document.body.textContent).toContain("PREVIEW-004");
     track.unmount();
-    wrap(<AppComplete id="SAMPLE-008" />);
-    expect(document.body.textContent).toContain("SAMPLE-008");
+    wrap(<AppComplete id="PREVIEW-008" />);
+    expect(document.body.textContent).toContain("PREVIEW-008");
   });
 
   it("unknown booking id on track shows an honest empty state", () => {
-    wrap(<AppTrack id="SAMPLE-999" />);
+    wrap(<AppTrack id="PREVIEW-999" />);
     expect(document.body.textContent?.length).toBeGreaterThan(10);
-    expect(document.body.textContent).not.toContain("SAMPLE-004");
+    expect(document.body.textContent).not.toContain("PREVIEW-004");
   });
 
-  it("profile shows the signed-in sample customer and bookings link", () => {
+  it("profile shows the signed-in preview customer and bookings link", () => {
     wrap(<AppProfile />);
-    expect(screen.getByText(/SAMPLE Customer A/i)).toBeInTheDocument();
+    expect(screen.getByText(/PREVIEW Customer A/i)).toBeInTheDocument();
     expect(screen.getByText(/my bookings/i)).toBeInTheDocument();
   });
 
@@ -167,18 +167,18 @@ describe("app screens in demo mode", () => {
   });
 });
 
-describe("communications demo pages", () => {
+describe("communications preview pages", () => {
   it.each(["inbox", "conversation", "preferences", "consent", "verify"])(
     "customer page %s renders for the signed-in customer",
     (page) => {
       wrap(<CommunicationsPage page={page} />);
       expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
-      expect(document.body.textContent).toMatch(/demo|sample/i);
+      expect(document.body.textContent).toMatch(/preview/i);
     },
   );
 
   it.each(["setup", "templates", "logs", "costs", "limits", "consent"])(
-    "admin page %s renders for the sample admin",
+    "admin page %s renders for the preview admin",
     (page) => {
       wrap(<CommunicationsPage page={page} />, "sample-admin");
       expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
@@ -199,20 +199,20 @@ describe("communications demo pages", () => {
         ) ?? null;
     if (search) {
       fireEvent.change(search, { target: { value: "no-such-booking-zzz" } });
-      expect(document.body.textContent).not.toContain("SAMPLE-001");
+      expect(document.body.textContent).not.toContain("PREVIEW-001");
     } else {
       expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
     }
   });
 
-  it("phone verification renders its demo form", () => {
+  it("phone verification renders its preview form", () => {
     wrap(<PhoneVerification />);
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
     expect(document.body.textContent).toMatch(/phone|verif/i);
   });
 });
 
-describe("registry admin demo pages", () => {
+describe("registry admin preview pages", () => {
   it.each([
     "dashboard",
     "cities",
@@ -265,7 +265,7 @@ describe("registry admin demo pages", () => {
   });
 });
 
-describe("SAMPLE persona entry on demo role denial", () => {
+describe("PREVIEW persona entry on preview role denial", () => {
   it("technician denial offers a labelled picker defaulting to a technician and opens in place", () => {
     wrap(
       <RoleGate role="technician">
@@ -276,14 +276,14 @@ describe("SAMPLE persona entry on demo role denial", () => {
     expect(screen.queryByText("Technician workspace content")).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
-        name: /Choose a SAMPLE persona to explore this demo · Technician/,
+        name: /Choose a preview persona to explore this preview · Technician/,
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/no professional is dispatched/i)).toBeInTheDocument();
-    const picker = screen.getByLabelText("SAMPLE persona");
+    const picker = screen.getByLabelText("PREVIEW persona");
     expect(picker).toHaveValue("sample-t1");
-    expect(screen.getByRole("link", { name: "Demo switcher" })).toHaveAttribute("href", "/demo");
-    fireEvent.click(screen.getByRole("button", { name: "Continue as selected SAMPLE persona" }));
+    expect(screen.getByRole("link", { name: "Preview switcher" })).toHaveAttribute("href", "/demo");
+    fireEvent.click(screen.getByRole("button", { name: "Continue as selected PREVIEW persona" }));
     expect(screen.getByText("Technician workspace content")).toBeInTheDocument();
   });
 
@@ -295,12 +295,12 @@ describe("SAMPLE persona entry on demo role denial", () => {
       </RoleGate>,
       "",
     );
-    expect(screen.getByLabelText("నమూనా ఖాతా")).toHaveValue("sample-m1");
-    expect(screen.getByRole("button", { name: "ఎంచుకున్న నమూనా ఖాతాతో కొనసాగించండి" })).toBeInTheDocument();
+    expect(screen.getByLabelText("ప్రివ్యూ ఖాతా")).toHaveValue("sample-m1");
+    expect(screen.getByRole("button", { name: "ఎంచుకున్న ప్రివ్యూ ఖాతాతో కొనసాగించండి" })).toBeInTheDocument();
   });
 });
 
-describe("account and location demo surfaces", () => {
+describe("account and location preview surfaces", () => {
   it.each(["profile", "settings", "notifications", "addresses", "disputes", "overview"])(
     "account page %s renders for the customer",
     (page) => {
@@ -328,16 +328,16 @@ describe("account and location demo surfaces", () => {
     expect(screen.getAllByRole("textbox").length).toBeGreaterThan(0);
   });
 
-  it("sample providers are labelled as samples", () => {
+  it("preview providers are labelled as samples", () => {
     wrap(<SampleProviders serviceId="electrician" />);
-    expect(document.body.textContent).toMatch(/sample/i);
+    expect(document.body.textContent).toMatch(/preview/i);
   });
 });
 
-describe("demo booking pages and panels", () => {
-  it("booking detail route renders the sample booking", () => {
-    wrap(<DemoBookingRoute id="SAMPLE-004" />, "sample-admin");
-    expect(document.body.textContent).toContain("SAMPLE-004");
+describe("preview booking pages and panels", () => {
+  it("booking detail route renders the preview booking", () => {
+    wrap(<DemoBookingRoute id="PREVIEW-004" />, "sample-admin");
+    expect(document.body.textContent).toContain("PREVIEW-004");
   });
 
   it("bookings list renders for customer and merchant roles", () => {
@@ -517,7 +517,7 @@ describe("ARIA keyboard patterns and handler coverage", () => {
     expect(unchecked!.checked).toBe(true);
   });
 
-  it("phone verification: wrong code is rejected, demo code verifies", () => {
+  it("phone verification: wrong code is rejected, preview code verifies", () => {
     wrap(<PhoneVerification />);
     fireEvent.click(screen.getByRole("button", { name: /request|resend/i }));
     const codeInput = screen.getByLabelText(/code/i);

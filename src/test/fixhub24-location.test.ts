@@ -20,7 +20,7 @@ import {
   googleMapsDirectionsUrl,
   googleMapsPinUrl,
 } from "@/features/fixhub24/map-adapter";
-it("keeps demo map distance finite for antipodal coordinates", () => {
+it("keeps preview map distance finite for antipodal coordinates", () => {
   expect(distanceKm([-87.5, 0], [87.5, 180])).toBeCloseTo(6371 * Math.PI);
   expect(distanceKm([16.7, 81.6], [16.7, 81.6])).toBe(0);
   expect(distanceKm([0, 0], [0, 0.01])).toBeCloseTo((6371 * Math.PI) / 18000);
@@ -47,11 +47,11 @@ function address(
   lng = 81.68,
 ): SampleAddress {
   return {
-    id: "SAMPLE-ADDRESS",
+    id: "PREVIEW-ADDRESS",
     customerId: "sample-c1",
     label: "Home",
-    house: "SAMPLE 1",
-    street: "SAMPLE Street",
+    house: "PREVIEW 1",
+    street: "PREVIEW Street",
     landmark: "",
     cityId,
     localityId,
@@ -66,7 +66,7 @@ function address(
     mode: "demo",
   };
 }
-describe("three-city registry and precise sample location", () => {
+describe("three-city registry and precise preview location", () => {
   it.each(["2027-02-29", "2027-04-31", "2027-13-01"])(
     "rejects impossible calendar date %s without mutating local bookings",
     (date) => {
@@ -74,14 +74,14 @@ describe("three-city registry and precise sample location", () => {
       const payload = {
         category: "electrician",
         zone: "Tanuku",
-        problem: "SAMPLE request",
+        problem: "PREVIEW request",
         date,
         slot: "morning",
         priceVersion: 1,
         priceTotal: 799,
       };
       const created = act(state, "create", payload, "sample-c1");
-      const rescheduled = act(state, "reschedule", { date }, "sample-c1", "SAMPLE-003");
+      const rescheduled = act(state, "reschedule", { date }, "sample-c1", "PREVIEW-003");
       for (const result of [created, rescheduled]) {
         expect(result).toMatchObject({ ok: false, code: "required" });
         expect(result.state).toEqual(state);
@@ -99,14 +99,14 @@ describe("three-city registry and precise sample location", () => {
     const payload = {
       category: "electrician" as const,
       zone: "Tanuku",
-      problem: "SAMPLE request",
+      problem: "PREVIEW request",
       date,
       slot: "morning",
       priceVersion: 1,
       priceTotal: 799,
     };
     expect(act(state, "create", payload, "sample-c1")).toMatchObject({ ok: true });
-    expect(act(state, "reschedule", { date }, "sample-c1", "SAMPLE-003")).toMatchObject({
+    expect(act(state, "reschedule", { date }, "sample-c1", "PREVIEW-003")).toMatchObject({
       ok: true,
     });
     const merchant = state.merchants[0]!;
@@ -162,7 +162,7 @@ describe("three-city registry and precise sample location", () => {
   });
   it("exposes directions only to the assigned merchant or technician during an active job", () => {
     const s = seed(now);
-    const booking = s.bookings.find((item) => item.id === "SAMPLE-005");
+    const booking = s.bookings.find((item) => item.id === "PREVIEW-005");
     const merchant = s.personas.find((item) => item.id === "sample-m1");
     const technician = s.personas.find((item) => item.id === "sample-t1");
     const otherMerchant = s.personas.find((item) => item.id === "sample-m2");
@@ -231,7 +231,7 @@ describe("three-city registry and precise sample location", () => {
         serviceId: "electrician",
         zone: "Tanuku",
         location: address(),
-        problem: "SAMPLE request",
+        problem: "PREVIEW request",
         date: "2026-10-22",
         slot: "morning",
         priceVersion: 1,
@@ -241,8 +241,8 @@ describe("three-city registry and precise sample location", () => {
     );
     expect(r.ok).toBe(true);
     expect(r.state.bookings[0]?.offers).toEqual(["sample-m1", "sample-m2"]);
-    r = act(r.state, "address", { action: "delete", addressId: "SAMPLE-ADDRESS" }, "sample-c1");
-    expect(r.state.bookings[0]?.location?.house).toBe("SAMPLE 1");
+    r = act(r.state, "address", { action: "delete", addressId: "PREVIEW-ADDRESS" }, "sample-c1");
+    expect(r.state.bookings[0]?.location?.house).toBe("PREVIEW 1");
     expect(r.state.registry.addresses).toHaveLength(0);
   });
   it("rejects stale address, wrong city/locality and another customer's location", () => {
@@ -252,7 +252,7 @@ describe("three-city registry and precise sample location", () => {
     const payload = {
       category: "electrician",
       zone: "Tanuku",
-      problem: "SAMPLE",
+      problem: "PREVIEW",
       date: "2026-10-22",
       slot: "morning",
       priceVersion: 1,
@@ -278,14 +278,14 @@ describe("three-city registry and precise sample location", () => {
         entity: "cities",
         recordId: city.id,
         action: "delete",
-        reason: "SAMPLE deletion",
+        reason: "PREVIEW deletion",
       }).code,
     ).toBe("referenced");
     const r = act(s, "registry", {
       entity: "cities",
       recordId: city.id,
       record: { ...city, status: "paused" },
-      reason: "SAMPLE pause",
+      reason: "PREVIEW pause",
     });
     expect(r.ok).toBe(true);
     expect(enabledServices(r.state, "tanuku")).toEqual([]);
@@ -299,9 +299,9 @@ describe("three-city registry and precise sample location", () => {
     const record = {
       ...source,
       id: "sample-new-service",
-      names: { "en-IN": "SAMPLE Wiring", "te-IN": "నమూనా వైరింగ్", "hi-IN": "" },
+      names: { "en-IN": "PREVIEW Wiring", "te-IN": "ప్రివ్యూ వైరింగ్", "hi-IN": "" },
     };
-    const payload = { entity: "services", recordId: record.id, record, reason: "SAMPLE add" };
+    const payload = { entity: "services", recordId: record.id, record, reason: "PREVIEW add" };
     expect(act(s, "registry", payload, "sample-c1").code).toBe("permission");
     let r = act(s, "registry", payload);
     expect(enabledServices(r.state, "tanuku").some((v) => v.id === record.id)).toBe(true);
@@ -330,7 +330,7 @@ describe("three-city registry and precise sample location", () => {
       {
         category: "electrician",
         zone: "Tanuku",
-        problem: "SAMPLE",
+        problem: "PREVIEW",
         date: "2026-10-22",
         slot: "morning",
         priceVersion: 1,

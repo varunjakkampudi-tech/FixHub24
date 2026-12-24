@@ -109,8 +109,8 @@ export function communicationsSeed(): CommState {
         purpose,
         body:
           language === "en-IN"
-            ? "DEMO FixHub24: your service request has an update. Review it in FixHub24."
-            : "డెమో FixHub24: మీ సేవా అభ్యర్థనలో మార్పు ఉంది. FixHub24లో చూడండి.",
+            ? "PREVIEW FixHub24: your service request has an update. Review it in FixHub24."
+            : "ప్రివ్యూ FixHub24: మీ సేవా అభ్యర్థనలో మార్పు ఉంది. FixHub24లో చూడండి.",
         approved: true,
         archived: false,
       })),
@@ -130,7 +130,7 @@ export function preference(c: CommState, id: string): Preference {
 }
 // Fictional tokens deliberately cannot be interpreted as deliverable phone numbers.
 export function samplePhone(id: string) {
-  return `+91 DEMO ${id.replace("sample-", "").toUpperCase()}`;
+  return `+91 PREVIEW ${id.replace("sample-", "").toUpperCase()}`;
 }
 export function normalizePhone(input: string) {
   const s = input.trim().replace(/[\s()-]/g, "");
@@ -141,7 +141,7 @@ export function maskPhone(input: string) {
   const n = normalizePhone(input);
   return n
     ? `${n.startsWith("+91") ? "+91" : n.slice(0, 3)} •••••• ${n.slice(-2)}`
-    : "+91 DEMO ••••";
+    : "+91 PREVIEW ••••";
 }
 export type Otp = {
   state:
@@ -359,7 +359,7 @@ export function mutateCommunications(
       if (m.status === "failed") return "status";
       m.status = p.status;
       m.attempts = Math.max(1, m.attempts);
-      m.error = p.status === "failed" ? "DEMO delivery failure" : "";
+      m.error = p.status === "failed" ? "PREVIEW delivery failure" : "";
       if (p.status === "failed") c.deadLetters.push(m.id);
     } else if (p.action === "retry") {
       if (m.status !== "failed" || m.attempts >= 3) return "rate_limited";

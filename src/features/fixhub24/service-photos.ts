@@ -7,7 +7,7 @@ import electricianThumb from "@/assets/svc-electrician-thumb.webp";
 import plumbingThumb from "@/assets/svc-plumbing-thumb.webp";
 import applianceThumb from "@/assets/svc-appliance-thumb.webp";
 
-/** Generated SAMPLE photos — never real FixHub24 professionals. */
+/** Generated PREVIEW photos — never real FixHub24 professionals. */
 const photos: Record<string, string> = {
   ac,
   electrician,

@@ -108,7 +108,7 @@ describe("public surfaces render production content", () => {
   });
 });
 
-describe("demo surfaces render inside the demo provider", () => {
+describe("preview surfaces render inside the preview provider", () => {
   it("registry admin dashboard and sections render", () => {
     const { unmount } = wrap(<RegistryAdmin page="dashboard" />, true);
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
@@ -120,7 +120,7 @@ describe("demo surfaces render inside the demo provider", () => {
     }
   });
 
-  it("demo auth, notifications, pricing, audit and onboarding render", () => {
+  it("preview auth, notifications, pricing, audit and onboarding render", () => {
     const views = [wrap(<DemoAuth mode="sign-in" />, true)];
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
     views[0].unmount();
@@ -144,7 +144,7 @@ import { CommunicationsPage, PhoneVerification } from "@/features/fixhub24/commu
 import { AddressEditor, CityPicker, SampleProviders } from "@/features/fixhub24/location-ui";
 
 describe("booking, recovery, communications and location surfaces", () => {
-  it("booking wizard steps and history render in demo", () => {
+  it("booking wizard steps and history render in preview", () => {
     for (const step of [0, 1, 2, 3]) {
       const view = wrap(<BookingPage step={step} />, true);
       expect(document.body.textContent?.length).toBeGreaterThan(20);
@@ -174,7 +174,7 @@ describe("booking, recovery, communications and location surfaces", () => {
     }
   });
 
-  it("communications pages render in demo", () => {
+  it("communications pages render in preview", () => {
     for (const page of ["inbox", "verify", "consent", "preferences", "conversation"]) {
       const view = wrap(<CommunicationsPage page={page} />, true);
       expect(document.body.textContent?.length).toBeGreaterThan(10);
@@ -185,7 +185,7 @@ describe("booking, recovery, communications and location surfaces", () => {
     view.unmount();
   });
 
-  it("location picker, address editor and sample providers render in demo", () => {
+  it("location picker, address editor and preview providers render in preview", () => {
     for (const node of [
       <CityPicker key="c" />,
       <AddressEditor key="a" />,
@@ -206,7 +206,7 @@ import { DemoOperationsAnalytics } from "@/features/fixhub24/demo-operations-ana
 import { calculate, initialPolicy } from "@/features/fixhub24/demo-model";
 
 describe("role, app-shell and demo-control surfaces", () => {
-  it("demo role pages render for every role", () => {
+  it("preview role pages render for every role", () => {
     for (const role of ["customer", "merchant", "technician", "admin"] as const) {
       for (const page of ["overview", "bookings", "settings"]) {
         const view = wrap(<DemoRolePage role={role} page={page} />, true);
@@ -236,7 +236,7 @@ describe("role, app-shell and demo-control surfaces", () => {
     }
   });
 
-  it("demo controls and operations analytics render", () => {
+  it("preview controls and operations analytics render", () => {
     expect(rolePath("customer")).toContain("customer");
     const view = wrap(<DemoControls />, true);
     expect(document.body.textContent?.length).toBeGreaterThan(5);

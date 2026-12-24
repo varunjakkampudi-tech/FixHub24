@@ -22,7 +22,7 @@ function messages() {
     id: "DEMO-hardening",
     to: "sample-m1",
     event: "created",
-    bookingId: "SAMPLE-003",
+    bookingId: "PREVIEW-003",
     at: now,
     read: false,
   });
@@ -43,7 +43,7 @@ function delivery(s: DemoState, id: string, recordId: string, status: string) {
   );
 }
 describe("handoff hardening regressions", () => {
-  it("opens an allowed demo home for operations and admin", () => {
+  it("opens an allowed preview home for operations and admin", () => {
     expect(rolePath("operations")).toBe("/admin/dispatch");
     expect(rolePath("admin")).toBe("/admin/dashboard");
   });

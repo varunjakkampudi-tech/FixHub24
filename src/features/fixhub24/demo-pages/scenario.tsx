@@ -34,7 +34,7 @@ function DemoPageInner() {
     <PageShell>
       <main id="main" className="wrap pb-10">
         <PageTop
-          title={locale === "te-IN" ? "పూర్తి డెమో సేవా ప్రయాణం" : "End-to-End Demo"}
+          title={locale === "te-IN" ? "పూర్తి ప్రివ్యూ సేవా ప్రయాణం" : "End-to-End Preview"}
           desc={d("boundary")}
         />
         <div className="content-grid">
@@ -42,8 +42,8 @@ function DemoPageInner() {
             <h2>{locale === "te-IN" ? "ప్రాథమిక లాగిన్ పాత్రలు" : "Primary Sign-In Roles"}</h2>
             <p className="text-xs text-muted-foreground mb-4">
               {locale === "te-IN"
-                ? "4 నమూనా పాత్రలు: కస్టమర్, వ్యాపారి, సాంకేతిక నిపుణుడు, అడ్మిన్."
-                : "Four SAMPLE roles: Customer, Merchant, Technician and Admin."}
+                ? "4 ప్రివ్యూ పాత్రలు: కస్టమర్, వ్యాపారి, సాంకేతిక నిపుణుడు, అడ్మిన్."
+                : "Four PREVIEW roles: Customer, Merchant, Technician and Admin."}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
               {[
@@ -120,19 +120,19 @@ function DemoPageInner() {
                   }
                   download
                 >
-                  {locale === "te-IN" ? "డెమో మార్గదర్శిని, పరీక్షల నివేదిక" : "Demo guide and test report"}
+                  {locale === "te-IN" ? "ప్రివ్యూ మార్గదర్శిని, పరీక్షల నివేదిక" : "Preview guide and test report"}
                 </a>
               </Button>
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild variant="outline">
                 <Link to="/communications/verify">
-                  {locale === "te-IN" ? "డెమో ఫోన్ ధృవీకరణ" : "Demo phone verification"}
+                  {locale === "te-IN" ? "ప్రివ్యూ ఫోన్ ధృవీకరణ" : "Preview phone verification"}
                 </Link>
               </Button>
               <Button asChild variant="outline">
                 <Link to="/communications/conversation">
-                  {locale === "te-IN" ? "డెమో WhatsApp సంభాషణ" : "Demo WhatsApp conversation"}
+                  {locale === "te-IN" ? "ప్రివ్యూ WhatsApp సంభాషణ" : "Preview WhatsApp conversation"}
                 </Link>
               </Button>
               <Button asChild variant="outline">
@@ -143,15 +143,15 @@ function DemoPageInner() {
             </div>
             <Notice>{d("remaining")}</Notice>
           </section>
-          <aside className="summary-panel" aria-label={locale === "te-IN" ? "ఐదు నమూనా ధరలు" : "Five illustrative prices"}>
-            <h2>{locale === "te-IN" ? "ఐదు నమూనా ధరలు" : "Five illustrative prices"}</h2>
+          <aside className="summary-panel" aria-label={locale === "te-IN" ? "ఐదు ప్రివ్యూ ధరలు" : "Five illustrative prices"}>
+            <h2>{locale === "te-IN" ? "ఐదు ప్రివ్యూ ధరలు" : "Five illustrative prices"}</h2>
             {[
               ...categoriesDemo.map((c) => ({
                 label: categoryLabel(c, locale),
                 rates: demo.state.policy[c],
               })),
               {
-                label: locale === "te-IN" ? "ప్లంబింగ్ · డెమో తగ్గింపు" : "Plumbing · demo discount",
+                label: locale === "te-IN" ? "ప్లంబింగ్ · ప్రివ్యూ తగ్గింపు" : "Plumbing · preview discount",
                 rates: fifthExample,
               },
             ].map((p, i) => (

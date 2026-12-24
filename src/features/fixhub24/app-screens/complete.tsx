@@ -32,11 +32,11 @@ function AppCompleteDemo({ id }: { id: string }) {
             : tr("Not completed yet", "ఇంకా పూర్తి కాలేదు")}
         </h1>
         <p className="app-muted">
-          {tr("Thank you for trying FixHub24 (DEMO).", "FixHub24 (DEMO) ఉపయోగించినందుకు ధన్యవాదాలు.")}
+          {tr("Thank you for trying FixHub24 (PREVIEW).", "FixHub24 (PREVIEW) ఉపయోగించినందుకు ధన్యవాదాలు.")}
         </p>
         {final && (
           <p className="app-price-line">
-            {tr("Approved amount (DEMO receipt)", "ఆమోదించిన మొత్తం (DEMO రసీదు)")}:{" "}
+            {tr("Approved amount (PREVIEW receipt)", "ఆమోదించిన మొత్తం (PREVIEW రసీదు)")}:{" "}
             <strong>{money(final.total, locale)}</strong>
           </p>
         )}
@@ -45,13 +45,13 @@ function AppCompleteDemo({ id }: { id: string }) {
             <div className="app-bill-heading">
               <div>
                 <h2 id="demo-bill-title" className="app-h2">
-                  {tr("Service bill · DEMO", "సేవా బిల్లు · DEMO")}
+                  {tr("Service bill · PREVIEW", "సేవా బిల్లు · PREVIEW")}
                 </h2>
                 <p className="app-muted">
                   {tr("Reference", "రిఫరెన్స్")}: {b.id}
                 </p>
               </div>
-              <span className="app-demo-badge">DEMO</span>
+              <span className="app-demo-badge">PREVIEW</span>
             </div>
             <p className="app-muted">
               {tr("Service", "సేవ")}: {b.category}
@@ -70,8 +70,8 @@ function AppCompleteDemo({ id }: { id: string }) {
             </dl>
             <p className="app-note">
               {tr(
-                "Cash collection is outside this demo. No payment was processed or recorded; this is not proof of payment or a tax invoice.",
-                "నగదు చెల్లింపు ఈ డెమో వెలుపల ఉంటుంది. చెల్లింపు ప్రాసెస్ చేయలేదు, నమోదు చేయలేదు; ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు.",
+                "Cash collection is outside this preview. No payment was processed or recorded; this is not proof of payment or a tax invoice.",
+                "నగదు చెల్లింపు ఈ ప్రివ్యూ వెలుపల ఉంటుంది. చెల్లింపు ప్రాసెస్ చేయలేదు, నమోదు చేయలేదు; ఇది చెల్లింపు రుజువు లేదా పన్ను ఇన్వాయిస్ కాదు.",
               )}
             </p>
             <div className="app-bill-actions">
@@ -97,7 +97,7 @@ function AppCompleteDemo({ id }: { id: string }) {
         {sent ? (
           <p className="app-note justify-center" role="status">
             <Check />
-            {tr("Thanks! Review saved in this demo only.", "ధన్యవాదాలు! సమీక్ష ఈ డెమోలోనే సేవ్ అయింది.")}
+            {tr("Thanks! Review saved in this preview only.", "ధన్యవాదాలు! సమీక్ష ఈ ప్రివ్యూలోనే సేవ్ అయింది.")}
           </p>
         ) : (
           <form

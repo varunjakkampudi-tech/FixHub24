@@ -36,7 +36,7 @@ function run(
 const names = (en: string) => ({ "en-IN": en, "te-IN": en, "hi-IN": en });
 const cityRecord = (id: string) => ({
   id,
-  names: names("SAMPLE City"),
+  names: names("PREVIEW City"),
   status: "coming-soon",
   launch: "future-demo",
   center: [16.7, 81.5],
@@ -47,7 +47,7 @@ const addressRecord = (id: string, customerId = "sample-c1") => ({
   customerId,
   label: "Home",
   house: "1-2-3",
-  street: "SAMPLE Street",
+  street: "PREVIEW Street",
   landmark: "",
   localityId: "tanuku-center",
   cityId: "tanuku",
@@ -62,7 +62,7 @@ const addressRecord = (id: string, customerId = "sample-c1") => ({
   mode: "demo",
 });
 
-describe("demo registry administration commands", () => {
+describe("preview registry administration commands", () => {
   it("requires admin, a known entity and a bounded reason", () => {
     const s = seed(now);
     const payload = {
@@ -88,7 +88,7 @@ describe("demo registry administration commands", () => {
       entity: "cities",
       recordId: "sample-city",
       record: cityRecord("sample-city"),
-      reason: "SAMPLE expansion",
+      reason: "PREVIEW expansion",
     });
     expect(created.ok).toBe(true);
     expect(created.state.registry.cities.map((c) => c.id)).toContain("sample-city");
@@ -96,7 +96,7 @@ describe("demo registry administration commands", () => {
       entity: "cities",
       id: "sample-city",
       before: null,
-      reason: "SAMPLE expansion",
+      reason: "PREVIEW expansion",
     });
     expect(
       created.state.notifications.some((n) => n.event === "policy" && n.to === "sample-admin"),
@@ -107,7 +107,7 @@ describe("demo registry administration commands", () => {
       entity: "cities",
       recordId: "eluru",
       record: { ...existing, status: "paused" },
-      reason: "pause SAMPLE city",
+      reason: "pause PREVIEW city",
     });
     expect(updated.ok).toBe(true);
     expect(updated.state.registry.cities.find((c) => c.id === "eluru")?.status).toBe("paused");
@@ -116,7 +116,7 @@ describe("demo registry administration commands", () => {
 
   it("rejects records whose references do not resolve", () => {
     const s = seed(now);
-    const base = { reason: "SAMPLE edit" };
+    const base = { reason: "PREVIEW edit" };
     // Locality pointing at a missing city.
     expect(
       run(s, "registry", "sample-admin", {
@@ -138,8 +138,8 @@ describe("demo registry administration commands", () => {
       id: "sample-service",
       categoryId: "electrician",
       pricingCategory: "electrician",
-      names: names("SAMPLE service"),
-      description: names("SAMPLE description"),
+      names: names("PREVIEW service"),
+      description: names("PREVIEW description"),
       cityIds: ["tanuku"],
       archived: false,
     };
@@ -215,7 +215,7 @@ describe("demo registry administration commands", () => {
       ...base,
       entity: "categories",
       recordId: "sample-category",
-      record: { id: "sample-category", names: names("SAMPLE category"), archived: false },
+      record: { id: "sample-category", names: names("PREVIEW category"), archived: false },
     });
     expect(category.ok).toBe(true);
     expect(category.state.registry.categories.map((c) => c.id)).toContain("sample-category");
@@ -228,7 +228,7 @@ describe("demo registry administration commands", () => {
         entity,
         recordId,
         action: "delete",
-        reason: "SAMPLE cleanup",
+        reason: "PREVIEW cleanup",
       });
     expect(del("cities", "missing-city").code).toBe("not_found");
     // Tanuku is referenced by bookings, localities, merchants and services.
@@ -260,7 +260,7 @@ describe("demo registry administration commands", () => {
   });
 });
 
-describe("demo address commands", () => {
+describe("preview address commands", () => {
   it("adds, prefers, replaces and deletes only the owner's addresses", () => {
     const s = seed(now);
     expect(run(s, "address", "sample-m1", { address: addressRecord("a1") }).code).toBe(
@@ -313,10 +313,10 @@ describe("demo address commands", () => {
   });
 });
 
-describe("demo merchant and person administration", () => {
+describe("preview merchant and person administration", () => {
   const merchantRecord = (id: string) => ({
     id,
-    name: "New SAMPLE Shop",
+    name: "New PREVIEW Shop",
     status: "pending",
     capacity: 4,
     hours: "09:00–18:00",
@@ -330,9 +330,9 @@ describe("demo merchant and person administration", () => {
     verification: "pending",
   });
 
-  it("creates and updates merchants with SAMPLE labelling and history", () => {
+  it("creates and updates merchants with PREVIEW labelling and history", () => {
     const s = seed(now);
-    const payload = { record: merchantRecord("sample-m9"), reason: "SAMPLE onboarding" };
+    const payload = { record: merchantRecord("sample-m9"), reason: "PREVIEW onboarding" };
     expect(run(s, "merchant_edit", "sample-ops", payload).code).toBe("permission");
     expect(run(s, "merchant_edit", "sample-admin", { ...payload, reason: "" }).code).toBe(
       "required",
@@ -358,7 +358,7 @@ describe("demo merchant and person administration", () => {
     const created = run(s, "merchant_edit", "sample-admin", payload);
     expect(created.ok).toBe(true);
     expect(created.state.merchants.find((m) => m.id === "sample-m9")?.name).toBe(
-      "SAMPLE New SAMPLE Shop",
+      "PREVIEW New PREVIEW Shop",
     );
     expect(created.state.registry.history[0]).toMatchObject({ entity: "merchants", before: null });
     const updated = run(created.state, "merchant_edit", "sample-admin", {
@@ -397,7 +397,7 @@ describe("demo merchant and person administration", () => {
     const created = run(s, "person_edit", "sample-admin", { record: person, reason: "add" });
     expect(created.ok).toBe(true);
     expect(created.state.personas.find((p) => p.id === "sample-c9")?.name).toBe(
-      "SAMPLE New Customer",
+      "PREVIEW New Customer",
     );
     // A technician linked to a real merchant is accepted and can be deactivated.
     const tech = run(created.state, "person_edit", "sample-admin", {
@@ -423,7 +423,7 @@ describe("demo merchant and person administration", () => {
 
   it("resolves support tickets for operations only", () => {
     const s = seed(now);
-    const payload = { ticketId: "SAMPLE-TICKET-1", status: "resolved" };
+    const payload = { ticketId: "PREVIEW-TICKET-1", status: "resolved" };
     expect(run(s, "ticket_edit", "sample-c1", payload).code).toBe("permission");
     expect(run(s, "ticket_edit", "sample-ops", { ...payload, ticketId: "missing" }).code).toBe(
       "not_found",
@@ -440,7 +440,7 @@ describe("demo merchant and person administration", () => {
   });
 });
 
-describe("demo policy, availability and onboarding commands", () => {
+describe("preview policy, availability and onboarding commands", () => {
   it("sets city-scoped rates with their own version sequence", () => {
     const s = seed(now);
     expect(
@@ -534,7 +534,7 @@ describe("demo policy, availability and onboarding commands", () => {
     expect(done.ok).toBe(true);
     const merchant = done.state.merchants.find((m) => m.id === "sample-m1");
     expect(merchant).toMatchObject({
-      name: "SAMPLE Spark Shop",
+      name: "PREVIEW Spark Shop",
       skills: ["plumbing"],
       zones: ["Velpur"],
       hours: "07:00–21:00",
@@ -550,13 +550,13 @@ describe("demo policy, availability and onboarding commands", () => {
   });
 });
 
-describe("demo booking command guards", () => {
+describe("preview booking command guards", () => {
   function createdBooking(state = seed(now)) {
     const price = calculate(state.policy.electrician);
     const result = run(state, "create", "sample-c1", {
       category: "electrician",
       zone: "Tanuku",
-      problem: "SAMPLE fault",
+      problem: "PREVIEW fault",
       date: "2026-10-22",
       slot: "morning",
       priceVersion: price.rates.version,
@@ -572,7 +572,7 @@ describe("demo booking command guards", () => {
     const valid = {
       category: "electrician",
       zone: "Tanuku",
-      problem: "SAMPLE fault",
+      problem: "PREVIEW fault",
       date: "2026-10-22",
       slot: "morning",
       priceVersion: price.rates.version,
@@ -659,7 +659,7 @@ describe("demo booking command guards", () => {
     expect(run(expired.state, "accept", "sample-m1", {}, expired.id).code).toBe("expired");
 
     const draft = seed(now);
-    expect(run(draft, "accept", "sample-m1", {}, "SAMPLE-001").code).toBe("status");
+    expect(run(draft, "accept", "sample-m1", {}, "PREVIEW-001").code).toBe("status");
 
     const full = createdBooking();
     const merchant = full.state.merchants.find((m) => m.id === "sample-m1");
@@ -763,15 +763,15 @@ describe("demo booking command guards", () => {
     expect(run(s, "cancel", "sample-t1", {}, id).code).toBe("permission");
     const cancelled = run(s, "cancel", "sample-m1", {}, id);
     expect(cancelled.state.bookings.find((b) => b.id === id)?.status).toBe("cancelled");
-    expect(run(seed(now), "cancel", "sample-ops", {}, "SAMPLE-008").code).toBe("status");
+    expect(run(seed(now), "cancel", "sample-ops", {}, "PREVIEW-008").code).toBe("status");
 
     expect(run(s, "support", "sample-c2", { message: "help" }, id).code).toBe("permission");
     expect(run(s, "support", "sample-c1", { message: "  " }, id).code).toBe("required");
-    const support = run(s, "support", "sample-c1", { message: "SAMPLE help" }, id);
+    const support = run(s, "support", "sample-c1", { message: "PREVIEW help" }, id);
     expect(support.ok).toBe(true);
     expect(support.state.tickets.at(-1)).toMatchObject({ bookingId: id, status: "open" });
     expect(support.state.bookings.find((b) => b.id === id)?.status).toBe("awaiting_quote");
-    const dispute = run(s, "dispute", "sample-c1", { message: "SAMPLE dispute" }, id);
+    const dispute = run(s, "dispute", "sample-c1", { message: "PREVIEW dispute" }, id);
     expect(dispute.state.bookings.find((b) => b.id === id)?.status).toBe("disputed");
 
     const fresh = createdBooking();
@@ -823,7 +823,7 @@ describe("location display helpers", () => {
     const s = seed(now);
     const address = {
       ...addressRecord("home-1"),
-      landmark: "SAMPLE landmark",
+      landmark: "PREVIEW landmark",
     } as never;
     expect(formattedAddress(address, s, "en-IN")).toContain("Tanuku, Tanuku");
     expect(formattedAddress(address, s, "en-IN")).toContain("Andhra Pradesh, 534211");

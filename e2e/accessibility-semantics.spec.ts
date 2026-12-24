@@ -348,7 +348,7 @@ const service = {
 const address = {
   id: ADDRESS_ID,
   label: "Home",
-  address: "12 Sample Street",
+  address: "12 Preview Street",
   locality: "Tanuku",
   latitude: 16.75,
   longitude: 81.68,
@@ -371,11 +371,11 @@ const booking = {
   service_name: "Electrician visit",
   category: "electrician",
   address_label: "Home",
-  address_text: "12 Sample Street",
+  address_text: "12 Preview Street",
   locality: "Tanuku",
   latitude: 16.75,
   longitude: 81.68,
-  business_name: "Sample Electricals",
+  business_name: "Preview Electricals",
   customer_quote_accepted: true,
 };
 const booking2 = {
@@ -385,21 +385,21 @@ const booking2 = {
   offer_id: "44444444-4444-4444-8444-444444444445",
   service_name: "Plumber visit",
   category: "plumbing",
-  business_name: "Sample Plumbing",
+  business_name: "Preview Plumbing",
 };
 const dispute = {
   id: "77777777-7777-4777-8777-777777777777",
   booking_id: BOOKING_ID,
   category: "service_quality",
-  description: "Sample dispute description for accessibility checks.",
+  description: "Preview dispute description for accessibility checks.",
   status: "open",
   created_at: "2026-12-17T10:00:00.000Z",
 };
 const ticket = {
   id: "88888888-8888-4888-8888-888888888888",
   booking_id: null,
-  subject: "Sample support subject",
-  description: "Sample support description.",
+  subject: "Preview support subject",
+  description: "Preview support description.",
   status: "open",
   response_text: null,
   version: 1,
@@ -424,7 +424,7 @@ function seedFor(path: string, role: string): unknown {
   if (path === "/api/v1/profile")
     return {
       profile: {
-        displayName: "Sample Customer",
+        displayName: "Preview Customer",
         email: "customer@example.test",
         phone: "+919999999999",
         locale: "en-IN",
@@ -436,14 +436,14 @@ function seedFor(path: string, role: string): unknown {
         {
           id: "99999999-9999-4999-8999-999999999999",
           title: "Booking update",
-          body: "Your sample booking was accepted.",
+          body: "Your preview booking was accepted.",
           read: false,
           created_at: "2026-12-17T10:00:00.000Z",
         },
         {
           id: "99999999-9999-4999-8999-999999999998",
           title: "Quote ready",
-          body: "Your sample quote is ready.",
+          body: "Your preview quote is ready.",
           read: false,
           created_at: "2026-12-17T10:00:00.000Z",
         },
@@ -466,7 +466,7 @@ function seedFor(path: string, role: string): unknown {
   if (path === "/api/v1/merchant/profile")
     return {
       profile: {
-        business_name: "Sample Electricals",
+        business_name: "Preview Electricals",
         public_phone: "+919999999999",
         service_radius_km: 5,
         latitude: 16.75,
@@ -482,7 +482,7 @@ function seedFor(path: string, role: string): unknown {
       items: [
         {
           id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-          display_name: "Sample Technician",
+          display_name: "Preview Technician",
           phone: "+919999999998",
           email: "technician@example.test",
           status: "active",
@@ -533,7 +533,7 @@ function seedFor(path: string, role: string): unknown {
       items: [
         {
           id: "55555555-5555-4555-8555-555555555555",
-          business_name: "Sample Electricals",
+          business_name: "Preview Electricals",
           locality: "Tanuku",
           contact_phone: "+919999999999",
           service_categories: ["electrician"],
@@ -542,7 +542,7 @@ function seedFor(path: string, role: string): unknown {
         },
         {
           id: "55555555-5555-4555-8555-555555555556",
-          business_name: "Sample Plumbing",
+          business_name: "Preview Plumbing",
           locality: "Tanuku",
           contact_phone: "+919999999996",
           service_categories: ["plumbing"],
@@ -557,14 +557,14 @@ function seedFor(path: string, role: string): unknown {
       items: [
         {
           id: "66666666-6666-4666-8666-666666666666",
-          business_name: "Sample Electricals",
+          business_name: "Preview Electricals",
           locality: "Tanuku",
           verification_status: "verified",
           accepting_jobs: true,
         },
         {
           id: "66666666-6666-4666-8666-666666666667",
-          business_name: "Sample Plumbing",
+          business_name: "Preview Plumbing",
           locality: "Tanuku",
           verification_status: "verified",
           accepting_jobs: true,

@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("demo admin health reports observed probe outcomes without inventing dependency health", async ({
+test("preview admin health reports observed probe outcomes without inventing dependency health", async ({
   baseURL,
   page,
 }) => {
-  expect(baseURL, "The fictional demo must be served on loopback").toMatch(
+  expect(baseURL, "The fictional preview must be served on loopback").toMatch(
     /^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/,
   );
   // Browser fixtures exercise UI reporting, not real dependency health.

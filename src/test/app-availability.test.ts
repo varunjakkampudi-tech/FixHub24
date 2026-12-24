@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { seed } from "@/features/fixhub24/demo-model";
 import { eligibleMerchants } from "@/features/fixhub24/provider-availability";
 
-describe("customer demo provider availability", () => {
+describe("customer preview provider availability", () => {
   it("hides full-capacity providers and providers with active work at capacity", () => {
     const state = seed(Date.parse("2026-10-16T09:00:00Z"));
     const firstBooking = state.bookings[0];
     const firstMerchant = state.merchants.find((merchant) => merchant.id === "sample-m1");
-    if (!firstBooking || !firstMerchant) throw new Error("Expected sample marketplace fixtures");
+    if (!firstBooking || !firstMerchant) throw new Error("Expected preview marketplace fixtures");
 
     firstMerchant.capacity = 1;
     state.bookings = [
@@ -32,7 +32,7 @@ describe("customer demo provider availability", () => {
     const state = seed(Date.parse("2026-10-16T09:00:00Z"));
     const firstBooking = state.bookings[0];
     const firstMerchant = state.merchants.find((merchant) => merchant.id === "sample-m1");
-    if (!firstBooking || !firstMerchant) throw new Error("Expected sample marketplace fixtures");
+    if (!firstBooking || !firstMerchant) throw new Error("Expected preview marketplace fixtures");
 
     firstMerchant.capacity = 1;
     state.bookings = [
@@ -55,7 +55,7 @@ describe("customer demo provider availability", () => {
     const state = seed(Date.parse("2026-10-16T09:00:00Z"));
     const first = state.merchants.find((merchant) => merchant.id === "sample-m1");
     const second = state.merchants.find((merchant) => merchant.id === "sample-m2");
-    if (!first || !second) throw new Error("Expected sample marketplace fixtures");
+    if (!first || !second) throw new Error("Expected preview marketplace fixtures");
 
     first.workDays = [0];
     second.blackouts = ["2026-10-16"];

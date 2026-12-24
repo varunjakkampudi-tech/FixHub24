@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 // server and client in either locale (no hydration mismatch, no flash of
 // the wrong language). English first, matching the first-visit default.
 const message = "Getting your service preview ready · మీ సేవా ప్రివ్యూను సిద్ధం చేస్తున్నాం";
-const detail = "Loading your language and demo session · మీరు ఎంచుకున్న భాష లోడ్ అవుతోంది.";
+const detail = "Loading your language and preview session · మీరు ఎంచుకున్న భాష లోడ్ అవుతోంది.";
 
 export function DemoHydration() {
 

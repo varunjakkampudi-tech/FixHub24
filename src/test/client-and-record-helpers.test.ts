@@ -139,7 +139,7 @@ describe("resolveApiSession fails closed", () => {
     await expect(resolveApiSession()).resolves.toEqual({ mode: "authenticated", roles: [] });
   });
 
-  it("maps a network failure to unavailable instead of demo", async () => {
+  it("maps a network failure to unavailable instead of preview", async () => {
     stubFetch(new Error("network down"));
     await expect(resolveApiSession()).resolves.toEqual({ mode: "unavailable", roles: [] });
   });
@@ -193,7 +193,7 @@ const bookingFixture: Booking = {
   service_name: "Electrical repair",
   address_label: "Home",
   locality: "Tanuku",
-  business_name: "Sample Services",
+  business_name: "Preview Services",
 };
 
 describe("service record download", () => {
@@ -201,7 +201,7 @@ describe("service record download", () => {
     const file = serviceRecordDownload(bookingFixture, "en-IN");
     expect(file.filename).toBe("fixhub24-service-record-booking-123.txt");
     const content = decodeURIComponent(file.href.slice(file.href.indexOf(",") + 1));
-    expect(content).toContain("Sample Services");
+    expect(content).toContain("Preview Services");
     expect(content).toContain("Electrical repair");
     expect(content).toContain("649");
   });
@@ -212,7 +212,7 @@ describe("service record download", () => {
       "en-IN",
     );
     const content = decodeURIComponent(file.href.slice(file.href.indexOf(",") + 1));
-    expect(content).not.toContain("Sample Services");
+    expect(content).not.toContain("Preview Services");
     // Total excludes the unknown parts estimate: 149 + 350 = 499.
     expect(content).toContain("499");
   });
@@ -234,7 +234,7 @@ describe("service record download", () => {
   });
 });
 
-describe("demo bill lines and record", () => {
+describe("preview bill lines and record", () => {
   it("shows a non-zero discount as negative and configured tax as an amount", () => {
     const price = calculate(initialPolicy.plumbing);
     price.discount = 50;
@@ -249,7 +249,7 @@ describe("demo bill lines and record", () => {
     const price = calculate(initialPolicy.plumbing);
     expect(demoBillLines(price, "hi-IN")[0]?.label).toBe("Visit charge");
     const file = demoServiceRecordFile("  ", "\n", price, "en-IN");
-    expect(file.filename).toBe("fixhub24-demo-service-record-demo-record.txt");
+    expect(file.filename).toBe("fixhub24-preview-service-record-demo-record.txt");
     expect(file.content).toContain("Reference: demo-record");
     expect(file.content).toContain("Service: Service not specified");
     const telugu = demoServiceRecordFile("", "", price, "te-IN");
@@ -261,7 +261,7 @@ describe("provider availability defaults", () => {
   it("treats missing city/verification/workday/blackout fields as eligible defaults", () => {
     const state = seed(Date.parse("2026-10-16T09:00:00Z"));
     const merchant = state.merchants.find((m) => m.id === "sample-m1");
-    if (!merchant) throw new Error("Expected sample merchant fixture");
+    if (!merchant) throw new Error("Expected preview merchant fixture");
     const bare = {
       ...merchant,
       cityIds: undefined,
@@ -285,7 +285,7 @@ describe("provider availability defaults", () => {
   it("excludes pending verification, inactive status, and skill mismatches", () => {
     const state = seed(Date.parse("2026-10-16T09:00:00Z"));
     const merchant = state.merchants.find((m) => m.id === "sample-m1");
-    if (!merchant) throw new Error("Expected sample merchant fixture");
+    if (!merchant) throw new Error("Expected preview merchant fixture");
     const variants = [
       { ...merchant, id: "pending-verification", verification: "pending" as const },
       { ...merchant, id: "pending-status", status: "pending" as const },
@@ -317,7 +317,7 @@ describe("location eligibility and offer state", () => {
     const state = seed(now);
     const merchant = state.merchants.find((m) => m.id === "sample-m1");
     const city = state.registry.cities.find((c) => c.id === "tanuku");
-    if (!merchant || !city) throw new Error("Expected sample fixtures");
+    if (!merchant || !city) throw new Error("Expected preview fixtures");
     city.status = "paused";
     const reasons = eligibility(
       state,
@@ -331,7 +331,7 @@ describe("location eligibility and offer state", () => {
   it("reports the assigned merchant's own status and declined offers", () => {
     const state = seed(now);
     const booking = state.bookings[0];
-    if (!booking) throw new Error("Expected sample booking fixture");
+    if (!booking) throw new Error("Expected preview booking fixture");
     expect(
       offerState({ ...booking, merchantId: "sample-m1", status: "accepted" }, "sample-m1"),
     ).toBe("accepted");
@@ -378,7 +378,7 @@ describe("registry delete guards for second-order references", () => {
       customerId: "sample-c1",
       label: "Home" as const,
       house: "1-2-3",
-      street: "SAMPLE Street",
+      street: "PREVIEW Street",
       landmark: "",
       localityId: "velpur",
       cityId: "tanuku",
@@ -404,7 +404,7 @@ describe("registry delete guards for second-order references", () => {
       serviceIds: area.serviceIds.filter((id) => id !== "electrician"),
     }));
     const merchant = state.merchants.find((m) => m.id === "sample-m1");
-    if (!merchant) throw new Error("Expected sample merchant fixture");
+    if (!merchant) throw new Error("Expected preview merchant fixture");
     merchant.serviceIds = ["electrician"];
     expect(deleteRecord(state, "services", "electrician").code).toBe("referenced");
   });
@@ -427,7 +427,7 @@ describe("registry delete guards for second-order references", () => {
         customerId: "sample-c1",
         label: "Home",
         house: "1-2-3",
-        street: "SAMPLE Street",
+        street: "PREVIEW Street",
         landmark: "",
         localityId: "tanuku-center",
         cityId: "eluru",
@@ -461,7 +461,7 @@ describe("registry delete guards for second-order references", () => {
     expect(result.code).toBe("ok");
     const matches = result.state.personas.filter((p) => p.id === "sample-c1");
     expect(matches).toHaveLength(1);
-    expect(matches[0]?.name).toBe("SAMPLE Renamed Customer");
+    expect(matches[0]?.name).toBe("PREVIEW Renamed Customer");
     expect(result.state.personas).toHaveLength(state.personas.length);
   });
 });

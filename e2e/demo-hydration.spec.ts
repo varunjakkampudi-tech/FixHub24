@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 // Demo-fixture project only (fictional data, local loopback).
-test("hydrates the local demo and completes a fixture reset without browser errors", async ({
+test("hydrates the local preview and completes a fixture reset without browser errors", async ({
   baseURL,
   page,
 }) => {
@@ -22,7 +22,7 @@ test("hydrates the local demo and completes a fixture reset without browser erro
   });
   const response = await page.goto("/demo");
   expect(response?.ok()).toBe(true);
-  await expect(page.getByRole("heading", { name: "End-to-End Demo", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "End-to-End Preview", exact: true })).toBeVisible();
 
   await page.getByLabel("Test scenario", { exact: true }).selectOption("expiry");
   await page.getByRole("button", { name: "Reset fixtures", exact: true }).click();
@@ -36,6 +36,6 @@ test("hydrates the local demo and completes a fixture reset without browser erro
   });
   expect(restoredScenario).toBe("expiry");
 
-  expect(pageErrors, "Uncaught errors during demo startup or fixture reset").toEqual([]);
-  expect(consoleErrors, "Console errors during demo startup or fixture reset").toEqual([]);
+  expect(pageErrors, "Uncaught errors during preview startup or fixture reset").toEqual([]);
+  expect(consoleErrors, "Console errors during preview startup or fixture reset").toEqual([]);
 });

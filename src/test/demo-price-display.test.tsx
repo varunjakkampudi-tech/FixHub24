@@ -15,7 +15,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("demo price tax disclosure", () => {
+describe("preview price tax disclosure", () => {
   it("shows the tax exclusion beside the service estimate before booking", () => {
     const price = calculate(initialPolicy.plumbing);
     render(

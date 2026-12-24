@@ -138,7 +138,7 @@ export function AvailabilityPanel({ role }: { role: Role }) {
         .map((m) => (
           <article className="service-card" key={m.id}>
             <h2>{m.name}</h2>
-            <p>{placeLabel(m.zones.join(" · "), locale)} · SAMPLE</p>
+            <p>{placeLabel(m.zones.join(" · "), locale)} · PREVIEW</p>
             <p>{m.skills.map((c) => categoryLabel(c, locale)).join(" · ")}</p>
             <p>
               {m.hours} · {dt("capacity", locale)}: {m.capacity}

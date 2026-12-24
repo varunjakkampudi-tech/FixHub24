@@ -52,7 +52,7 @@ function AppTrackDemo({ id }: { id: string }) {
             <Link
               to="/communications/conversation"
               className="app-icon-btn"
-              aria-label={tr("Messages (DEMO)", "సందేశాలు (DEMO)")}
+              aria-label={tr("Messages (PREVIEW)", "సందేశాలు (PREVIEW)")}
             >
               <Bell />
             </Link>
@@ -61,13 +61,13 @@ function AppTrackDemo({ id }: { id: string }) {
         <div
           className="app-map-demo"
           role="img"
-          aria-label={tr("DEMO map placeholder — no live tracking", "DEMO మ్యాప్ — ప్రత్యక్ష ట్రాకింగ్ లేదు")}
+          aria-label={tr("PREVIEW map — no live tracking", "PREVIEW మ్యాప్ — ప్రత్యక్ష ట్రాకింగ్ లేదు")}
         >
           <MapPin aria-hidden="true" />
           <span>
             {tr(
-              "DEMO preview · live tracking is not connected",
-              "DEMO ప్రివ్యూ · ప్రత్యక్ష ట్రాకింగ్ అనుసంధానించలేదు",
+              "Preview · live tracking is not connected",
+              "PREVIEW ప్రివ్యూ · ప్రత్యక్ష ట్రాకింగ్ అనుసంధానించలేదు",
             )}
           </span>
         </div>
@@ -90,7 +90,7 @@ function AppTrackDemo({ id }: { id: string }) {
             {tr("Cancel request", "అభ్యర్థనను రద్దు చేయండి")}
           </Link>
           <Link to="/demo" className="text-link">
-            {tr("Advance as merchant/technician (Demo Center)", "వ్యాపారి/నిపుణుడిగా కొనసాగండి (డెమో సెంటర్)")}
+            {tr("Advance as merchant/technician (Preview Center)", "వ్యాపారి/నిపుణుడిగా కొనసాగండి (ప్రివ్యూ సెంటర్)")}
           </Link>
         </div>
       </section>

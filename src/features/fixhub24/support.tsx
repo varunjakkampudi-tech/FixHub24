@@ -81,7 +81,7 @@ export function SupportPage({ staff = false }: { staff?: boolean }) {
               te ? (
                 "ఈ ప్రివ్యూలో సహాయ అభ్యర్థనలు పంపబడవు."
               ) : (
-                "Support requests cannot be sent from the unconfigured demonstration."
+                "Support requests cannot be sent from the unconfigured preview."
               )
             ) : session.mode === "unavailable" ? (
               te ? (

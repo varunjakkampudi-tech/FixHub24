@@ -134,14 +134,14 @@ describe("registry edit modal", () => {
         error="Check required fields and references. Nothing was saved."
         initialEdit={{
           id: "sample-service",
-          names: { "en-IN": "Sample service", "te-IN": "నమూనా సేవ", "hi-IN": "" },
+          names: { "en-IN": "Preview service", "te-IN": "ప్రివ్యూ సేవ", "hi-IN": "" },
           status: "active",
           archived: false,
           cityId: "tanuku",
           launch: "planned",
           categoryId: "electrician",
           pricingCategory: "electrician",
-          description: { "en-IN": "Sample description", "te-IN": "నమూనా వివరణ", "hi-IN": "" },
+          description: { "en-IN": "Preview description", "te-IN": "ప్రివ్యూ వివరణ", "hi-IN": "" },
           cityIds: ["tanuku"],
           localityId: "tanuku-center",
           serviceIds: ["electrician"],
@@ -153,14 +153,14 @@ describe("registry edit modal", () => {
     );
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByLabelText(/stable sample id/i)).toHaveValue("sample-service");
+    expect(screen.getByLabelText(/stable preview id/i)).toHaveValue("sample-service");
     expect(screen.getByRole("alert")).toHaveTextContent(/nothing was saved/i);
 
     fireEvent.change(screen.getByLabelText(/english name/i), {
-      target: { value: "Renamed sample service" },
+      target: { value: "Renamed preview service" },
     });
     fireEvent.change(screen.getByLabelText(/telugu name/i), {
-      target: { value: "మార్చిన నమూనా సేవ" },
+      target: { value: "మార్చిన ప్రివ్యూ సేవ" },
     });
     // Two selects share the "Status" label: record status and launch stage.
     const [statusSelect, launchSelect] = screen.getAllByLabelText(/^status$/i);
@@ -180,12 +180,12 @@ describe("registry edit modal", () => {
     expect(screen.getByLabelText(/^pricing$/i)).toHaveValue("ac");
 
     fireEvent.change(screen.getByLabelText(/description · en-in/i), {
-      target: { value: "Updated sample description" },
+      target: { value: "Updated preview description" },
     });
     fireEvent.change(screen.getByLabelText(/description · te-in/i), {
       target: { value: "నవీకరించిన వివరణ" },
     });
-    expect(screen.getByLabelText(/description · en-in/i)).toHaveValue("Updated sample description");
+    expect(screen.getByLabelText(/description · en-in/i)).toHaveValue("Updated preview description");
 
     // City/service coverage checklists add and remove entries.
     fireEvent.click(screen.getByRole("checkbox", { name: /^eluru$/i }));
@@ -213,18 +213,18 @@ describe("registry edit modal", () => {
     expect(screen.getByLabelText(/longitude/i)).toHaveValue(81.1);
 
     fireEvent.change(screen.getByLabelText(/reason/i), {
-      target: { value: "SAMPLE coverage correction" },
+      target: { value: "PREVIEW coverage correction" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /save demo changes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save preview changes/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
   it("renders only the fields a minimal registry record carries", () => {
     render(<Harness editingKind="registry" initialEdit={{ id: "sample-minimal" }} />);
-    expect(screen.getByLabelText(/stable sample id/i)).toHaveValue("sample-minimal");
+    expect(screen.getByLabelText(/stable preview id/i)).toHaveValue("sample-minimal");
     expect(screen.queryByLabelText(/english name/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^status$/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /save demo changes/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /save preview changes/i })).toBeEnabled();
   });
 
   it("closing the edit dialog clears the record being edited", () => {
@@ -233,7 +233,7 @@ describe("registry edit modal", () => {
         editingKind="registry"
         initialEdit={{
           id: "sample-city",
-          names: { "en-IN": "Sample city", "te-IN": "", "hi-IN": "" },
+          names: { "en-IN": "Preview city", "te-IN": "", "hi-IN": "" },
         }}
       />,
     );
@@ -244,7 +244,7 @@ describe("registry edit modal", () => {
 
   it("disables saving while a save is busy", () => {
     render(<Harness editingKind="registry" busy initialEdit={{ id: "sample-busy" }} />);
-    expect(screen.getByRole("button", { name: /save demo changes/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /save preview changes/i })).toBeDisabled();
   });
 });
 
@@ -257,7 +257,7 @@ describe("merchant and person edit modals", () => {
         onSave={onSave}
         initialEdit={{
           id: "sample-m1",
-          name: "SAMPLE Spark & Flow",
+          name: "PREVIEW Spark & Flow",
           status: "active",
           verification: "approved",
           capacity: 20,
@@ -274,7 +274,7 @@ describe("merchant and person edit modals", () => {
     );
 
     fireEvent.change(screen.getByLabelText(/english name/i), {
-      target: { value: "SAMPLE Spark & Flow North" },
+      target: { value: "PREVIEW Spark & Flow North" },
     });
     fireEvent.change(screen.getByLabelText(/^status$/i), { target: { value: "unavailable" } });
     // The verification select is labelled by its location-copy key.
@@ -302,9 +302,9 @@ describe("merchant and person edit modals", () => {
     expect(screen.getByLabelText(/blocked dates/i)).toHaveValue("");
 
     fireEvent.change(screen.getByLabelText(/reason/i), {
-      target: { value: "SAMPLE merchant schedule update" },
+      target: { value: "PREVIEW merchant schedule update" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /save demo changes/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save preview changes/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 
@@ -317,7 +317,7 @@ describe("merchant and person edit modals", () => {
         onSave={onSave}
         initialEdit={{
           id: "sample-t1",
-          name: "SAMPLE Technician A",
+          name: "PREVIEW Technician A",
           role: "technician",
           merchantId: "",
           deactivated: false,
@@ -326,7 +326,7 @@ describe("merchant and person edit modals", () => {
       />,
     );
 
-    const role = screen.getByLabelText(/డెమో పాత్ర/);
+    const role = screen.getByLabelText(/ప్రివ్యూ పాత్ర/);
     expect(role.querySelector('option[value="customer"]')).toHaveTextContent("కస్టమర్");
     fireEvent.change(role, { target: { value: "operations" } });
     expect(role).toHaveValue("operations");
@@ -341,9 +341,9 @@ describe("merchant and person edit modals", () => {
     expect(screen.getByRole("checkbox", { name: /ఆఫ్‌లైన్/ })).not.toBeChecked();
 
     fireEvent.change(screen.getByLabelText(/కారణం/), {
-      target: { value: "SAMPLE role correction" },
+      target: { value: "PREVIEW role correction" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /డెమో మార్పు/ }));
+    fireEvent.click(screen.getByRole("button", { name: /ప్రివ్యూ మార్పు/ }));
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 });
@@ -362,7 +362,7 @@ describe("pending-change confirmation modal", () => {
         onConfirm={onConfirm}
       />,
     );
-    expect(screen.getByText(/demo fixtures/i)).toBeInTheDocument();
+    expect(screen.getByText(/preview fixtures/i)).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(/nothing was saved/i);
     fireEvent.click(screen.getByRole("button", { name: /^confirm$/i }));
     expect(onConfirm).toHaveBeenCalledTimes(1);

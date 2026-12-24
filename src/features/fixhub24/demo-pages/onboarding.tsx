@@ -113,7 +113,7 @@ export function DemoOnboarding({ step = 0 }: { step?: number }) {
                           : step === 5
                             ? "149 / 450 / 200"
                             : step === 6
-                              ? "SAMPLE Technician A"
+                              ? "PREVIEW Technician A"
                               : ""
                       }
                       maxLength={100}
@@ -130,7 +130,7 @@ export function DemoOnboarding({ step = 0 }: { step?: number }) {
                         const k = raw.slice(prefix.length);
                         return (
                           <div key={k}>
-                            <dt>{keys.includes(k as DemoKey) ? d(k as DemoKey) : "DEMO"}</dt>
+                            <dt>{keys.includes(k as DemoKey) ? d(k as DemoKey) : "PREVIEW"}</dt>
                             <dd>{v}</dd>
                           </div>
                         );

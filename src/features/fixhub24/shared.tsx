@@ -268,7 +268,7 @@ export function Header({
               className="header-my-bookings"
               to={DEMO_MODE_ENABLED && demo?.persona ? "/demo" : "/customer/bookings"}
             >
-              {DEMO_MODE_ENABLED && demo?.persona ? "SAMPLE" : t("myBookings")}
+              {DEMO_MODE_ENABLED && demo?.persona ? "PREVIEW" : t("myBookings")}
             </Link>
             <Button asChild className="header-book">
               <Link to="/customer/book/new">{t("bookService")}</Link>
