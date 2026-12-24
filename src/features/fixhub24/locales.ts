@@ -774,6 +774,11 @@ export const messages = {
   ],
   quoteBeforeWork: ["Quote approved before work begins", "పని మొదలయ్యే ముందు ధర ఆమోదం"],
   cashOnCompletion: ["Cash on completion", "సేవ పూర్తయ్యాక నగదు చెల్లింపు"],
+  tanukuLocalService: ["Tanuku local service", "తణుకు స్థానిక సేవ"],
+  selectedService: ["Selected service", "ఎంచుకున్న సేవ"],
+  payment: ["Payment", "చెల్లింపు"],
+  inTanuku: ["in Tanuku", "తణుకులో"],
+  bookInTanuku: ["Book in Tanuku", "తణుకులో బుక్ చేయండి"],
   pageNotFoundTitle: ["Page not found", "పేజీ దొరకలేదు"],
   pageNotFoundDesc: [
     "The page you are looking for does not exist or has been moved.",
@@ -1423,7 +1428,7 @@ export const categories = [
     te: "ఎలక్ట్రీషియన్",
     desc: "Wiring, switches & electrical repairs",
     teDesc: "వైరింగ్, స్విచ్‌లు, విద్యుత్ మరమ్మతులు",
-    keywords: "electric wiring switch fan light inverter mcb fuse power socket",
+    keywords: "electric wiring switch fan light inverter mcb fuse power socket repair current karentu ఎలక్ట్రీషియన్ కరెంటు ఫ్యాన్",
   },
   {
     id: "plumbing",
@@ -1431,7 +1436,7 @@ export const categories = [
     te: "ప్లంబింగ్",
     desc: "Leaks, taps & pipe repairs",
     teDesc: "లీకులు, కుళాయిలు, పైపు మరమ్మతులు",
-    keywords: "plumber leak tap pipe drain blockage bathroom sink toilet flush water motor",
+    keywords: "plumber leak tap pipe drain blockage bathroom sink toilet flush water motor repair ప్లంబర్ నీరు లీక్",
   },
   {
     id: "ac",
@@ -1439,7 +1444,7 @@ export const categories = [
     te: "ఏసీ సేవలు",
     desc: "AC servicing, cooling & maintenance",
     teDesc: "ఏసీ సర్వీస్, కూలింగ్, నిర్వహణ",
-    keywords: "air conditioner airconditioner cooling gas refill split window service repair",
+    keywords: "air conditioner airconditioner cooling not cooling gas refill split window service repair ఏసీ కూలింగ్",
   },
   {
     id: "appliances",
@@ -1447,7 +1452,7 @@ export const categories = [
     te: "గృహోపకరణాలు",
     desc: "Washing machines & household appliances",
     teDesc: "వాషింగ్ మెషిన్, గృహోపకరణాల మరమ్మతులు",
-    keywords: "fridge refrigerator washing machine microwave geyser water heater tv repair",
+    keywords: "fridge refrigerator washing machine microwave geyser water heater tv repair ఫ్రిజ్ వాషింగ్ మెషిన్",
   },
   {
     id: "painting",

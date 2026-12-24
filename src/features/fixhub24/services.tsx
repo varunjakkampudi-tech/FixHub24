@@ -70,7 +70,12 @@ export function ServicesPage({
   // "plumber", "air conditioner", "fridge"), not just the category name.
   // Every whitespace-separated token must match, so multi-word queries
   // narrow instead of failing on exact-phrase substring matching.
-  const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const stopwords = new Set(["not", "no", "the", "a", "an", "in", "near", "me", "my", "is", "for", "please", "repair", "service", "services", "fix", "tanuku"]);
+  const tokens = search
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((token) => token && !stopwords.has(token));
   const list = category
     ? selected
       ? [selected]
@@ -78,7 +83,7 @@ export function ServicesPage({
     : available.filter((c) => {
         const haystack =
           `${c.id} ${c.names["en-IN"]} ${c.names["te-IN"]} ${c.description["en-IN"]} ${c.description["te-IN"]} ${"keywords" in c ? c.keywords : ""}`.toLowerCase();
-        return tokens.every((token) => haystack.includes(token));
+        return tokens.length === 0 || tokens.some((token) => haystack.includes(token));
       });
   return (
     <PageShell>
@@ -168,13 +173,21 @@ export function ServicesPage({
                       fetchPriority={index === 0 ? "high" : "auto"}
                       decoding="async"
                     />
-                    <figcaption>{t("photosIllustrative")}</figcaption>
+                    <figcaption className="svc-caption">
+                      <span className="svc-badges">
+                        <span className="status">{t("location")}</span>
+                        <span className="status">{t("cashOnCompletion")}</span>
+                      </span>
+                      <span className="svc-caption-title">
+                        {c.names[locale]} {t("inTanuku")}
+                      </span>
+                      <span>{c.description[locale]}</span>
+                      <small>{t("photosIllustrative")}</small>
+                    </figcaption>
                   </figure>
                 ) : (
                   <CategoryIcon id={c.id} />
                 )}
-                <h2>{c.names[locale]}</h2>
-                <p>{c.description[locale]}</p>
                 {demo ? (
                   <Suspense fallback={null}>
                     <ServicePrice category={c.id} compact={!selected} />
@@ -212,9 +225,31 @@ export function ServicesPage({
               </article>
             ))}
             {selected && (
-              <aside className="summary-panel">
-                <h2>{t("safetyTitle")}</h2>
-                <p className="mb-5 text-sm text-muted-foreground">{t("safetyDesc")}</p>
+              <aside className="summary-panel svc-book-panel">
+                <p className="svc-panel-eyebrow">{t("tanukuLocalService")}</p>
+                <h2>
+                  {selected.names[locale]} — {t("bookInTanuku")}
+                </h2>
+                <div className="summary-row">
+                  <span>{t("selectedService")}</span>
+                  <strong>{selected.names[locale]}</strong>
+                </div>
+                <div className="summary-row">
+                  <span>{t("payment")}</span>
+                  <strong>{t("cashOnCompletion")}</strong>
+                </div>
+                <div className="summary-row">
+                  <span>{t("area")}</span>
+                  <strong>{t("location")}</strong>
+                </div>
+                <p className="mb-5 mt-4 text-sm text-muted-foreground">{t("safetyDesc")}</p>
+                <Button asChild onClick={() => updateDraft({ service: selected.id })}>
+                  <Link to="/customer/book/new">
+                    {t("book")}
+                    <ArrowRight />
+                  </Link>
+                </Button>
+                <br />
                 <Link to="/pricing" className="text-link">
                   {t("price")}
                   <ArrowRight size={15} />
