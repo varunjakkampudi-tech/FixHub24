@@ -111,7 +111,7 @@ describe("technician workspace", () => {
     });
     ui(<TechnicianJobs />);
     expect(await screen.findByRole("heading", { name: "AC repair" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Start job" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Start\sjob\b/ }));
     await waitFor(() =>
       expect(calls.some((call) => call.url.endsWith("/start") && call.method === "POST")).toBe(
         true,
@@ -173,7 +173,7 @@ describe("admin workspace", () => {
     });
     ui(<AdminApplications />);
     expect(await screen.findByRole("heading", { name: "Local Services" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Approve\b/ }));
     await waitFor(() => expect(calls.some((call) => call.url.includes("/decision"))).toBe(true));
     expect(calls.find((call) => call.url.includes("/decision"))?.body).toMatchObject({
       decision: "approve",
@@ -201,7 +201,7 @@ describe("admin workspace", () => {
       return { status: 404, json: {} };
     });
     ui(<AdminMerchants />);
-    fireEvent.click(await screen.findByRole("button", { name: "Suspend" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Suspend\b/ }));
     await waitFor(() =>
       expect(calls.some((call) => call.url.endsWith("/verification"))).toBe(true),
     );
@@ -479,7 +479,7 @@ describe("customer account", () => {
     fireEvent.change(screen.getByLabelText("Locality"), { target: { value: "Tanuku" } });
     fireEvent.click(screen.getByRole("button", { name: "Save address" }));
     await waitFor(() => expect(calls.some((call) => call.method === "POST")).toBe(true));
-    fireEvent.click((await screen.findAllByRole("button", { name: "Delete" }))[0]!);
+    fireEvent.click((await screen.findAllByRole("button", { name: /^Delete\b/ }))[0]!);
     fireEvent.click(await screen.findByRole("button", { name: "Confirm delete" }));
     await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
   });
@@ -531,7 +531,7 @@ describe("customer account", () => {
       </>,
     );
     expect(await screen.findByRole("heading", { name: "Booking update" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Mark as read" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Mark\sas\sread\b/ }));
     await waitFor(() => expect(calls.some((call) => call.url.endsWith("/read"))).toBe(true));
     fireEvent.click(await screen.findByLabelText("WhatsApp updates"));
     fireEvent.click(screen.getByRole("button", { name: "Save preferences" }));
