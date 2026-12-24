@@ -118,14 +118,18 @@ export function BookingPhotos({
   locale = "en-IN",
   currentSubjectId,
   onChanged,
+  contextLabel,
 }: {
   bookingId: string;
   locale?: BookingPhotosLocale;
+  /** Distinguishes repeated photo panels on job-list pages for SR users. */
+  contextLabel?: string;
   /** Signed-in subject; delete is offered only on this viewer's uploads. */
   currentSubjectId?: string;
   onChanged?: (photos: BookingPhoto[]) => void;
 }) {
   const t = copy[locale] ?? copy["en-IN"];
+  const named = (label: string) => (contextLabel ? `${label}: ${contextLabel}` : label);
   const inputId = useId();
   const hintId = useId();
   const [photos, setPhotos] = useState<BookingPhoto[]>([]);
@@ -295,7 +299,11 @@ export function BookingPhotos({
   }
 
   return (
-    <section aria-labelledby={`${inputId}-title`} className="summary-panel space-y-4">
+    <section
+      aria-labelledby={contextLabel ? undefined : `${inputId}-title`}
+      aria-label={contextLabel ? named(t.title) : undefined}
+      className="summary-panel space-y-4"
+    >
       <div className="space-y-1">
         <h2 id={`${inputId}-title`} className="text-lg font-semibold">
           {t.title}
@@ -410,6 +418,7 @@ export function BookingPhotos({
           </label>
           <input
             id={inputId}
+            aria-label={contextLabel ? named(t.choose) : undefined}
             type="file"
             accept={BOOKING_PHOTO_ACCEPT}
             multiple
@@ -465,6 +474,7 @@ export function BookingPhotos({
         <Button
           type="button"
           disabled={busy || pending.length === 0}
+          aria-label={uploadProgress ? undefined : named(t.upload)}
           onClick={() => void uploadPending()}
         >
           {uploadProgress ? (

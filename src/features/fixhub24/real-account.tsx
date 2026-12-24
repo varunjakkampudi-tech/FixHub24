@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "./api-client";
 import { useFixHub24 } from "./context";
@@ -35,6 +35,7 @@ export function NotificationsInbox() {
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
   const [busyId, setBusyId] = useState("");
+  const inboxHeadingRef = useRef<HTMLHeadingElement>(null);
   const { data, setData, loading, error, reload } = useLoad(
     () => apiRequest<unknown>(`/api/v1/notifications?limit=${PAGE_LIMIT}&offset=${offset}`),
     [offset],
@@ -63,6 +64,9 @@ export function NotificationsInbox() {
         items: items.map((item) => (field(item, "id") === id ? { ...item, read: true } : item)),
       });
       setMessage(t("savedData"));
+      // The Mark-as-read button unmounts on success; keep keyboard/SR
+      // focus in the inbox instead of dropping it to <body>.
+      inboxHeadingRef.current?.focus();
     } catch (cause) {
       setActionError(errorText(cause, t));
     } finally {
@@ -99,6 +103,7 @@ export function NotificationsInbox() {
         if (unread.length < 100) break;
       }
       setMessage(marked ? t("allNotificationsRead") : t("savedData"));
+      inboxHeadingRef.current?.focus();
       reload();
     } catch (cause) {
       setActionError(errorText(cause, t));
@@ -111,7 +116,12 @@ export function NotificationsInbox() {
   return (
     <section className="space-y-4" aria-labelledby="notifications-inbox-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="notifications-inbox-title" className="text-lg font-semibold">
+        <h2
+          id="notifications-inbox-title"
+          ref={inboxHeadingRef}
+          tabIndex={-1}
+          className="text-lg font-semibold"
+        >
           {t("notificationsInbox")}
           {unreadCount > 0 && (
             <span className="ml-2 rounded border px-2 py-0.5 text-xs font-medium">
@@ -168,6 +178,11 @@ export function NotificationsInbox() {
                         type="button"
                         variant="outline"
                         disabled={busyId === id}
+                        aria-label={
+                          busyId === id
+                            ? undefined
+                            : `${t("markAsRead")}: ${field(item, "title", "subject", "type", "category") || t("notifications")}`
+                        }
                         onClick={() => void markRead(id)}
                       >
                         {busyId === id ? t("savingData") : t("markAsRead")}
@@ -360,7 +375,7 @@ export function CustomerProfileForm() {
       <ActionStatus message={message} error={actionError} />
       {email && (
         <Field label={t("email")}>
-          <input className="form-input" type="email" value={email} readOnly />
+          <input className="form-input" type="email" autoComplete="email" value={email} readOnly />
         </Field>
       )}
       {nameField && (
@@ -502,6 +517,7 @@ export function CustomerAddresses({ startAdding = false }: { startAdding?: boole
                       type="button"
                       variant="outline"
                       disabled={busy}
+                      aria-label={`${t("editAddress")}: ${field(item, "label")}`}
                       onClick={() => {
                         setEditingId(id);
                         setForm({
@@ -518,6 +534,9 @@ export function CustomerAddresses({ startAdding = false }: { startAdding?: boole
                         type="button"
                         variant="destructive"
                         disabled={busy}
+                        aria-label={
+                          busy ? undefined : `${t("confirmDelete")}: ${field(item, "label")}`
+                        }
                         onClick={() => void remove(id)}
                       >
                         {busy ? t("savingData") : t("confirmDelete")}
@@ -527,6 +546,7 @@ export function CustomerAddresses({ startAdding = false }: { startAdding?: boole
                         type="button"
                         variant="ghost"
                         disabled={busy}
+                        aria-label={`${t("deleteAddress")}: ${field(item, "label")}`}
                         onClick={() => setConfirmDeleteId(id)}
                       >
                         {t("deleteAddress")}

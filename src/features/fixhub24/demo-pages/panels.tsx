@@ -96,7 +96,7 @@ export function PricingPanel() {
           </Button>
           {demo.error && <Notice error>{demo.error}</Notice>}
         </form>
-        <aside className="summary-panel">
+        <aside className="summary-panel" aria-label={d("total")}>
           {price ? (
             <PriceBreakdown price={price} merchant />
           ) : (

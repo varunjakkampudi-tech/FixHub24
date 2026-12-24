@@ -1,9 +1,15 @@
 # FixHub24 — Production checklist
 
-> **Current status — 2026-12-23:** internal **99/100**, overall **72/100**,
+> **Current status — 2026-12-24:** internal **99/100**, overall **72/100**,
 > launch **NO-GO**. The only remaining internal item is the manual
 > screen-reader pass (A11Y-01 PARTIAL); automated accessibility checks do
-> not claim it. External gates remain: native Telugu sign-off, domain,
+> not claim it. 2026-12-24 evidence: semantics checks strengthened
+> (competing aria-current, unnamed complementary landmarks, duplicate
+> breadcrumb/button/search names) with app fixes; axe+semantics+keyboard
+> 327 passed across desktop/mobile/tablet with one pre-hydration sign-in
+> submit defect found, fixed (submit disabled until mounted) and re-run
+> 9/9; Stitch visual guard now runs all 24 cases with reference PNGs
+> committed in-repo (24/24 within budget). External gates remain: native Telugu sign-off, domain,
 > GST/entity, verified Tanuku merchants and pricing, WhatsApp Business,
 > Resend domain verification, legal self-approval, sales hire, pilot, and
 > the final launch decision. Percentages and evidence dated before

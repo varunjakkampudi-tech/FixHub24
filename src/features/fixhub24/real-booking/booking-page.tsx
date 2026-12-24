@@ -816,7 +816,7 @@ export function RealBookingPage() {
             </Button>
             </div>
           </form>
-          <aside className="summary-panel h-fit">
+          <aside className="summary-panel h-fit" aria-label={t("bookingCashOnCompletion")}>
             <h2 className="text-lg font-semibold">{t("bookingCashOnCompletion")}</h2>
             <p className="mt-2">{t("bookingCashPaidDirectlyToTheProviderAfter")}</p>
             <p className="mt-2 text-sm text-muted-foreground">

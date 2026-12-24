@@ -216,7 +216,7 @@ export function Header({
           </Link>
           <form
             role="search"
-            className="header-search" aria-label="Site search"
+            className="header-search" aria-label={t("siteSearchLabel")}
             onSubmit={(e) => {
               e.preventDefault();
               void navigate({ to: "/search", search: { q: headerQuery } });
@@ -269,7 +269,7 @@ export function Header({
               size="icon"
               className="mobile-menu"
               onClick={() => setMenu(true)}
-              aria-label="Open navigation" aria-expanded={menu} aria-haspopup="dialog"
+              aria-label={t("menu")} aria-haspopup="dialog"
             >
               <Menu />
             </Button>
@@ -316,7 +316,7 @@ export function Header({
         </section>
       )}
       <Modal open={menu} onOpenChange={setMenu} title={t("menu")} description={t("local")}>
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1" aria-label={t("navigationLabel")}>
           {publicNav.map(([to, key]) => (
             <Button
               asChild
@@ -506,7 +506,13 @@ export function BottomNav({
               ];
   const activeDest = items
     .map(([, to]) => to as string)
-    .filter((dest) => (dest === "/" ? path === "/" : path === dest || path.startsWith(`${dest}/`)))
+    .filter((dest) =>
+      // Section roots match exactly: /admin must not claim
+      // /admin/access/roles, where no bottom-nav item is current.
+      ["/", "/merchant", "/technician", "/admin"].includes(dest)
+        ? path === dest
+        : path === dest || path.startsWith(`${dest}/`),
+    )
     .sort((a, b) => b.length - a.length)[0];
   return (
     <nav className="bottom-nav" aria-label={t("primaryNav")}>
@@ -517,8 +523,14 @@ export function BottomNav({
           <Link
             key={dest}
             to={dest}
+            activeOptions={{ exact: true }}
             className={dest === activeDest ? "active" : ""}
             aria-current={dest === activeDest ? "page" : undefined}
+            aria-label={
+              key === "help" && role !== "customer"
+                ? `${t("help")}: ${t(role as MessageKey)}`
+                : undefined
+            }
           >
             <I aria-hidden="true" />
             <span className="bottom-nav-label">{t(key as MessageKey)}</span>
@@ -599,7 +611,7 @@ export function SearchBox({
   return (
     <form
       role="search"
-      className="search-box" aria-label="Service search"
+      className="search-box" aria-label={t("serviceSearchLabel")}
       onSubmit={(e) => {
         e.preventDefault();
         onSearch(value);
@@ -611,7 +623,7 @@ export function SearchBox({
         name="q"
         autoComplete="off"
         enterKeyHint="search"
-        aria-label={t("searchServicesLabel")}
+        aria-label={t("searchForServiceLabel")}
         placeholder={t("searchPlaceholder")}
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -741,21 +753,40 @@ export function AuthSkeleton({ label }: { label: string }) {
   );
 }
 
-export function PageTop({ title, desc, as }: { title: string; desc?: string; as?: "h2" }) {
+export function PageTop({
+  title,
+  desc,
+  as,
+  breadcrumb = as !== "h2",
+}: {
+  title: string;
+  desc?: string;
+  as?: "h2";
+  breadcrumb?: boolean;
+}) {
   const { t } = useFixHub24();
+  const crumbs = (
+    <ol className="flex items-center gap-2">
+      <li>
+        <Link to="/">{t("home")}</Link>
+      </li>
+      <li aria-hidden="true">/</li>
+      <li aria-current={breadcrumb ? "page" : undefined}>{title}</li>
+    </ol>
+  );
   return (
     <div className="page-top">
       {/* Title-qualified: pages rendering two PageTop sections would
-          otherwise expose two indistinguishable "Breadcrumb" landmarks. */}
-      <nav className="breadcrumb" aria-label={`${t("breadcrumbLabel")}: ${title}`}>
-        <ol className="flex items-center gap-2">
-          <li>
-            <Link to="/">{t("home")}</Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page">{title}</li>
-        </ol>
-      </nav>
+          otherwise expose two indistinguishable "Breadcrumb" landmarks.
+          Secondary sections keep the visual trail but no landmark or
+          second aria-current. */}
+      {breadcrumb ? (
+        <nav className="breadcrumb" aria-label={`${t("breadcrumbLabel")}: ${title}`}>
+          {crumbs}
+        </nav>
+      ) : (
+        <div className="breadcrumb">{crumbs}</div>
+      )}
       {as === "h2" ? <h2>{title}</h2> : <h1>{title}</h1>}
       {desc && <p>{desc}</p>}
     </div>

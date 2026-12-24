@@ -193,6 +193,9 @@ test("keyboard: sign-in form is operable and reports validation without a pointe
   await seed(page);
   await gotoReady(page, "/sign-in");
   const email = page.getByLabel("Email address");
+  // Submit stays disabled until hydration, so an early Enter cannot do a
+  // native GET submission; wait for that ready signal first.
+  await expect(page.getByRole("button", { name: "Send sign-in code" })).toBeEnabled();
   await email.focus();
   await expect(email).toBeFocused();
   await page.keyboard.press("Enter");
@@ -327,6 +330,81 @@ test("keyboard: cookie banner choice does not drop focus to body", async ({ page
   await page.keyboard.press("Space");
   await expect(banner).toBeHidden();
   await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeFocused();
+});
+
+test("keyboard: sign-in API error returns focus to the email field", async ({ page }, info) => {
+  test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+  await seed(page);
+  await page.route("**/api/v1/auth/code", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { error: { code: "BAD_REQUEST", message: "That email cannot receive a code." } },
+    }),
+  );
+  await gotoReady(page, "/sign-in");
+  const email = page.getByLabel("Email address");
+  await expect(page.getByRole("button", { name: "Send sign-in code" })).toBeEnabled();
+  await email.fill("customer@example.test");
+  const submit = page.getByRole("button", { name: "Send sign-in code" });
+  await submit.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert")).toContainText("That email cannot receive a code.");
+  // Busy state disables the focused submit button; focus must land back
+  // on the field the error describes, not on <body>.
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+});
+
+test("keyboard: marking a notification read keeps focus in the inbox", async ({ page }, info) => {
+  test.skip(isDemo(info), "production routes run on chromium/mobile projects");
+  await seed(page);
+  const pagination = { limit: 20, offset: 0, total: 1 };
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const seedBody =
+      path === "/api/v1/auth/me"
+        ? { authenticated: true, roles: ["customer"] }
+        : path === "/api/v1/notifications"
+          ? {
+              items: [
+                {
+                  id: "99999999-9999-4999-8999-999999999999",
+                  title: "Booking update",
+                  body: "Your sample booking was accepted.",
+                  read: false,
+                  created_at: "2026-12-17T10:00:00.000Z",
+                },
+              ],
+              unreadCount: 1,
+              pagination,
+            }
+          : path === "/api/v1/notifications/99999999-9999-4999-8999-999999999999/read"
+            ? { ok: true }
+            : path === "/api/v1/notification-preferences"
+              ? { preferences: { emailEnabled: true, whatsappEnabled: false } }
+              : path === "/api/v1/account/whatsapp"
+                ? { contact: null }
+                : path === "/api/v1/push/status"
+                  ? { enabled: false, publicKey: null }
+                  : path === "/api/v1/push/subscriptions"
+                    ? { items: [] }
+                    : path.includes("/chat/unread-count")
+                      ? { unreadCount: 0 }
+                      : undefined;
+    return route.fulfill(
+      seedBody === undefined
+        ? { status: 404, json: { error: { code: "MOCK_NOT_SEEDED", message: path } } }
+        : { status: 200, json: seedBody },
+    );
+  });
+  await gotoReady(page, "/customer/notifications");
+  const markRead = page.getByRole("button", { name: "Mark as read: Booking update" });
+  await expect(markRead).toBeVisible();
+  await markRead.focus();
+  await page.keyboard.press("Enter");
+  await expect(markRead).toHaveCount(0);
+  // The button unmounts on success; focus moves to the inbox heading.
+  await expect(page.getByRole("heading", { name: /Notifications inbox/ })).toBeFocused();
 });
 
 // ---------------------------------------------------------------- demo only

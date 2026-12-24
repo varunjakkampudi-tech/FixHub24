@@ -366,7 +366,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
         </div>
         {demo.error && <Notice error>{demo.error}</Notice>}
       </section>
-      <aside className="summary-panel">
+      <aside className="summary-panel" aria-label={d("total")}>
         <h2>{d("total")}</h2>
         <PriceBreakdown price={booking.quote ?? booking.estimate} merchant={merchant || ops} />
         {booking.approvedQuote && (

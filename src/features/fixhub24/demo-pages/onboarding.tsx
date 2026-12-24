@@ -157,7 +157,7 @@ export function DemoOnboarding({ step = 0 }: { step?: number }) {
                 </div>
               )}
             </form>
-            <aside className="summary-panel">
+            <aside className="summary-panel" aria-label={d("verification")}>
               <h2>{d("verification")}</h2>
               <Notice>{d("registrationNotice")}</Notice>
               <p>

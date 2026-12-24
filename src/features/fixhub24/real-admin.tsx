@@ -208,6 +208,7 @@ export function AdminApplications() {
                       <Field label={t("rejectionReason")}>
                         <input
                           className="form-input"
+                          aria-label={`${t("rejectionReason")}: ${field(item, "business_name", "businessName")}`}
                           maxLength={2000}
                           value={notes[id] ?? ""}
                           onChange={(event) =>
@@ -219,6 +220,11 @@ export function AdminApplications() {
                         <Button
                           type="button"
                           disabled={action.busyId === id}
+                          aria-label={
+                            action.busyId === id
+                              ? undefined
+                              : `${t("approveLabel")}: ${field(item, "business_name", "businessName")}`
+                          }
                           onClick={() => void decide(item, "approve")}
                         >
                           {action.busyId === id ? t("savingData") : t("approveLabel")}
@@ -227,6 +233,7 @@ export function AdminApplications() {
                           type="button"
                           variant="destructive"
                           disabled={action.busyId === id || (notes[id] ?? "").trim().length < 5}
+                          aria-label={`${t("rejectLabel")}: ${field(item, "business_name", "businessName")}`}
                           onClick={() => void decide(item, "reject")}
                         >
                           {t("rejectLabel")}
@@ -318,6 +325,11 @@ export function AdminMerchants({ as }: { as?: "h2" } = {}) {
                         type="button"
                         variant="destructive"
                         disabled={action.busyId === id}
+                        aria-label={
+                          action.busyId === id
+                            ? undefined
+                            : `${t("suspendMerchant")}: ${field(item, "business_name", "businessName", "name")}`
+                        }
                         onClick={() => void setVerification(item, "suspended")}
                       >
                         {action.busyId === id ? t("savingData") : t("suspendMerchant")}
@@ -327,6 +339,11 @@ export function AdminMerchants({ as }: { as?: "h2" } = {}) {
                       <Button
                         type="button"
                         disabled={action.busyId === id}
+                        aria-label={
+                          action.busyId === id
+                            ? undefined
+                            : `${t("reinstateMerchant")}: ${field(item, "business_name", "businessName", "name")}`
+                        }
                         onClick={() => void setVerification(item, "verified")}
                       >
                         {action.busyId === id ? t("savingData") : t("reinstateMerchant")}
@@ -447,6 +464,7 @@ export function AdminAuditLog() {
             aria-label={t("audit")}
           >
             <table className="w-full min-w-[640px] text-left text-sm">
+              <caption className="sr-only">{t("audit")}</caption>
               <thead>
                 <tr className="border-b">
                   <th scope="col" className="p-3">
@@ -533,6 +551,7 @@ export function AdminBookings({ exceptionsOnly = false }: { exceptionsOnly?: boo
             aria-label={t("bookingsDispatchTitle")}
           >
             <table className="w-full min-w-[640px] text-left text-sm">
+              <caption className="sr-only">{t("bookingsDispatchTitle")}</caption>
               <thead>
                 <tr className="border-b">
                   <th scope="col" className="p-3">

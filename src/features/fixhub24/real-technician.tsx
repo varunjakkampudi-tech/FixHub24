@@ -44,12 +44,15 @@ function QuoteForm({
   jobId,
   busy,
   onSubmit,
+  contextLabel,
 }: {
   jobId: string;
   busy: boolean;
   onSubmit: (jobId: string, payload: Record<string, unknown>) => Promise<void>;
+  contextLabel?: string;
 }) {
   const { t } = useFixHub24();
+  const named = (label: string) => (contextLabel ? `${label}: ${contextLabel}` : label);
   const [visit, setVisit] = useState("");
   const [labour, setLabour] = useState("");
   const [parts, setParts] = useState("");
@@ -64,11 +67,17 @@ function QuoteForm({
     });
   }
   return (
-    <form onSubmit={submit} className="space-y-3 border-t pt-3" aria-busy={busy}>
+    <form
+      onSubmit={submit}
+      className="space-y-3 border-t pt-3"
+      aria-busy={busy}
+      aria-label={named(t("submitQuote"))}
+    >
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t("quoteVisit")}>
           <input
             className="form-input"
+            aria-label={named(t("quoteVisit"))}
             type="number"
             inputMode="decimal"
             min="0"
@@ -81,6 +90,7 @@ function QuoteForm({
         <Field label={t("quoteLabour")}>
           <input
             className="form-input"
+            aria-label={named(t("quoteLabour"))}
             type="number"
             inputMode="decimal"
             min="0"
@@ -93,6 +103,7 @@ function QuoteForm({
         <Field label={t("quoteParts")}>
           <input
             className="form-input"
+            aria-label={named(t("quoteParts"))}
             type="number"
             inputMode="decimal"
             min="0"
@@ -105,12 +116,18 @@ function QuoteForm({
       <Field label={t("quoteNoteField")}>
         <input
           className="form-input"
+          aria-label={named(t("quoteNoteField"))}
           maxLength={1000}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
       </Field>
-      <Button type="submit" variant="outline" disabled={busy}>
+      <Button
+        type="submit"
+        variant="outline"
+        disabled={busy}
+        aria-label={busy ? undefined : named(t("submitQuote"))}
+      >
         {busy ? t("savingData") : t("submitQuote")}
       </Button>
     </form>
@@ -240,12 +257,30 @@ export function TechnicianJobs({ upcomingOnly = false }: { upcomingOnly?: boolea
                   )}
                   <div className="flex flex-wrap gap-3">
                     {["accepted", "scheduled", "assigned", "pending"].includes(status) && (
-                      <Button type="button" disabled={busy} onClick={() => void act(id, "accept")}>
+                      <Button
+                        type="button"
+                        disabled={busy}
+                        aria-label={
+                          busy
+                            ? undefined
+                            : `${t("acceptJob")}: ${field(job, "service_name", "serviceName", "service")}`
+                        }
+                        onClick={() => void act(id, "accept")}
+                      >
                         {busy ? t("savingData") : t("acceptJob")}
                       </Button>
                     )}
                     {status === "accepted" && (
-                      <Button type="button" disabled={busy} onClick={() => void act(id, "start")}>
+                      <Button
+                        type="button"
+                        disabled={busy}
+                        aria-label={
+                          busy
+                            ? undefined
+                            : `${t("startJob")}: ${field(job, "service_name", "serviceName", "service")}`
+                        }
+                        onClick={() => void act(id, "start")}
+                      >
                         {busy ? t("savingData") : t("startJob")}
                       </Button>
                     )}
@@ -253,6 +288,11 @@ export function TechnicianJobs({ upcomingOnly = false }: { upcomingOnly?: boolea
                       <Button
                         type="button"
                         disabled={busy}
+                        aria-label={
+                          busy
+                            ? undefined
+                            : `${t("completeJob")}: ${field(job, "service_name", "serviceName", "service")}`
+                        }
                         onClick={() => void act(id, "complete")}
                       >
                         {busy ? t("savingData") : t("completeJob")}
@@ -263,12 +303,20 @@ export function TechnicianJobs({ upcomingOnly = false }: { upcomingOnly?: boolea
                     <QuoteForm
                       jobId={id}
                       busy={busy}
+                      contextLabel={field(job, "service_name", "serviceName", "service")}
                       onSubmit={(jobId, payload) => act(jobId, "quote", payload)}
                     />
                   )}
                   {status === "completed" && <Notice>{t("completed")}</Notice>}
-                  <BookingPhotos bookingId={id} locale={locale === "te-IN" ? "te-IN" : "en-IN"} />
-                  <BookingChat bookingId={id} />
+                  <BookingPhotos
+                    bookingId={id}
+                    locale={locale === "te-IN" ? "te-IN" : "en-IN"}
+                    contextLabel={field(job, "service_name", "serviceName", "service")}
+                  />
+                  <BookingChat
+                    bookingId={id}
+                    contextLabel={field(job, "service_name", "serviceName", "service")}
+                  />
                 </article>
               );
             })}
