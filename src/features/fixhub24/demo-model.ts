@@ -203,16 +203,16 @@ export type Command = {
 export type Result = { state: DemoState; ok: boolean; code: string; bookingId?: string };
 export const categoriesDemo: Category[] = ["electrician", "plumbing", "ac", "appliance"];
 export const personas: Persona[] = [
-  { id: "sample-c1", name: "SAMPLE Customer A", role: "customer" },
-  { id: "sample-c2", name: "SAMPLE Customer B", role: "customer" },
-  { id: "sample-m1", name: "SAMPLE Merchant A", role: "merchant", merchantId: "sample-m1" },
-  { id: "sample-m2", name: "SAMPLE Merchant B", role: "merchant", merchantId: "sample-m2" },
-  { id: "sample-m3", name: "SAMPLE Merchant C", role: "merchant", merchantId: "sample-m3" },
-  { id: "sample-t1", name: "SAMPLE Technician A", role: "technician", merchantId: "sample-m1" },
-  { id: "sample-t2", name: "SAMPLE Technician B", role: "technician", merchantId: "sample-m2" },
-  { id: "sample-t3", name: "SAMPLE Technician C", role: "technician", merchantId: "sample-m3" },
-  { id: "sample-ops", name: "SAMPLE Operations Agent", role: "operations" },
-  { id: "sample-admin", name: "SAMPLE Super Admin", role: "admin" },
+  { id: "sample-c1", name: "PREVIEW Customer A", role: "customer" },
+  { id: "sample-c2", name: "PREVIEW Customer B", role: "customer" },
+  { id: "sample-m1", name: "PREVIEW Merchant A", role: "merchant", merchantId: "sample-m1" },
+  { id: "sample-m2", name: "PREVIEW Merchant B", role: "merchant", merchantId: "sample-m2" },
+  { id: "sample-m3", name: "PREVIEW Merchant C", role: "merchant", merchantId: "sample-m3" },
+  { id: "sample-t1", name: "PREVIEW Technician A", role: "technician", merchantId: "sample-m1" },
+  { id: "sample-t2", name: "PREVIEW Technician B", role: "technician", merchantId: "sample-m2" },
+  { id: "sample-t3", name: "PREVIEW Technician C", role: "technician", merchantId: "sample-m3" },
+  { id: "sample-ops", name: "PREVIEW Operations Agent", role: "operations" },
+  { id: "sample-admin", name: "PREVIEW Super Admin", role: "admin" },
 ];
 export const zones = ["Tanuku", "Velpur", "Undrajavaram"];
 const rupee = (v: number) => Math.round(v * 100) / 100;
@@ -323,7 +323,7 @@ export function seed(now = Date.now()): DemoState {
   const merchants: Merchant[] = [
     {
       id: "sample-m1",
-      name: "SAMPLE Spark & Flow",
+      name: "PREVIEW Spark & Flow",
       zones: ["Tanuku", "Velpur"],
       skills: ["electrician", "plumbing", "ac"],
       status: "active",
@@ -332,7 +332,7 @@ export function seed(now = Date.now()): DemoState {
     },
     {
       id: "sample-m2",
-      name: "SAMPLE Home Care",
+      name: "PREVIEW Home Care",
       zones: ["Tanuku", "Undrajavaram"],
       skills: ["electrician", "plumbing", "appliance"],
       status: "active",
@@ -341,7 +341,7 @@ export function seed(now = Date.now()): DemoState {
     },
     {
       id: "sample-m3",
-      name: "SAMPLE Cooling Works",
+      name: "PREVIEW Cooling Works",
       zones: ["Velpur", "Undrajavaram"],
       skills: ["ac", "appliance"],
       status: "pending",
@@ -361,14 +361,14 @@ export function seed(now = Date.now()): DemoState {
     m.workDays = [0, 1, 2, 3, 4, 5, 6];
     m.blackouts = [];
     m.travelRadiusKm = 3;
-    m.owner = "SAMPLE Owner";
+    m.owner = "PREVIEW Owner";
     m.consent = true;
     m.lastActivity = now;
   });
   merchants.push(
     {
       id: "sample-m4",
-      name: "SAMPLE Eluru Care",
+      name: "PREVIEW Eluru Care",
       zones: ["Eluru Center"],
       cityIds: ["eluru"],
       skills: ["electrician", "plumbing", "ac"],
@@ -381,7 +381,7 @@ export function seed(now = Date.now()): DemoState {
     },
     {
       id: "sample-m5",
-      name: "SAMPLE Bhimavaram Repairs",
+      name: "PREVIEW Bhimavaram Repairs",
       zones: ["Bhimavaram Center"],
       cityIds: ["bhimavaram"],
       skills: ["plumbing", "appliance"],
@@ -394,7 +394,7 @@ export function seed(now = Date.now()): DemoState {
     },
     {
       id: "sample-m6",
-      name: "SAMPLE Suspended",
+      name: "PREVIEW Suspended",
       zones: ["Eluru Center"],
       cityIds: ["eluru"],
       skills: ["ac"],
@@ -404,7 +404,7 @@ export function seed(now = Date.now()): DemoState {
     },
     {
       id: "sample-m7",
-      name: "SAMPLE Offline",
+      name: "PREVIEW Offline",
       zones: ["Bhimavaram Center"],
       cityIds: ["bhimavaram"],
       skills: ["plumbing"],
@@ -414,7 +414,7 @@ export function seed(now = Date.now()): DemoState {
     },
     {
       id: "sample-m8",
-      name: "SAMPLE Capacity Full",
+      name: "PREVIEW Capacity Full",
       zones: ["Tanuku"],
       cityIds: ["tanuku"],
       skills: ["electrician"],
@@ -449,11 +449,11 @@ export function seed(now = Date.now()): DemoState {
       "disputed",
     ].includes(status);
     return {
-      id: `SAMPLE-${String(i + 1).padStart(3, "0")}`,
+      id: `PREVIEW-${String(i + 1).padStart(3, "0")}`,
       customerId: i % 2 ? "sample-c2" : "sample-c1",
       category,
       zone: "Tanuku",
-      problem: `SAMPLE fixture ${i + 1} · ${category}`,
+      problem: `PREVIEW fixture ${i + 1} · ${category}`,
       date: "2026-10-20",
       slot: "morning",
       status,
@@ -490,13 +490,13 @@ export function seed(now = Date.now()): DemoState {
       ...[4, 5, 6, 7, 8].flatMap((i) => [
         {
           id: `sample-m${i}`,
-          name: `SAMPLE Merchant ${i}`,
+          name: `PREVIEW Merchant ${i}`,
           role: "merchant" as const,
           merchantId: `sample-m${i}`,
         },
         {
           id: `sample-t${i}`,
-          name: `SAMPLE Technician ${i}`,
+          name: `PREVIEW Technician ${i}`,
           role: "technician" as const,
           merchantId: `sample-m${i}`,
         },
@@ -504,18 +504,18 @@ export function seed(now = Date.now()): DemoState {
     ],
     tickets: [
       {
-        id: "SAMPLE-TICKET-1",
-        bookingId: "SAMPLE-010",
+        id: "PREVIEW-TICKET-1",
+        bookingId: "PREVIEW-010",
         actor: "sample-c2",
-        message: "SAMPLE support case; no external message",
+        message: "PREVIEW support case; no external message",
         status: "open",
       },
     ],
     reviews: [
       {
-        id: "SAMPLE-REVIEW-1",
-        bookingId: "SAMPLE-008",
-        label: "DEMO review fixture · not a real testimonial",
+        id: "PREVIEW-REVIEW-1",
+        bookingId: "PREVIEW-008",
+        label: "PREVIEW review fixture · not a real testimonial",
       },
     ],
     onboarding: {},
@@ -726,7 +726,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       return fail("required");
     const index = s.merchants.findIndex((old) => old.id === m.id);
     const before = s.merchants[index] ?? null;
-    const record = { ...before, ...m, name: `SAMPLE ${m.name.replace(/^SAMPLE\s*/, "")}` };
+    const record = { ...before, ...m, name: `PREVIEW ${m.name.replace(/^PREVIEW\s*/, "")}` };
     if (index < 0) s.merchants.push(record);
     else s.merchants[index] = record;
     s.registry.history.unshift({
@@ -772,7 +772,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       before.role !== person.role
     )
       return fail("referenced");
-    const after = { ...person, name: `SAMPLE ${person.name.replace(/^SAMPLE\s*/, "")}` };
+    const after = { ...person, name: `PREVIEW ${person.name.replace(/^PREVIEW\s*/, "")}` };
     if (i < 0) s.personas.push(after);
     else s.personas[i] = after;
     s.registry.history.unshift({
@@ -863,7 +863,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       category,
       zone,
       cityId,
-      cityName: s.registry.cities.find((c) => c.id === cityId)?.names["en-IN"] ?? "SAMPLE City",
+      cityName: s.registry.cities.find((c) => c.id === cityId)?.names["en-IN"] ?? "PREVIEW City",
       serviceId,
       location: confirmed,
       viewed: [],
@@ -941,7 +941,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
     const prefix = `${actor.id}:`;
     for (const [key, value] of Object.entries(p)) s.onboarding[prefix + key] = String(value);
     const m = s.merchants.find((m) => m.id === actor.merchantId);
-    if (m && p["business"]) m.name = `SAMPLE ${String(p["business"]).replace(/^SAMPLE\s*/, "")}`;
+    if (m && p["business"]) m.name = `PREVIEW ${String(p["business"]).replace(/^PREVIEW\s*/, "")}`;
     if (m && p["services"] && categoriesDemo.includes(p["services"] as Category))
       m.skills = [p["services"] as Category];
     if (m && p["zone"] && zones.includes(String(p["zone"]))) m.zones = [String(p["zone"])];
@@ -1116,7 +1116,7 @@ export function transition(input: DemoState, c: Command, now = Date.now()): Resu
       const message = String(p["message"] ?? "").trim();
       if (!message) return fail("required");
       s.tickets.push({
-        id: `SAMPLE-TICKET-${s.tickets.length + 1}`,
+        id: `PREVIEW-TICKET-${s.tickets.length + 1}`,
         bookingId: b.id,
         actor: c.actor,
         message,

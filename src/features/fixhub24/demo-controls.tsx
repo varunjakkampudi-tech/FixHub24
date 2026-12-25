@@ -85,7 +85,7 @@ export function DemoControls() {
             >
               <option value="">—</option>
               <optgroup
-                label={locale === "te-IN" ? "4 ప్రాథమిక నమూనా పాత్రలు" : "4 Primary SAMPLE Roles"}
+                label={locale === "te-IN" ? "4 ప్రాథమిక ప్రివ్యూ పాత్రలు" : "4 Primary PREVIEW Roles"}
               >
                 <option value="sample-c1">
                   Customer · {locale === "te-IN" ? "కస్టమర్" : "Customer"}
@@ -100,7 +100,7 @@ export function DemoControls() {
                   Admin (Me) · {locale === "te-IN" ? "అడ్మిన్ (నేను)" : "Admin (Me)"}
                 </option>
               </optgroup>
-              <optgroup label={locale === "te-IN" ? "ఇతర నమూనా ప్రొఫైల్స్" : "Other Test Fixtures"}>
+              <optgroup label={locale === "te-IN" ? "ఇతర ప్రివ్యూ ప్రొఫైల్స్" : "Other Test Fixtures"}>
                 {demo.state.personas
                   .filter(
                     (p) =>
@@ -140,7 +140,7 @@ export function DemoControls() {
           <Dialog.Overlay className="modal-overlay" />
           <Dialog.Content {...noticesFocus} className="modal-content demo-dialog">
             <Dialog.Title>
-              {d("notifications")} · {demo.persona?.name ?? "DEMO"}
+              {d("notifications")} · {demo.persona?.name ?? "PREVIEW"}
             </Dialog.Title>
             <Dialog.Description>{d("boundary")}</Dialog.Description>
             <Dialog.Close asChild>

@@ -47,7 +47,7 @@ describe("safe communications scenarios", () => {
     const n = {
       id: "DEMO-test",
       to: "sample-m1",
-      bookingId: "SAMPLE-003",
+      bookingId: "PREVIEW-003",
       event: "created" as const,
       at: now,
       read: false,
@@ -71,7 +71,7 @@ describe("safe communications scenarios", () => {
     enqueueNotification(s, {
       id: "DEMO-test",
       to: "sample-m1",
-      bookingId: "SAMPLE-003",
+      bookingId: "PREVIEW-003",
       event: "created",
       at: now,
       read: false,
@@ -92,8 +92,8 @@ describe("safe communications scenarios", () => {
   it("unread notifications and read remain shared and role-scoped", () => {
     const s = seed(now);
     s.notifications.push(
-      { id: "a", to: "sample-c1", bookingId: "SAMPLE-001", event: "created", at: now, read: false },
-      { id: "b", to: "sample-m1", bookingId: "SAMPLE-001", event: "created", at: now, read: false },
+      { id: "a", to: "sample-c1", bookingId: "PREVIEW-001", event: "created", at: now, read: false },
+      { id: "b", to: "sample-m1", bookingId: "PREVIEW-001", event: "created", at: now, read: false },
     );
     const r = transition(s, { id: "read", actor: "sample-c1", type: "read" }, now);
     expect(r.state.notifications[0]?.read).toBe(true);
@@ -104,7 +104,7 @@ describe("safe communications scenarios", () => {
     const n = {
       id: "b",
       to: "sample-c1",
-      bookingId: "SAMPLE-001",
+      bookingId: "PREVIEW-001",
       event: "created" as const,
       at: now,
       read: false,
@@ -126,7 +126,7 @@ describe("safe communications scenarios", () => {
     enqueueNotification(s, {
       id: "b",
       to: "sample-m1",
-      bookingId: "SAMPLE-003",
+      bookingId: "PREVIEW-003",
       event: "created",
       at: now,
       read: false,
@@ -190,7 +190,7 @@ describe("safe communications scenarios", () => {
     enqueueNotification(s, {
       id: "b",
       to: "sample-m1",
-      bookingId: "SAMPLE-003",
+      bookingId: "PREVIEW-003",
       event: "created",
       at: now,
       read: false,

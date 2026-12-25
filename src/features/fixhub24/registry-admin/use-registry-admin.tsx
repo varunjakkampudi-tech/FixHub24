@@ -140,7 +140,7 @@ export function useRegistryAdmin(
             entity,
             recordId: edit.id,
             record: before,
-            reason: "SAMPLE undo previous edit",
+            reason: "PREVIEW undo previous edit",
           },
         });
       setPending({
@@ -179,7 +179,7 @@ export function useRegistryAdmin(
               entity: entityKind,
               recordId: record.id,
               action: "delete",
-              reason: "SAMPLE guarded deletion",
+              reason: "PREVIEW guarded deletion",
             },
           });
         }}

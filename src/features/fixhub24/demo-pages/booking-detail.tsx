@@ -70,7 +70,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
                 locale,
               )
             : statusLabel(booking.status, locale)}{" "}
-          · DEMO
+          · PREVIEW
         </span>
         <h2 className="mt-4">
           {booking.id} · {categoryLabel(booking.category, locale)}
@@ -82,7 +82,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
               <strong>{lt("address", locale)}</strong>
               <p>{formattedAddress(booking.location, demo.state, locale)}</p>
               <p>
-                {booking.location.lat}, {booking.location.lng} · SAMPLE
+                {booking.location.lat}, {booking.location.lng} · PREVIEW
               </p>
               {canOpenAssignedDirections(booking, demo.persona) && (
                 <div className="mt-3">
@@ -114,7 +114,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
         <dl className="demo-details">
           <div>
             <dt>{d("zone")}</dt>
-            <dd>{booking.zone} · SAMPLE</dd>
+            <dd>{booking.zone} · PREVIEW</dd>
           </div>
           <div>
             <dt>{d("date")}</dt>
@@ -329,7 +329,7 @@ export function DemoBookingDetail({ booking }: { booking: Booking }) {
                 {new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
                   e.at,
                 )}{" "}
-                · {offered && !myMerchant && e.actor !== demo.persona?.id ? "SAMPLE" : e.actor}
+                · {offered && !myMerchant && e.actor !== demo.persona?.id ? "PREVIEW" : e.actor}
               </span>
             </li>
           ))}

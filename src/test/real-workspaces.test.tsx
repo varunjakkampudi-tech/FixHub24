@@ -126,7 +126,7 @@ describe("technician workspace", () => {
     expect(await screen.findByText("No jobs are assigned to you yet.")).toBeInTheDocument();
   });
 
-  it("reports a missing endpoint as unavailable, never demo data", async () => {
+  it("reports a missing endpoint as unavailable, never preview data", async () => {
     mockFetch(() => ({
       status: 404,
       json: { error: { code: "NOT_FOUND", message: "missing" } },

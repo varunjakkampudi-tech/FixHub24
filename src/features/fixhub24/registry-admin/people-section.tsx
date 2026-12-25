@@ -33,7 +33,7 @@ export function PeopleSection({
         onClick={() =>
           onStart("person", {
             id: "",
-            name: "SAMPLE ",
+            name: "PREVIEW ",
             role:
               currentPage === "technicians"
                 ? "technician"

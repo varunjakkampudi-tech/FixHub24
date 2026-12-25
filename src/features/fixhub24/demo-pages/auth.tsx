@@ -95,8 +95,8 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                   </label>
                   <p className="text-xs text-muted-foreground mb-2">
                     {locale === "te-IN"
-                      ? "4 నమూనా పాత్రలు: కస్టమర్, వ్యాపారి, సాంకేతిక నిపుణుడు, అడ్మిన్."
-                      : "Four SAMPLE roles: Customer, Merchant, Technician and Admin."}
+                      ? "4 ప్రివ్యూ పాత్రలు: కస్టమర్, వ్యాపారి, సాంకేతిక నిపుణుడు, అడ్మిన్."
+                      : "Four PREVIEW roles: Customer, Merchant, Technician and Admin."}
                   </p>
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     {[
@@ -181,8 +181,8 @@ export function DemoAuth({ mode = "sign-in" }: { mode?: string }) {
                   <Button asChild variant="outline">
                     <Link to="/communications/verify">
                       {locale === "te-IN"
-                        ? "వివరణాత్మక డెమో ఫోన్ ధృవీకరణ"
-                        : "Detailed DEMO phone verification"}
+                        ? "వివరణాత్మక ప్రివ్యూ ఫోన్ ధృవీకరణ"
+                        : "Detailed PREVIEW phone verification"}
                     </Link>
                   </Button>
                   <label htmlFor="mock-otp" className="form-label">

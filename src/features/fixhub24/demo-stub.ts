@@ -3,7 +3,7 @@
  *
  * vite.config.ts aliases every demo-*, communications-*, location-* and
  * registry-admin module to this file for non-fixture production builds, so
- * SAMPLE personas/data/copy are excluded from the shipped bundle entirely
+ * PREVIEW personas/data/copy are excluded from the shipped bundle entirely
  * (not merely unrendered). Demo/fixture builds and tests use the real
  * modules. Nothing here may render fictional data: components render null,
  * hooks report "no demo", and pure helpers throw if ever called, because
@@ -12,7 +12,7 @@
 import { createContext, createElement } from "react";
 
 const unavailable = (): never => {
-  throw new Error("Demo module is not available in the production build");
+  throw new Error("Preview module is not available in the production build");
 };
 const NullComponent = () =>
   createElement("main", null, createElement("h1", null, "Not available yet"));

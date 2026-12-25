@@ -128,7 +128,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
       return;
     }
     const parsed = addressSchema.safeParse({
-      id: editing || `SAMPLE-ADDR-${crypto.randomUUID()}`,
+      id: editing || `PREVIEW-ADDR-${crypto.randomUUID()}`,
       customerId: demo.persona.id,
       label,
       house,
@@ -278,7 +278,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
               variant="outline"
               onClick={() => {
                 updateDraft({ zone: l.names["en-IN"], addressId: "", address: "" });
-                setLandmark(`SAMPLE ${l.names[locale]}`);
+                setLandmark(`PREVIEW ${l.names[locale]}`);
                 setLat(String(l.center[0]));
                 setLng(String(l.center[1]));
                 setSearch("");
@@ -286,7 +286,7 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
                 setMode("demo");
               }}
             >
-              DEMO · {l.names[locale]}
+              PREVIEW · {l.names[locale]}
             </Button>
           ))}
       <Button
@@ -373,9 +373,9 @@ export function AddressEditor({ embedded = false }: { embedded?: boolean }) {
         type="button"
         variant="secondary"
         onClick={() => {
-          setHouse("SAMPLE 1");
-          setStreet("SAMPLE Service Street");
-          setLandmark("SAMPLE Landmark");
+          setHouse("PREVIEW 1");
+          setStreet("PREVIEW Service Street");
+          setLandmark("PREVIEW Landmark");
           setPin(cityId === "eluru" ? "534001" : cityId === "bhimavaram" ? "534201" : "534211");
           if (locality) {
             setLat(String(locality.center[0]));
@@ -492,7 +492,7 @@ export function SampleProviders({ serviceId }: { serviceId: string }) {
       {eligible.length ? (
         eligible.map((m) => (
           <p key={m.id} className="py-2">
-            {m.name} · DEMO
+            {m.name} · PREVIEW
           </p>
         ))
       ) : (

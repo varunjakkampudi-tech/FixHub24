@@ -71,7 +71,7 @@ describe("FixHub24 localization boundaries", () => {
     },
   );
 
-  it("preserves Telugu when a demo persona has an unsupported locale", async () => {
+  it("preserves Telugu when a preview persona has an unsupported locale", async () => {
     localStorage.setItem(globalKey, "te-IN");
     localStorage.setItem(languageKey, "hi-IN");
     sessionStorage.setItem(personaKey, "sample-c1");

@@ -78,7 +78,7 @@ export function RegistryList({
             {which === "services" && (
               <p>{(r["cityIds"] as string[]).map((id) => cityName(id)).join(" · ")}</p>
             )}
-            {which === "areas" && <p>{Number(r["radiusKm"])} km · DEMO</p>}
+            {which === "areas" && <p>{Number(r["radiusKm"])} km · PREVIEW</p>}
             {admin && (
               <div className="flex flex-wrap gap-2 mt-3">
                 <Button variant="outline" onClick={() => onEdit(r, which)}>

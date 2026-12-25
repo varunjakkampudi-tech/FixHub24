@@ -38,17 +38,17 @@ function create(s = seed(now)) {
   return command(s, "create", "sample-c1", undefined, {
     category: "electrician",
     zone: "Tanuku",
-    problem: "SAMPLE leaking connection",
+    problem: "PREVIEW leaking connection",
     date: "2026-10-22",
     slot: "morning",
     priceVersion: p.rates.version,
     priceTotal: p.total,
   });
 }
-describe("demo pricing", () => {
+describe("preview pricing", () => {
   it("clearly distinguishes illustrative estimates from fixed quotes in both supported languages", () => {
     expect(messages.quoteNote[0]).toContain("illustrative estimate, not a fixed quote");
-    expect(messages.quoteNote[0]).toContain("No payment is collected in this demo");
+    expect(messages.quoteNote[0]).toContain("No payment is collected in this preview");
     expect(messages.quoteNote[1]).toContain("అంచనా మాత్రమే");
     expect(messages.quoteNote[1]).toContain("ఖరారు చేసిన కోట్ కాదు");
     expect(messages.quoteNote[1]).toContain("చెల్లింపు తీసుకోబడదు");
@@ -123,14 +123,14 @@ describe("cross-role state machine", () => {
       true,
     );
   });
-  it("treats a rescheduled demo booking as a fresh offer for a merchant who viewed it before", () => {
+  it("treats a rescheduled preview booking as a fresh offer for a merchant who viewed it before", () => {
     const original = create();
     const id = original.bookingId ?? "";
     const prior = command(original.state, "view", "sample-m1", id);
     expect(prior.ok).toBe(true);
     const findBooking = (state: DemoState) => {
       const found = state.bookings.find((booking) => booking.id === id);
-      if (!found) throw new Error("Expected the sample booking");
+      if (!found) throw new Error("Expected the preview booking");
       return found;
     };
     expect(offerState(findBooking(prior.state), "sample-m1")).toBe("viewed");
@@ -201,7 +201,7 @@ describe("cross-role state machine", () => {
       payload: {
         category: "electrician",
         zone: "Tanuku",
-        problem: "SAMPLE",
+        problem: "PREVIEW",
         date: "2026-10-22",
         slot: "morning",
         priceVersion: 1,

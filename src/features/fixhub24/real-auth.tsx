@@ -13,9 +13,10 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
-  // SSR markup is visible before hydration attaches onSubmit; keep the
-  // submit control disabled until mounted so an early Enter cannot trigger
-  // a native GET submission that leaks the email into the URL.
+  // SSR markup is visible before hydration attaches onSubmit; keep every
+  // control disabled until mounted so an early fill/Enter/click cannot
+  // trigger a native GET submission that leaks/loses the email or code
+  // (the OTP journey flake). Enabled = React handlers are live.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [resending, setResending] = useState(false);
@@ -142,7 +143,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   : "Use your email to continue. No password is required."
             }
           />
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit} noValidate data-hydrated={ready || undefined}>
             {stage === "email" ? (
               <div className="form-group">
                 <label htmlFor="fixhub24-email" className="form-label">
@@ -163,7 +164,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                   aria-describedby={error ? "fixhub24-auth-error" : undefined}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  disabled={busy}
+                  disabled={busy || !ready}
                 />
               </div>
             ) : (
@@ -189,7 +190,7 @@ export function RealAuth({ mode = "sign-in" }: { mode?: string }) {
                     aria-describedby={error ? "fixhub24-auth-error" : undefined}
                     value={code}
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                    disabled={busy}
+                    disabled={busy || !ready}
                   />
                 </div>
               </div>

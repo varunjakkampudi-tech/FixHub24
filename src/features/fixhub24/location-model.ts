@@ -174,8 +174,8 @@ export function registrySeed(): Registry {
     pricingCategory: c.id as Category,
     names: c.names,
     description: names(
-      "SAMPLE inspection and repair · final work requires approval",
-      "నమూనా తనిఖీ, మరమ్మతు · పనికి తుది ఆమోదం అవసరం",
+      "PREVIEW inspection and repair · final work requires approval",
+      "ప్రివ్యూ తనిఖీ, మరమ్మతు · పనికి తుది ఆమోదం అవసరం",
     ),
     cityIds:
       c.id === "ac"

@@ -28,17 +28,17 @@ const booking = {
   service_name: "Electrician visit",
   category: "electrician",
   address_label: "Home",
-  address_text: "12 Sample Street",
+  address_text: "12 Preview Street",
   locality: "Tanuku",
   latitude: 16.75,
   longitude: 81.68,
-  business_name: "Sample Electricals",
+  business_name: "Preview Electricals",
   customer_quote_accepted: true,
 };
 const address = {
   id: "22222222-2222-4222-8222-222222222222",
   label: "Home",
-  address: "12 Sample Street",
+  address: "12 Preview Street",
   locality: "Tanuku",
   latitude: 16.75,
   longitude: 81.68,
@@ -47,15 +47,15 @@ const dispute = {
   id: "77777777-7777-4777-8777-777777777777",
   booking_id: BOOKING_ID,
   category: "service_quality",
-  description: "Sample dispute description for visual checks.",
+  description: "Preview dispute description for visual checks.",
   status: "open",
   created_at: "2026-12-17T10:00:00.000Z",
 };
 const ticket = {
   id: "88888888-8888-4888-8888-888888888888",
   booking_id: null,
-  subject: "Sample support subject",
-  description: "Sample support description.",
+  subject: "Preview support subject",
+  description: "Preview support description.",
   status: "open",
   response_text: null,
   version: 1,
@@ -64,8 +64,8 @@ const ticket = {
 };
 const application = {
   id: "99999999-9999-4999-8999-999999999999",
-  business_name: "Sample Electricals",
-  owner_name: "Sample Owner",
+  business_name: "Preview Electricals",
+  owner_name: "Preview Owner",
   phone: "+919999999999",
   category: "electrician",
   locality: "Tanuku",
@@ -92,7 +92,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
       items: [
         {
           id: MERCHANT_ID,
-          businessName: "Sample Electricals",
+          businessName: "Preview Electricals",
           acceptingJobs: true,
           coverage: { serviceRadiusKm: 8 },
           services: [
@@ -115,7 +115,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
   if (path === "/api/v1/profile")
     return {
       profile: {
-        displayName: "Sample Customer",
+        displayName: "Preview Customer",
         email: "customer@example.test",
         phone: "+919999999999",
         locale: "en-IN",
@@ -143,7 +143,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
         {
           kind: "merchant",
           merchantId: MERCHANT_ID,
-          businessName: "Sample Electricals",
+          businessName: "Preview Electricals",
           verificationStatus: "verified",
           acceptingJobs: true,
           serviceRadiusKm: 8,
@@ -207,7 +207,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
   if (path === "/api/v1/merchant/profile")
     return {
       profile: {
-        business_name: "Sample Electricals",
+        business_name: "Preview Electricals",
         public_phone: "+919999999999",
         service_radius_km: 8,
         verification_status: "verified",
@@ -228,7 +228,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
           bookingId: BOOKING_ID,
           senderRole: "customer",
           mine: false,
-          body: "Sample message: the switchboard sparks when switched on.",
+          body: "Preview message: the switchboard sparks when switched on.",
           createdAt: "2026-12-18T11:00:00.000Z",
         },
       ],
@@ -250,7 +250,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
       items: [
         {
           id: "55555555-5555-4555-8555-555555555555",
-          display_name: "Sample Technician",
+          display_name: "Preview Technician",
           phone: "+919999999999",
           status: "active",
           created_at: "2026-12-17T10:00:00.000Z",
@@ -275,7 +275,7 @@ function seedFor(path: string, role: string, query = ""): unknown {
       items: [
         {
           id: MERCHANT_ID,
-          business_name: "Sample Electricals",
+          business_name: "Preview Electricals",
           category: "electrician",
           locality: "Tanuku",
           verification_status: "verified",

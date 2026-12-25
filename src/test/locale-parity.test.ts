@@ -26,7 +26,7 @@ describe("EN/TE locale parity", () => {
     expect(expectParity("messages", messages)).toBeGreaterThan(250);
   });
 
-  it("demo, location and communications copy are bilingual", () => {
+  it("preview, location and communications copy are bilingual", () => {
     expectParity("demoCopy", demoCopy);
     expectParity("locationCopy", locationCopy);
     expectParity("commCopy", commCopy);
@@ -38,6 +38,27 @@ describe("EN/TE locale parity", () => {
       expect(category.te.trim()).not.toBe("");
       expect(category.desc.trim()).not.toBe("");
       expect(category.teDesc.trim()).not.toBe("");
+    }
+  });
+});
+
+describe("visible wording guardrail (2026-12-24)", () => {
+  // No user-visible PREVIEW/demo/sample/placeholder wording in any copy
+  // dictionary; preview/illustrative/fictional labels carry the honesty
+  // disclosure instead. Code identifiers (demo mode, routes, keys) are
+  // not copy and are out of scope here.
+  it("all copy dictionaries are free of preview/preview/placeholder wording", () => {
+    const banned = /\b(demo|demonstration|sample|placeholder)\b|డెమో|నమూనా/i;
+    for (const [name, table] of Object.entries({
+      messages,
+      demoCopy,
+      locationCopy,
+      commCopy,
+    })) {
+      for (const [key, pair] of Object.entries(table)) {
+        expect(pair[0], `${name}.${key} English`).not.toMatch(banned);
+        expect(pair[1], `${name}.${key} Telugu`).not.toMatch(banned);
+      }
     }
   });
 });

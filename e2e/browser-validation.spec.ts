@@ -79,11 +79,11 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     expect(body.length).toBeGreaterThan(30);
   });
 
-  test("production shell has no demo controls and exposes PWA manifest", async ({ page }) => {
+  test("production shell has no preview controls and exposes PWA manifest", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("domcontentloaded");
     const body = await page.locator("body").innerText();
-    expect(body).not.toMatch(/DEMO MODE|Demonstration only/i);
+    expect(body).not.toMatch(/PREVIEW MODE|preview only/i);
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
     await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
   });
@@ -99,10 +99,10 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
       .waitFor({ state: "visible", timeout: 15000 });
     const body = await page.locator("body").innerText();
     expect(body).toMatch(/technician|sign in|not available|checking/i);
-    expect(body).not.toMatch(/DEMO MODE/i);
+    expect(body).not.toMatch(/PREVIEW MODE/i);
   });
 
-  test("merchant workspace enforces role gate or demo boundary", async ({ page }) => {
+  test("merchant workspace enforces role gate or preview boundary", async ({ page }) => {
     await page.goto("/merchant");
     // SSR first paint is the English default, matching the stored English choice.
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -117,7 +117,7 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     expect(body).toMatch(/merchant|sign in|access|workspace|checking|loading/i);
   });
 
-  test("admin route fails closed without an admin session (no demo telemetry)", async ({
+  test("admin route fails closed without an admin session (no preview telemetry)", async ({
     page,
   }) => {
     await page.goto("/admin");
@@ -132,6 +132,6 @@ test.describe("Real Browser E2E & CR-01 Validation Suite", () => {
     // Production must show sign-in / not-available, never demo telemetry.
     const body = await page.locator("body").innerText();
     expect(body).toMatch(/admin|sign in|not available|checking/i);
-    expect(body).not.toMatch(/DEMO MODE|System Logs|Live Engine/i);
+    expect(body).not.toMatch(/PREVIEW MODE|System Logs|Live Engine/i);
   });
 });

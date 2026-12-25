@@ -35,7 +35,7 @@ function AppServiceDemo({ id }: { id: string }) {
         {servicePhoto(category) && (
           <img src={servicePhoto(category)} alt="" width={944} height={704} fetchPriority="high" decoding="async" />
         )}
-        <span className="app-sample-badge">SAMPLE</span>
+        <span className="app-sample-badge">PREVIEW</span>
         <Top />
       </div>
       <section className="app-body">
@@ -49,7 +49,7 @@ function AppServiceDemo({ id }: { id: string }) {
         <div className="app-badges">
           <span>
             <ShieldCheck />
-            {tr("Reviewed merchants (DEMO)", "సమీక్షించిన వ్యాపారులు (DEMO)")}
+            {tr("Reviewed merchants (PREVIEW)", "సమీక్షించిన వ్యాపారులు (PREVIEW)")}
           </span>
           <span>
             <IndianRupee />
@@ -97,8 +97,8 @@ function AppServiceDemo({ id }: { id: string }) {
         {tab === "overview" && (
           <p className="app-muted">
             {tr(
-              "A sample merchant visits, inspects the issue and shares a quote. Work starts only after you approve it.",
-              "నమూనా వ్యాపారి వచ్చి సమస్యను పరిశీలించి కోట్ ఇస్తారు. మీరు ఆమోదించిన తర్వాతే పని మొదలవుతుంది.",
+              "A preview merchant visits, inspects the issue and shares a quote. Work starts only after you approve it.",
+              "ప్రివ్యూ వ్యాపారి వచ్చి సమస్యను పరిశీలించి కోట్ ఇస్తారు. మీరు ఆమోదించిన తర్వాతే పని మొదలవుతుంది.",
             )}
           </p>
         )}
@@ -142,13 +142,13 @@ function AppServiceDemo({ id }: { id: string }) {
           </div>
           <TaxDisclosure price={price} locale={locale} />
           <div className="total">
-            <span>{tr("Estimated total (DEMO)", "అంచనా మొత్తం (DEMO)")}</span>
+            <span>{tr("Estimated total (PREVIEW)", "అంచనా మొత్తం (PREVIEW)")}</span>
             <strong>{money(price.total, locale)}</strong>
           </div>
           <p>
             {tr(
-              "Planned payment: cash on completion. DEMO only; no cash is requested or collected.",
-              "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. DEMO మాత్రమే; నగదు అడగబడదు, వసూలు చేయబడదు.",
+              "Planned payment: cash on completion. PREVIEW only; no cash is requested or collected.",
+              "ప్రతిపాదిత చెల్లింపు: సేవ పూర్తయ్యాక నగదు చెల్లింపు. PREVIEW మాత్రమే; నగదు అడగబడదు, వసూలు చేయబడదు.",
             )}
           </p>
           <p>

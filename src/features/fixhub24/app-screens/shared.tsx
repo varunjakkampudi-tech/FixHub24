@@ -94,8 +94,8 @@ function DemoStrip() {
   return (
     <p className="app-demo-strip" role="note">
       {tr(
-        "DEMO preview · sample data, no real bookings or payments",
-        "DEMO ప్రివ్యూ · నమూనా సమాచారం, నిజమైన బుకింగ్‌లు లేదా చెల్లింపులు లేవు",
+        "Preview · fictional data, no real bookings or payments",
+        "PREVIEW ప్రివ్యూ · ప్రివ్యూ సమాచారం, నిజమైన బుకింగ్‌లు లేదా చెల్లింపులు లేవు",
       )}
     </p>
   );
@@ -173,7 +173,7 @@ export function usePrice(category: Category) {
 
 export function initials(name: string) {
   return name
-    .replace(/SAMPLE|DEMO/g, "")
+    .replace(/PREVIEW/g, "")
     .trim()
     .split(/\s+/)
     .map((w) => w[0])

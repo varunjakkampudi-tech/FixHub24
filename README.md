@@ -82,7 +82,7 @@ Figures below are the post-theme re-verification run.
 | Check                        | Recorded result                                                                                                        | Caveat                                                         |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Vitest coverage              | 89.74% lines / 87.90% statements / 80.97% functions / 77.25% branches (thresholds 86/84/76/74); 945+ passed, 3 skipped | Real-PostgreSQL suite skipped locally, CI-only                 |
-| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + demo fixture, incl. axe + visual baselines refreshed)              | Authenticated journeys use a test API                          |
+| Playwright                   | 142 passed, exit 0 (182 listed; chromium + mobile + preview fixture, incl. axe + visual baselines refreshed)              | Authenticated journeys use a test API                          |
 | Axe accessibility            | 28 public + 41 authenticated routes                                                                                    | Browse-mode transcript pass 2026-12-24 (26 passed); real-device session external              |
 | Lighthouse (desktop, 4 URLs) | Performance 98–100, accessibility 96–100, best-practices 100, SEO 91–92                                                | Local run, error-level budgets (perf ≥85)                      |
 | API errors                   | 114 operations documented (path-complete; new-op schema depth in progress)                                             | See [error catalogue](docs/engineering/api-error-catalogue.md) |
@@ -133,7 +133,7 @@ flowchart LR
   API -.->|"Web push, VAPID-gated"| Push["Browser push services"]
 ```
 
-Production runs one real stack: the PostgreSQL-backed API. Demo personas
+Production runs one real stack: the PostgreSQL-backed API. Preview personas
 and in-memory data are development aids only and must not ship in a
 production build; auth/API failure must fail closed. See the
 [system context](docs/architecture/system-context.md) and
@@ -172,7 +172,7 @@ flowchart TD
   G -->|"merchant"| I["Merchant workspace"]
   G -->|"technician"| J["Technician workspace"]
   G -->|"admin"| K["Admin workspace"]
-  F -.->|"API or auth failure"| L["Fail closed, never demo fallback"]
+  F -.->|"API or auth failure"| L["Fail closed, never fixture fallback"]
 ```
 
 Roles are never self-assigned at sign-in; merchant, technician and admin
@@ -240,7 +240,7 @@ npm run dev            # web on :5173, API on :4000
 
 Open `http://localhost:5173/`. The API exposes `/health/live` for
 liveness. Use synthetic data only for local testing. Without database and
-auth configuration, only development/demo paths are available — that is
+auth configuration, only development/preview paths are available — that is
 not production behaviour and proves nothing about launch readiness.
 
 ### Test and verify
@@ -253,7 +253,7 @@ npm run test:docs      # documentation validator regressions
 node scripts/validate-documentation.mjs
 npm run test:coverage  # Vitest with coverage thresholds
 npm run test:secret-scan
-npm run test:playwright # builds web + demo fixture, then Playwright
+npm run test:playwright # builds web + preview fixture, then Playwright
 npm run build          # production web build
 ```
 
@@ -284,7 +284,7 @@ Booking notifications remain disabled by default. Before separately authorised a
 
 Containerised, self-hosted friendly deployment (for example a Hostinger
 VPS) with Docker Compose: web + API + PostgreSQL, environment
-placeholders only, migrations as a separate step. Start with the
+example values only, migrations as a separate step. Start with the
 [deployment runbook](docs/runbooks/deployment.md), then
 [backup and restore](docs/runbooks/backup-restore.md),
 [monitoring and incidents](docs/runbooks/monitoring-incident.md) and

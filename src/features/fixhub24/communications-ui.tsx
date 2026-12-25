@@ -133,7 +133,7 @@ function PhoneVerificationInner() {
           variant={channel === "sms" ? "default" : "outline"}
           onClick={() => setChannel("sms")}
         >
-          SMS · DEMO
+          SMS · PREVIEW
         </Button>
         <Button disabled variant="outline" title={t("blocked")}>
           WhatsApp OTP · {t("off")}
@@ -244,7 +244,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
   const [monthly, setMonthly] = useState(c.monthlyCap);
   const [rates, setRates] = useState(c.rates);
   const [text, setText] = useState(
-    locale === "te-IN" ? "డెమో: FixHub24 సేవా వివరాలు" : "DEMO FixHub24 service update",
+    locale === "te-IN" ? "ప్రివ్యూ: FixHub24 సేవా వివరాలు" : "PREVIEW FixHub24 service update",
   );
   const [purpose, setPurpose] = useState("created");
   const [policySms, setPolicySms] = useState(true);
@@ -346,8 +346,8 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
         <div className="border-l-4 border-primary bg-muted p-4">
           <p>
             {locale === "te-IN"
-              ? "డెమో FixHub24: సేవా అభ్యర్థనలో మార్పు ఉంది. పూర్తి వివరాలు యాప్‌లో చూడండి."
-              : "DEMO FixHub24: your service request has an update. Review the details in FixHub24."}
+              ? "ప్రివ్యూ FixHub24: సేవా అభ్యర్థనలో మార్పు ఉంది. పూర్తి వివరాలు యాప్‌లో చూడండి."
+              : "PREVIEW FixHub24: your service request has an update. Review the details in FixHub24."}
           </p>
           <p className="mt-2 text-sm">
             {m.bookingId} · {t(m.status)}
@@ -368,8 +368,8 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
         )}
         <p>
           {m.channel === "whatsapp"
-            ? `${permitted.ok ? "DEMO OK" : "DEMO BLOCKED"} · ${permitted.reason}`
-            : "SMS · DEMO"}
+            ? `${permitted.ok ? "PREVIEW OK" : "PREVIEW BLOCKED"} · ${permitted.reason}`
+            : "SMS · PREVIEW"}
         </p>
         <p className="text-xs">
           {locale === "te-IN"
@@ -510,7 +510,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
               </>
             ) : page === "setup" ? (
               <>
-                <h2>Twilio Verify + Programmable Messaging · DEMO</h2>
+                <h2>Twilio Verify + Programmable Messaging · PREVIEW</h2>
                 <Notice warning>{t("blocked")}</Notice>
                 <h3>{t("paid")}</h3>
                 <p>
@@ -539,7 +539,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                       id: "DEMO-new",
                       language: locale === "te-IN" ? "te-IN" : "en-IN",
                       purpose: "created",
-                      body: "DEMO FixHub24 service request update.",
+                      body: "PREVIEW FixHub24 service request update.",
                       approved: false,
                       archived: false,
                     })
@@ -598,7 +598,7 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                         ? (
                             {
                               smsUsd: "SMS భాగానికి USD",
-                              metaUsd: "మెటా నమూనా USD",
+                              metaUsd: "మెటా ప్రివ్యూ USD",
                               verifyBaseUsd: "వెరిఫై ఆధార USD",
                               whatsappUsd: "WhatsApp సేవ USD",
                               fx: "USD నుంచి INR అంచనా",
@@ -639,13 +639,13 @@ function CommunicationsPageInner({ page = "inbox" }: { page?: string }) {
                     : "successful verification + channel hypothesis"}
                 </p>
                 <p>
-                  {c.messages.length} DEMO rows ·{" "}
+                  {c.messages.length} PREVIEW rows ·{" "}
                   {c.messages.filter((m) => m.status === "failed").length} {t("failed")}
                 </p>
                 {demo.state.registry.cities.map((city) => (
                   <p key={city.id}>
                     {city.names[locale]} · {c.messages.filter((m) => m.cityId === city.id).length}{" "}
-                    DEMO
+                    PREVIEW
                   </p>
                 ))}
               </>

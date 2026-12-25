@@ -13,12 +13,12 @@ describe("Regression Test Suite — demo-stack removal", () => {
     expect(res.status).not.toBe(200);
   });
 
-  it("self-verified merchant onboarding via demo route is gone", async () => {
+  it("self-verified merchant onboarding via preview route is gone", async () => {
     const res = await request(app).post("/api/v1/merchants/onboard").send({ name: "x" });
     expect(res.status).toBe(404);
   });
 
-  it("unknown API routes return 404, not demo data", async () => {
+  it("unknown API routes return 404, not preview data", async () => {
     const res = await request(app).get("/api/v1/does-not-exist");
     expect(res.status).toBe(404);
   });

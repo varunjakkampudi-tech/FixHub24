@@ -74,7 +74,7 @@ export function MerchantsSection({
           onClick={() =>
             onStart("merchant", {
               id: "",
-              name: "SAMPLE ",
+              name: "PREVIEW ",
               status: "pending",
               verification: "pending",
               capacity: 1,

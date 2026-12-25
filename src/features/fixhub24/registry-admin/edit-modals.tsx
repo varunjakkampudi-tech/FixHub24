@@ -181,7 +181,7 @@ export function RegistryAdminModals({
                   <div className="grid gap-3 sm:grid-cols-2">
                     {[0, 1].map((n) => (
                       <label key={n} className="form-label">
-                        {t(n === 0 ? "lat" : "lng")} · DEMO
+                        {t(n === 0 ? "lat" : "lng")} · PREVIEW
                         <input
                           className="form-input mt-2"
                           type="number"

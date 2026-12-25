@@ -93,9 +93,9 @@ export function RegistryAdminShell({
       <main id="main" className="workspace">
         <div className="workspace-rail">
           <p className="workspace-rail-title">
-            {locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"}
+            {locale === "te-IN" ? "ప్రివ్యూ నిర్వహణ" : "Preview administration"}
           </p>
-          <nav aria-label={locale === "te-IN" ? "డెమో నిర్వహణ నావిగేషన్" : "Demo administration navigation"}>
+          <nav aria-label={locale === "te-IN" ? "ప్రివ్యూ నిర్వహణ నావిగేషన్" : "Preview administration navigation"}>
             {visibleLinks.map(([to, k]) => {
               const Icon = railIcons[k] ?? LayoutDashboard;
               return (
@@ -118,15 +118,15 @@ export function RegistryAdminShell({
         </div>
         <div className="workspace-main">
           <PageTop
-            title={`${locale === "te-IN" ? "డెమో నిర్వహణ" : "Demo administration"} · ${lt((currentPage in { ...Object.fromEntries(links.map(([, k]) => [k, true])) } ? currentPage : "dashboard") as LocationKey, locale)}`}
+            title={`${locale === "te-IN" ? "ప్రివ్యూ నిర్వహణ" : "Preview administration"} · ${lt((currentPage in { ...Object.fromEntries(links.map(([, k]) => [k, true])) } ? currentPage : "dashboard") as LocationKey, locale)}`}
             desc={t("terms")}
           />
           {!allowed ? (
             <>
               <Notice warning>
                 {locale === "te-IN"
-                  ? "ఈ డెమో పాత్రకు అనుమతి లేదు. పాత్రను మార్చండి."
-                  : "This demo role cannot open this screen. Switch persona."}
+                  ? "ఈ ప్రివ్యూ పాత్రకు అనుమతి లేదు. పాత్రను మార్చండి."
+                  : "This preview role cannot open this screen. Switch persona."}
               </Notice>
               <DemoPersonaEntry role="admin" />
             </>

@@ -12,7 +12,7 @@ describe("Sanity Test Suite (test:sanity) — real stack only", () => {
     expect(res.headers["x-content-type-options"]).toBe("nosniff");
   });
 
-  it("does not expose seeded demo accounts or phone-OTP demo login", async () => {
+  it("does not expose seeded preview accounts or phone-OTP preview login", async () => {
     const res = await request(app)
       .post("/api/v1/auth/otp/request")
       .send({ phone: "+919999999999" });

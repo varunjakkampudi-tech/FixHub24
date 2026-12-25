@@ -53,11 +53,11 @@ function isoDate(offsetDays: number) {
   return date.toLocaleDateString("en-CA");
 }
 
-/** Load the sample address, consent, and save it inside the embedded editor. */
+/** Load the preview address, consent, and save it inside the embedded editor. */
 async function saveSampleAddress() {
-  fireEvent.click(screen.getByRole("button", { name: /load sample address/i }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this sample address/i }));
-  fireEvent.click(screen.getByRole("button", { name: /save sample address/i }));
+  fireEvent.click(screen.getByRole("button", { name: /load preview address/i }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this preview address/i }));
+  fireEvent.click(screen.getByRole("button", { name: /save preview address/i }));
   expect(await screen.findByRole("button", { name: /use this address/i })).toBeInTheDocument();
 }
 
@@ -73,7 +73,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("demo booking wizard steps", () => {
+describe("preview booking wizard steps", () => {
   it("step 0 selects a service, prices it, and navigates back and forward", async () => {
     wrap(<BookingPage step={0} />);
     const service = await screen.findByLabelText(/^service$/i);
@@ -99,14 +99,14 @@ describe("demo booking wizard steps", () => {
     expect(await screen.findByText(/complete this field/i)).toBeInTheDocument();
     expect(navigate).not.toHaveBeenCalled();
 
-    fireEvent.change(problem, { target: { value: "SAMPLE leaking tap under the sink" } });
+    fireEvent.change(problem, { target: { value: "PREVIEW leaking tap under the sink" } });
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/customer/book/photos" }));
 
     // Draft survives moving to the next wizard step in the same session.
     view.rerender(tree(<BookingPage step={1} />));
     expect(screen.getByLabelText(/what needs attention/i)).toHaveValue(
-      "SAMPLE leaking tap under the sink",
+      "PREVIEW leaking tap under the sink",
     );
   });
 
@@ -179,7 +179,7 @@ describe("demo booking wizard steps", () => {
   it("step 4 blocks submit without consent, then submits the completed request", async () => {
     const view = wrap(<BookingPage step={1} />);
     fireEvent.change(await screen.findByLabelText(/what needs attention/i), {
-      target: { value: "SAMPLE ceiling fan not rotating" },
+      target: { value: "PREVIEW ceiling fan not rotating" },
     });
 
     view.rerender(tree(<BookingPage step={3} />));
@@ -193,9 +193,9 @@ describe("demo booking wizard steps", () => {
       await screen.findByRole("heading", { name: /review your request/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/ceiling fan not rotating/i)).toBeInTheDocument();
-    expect(document.body.textContent).toMatch(/SAMPLE 1/);
+    expect(document.body.textContent).toMatch(/PREVIEW 1/);
 
-    fireEvent.click(screen.getByRole("button", { name: /submit demo request/i }));
+    fireEvent.click(screen.getByRole("button", { name: /submit preview request/i }));
     expect(
       await screen.findByText(/please acknowledge this before continuing/i),
     ).toBeInTheDocument();
@@ -203,10 +203,10 @@ describe("demo booking wizard steps", () => {
 
     const consent = screen
       .getAllByRole("checkbox")
-      .find((box) => /preview|demo/i.test(box.closest("label")?.textContent ?? ""));
+      .find((box) => /preview/i.test(box.closest("label")?.textContent ?? ""));
     expect(consent).toBeTruthy();
     fireEvent.click(consent!);
-    fireEvent.click(screen.getByRole("button", { name: /submit demo request/i }));
+    fireEvent.click(screen.getByRole("button", { name: /submit preview request/i }));
 
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(
@@ -227,9 +227,9 @@ describe("demo booking wizard steps", () => {
 
     const consent = screen
       .getAllByRole("checkbox")
-      .find((box) => /preview|demo/i.test(box.closest("label")?.textContent ?? ""));
+      .find((box) => /preview/i.test(box.closest("label")?.textContent ?? ""));
     fireEvent.click(consent!);
-    fireEvent.click(screen.getByRole("button", { name: /submit demo request/i }));
+    fireEvent.click(screen.getByRole("button", { name: /submit preview request/i }));
 
     expect(await screen.findByText(/complete this field/i)).toBeInTheDocument();
     expect(navigate).not.toHaveBeenCalled();
@@ -237,21 +237,21 @@ describe("demo booking wizard steps", () => {
 
   it("a merchant persona cannot use the customer booking wizard", async () => {
     wrap(<BookingPage step={0} />, "sample-m1");
-    // Role denial now offers the labelled SAMPLE-persona entry in place.
+    // Role denial now offers the labelled preview-persona entry in place.
     expect(
-      await screen.findByRole("heading", { name: /Choose a SAMPLE persona/ }),
+      await screen.findByRole("heading", { name: /Choose a preview persona/ }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("SAMPLE persona")).toHaveValue("sample-c1");
+    expect(screen.getByLabelText("PREVIEW persona")).toHaveValue("sample-c1");
     expect(screen.queryByLabelText(/^service$/i)).not.toBeInTheDocument();
   });
 
-  it("booking history and submitted page render demo content", async () => {
+  it("booking history and submitted page render preview content", async () => {
     const view = wrap(<BookingHistory />);
-    expect((await screen.findAllByText(/SAMPLE-00/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/PREVIEW-00/)).length).toBeGreaterThan(0);
     view.unmount();
 
     wrap(<SubmittedPage />);
-    expect(screen.getByRole("link", { name: /view demo booking/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /view preview booking/i })).toBeInTheDocument();
     expect(screen.getByText(/nothing has been sent to a provider/i)).toBeInTheDocument();
   });
 });
@@ -261,24 +261,24 @@ describe("address editor behaviour", () => {
     wrap(<AddressEditor />);
 
     // Consent alone is not enough: empty fields fail validation honestly.
-    fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this sample address/i }));
-    fireEvent.click(screen.getByRole("button", { name: /save sample address/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this preview address/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save preview address/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/complete all address fields/i);
 
     // Locality search offers matching demo localities and applies the pick.
-    fireEvent.change(screen.getByLabelText(/search sample landmark/i), {
+    fireEvent.change(screen.getByLabelText(/search preview landmark/i), {
       target: { value: "velpur" },
     });
-    fireEvent.click(await screen.findByRole("button", { name: /demo · velpur/i }));
-    expect(screen.getByLabelText(/^landmark/i)).toHaveValue("SAMPLE Velpur");
+    fireEvent.click(await screen.findByRole("button", { name: /preview · velpur/i }));
+    expect(screen.getByLabelText(/^landmark/i)).toHaveValue("PREVIEW Velpur");
     expect(screen.getByLabelText(/latitude/i)).not.toHaveValue(null);
 
-    fireEvent.click(screen.getByRole("button", { name: /load sample address/i }));
-    expect(screen.getByLabelText(/house \/ flat/i)).toHaveValue("SAMPLE 1");
+    fireEvent.click(screen.getByRole("button", { name: /load preview address/i }));
+    expect(screen.getByLabelText(/house \/ flat/i)).toHaveValue("PREVIEW 1");
     expect(screen.getByLabelText(/pin code/i)).toHaveValue("534211");
 
     fireEvent.change(screen.getByLabelText(/service instructions/i), {
-      target: { value: "SAMPLE call on arrival" },
+      target: { value: "PREVIEW call on arrival" },
     });
     const labelSelect = screen
       .getAllByRole("combobox")
@@ -286,8 +286,8 @@ describe("address editor behaviour", () => {
     expect(labelSelect).toBeTruthy();
     fireEvent.change(labelSelect!, { target: { value: "Work" } });
     fireEvent.click(screen.getByRole("checkbox", { name: /preferred address/i }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this sample address/i }));
-    fireEvent.click(screen.getByRole("button", { name: /save sample address/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this preview address/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save preview address/i }));
 
     expect(await screen.findByRole("button", { name: /use this address/i })).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/Work\s*★/);
@@ -308,13 +308,13 @@ describe("address editor behaviour", () => {
 
     // Editing reloads the saved fields for re-confirmation.
     fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
-    expect(screen.getByLabelText(/house \/ flat/i)).toHaveValue("SAMPLE 1");
+    expect(screen.getByLabelText(/house \/ flat/i)).toHaveValue("PREVIEW 1");
     fireEvent.change(screen.getByLabelText(/house \/ flat/i), {
-      target: { value: "SAMPLE 2" },
+      target: { value: "PREVIEW 2" },
     });
-    fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this sample address/i }));
-    fireEvent.click(screen.getByRole("button", { name: /save sample address/i }));
-    expect(await screen.findByText(/SAMPLE 2/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /i confirm this preview address/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save preview address/i }));
+    expect(await screen.findByText(/PREVIEW 2/)).toBeInTheDocument();
 
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole("button", { name: /^delete$/i }));
@@ -323,10 +323,10 @@ describe("address editor behaviour", () => {
     );
   });
 
-  it("manual map pin and locality change set demo coordinates", () => {
+  it("manual map pin and locality change set preview coordinates", () => {
     wrap(<AddressEditor embedded />);
 
-    fireEvent.click(screen.getByRole("button", { name: /demo manual pin/i }));
+    fireEvent.click(screen.getByRole("button", { name: /preview manual pin/i }));
     expect(screen.getByLabelText(/latitude/i)).toHaveValue(16.75);
     expect(screen.getByLabelText(/longitude/i)).toHaveValue(81.68);
 
@@ -353,18 +353,18 @@ describe("address editor behaviour", () => {
     });
     wrap(<AddressEditor embedded />);
 
-    fireEvent.click(screen.getByRole("button", { name: /load sample address/i }));
+    fireEvent.click(screen.getByRole("button", { name: /load preview address/i }));
     fireEvent.click(screen.getByRole("button", { name: /use my current location/i }));
 
     expect(await screen.findByText(/approximate accuracy/i)).toHaveTextContent("12");
     expect(screen.getByRole("alert")).toHaveTextContent(/gps is approximate/i);
 
     fireEvent.click(screen.getByRole("checkbox", { name: /gps coordinates/i }));
-    fireEvent.click(screen.getByRole("button", { name: /save gps location in demo/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save gps location in preview/i }));
     expect(await screen.findByRole("button", { name: /use this address/i })).toBeInTheDocument();
   });
 
-  it("GPS denial falls back to manual sample entry with an honest message", async () => {
+  it("GPS denial falls back to manual preview entry with an honest message", async () => {
     Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
     Object.defineProperty(window.navigator, "geolocation", {
       configurable: true,
@@ -378,6 +378,6 @@ describe("address editor behaviour", () => {
     fireEvent.click(screen.getByRole("button", { name: /use my current location/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/permission denied/i);
     // Manual entry remains available after denial.
-    expect(screen.getByRole("button", { name: /load sample address/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /load preview address/i })).toBeEnabled();
   });
 });

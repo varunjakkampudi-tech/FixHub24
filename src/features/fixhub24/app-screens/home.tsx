@@ -41,7 +41,7 @@ function AppWelcomeDemo() {
           width={944}
           height={704}
         />
-        <p className="app-sample-tag">{tr("SAMPLE photo", "నమూనా చిత్రం")}</p>
+        <p className="app-sample-tag">{tr("PREVIEW photo", "ప్రివ్యూ చిత్రం")}</p>
         <ul className="app-checks">
           <li>
             <ShieldCheck />
@@ -70,7 +70,7 @@ function AppWelcomeDemo() {
           </Link>
         </Button>
         <p className="app-small">
-          {tr("Already have a demo account?", "ఇప్పటికే డెమో ఖాతా ఉందా?")}{" "}
+          {tr("Already have a preview account?", "ఇప్పటికే ప్రివ్యూ ఖాతా ఉందా?")}{" "}
           <Link to="/sign-in" className="text-link">
             {tr("Sign in", "సైన్ ఇన్")}
           </Link>
@@ -210,8 +210,8 @@ function AppHomeDemo() {
       </div>
       <p className="app-sample-tag">
         {tr(
-          "Photos are SAMPLE images, not real professionals.",
-          "చిత్రాలు నమూనా మాత్రమే, నిజమైన నిపుణులు కాదు.",
+          "Photos are PREVIEW images, not real professionals.",
+          "చిత్రాలు ప్రివ్యూ మాత్రమే, నిజమైన నిపుణులు కాదు.",
         )}
       </p>
     </AppShell>

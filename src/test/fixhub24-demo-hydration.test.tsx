@@ -9,7 +9,7 @@ function SessionSummary() {
   const { persona, error } = useDemo();
   return (
     <>
-      <p>{persona?.id ?? "No active demo session"}</p>
+      <p>{persona?.id ?? "No active preview session"}</p>
       {error && <p>{error}</p>}
     </>
   );
@@ -22,7 +22,7 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-describe("demo startup hydration", () => {
+describe("preview startup hydration", () => {
   it("keeps the loading announcement outside the busy region and hides placeholder graphics", () => {
     render(<DemoHydration />);
 
@@ -36,7 +36,7 @@ describe("demo startup hydration", () => {
     expect(visibleMessage.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it("restores the browser demo session before rendering session-dependent content", async () => {
+  it("restores the browser preview session before rendering session-dependent content", async () => {
     sessionStorage.setItem("fixhub24-demo-persona", "sample-m1");
 
     render(
@@ -64,7 +64,7 @@ describe("demo startup hydration", () => {
       </FixHub24Provider>,
     );
 
-    expect(await screen.findByText("No active demo session")).toBeInTheDocument();
+    expect(await screen.findByText("No active preview session")).toBeInTheDocument();
     expect(
       screen.getByText("Browser storage is unavailable. Changes may not be saved in this preview."),
     ).toBeInTheDocument();

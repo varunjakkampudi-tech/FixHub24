@@ -26,7 +26,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("demo mode gating", () => {
+describe("preview mode gating", () => {
   it("requires the explicit flag and a non-production build", () => {
     expect(isDemoModeEnabled({})).toBe(false);
     expect(isDemoModeEnabled({ VITE_FIXHUB24_DEMO_MODE: "true" })).toBe(true);
@@ -35,7 +35,7 @@ describe("demo mode gating", () => {
     expect(DEMO_MODE_ENABLED).toBe(false);
   });
 
-  it("fails closed when /auth/me is missing (404 is unavailable, never demo)", async () => {
+  it("fails closed when /auth/me is missing (404 is unavailable, never preview)", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 404 })));
     await expect(resolveApiSession()).resolves.toEqual({ mode: "unavailable", roles: [] });
   });
@@ -45,7 +45,7 @@ describe("demo mode gating", () => {
     await expect(resolveApiSession()).resolves.toEqual({ mode: "unavailable", roles: [] });
   });
 
-  it("DemoOnly renders the honest not-available state without demo mode", () => {
+  it("DemoOnly renders the honest not-available state without preview mode", () => {
     render(
       <FixHub24Provider>
         <DemoOnly>
@@ -57,17 +57,17 @@ describe("demo mode gating", () => {
     expect(screen.getByRole("heading", { name: "Not available yet" })).toBeInTheDocument();
   });
 
-  it("technician workspace shows not-available instead of demo jobs", () => {
+  it("technician workspace shows not-available instead of preview jobs", () => {
     render(
       <FixHub24Provider>
         <TechnicianPage page="jobs" />
       </FixHub24Provider>,
     );
     expect(screen.getByRole("heading", { name: "Technician" })).toBeInTheDocument();
-    // Demo SAMPLE-persona entry/switch must never ship in production UI.
+    // Demo preview-persona entry/switch must never ship in production UI.
     expect(screen.queryByTestId("demo-persona-entry")).not.toBeInTheDocument();
     expect(screen.queryByTestId("demo-persona-switch")).not.toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/Choose a SAMPLE persona/);
+    expect(document.body.textContent).not.toMatch(/Choose a preview persona/);
   });
 
   it("not-available page is localized and claims no booking was sent", () => {

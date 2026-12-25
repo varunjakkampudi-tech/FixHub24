@@ -56,7 +56,7 @@ function AppProvidersDemo({ id }: { id: string }) {
                     <span className="app-muted">{m.hours}</span>
                     <span className="app-badge-sm">
                       <ShieldCheck />
-                      {tr("DEMO verification", "DEMO ధృవీకరణ")}
+                      {tr("PREVIEW verification", "PREVIEW ధృవీకరణ")}
                     </span>
                   </span>
                 </Link>
@@ -109,7 +109,7 @@ function AppProviderDemo({ id }: { id: string }) {
             <h1 className="app-h1">{m.name}</h1>
             <span className="app-badge-sm">
               <ShieldCheck />
-              {tr("Verification: DEMO fixture", "ధృవీకరణ: DEMO నమూనా")}
+              {tr("Verification: PREVIEW fixture", "ధృవీకరణ: PREVIEW ప్రివ్యూ")}
             </span>
           </div>
         </div>
@@ -135,7 +135,7 @@ function AppProviderDemo({ id }: { id: string }) {
             </span>
           ))}
         </div>
-        <h2 className="app-h2">{tr("Demo team", "డెమో బృందం")}</h2>
+        <h2 className="app-h2">{tr("Preview team", "ప్రివ్యూ బృందం")}</h2>
         <ul className="app-list">
           {team.map((t) => (
             <li key={t.id}>{t.name}</li>

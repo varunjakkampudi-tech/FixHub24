@@ -29,7 +29,7 @@ function stateWithMessages(): { s: DemoState; whatsapp: Message; sms: Message } 
   enqueueNotification(s, {
     id: "DEMO-msg",
     to: "sample-m1",
-    bookingId: "SAMPLE-003",
+    bookingId: "PREVIEW-003",
     event: "created",
     at: now,
     read: false,
@@ -109,7 +109,7 @@ describe("communications mutations: preferences and enqueue policy", () => {
     enqueueNotification(capped, {
       id: "n2",
       to: "sample-c1",
-      bookingId: "SAMPLE-001",
+      bookingId: "PREVIEW-001",
       event: "created",
       at: now,
       read: false,
@@ -129,7 +129,7 @@ describe("communications mutations: preferences and enqueue policy", () => {
     enqueueNotification(monthly, {
       id: "n3",
       to: "sample-c1",
-      bookingId: "SAMPLE-001",
+      bookingId: "PREVIEW-001",
       event: "created",
       at: now,
       read: false,
@@ -152,7 +152,7 @@ describe("communications mutations: preferences and enqueue policy", () => {
     enqueueNotification(policyOff, {
       id: "n4",
       to: "sample-c1",
-      bookingId: "SAMPLE-001",
+      bookingId: "PREVIEW-001",
       event: "created",
       at: now,
       read: false,
@@ -251,7 +251,7 @@ describe("communications mutations: delivery lifecycle", () => {
         now,
       ),
     ).toBe("ok");
-    expect(sms.error).toBe("DEMO delivery failure");
+    expect(sms.error).toBe("PREVIEW delivery failure");
     expect(s.communications.deadLetters).toContain(sms.id);
     // A failed message cannot transition again without a retry.
     expect(
@@ -305,7 +305,7 @@ describe("communications mutations: delivery lifecycle", () => {
     expect(
       mutateCommunications(s, "sample-admin", { action: "reply", recordId: whatsapp.id }, now),
     ).toBe("permission");
-    const booking = s.bookings.find((b) => b.id === "SAMPLE-003");
+    const booking = s.bookings.find((b) => b.id === "PREVIEW-003");
     if (!booking) throw new Error("fixture booking missing");
     expect(
       mutateCommunications(
@@ -386,7 +386,7 @@ describe("communications mutations: admin configuration", () => {
       id: "DEMO-custom-en",
       language: "en-IN",
       purpose: "created",
-      body: "DEMO custom template body",
+      body: "PREVIEW custom template body",
       approved: true,
       archived: false,
     };
@@ -526,8 +526,8 @@ describe("communications primitives", () => {
     expect(smsSegments("")).toEqual({ encoding: "GSM-7", units: 0, segments: 0 });
     expect(smsSegments("€".repeat(80)).segments).toBe(1);
     expect(maskPhone("+12025550100")).toContain("+12");
-    expect(maskPhone("not a phone")).toBe("+91 DEMO ••••");
-    expect(samplePhone("sample-m1")).toBe("+91 DEMO M1");
+    expect(maskPhone("not a phone")).toBe("+91 PREVIEW ••••");
+    expect(samplePhone("sample-m1")).toBe("+91 PREVIEW M1");
 
     const { s } = stateWithMessages();
     s.communications.rates = {

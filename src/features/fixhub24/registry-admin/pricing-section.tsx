@@ -99,16 +99,16 @@ export function PricingSection({
           <label className="form-label block" key={k}>
             {k === "fee"
               ? locale === "te-IN"
-                ? "ప్లాట్‌ఫారం రుసుము · డెమో ఊహ"
-                : "Platform fee · demo hypothesis"
+                ? "ప్లాట్‌ఫారం రుసుము · ప్రివ్యూ ఊహ"
+                : "Platform fee · preview hypothesis"
               : k === "commissionBps"
                 ? locale === "te-IN"
                   ? "కమీషన్ బేసిస్ పాయింట్లు · డిఫాల్ట్ 0"
                   : "Commission basis points · default 0"
                 : k === "discount"
                   ? locale === "te-IN"
-                    ? "డెమో తగ్గింపు"
-                    : "Demo discount"
+                    ? "ప్రివ్యూ తగ్గింపు"
+                    : "Preview discount"
                   : t(label)}
             <input
               className="form-input mt-2"
