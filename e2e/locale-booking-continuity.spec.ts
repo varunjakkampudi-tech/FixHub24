@@ -119,7 +119,7 @@ test("preview booking retains details, selected address and acknowledgment when 
   await expect(te).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("html")).toHaveAttribute("lang", "te");
   await expect(page).toHaveURL(/\/customer\/book\/review$/);
-  await expect(consent).toHaveAccessibleName(/^ఇది నమూనా.*నాకు తెలుసు\.?$/u);
+  await expect(consent).toHaveAccessibleName(/^ఇది ప్రివ్యూ.*నాకు తెలుసు\.?$/u);
   await expect(consent).toBeChecked();
   await expect(summary.getByText(problem, { exact: false })).toBeVisible();
   await expect(summary.getByText(street, { exact: false })).toBeVisible();
