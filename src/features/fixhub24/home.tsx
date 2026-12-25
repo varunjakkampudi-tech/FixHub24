@@ -30,9 +30,10 @@ export function HomePage() {
               </span>
               <div className="hero-title-row">
                 <h1>
-                  {t("hero1")}
+                  {t("hero1")}{" "}
                   <br />
-                  {t("hero2")} <em>{city?.names[locale] ?? t("hero3")}</em>
+                  {t("hero2")}{" "}
+                  <em>{city?.names[locale] ?? t("hero3")}</em>
                 </h1>
                 <Button asChild className="hero-book-now">
                   <Link to="/customer/book/new">{t("bookingBookNow")}</Link>
