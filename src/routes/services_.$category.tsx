@@ -13,9 +13,12 @@ export const Route = createFileRoute("/services_/$category")({
     // Singular "appliance" is an alias of the canonical "appliances" slug.
     const canonicalId = canonicalLaunchServiceId(params.category);
     const path = `/services/${params.category}`;
+    // Same Tanuku service content as the location page: consolidate there.
+    // Both /services/appliance and /services/appliances canonicalise to
+    // /locations/tanuku/appliances (absolute once the domain is set).
+    const canonicalPath = canonicalId ? `/locations/tanuku/${canonicalId}` : undefined;
     return meta(service ? `${service.en} · Tanuku` : "Services · Category", !service, path, {
-      // Same Tanuku service content as the location page: consolidate there.
-      canonicalPath: canonicalId ? `/locations/tanuku/${canonicalId}` : undefined,
+      canonicalPath,
       description: service
         ? `తణుకులో ${service.te} · ${service.teDesc}. ${service.en} in Tanuku · ${service.desc}. Preparing to launch with verified providers; quote approved before work; cash on completion.`
         : undefined,
@@ -24,7 +27,7 @@ export const Route = createFileRoute("/services_/$category")({
         breadcrumbSchema([
           { name: "FixHub24", path: "/" },
           { name: "Services", path: "/services" },
-          { name: service?.en ?? "Category", path },
+          { name: service?.en ?? "Category", path: canonicalPath ?? path },
         ]),
       ],
     });

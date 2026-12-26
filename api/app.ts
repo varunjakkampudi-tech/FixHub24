@@ -30,6 +30,7 @@ import { createMerchantHandlers } from "./merchant.js";
 import { createNotificationHandlers } from "./notifications.js";
 import { createOnboardingHandlers } from "./onboarding.js";
 import { createProviderProfileHandlers } from "./provider-profiles.js";
+import { PostgresRateLimitStore } from "./rate-limit-store.js";
 import { openApiDocument } from "./openapi.js";
 import { createSupportHandlers } from "./support.js";
 import {
@@ -42,6 +43,14 @@ export type ApiAppOptions = {
   allowedOrigins?: string[];
   logger?: Logger;
   rateLimit?: { windowMs: number; limit: number };
+  /**
+   * Count rate limits in PostgreSQL (shared across instances/restarts)
+   * instead of per-process memory. Defaults to on in production when a
+   * database pool is configured; tests may force it with a fake pool.
+   * The health/readiness limiter always stays in memory so readiness
+   * can still answer during a database outage.
+   */
+  sharedRateLimitStore?: boolean;
   environment?: ApiEnvironment;
   databasePool?: Pick<Pool, "connect">;
   marketplacePool?: Pick<Pool, "connect">;
@@ -247,6 +256,10 @@ export function createApiApp(options: ApiAppOptions = {}) {
   );
 
   const pool = options.marketplacePool ?? options.databasePool;
+  const sharedStore = (bucket: string) =>
+    pool && (options.sharedRateLimitStore ?? production)
+      ? { store: new PostgresRateLimitStore(pool, bucket) }
+      : {};
   const dependencies = {
     database: pool ? "configured" : "not_configured",
     auth: options.authConfig ? "configured" : "not_configured",
@@ -357,6 +370,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
   }
 
   const apiLimiter = rateLimit({
+    ...sharedStore("api"),
     windowMs: options.rateLimit?.windowMs ?? 60_000,
     limit: options.rateLimit?.limit ?? 120,
     standardHeaders: "draft-8",
@@ -385,8 +399,9 @@ export function createApiApp(options: ApiAppOptions = {}) {
       options.authConfig,
       options.sendAuthEmail,
     );
-    const authLimiter = (limit: number) =>
+    const authLimiter = (bucket: string, limit: number) =>
       rateLimit({
+        ...sharedStore(bucket),
         windowMs: 15 * 60_000,
         limit,
         standardHeaders: "draft-8",
@@ -406,8 +421,9 @@ export function createApiApp(options: ApiAppOptions = {}) {
           });
         },
       });
-    const subjectLimiter = (limit: number, message: string) =>
+    const subjectLimiter = (bucket: string, limit: number, message: string) =>
       rateLimit({
+        ...sharedStore(bucket),
         windowMs: 15 * 60_000,
         limit,
         standardHeaders: "draft-8",
@@ -420,8 +436,8 @@ export function createApiApp(options: ApiAppOptions = {}) {
           });
         },
       });
-    app.post("/api/v1/auth/code", authLimiter(5), auth.requestCode);
-    app.post("/api/v1/auth/verify", authLimiter(10), auth.verifyCode);
+    app.post("/api/v1/auth/code", authLimiter("auth-code", 5), auth.requestCode);
+    app.post("/api/v1/auth/verify", authLimiter("auth-verify", 10), auth.verifyCode);
     app.get("/api/v1/auth/me", auth.requireSession, (_req, res) =>
       res.status(200).json({ authenticated: true, ...res.locals.auth }),
     );
@@ -447,6 +463,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
         options.whatsappContact.sendVerification,
       );
       const verificationLimiter = rateLimit({
+        ...sharedStore("whatsapp-verification"),
         windowMs: 15 * 60_000,
         limit: 5,
         standardHeaders: "draft-8",
@@ -495,6 +512,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
         next();
       });
       const supportLimiter = subjectLimiter(
+        "support-create",
         5,
         "Please wait before submitting more support requests.",
       );
@@ -650,6 +668,7 @@ export function createApiApp(options: ApiAppOptions = {}) {
 
       const onboarding = createOnboardingHandlers(options.marketplacePool);
       const applicationLimiter = subjectLimiter(
+        "merchant-application",
         5,
         "Please wait before submitting another merchant application.",
       );
@@ -748,7 +767,11 @@ export function createApiApp(options: ApiAppOptions = {}) {
       const lifecycle = createLifecycleHandlers(options.marketplacePool, {
         offerTtlMinutes: options.offerTtlMinutes,
       });
-      const disputeLimiter = subjectLimiter(5, "Please wait before raising more disputes.");
+      const disputeLimiter = subjectLimiter(
+        "dispute-create",
+        5,
+        "Please wait before raising more disputes.",
+      );
       app.post(
         "/api/v1/customer/bookings/:id/cancel",
         auth.requireSession,

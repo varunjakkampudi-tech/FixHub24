@@ -21,3 +21,6 @@ playwright-report/
 dist-fixture/
 .lighthouseci/
 dist-pages/
+
+# Stitch reference PNGs are held locally, not in the repo (see e2e/stitch-visual.spec.ts)
+e2e/stitch-reference/
