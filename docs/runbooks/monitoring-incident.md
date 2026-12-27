@@ -183,9 +183,11 @@ why in the incident record.
    IP/email-hash, 429s on `/api/v1/auth/code|verify`. The API avoids
    confirming whether an account exists; keep it that way in any
    support reply.
-2. Limiters are per-process in-memory: a restart resets them, and
-   multiple instances would multiply limits. Do not restart the app
-   during an abuse event unless necessary. If abuse is distributed,
+2. Production limiters count in PostgreSQL (`rate_limit_counter`,
+   hashed keys): restarts do not reset them and instances share one
+   limit. If the database is unreachable the limiters fail closed
+   (requests refused), so check database health before assuming an
+   abuse event is a limiter fault. If abuse is distributed,
    tighten at the reverse proxy/host firewall (block abusive IPs)
    rather than weakening code rules.
 3. Check for successful sign-ins that look wrong (new roles are

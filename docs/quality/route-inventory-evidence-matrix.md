@@ -23,10 +23,10 @@ manual screen-reader or launch readiness.
 - Direct visual-baseline reference: **39**
 - Direct accessibility-spec reference: **72**
 - Direct browser-journey / preview-smoke reference: **47**
-- Direct unit/component-test reference: **26**
+- Direct unit/component-test reference: **27**
 - At least one direct reference beyond the responsive sweep: **104**
 - Responsive sweep only (no direct reference): **110**
-- Evidence depth beyond the responsive sweep (direct layers per route): 0 layers 110, 1 layer 50, 2 layers 36, 3 layers 10, 4 layers 8
+- Evidence depth beyond the responsive sweep (direct layers per route): 0 layers 110, 1 layer 49, 2 layers 37, 3 layers 10, 4 layers 8
 - Dynamic (`$param`) routes: **34**, of which responsive sweep only: **27**
 
 ### By surface
@@ -231,7 +231,7 @@ manual screen-reader or launch readiness.
 | `/service-areas` | public | `src/routes/service-areas.tsx` | fixture+prod | yes | yes | — | — |
 | `/service-unavailable` | public | `src/routes/service-unavailable.tsx` | fixture+prod | — | — | yes | — |
 | `/services` | public | `src/routes/services.tsx` | fixture+prod | yes | yes | yes | yes |
-| `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | yes | — |
+| `/services/$category` | public | `src/routes/services_.$category.tsx` | fixture+prod | — | — | yes | yes |
 | `/services/$category/$service` | public | `src/routes/services_.$category_.$service.tsx` | fixture+prod | — | — | yes | — |
 | `/session-expired` | auth | `src/routes/session-expired.tsx` | fixture+prod | — | — | yes | — |
 | `/sign-in` | auth | `src/routes/sign-in.tsx` | fixture+prod | yes | yes | yes | yes |

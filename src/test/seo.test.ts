@@ -33,6 +33,8 @@ describe("SEO prep (canonical-ready, honest pre-launch)", () => {
       const source = readFileSync(join(process.cwd(), "src/routes", route), "utf8");
       expect(source).toContain("canonicalLaunchServiceId");
       expect(source).toContain("/locations/tanuku/${canonical");
+      // Breadcrumb schema must not re-publish the non-canonical alias URL.
+      expect(source).not.toContain("path: `/services/${params.category}` },");
     }
   });
 

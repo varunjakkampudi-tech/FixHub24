@@ -236,4 +236,31 @@ describe.skipIf(!enabled)("real PostgreSQL integration", () => {
     // Consumed code cannot be replayed.
     await request(app).post("/api/v1/auth/verify").send({ email, code: sent[0].code }).expect(401);
   });
+
+  it("shared rate-limit store counts across app instances in real PostgreSQL", async () => {
+    await pool.query("DELETE FROM rate_limit_counter WHERE bucket = 'api'");
+    const makeApp = () =>
+      createApiApp({
+        environment: "test",
+        allowedOrigins: ["http://localhost:5173"],
+        databasePool: pool,
+        marketplacePool: pool,
+        sharedRateLimitStore: true,
+        rateLimit: { windowMs: 60_000, limit: 2 },
+      });
+    const appA = makeApp();
+    const appB = makeApp();
+    await request(appA).get("/api/v1/services").expect(404);
+    await request(appB).get("/api/v1/services").expect(404);
+    const limited = await request(appB).get("/api/v1/services").expect(429);
+    expect(limited.body.error.code).toBe("RATE_LIMITED");
+    const stored = await pool.query<{ key_hash: string; hits: number }>(
+      "SELECT key_hash, hits FROM rate_limit_counter WHERE bucket = 'api'",
+    );
+    expect(stored.rows).toHaveLength(1);
+    expect(stored.rows[0].hits).toBe(3);
+    // Only the SHA-256 digest of the limiter key is persisted.
+    expect(stored.rows[0].key_hash).toMatch(/^[0-9a-f]{64}$/);
+    await pool.query("DELETE FROM rate_limit_counter WHERE bucket = 'api'");
+  });
 });

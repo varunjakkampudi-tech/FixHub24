@@ -271,6 +271,24 @@ for (const route of publicRoutes) {
   });
 }
 
+test("screen reader: home heading words are separated in the accessible name", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === "demo-fixture", "Production build only.");
+  // Regression: the hero <br /> joined words ("HomeServices" /
+  // joined Telugu) in the announced heading. Both locales must keep
+  // word separation in text content and the accessible name.
+  await seed(page);
+  await gotoReady(page, "/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Trusted Home Services in Tanuku" }),
+  ).toBeVisible();
+  await seed(page, "te-IN");
+  await gotoReady(page, "/");
+  const teluguHeading = await page.locator("main h1").first().textContent();
+  expect(teluguHeading).toContain("నమ్మకమైన ఇంటి సేవలు");
+});
+
 test("screen reader: Telugu home announces Telugu lang, heading and pressed state", async ({
   page,
 }, testInfo) => {
